@@ -17,7 +17,7 @@ import {
 } from '@/registry/bases/base-ui/editor/document/features/presets';
 import { standardKit } from '@/registry/bases/base-ui/editor/document/features/standard';
 import { toggleHeading } from '@/registry/bases/base-ui/editor/document/features/toggle-heading';
-import { Editor } from '@/registry/bases/base-ui/editor/document/react';
+import { DocumentEditor } from '@/registry/bases/base-ui/editor/document/react';
 import { simulatedUpload } from '@/registry/bases/base-ui/editor/document/uploads';
 import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-menu';
 
@@ -58,7 +58,7 @@ function BlockPresetsDemo(): ReactNode {
   return (
     <div className="@container w-full max-w-4xl">
       <div className="grid items-start gap-4 @2xl:grid-cols-[minmax(0,1fr)_16rem]">
-        <Editor features={features} content={content} onReady={setEditor} />
+        <DocumentEditor features={features} content={content} onReady={setEditor} />
         {editor && <SlashMenu editor={editor} items={contributions.slash} />}
         {editor && <EditorPresetsPanel editor={editor} presets={presets} />}
       </div>

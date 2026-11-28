@@ -7,7 +7,7 @@ import { createEmailRenderer, type EmailTheme } from '@zeroxsolutions/editor-cor
 import '../../../../../test/nova-style.css';
 import '../styles.css';
 import { standardKit } from '../document/features/standard/index';
-import { Editor } from '../document/react/editor';
+import { DocumentEditor } from '../document/react/document-editor';
 import { EmailEditor } from '../profiles/email/email-editor';
 import { SmsEditor } from '../profiles/sms/sms-editor';
 import type { ChromeRequest, EditorChrome } from './protocol';
@@ -109,7 +109,7 @@ async function mountDocument(): Promise<Mounted> {
   let ready: IEditor | null = null;
   await render(
     <div className="style-nova p-12">
-      <Editor
+      <DocumentEditor
         chrome="host"
         features={[standardKit()]}
         content={{ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] }}

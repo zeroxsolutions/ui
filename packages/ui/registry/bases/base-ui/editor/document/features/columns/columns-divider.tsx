@@ -248,6 +248,7 @@ export function ColumnsDividers({ root, weights, words, onPreview, onCommit }: C
         aria-valuenow={Math.round(at * 100)}
         aria-valuetext={words.columnShares(percents)}
         data-slot="columns-divider"
+        data-block-handle
         data-dragging={dragging === index || undefined}
         style={{ left: left }}
         className="cn-editor-handle absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 cursor-col-resize touch-none opacity-0 outline-none select-none group-hover/columns:opacity-100 group-data-[active]/columns:opacity-100 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:opacity-100 data-dragging:opacity-100"

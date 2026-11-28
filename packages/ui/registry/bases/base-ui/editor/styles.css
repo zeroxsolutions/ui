@@ -14,7 +14,7 @@
  * engine produces, which cannot take a per-node `className`.
  *
  * The scope class `.document-editor` is a plain, engine-neutral hook applied to
- * the Editor/Viewer root (alongside `data-editor="document"`).
+ * the content of `DocumentEditor` and `DocumentViewer` (alongside `data-editor="document"`).
  */
 /* KaTeX's own stylesheet — required so block/inline math lays out correctly and
  * its MathML annotation (the raw TeX source) stays visually hidden. `katex` is a
@@ -97,7 +97,7 @@
  * `.prose > :first-child`/`:last-child` margin reset, which only reaches direct
  * children. Re-apply it one level in so the live editor/viewer's first block sits
  * flush at the top (and the last flush at the bottom) exactly like the static
- * `<Viewer/>`, where the block IS a direct prose child — without it the live
+ * `<DocumentViewer>`, where the block IS a direct prose child — without it the live
  * surface starts one heading-margin lower and the two frames don't match.
  * UNLAYERED (like the prose-var + task/callout resets above) so it beats the
  * typography plugin's own layered `h2`/`p` top-margin, which a `@layer components`
@@ -777,8 +777,8 @@
   /* The 3rem side gutter houses the drag handle + "+" affordance — which the
    * global-drag-handle extension only ever shows on the EDITABLE surface (it
    * bails with `if (!view.editable) return`). So scope the gutter to the editable
-   * ProseMirror (`contenteditable="true"`): a read-only `<ViewerLive/>` then frames
-   * its content flush, exactly like the static `<Viewer/>` (which has no
+   * ProseMirror (`contenteditable="true"`): a read-only `<DocumentEditor editable={false}>` then frames
+   * its content flush, exactly like the static `<DocumentViewer>` (which has no
    * ProseMirror at all), so the two read surfaces match instead of the live one
    * sitting 3rem wider on each side. */
   .document-editor .ProseMirror[contenteditable='true'] {

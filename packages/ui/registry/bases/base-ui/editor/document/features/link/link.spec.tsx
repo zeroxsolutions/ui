@@ -8,7 +8,7 @@ import {
   importMarkdown,
   serialize,
 } from '@zeroxsolutions/editor-core/document/serialize/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { link } from './link';
 
@@ -130,7 +130,7 @@ describe('a link to an address that runs or loads a document', () => {
         { type: 'paragraph', content: [{ type: 'text', text: 'site', marks: [{ type: 'link', attrs: { href } }] }] },
       ],
     };
-    const rendered = renderToStaticMarkup(<Viewer doc={doc} features={[standardKit(), link()]} />);
+    const rendered = renderToStaticMarkup(<DocumentViewer doc={doc} features={[standardKit(), link()]} />);
     for (const exported of [serialize(doc, 'html', registry), serialize(doc, 'markdown', registry), rendered]) {
       expect(exported.toLowerCase()).not.toMatch(/script:|data:|file:/);
       expect(exported).toContain('site');
@@ -148,7 +148,7 @@ describe('a link to a web, mail or phone address, or one in the site', () => {
     const editor = build({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hi' }] }] });
     editor.run('selectAll');
     expect(editor.run('setLink', { href })).toBe(true);
-    const rendered = renderToStaticMarkup(<Viewer doc={editor.getJSON()} features={[standardKit(), link()]} />);
+    const rendered = renderToStaticMarkup(<DocumentViewer doc={editor.getJSON()} features={[standardKit(), link()]} />);
     expect(rendered).toContain(`href="${href.replace(/&/g, '&amp;')}"`);
   });
 });

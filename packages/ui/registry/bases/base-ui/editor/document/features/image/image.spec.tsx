@@ -4,7 +4,7 @@ import { createEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
 import { standardKit } from '../standard/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { image } from './image';
 
 const editors: IEditor[] = [];
@@ -91,7 +91,7 @@ describe('image', () => {
   it('draws its caption, and links it in the Viewer only to an address a reader would open', () => {
     const viewed = (href: string) =>
       renderToStaticMarkup(
-        <Viewer
+        <DocumentViewer
           doc={{
             type: 'doc',
             content: [{ type: 'image', attrs: { src: 'https://x/y.png', alt: 'Cat', caption: 'Lunch', href } }],

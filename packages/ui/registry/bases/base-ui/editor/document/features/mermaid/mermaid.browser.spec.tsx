@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { mountDocumentEditor } from '../../../../../../../src/test/document-editor';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { mermaid } from './mermaid';
 
@@ -45,7 +45,7 @@ describe('a mermaid block in the Document Editor', () => {
 
 describe('a mermaid block in the Viewer', () => {
   it('shows its source, with nothing to edit it', async () => {
-    await render(<Viewer doc={docOf(FLOWCHART)} features={features} />);
+    await render(<DocumentViewer doc={docOf(FLOWCHART)} features={features} />);
     await expect.element(page.getByTestId('code-card')).toHaveTextContent('Start-->Finish');
     expect(page.getByRole('tab', { name: 'Edit' }).query()).toBeNull();
     expect(page.getByRole('textbox').query()).toBeNull();

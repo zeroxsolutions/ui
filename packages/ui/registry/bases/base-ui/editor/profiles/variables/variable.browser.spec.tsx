@@ -7,7 +7,7 @@ import { emailNodeSpecs, type VariableDeclaration } from '@zeroxsolutions/editor
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
-import { Editor } from '../../document/react/editor';
+import { DocumentEditor } from '../../document/react/document-editor';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import { standardKit } from '../../document/features/standard/index';
 import { refreshVariables, variableFeature } from './variable';
@@ -44,7 +44,7 @@ function VariableEditor({
           <VariableMenu editor={editor} declarations={declarations} />
         </EditorToolbar>
       )}
-      <Editor
+      <DocumentEditor
         features={[standardKit(), emailHtml, variables.feature]}
         content={content}
         onReady={(ready) => {

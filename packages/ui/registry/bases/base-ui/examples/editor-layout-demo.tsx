@@ -19,7 +19,7 @@ import {
   layoutProps,
   ResizeHandles,
 } from '@/registry/bases/base-ui/editor/document/layout';
-import { Editor } from '@/registry/bases/base-ui/editor/document/react';
+import { DocumentEditor } from '@/registry/bases/base-ui/editor/document/react';
 import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
 
 const panelAttrs = z.object({
@@ -119,7 +119,7 @@ const content: DocJSON = {
 function EditorLayoutDemo(): ReactNode {
   return (
     <div className="w-full max-w-2xl">
-      <Editor features={features} content={content} />
+      <DocumentEditor features={features} content={content} />
     </div>
   );
 }

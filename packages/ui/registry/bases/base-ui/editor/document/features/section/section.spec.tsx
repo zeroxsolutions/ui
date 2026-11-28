@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
 import { fromEmailBlocks, toEmailBlocks } from '@zeroxsolutions/editor-core/profiles/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { callout } from '../callout/index';
 import { columns } from '../columns/index';
 import { standardKit } from '../standard/index';
@@ -113,7 +113,7 @@ describe('section', () => {
       attrs: { variant: 'info' },
       content: [sectionOf({ background: 'red' }, line('deep'))],
     });
-    const markup = renderToStaticMarkup(<Viewer doc={nested} features={features} />);
+    const markup = renderToStaticMarkup(<DocumentViewer doc={nested} features={features} />);
     expect(markup).not.toContain('data-slot="section"');
     expect(markup).toContain('<p>deep</p>');
   });
@@ -129,7 +129,7 @@ describe('section', () => {
 
   it('draws in the Viewer with the attributes its view draws', () => {
     const markup = renderToStaticMarkup(
-      <Viewer
+      <DocumentViewer
         doc={docOf(sectionOf({ background: 'violet', padding: 'small', width: 'full' }, line('in')))}
         features={features}
       />,

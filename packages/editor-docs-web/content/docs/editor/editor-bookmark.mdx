@@ -69,7 +69,7 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { bookmark, type LinkPreview } from '@/components/editor/document/features/bookmark';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
@@ -81,7 +81,7 @@ async function readLink(url: string): Promise<LinkPreview> {
 const features = [standardKit(), bookmark({ readLink })];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -99,4 +99,4 @@ HTML writes the bookmark as a link holding its title, description, address and i
 `data-block-attrs`, so it reads back whole. Markdown writes the same HTML on one line. Only a web or mail address
 is linked, and only a web image is loaded.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

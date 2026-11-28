@@ -210,6 +210,7 @@ export function TableBorders({ table, shares, words, onPreview, onCommit }: Tabl
         aria-valuenow={Math.round(at * 100)}
         aria-valuetext={words.columnShares(percents)}
         data-slot="table-border"
+        data-block-handle
         data-dragging={dragging === index || undefined}
         style={{ insetInlineStart: `${at * 100}%` }}
         className="cn-editor-handle absolute top-1/2 z-10 -translate-y-1/2 cursor-col-resize touch-none opacity-0 outline-none select-none group-hover/table:opacity-100 group-data-[active]/table:opacity-100 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:opacity-100 data-dragging:opacity-100 ltr:-translate-x-1/2 rtl:translate-x-1/2"

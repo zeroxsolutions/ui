@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { expect, vi } from 'vitest';
 import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { centreOf, mouse, type Point } from './pointer';
-import { Viewer } from '../registry/bases/base-ui/editor/document/react/viewer';
+import { DocumentViewer } from '../registry/bases/base-ui/editor/document/react/document-viewer';
 
 /** The frame a media block draws its place and width on, in the editor or under `root`. */
 export function layoutFrame(root: ParentNode = document.querySelector('.ProseMirror') ?? document): HTMLElement {
@@ -48,7 +48,7 @@ export const lineWidth = (): number => (layoutFrame().parentElement as HTMLEleme
 export async function viewerFrame(doc: DocJSON, features: EditorFeature[], width: number): Promise<HTMLElement> {
   const screen = await render(
     <div className="style-nova" data-testid="viewer" style={{ width }}>
-      <Viewer doc={doc} features={features} />
+      <DocumentViewer doc={doc} features={features} />
     </div>,
   );
   return vi.waitFor(() => layoutFrame(screen.container));

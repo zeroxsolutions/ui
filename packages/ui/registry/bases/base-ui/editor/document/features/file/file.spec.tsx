@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
 import { standardKit } from '../standard/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { file } from './file';
 
 const features = [standardKit(), file()];
@@ -12,7 +12,7 @@ const docOf = (attrs: Record<string, unknown>): DocJSON => ({ type: 'doc', conte
 
 function viewed(attrs: Record<string, unknown>): HTMLElement {
   const host = document.createElement('div');
-  host.innerHTML = renderToStaticMarkup(<Viewer doc={docOf(attrs)} features={features} />);
+  host.innerHTML = renderToStaticMarkup(<DocumentViewer doc={docOf(attrs)} features={features} />);
   return host;
 }
 

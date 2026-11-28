@@ -1172,14 +1172,14 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/editor/document/react/editor.tsx",
+          "path": "registry/bases/base-ui/editor/document/react/document-editor.tsx",
           "type": "registry:component",
-          "target": "@components/editor/document/react/editor.tsx"
+          "target": "@components/editor/document/react/document-editor.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/document/react/editor-block-menu.tsx",
+          "path": "registry/bases/base-ui/editor/document/react/document-content.ts",
           "type": "registry:component",
-          "target": "@components/editor/document/react/editor-block-menu.tsx"
+          "target": "@components/editor/document/react/document-content.ts"
         },
         {
           "path": "registry/bases/base-ui/editor/document/features/standard/index.ts",
@@ -1217,14 +1217,9 @@
           "target": "@components/editor/document/react/index.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/document/react/viewer-live.tsx",
+          "path": "registry/bases/base-ui/editor/document/react/document-viewer.tsx",
           "type": "registry:component",
-          "target": "@components/editor/document/react/viewer-live.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/document/react/viewer.tsx",
-          "type": "registry:component",
-          "target": "@components/editor/document/react/viewer.tsx"
+          "target": "@components/editor/document/react/document-viewer.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/document/serialize/render-to-react.tsx",

@@ -181,14 +181,14 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { section } from '@/components/editor/document/features/section';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), section()];
 
 function PageEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -203,7 +203,7 @@ through the standard kit's `setSectionLayout`. The background is `none`, `muted`
 eight hues, drawn from the theme's tokens so it follows light and dark mode; the padding is `none`, `small`,
 `medium` (the default) or `large`; the width is `content` (the default), `wide` or `full`. A wide or a full section
 reaches into the room the surface leaves beside the text, `--section-bleed`, which the Document Editor's styles set
-to the editable editor's gutter; the Viewer has none unless its host sets one. A full width image, video, embed or
+to the editable editor's gutter; `DocumentViewer` has none unless its host sets one. A full width image, video, embed or
 card in a section stops at the section's padding, whatever the section's width. [Editor
 Layout](/docs/editor/editor-layout) shows a section with the other blocks' layout.
 
@@ -211,4 +211,4 @@ Layout](/docs/editor/editor-layout) shows a section with the other blocks' layou
 section offers `content` and `wide`. HTML keeps the section whole; Markdown has no section, so it writes its blocks
 in order.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

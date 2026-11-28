@@ -32,7 +32,7 @@ const KEPT: Record<string, string> = {
     "a virtualised row's height, fixed by the list's scroll offsets",
   // The insert button rides the drag handle in the editor's gutter, placed by script at a pixel offset from it,
   // so it keeps the size that offset was measured for whatever size the style draws a button at.
-  'editor/document/react/editor.tsx: <Button> size-6': 'the gutter geometry placed by script around it',
+  'editor/document/react/document-editor.tsx: <Button> size-6': 'the gutter geometry placed by script around it',
   // A link drawn as a tab takes the tabs trigger's own classes, whose state colours tint the border the style
   // draws transparent, as `TabsTrigger` itself does.
   '../../../src/site/components/navigation/link-switch.tsx: <Anchor cn-tabs-trigger> focus-visible:border-ring':

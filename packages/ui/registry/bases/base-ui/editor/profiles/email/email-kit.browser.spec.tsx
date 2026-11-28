@@ -16,7 +16,7 @@ import {
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { standardKit } from '../../document/features/standard/index';
-import { Editor } from '../../document/react/editor';
+import { DocumentEditor } from '../../document/react/document-editor';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import { SlashMenu } from '../../document/ui/slash-menu';
@@ -94,7 +94,7 @@ function EmailHarness({
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   return (
     <div ref={setRoot} className="style-nova p-12">
-      <Editor
+      <DocumentEditor
         features={features}
         content={fromEmailBlocks(blocks, codecs)}
         onReady={(ready) => {

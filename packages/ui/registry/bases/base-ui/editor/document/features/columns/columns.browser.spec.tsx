@@ -5,7 +5,7 @@ import type { DocJSON, EditorFeature, IEditor, NodeJSON } from '@zeroxsolutions/
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
 import { centreOf, mouse, touch, type Point } from '../../../../../../../test/pointer';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { insertFromSlashMenu, mountDocumentEditor } from '../../../../../../../src/test/document-editor';
 import { standardKit } from '../standard/index';
 import { button } from '../button/index';
@@ -189,7 +189,7 @@ describe('the columns in the Document Editor', () => {
     await vi.waitFor(() => expect(columnsOf(editor)?.attrs?.valign).toBe('center'));
     await expect.element(page.getByTestId('columns')).toHaveAttribute('data-valign', 'center');
 
-    const { container } = await render(<Viewer doc={editor.getJSON()} features={features} />);
+    const { container } = await render(<DocumentViewer doc={editor.getJSON()} features={features} />);
     await expect
       .element(page.elementLocator(container).getByTestId('columns'))
       .toHaveAttribute('data-valign', 'center');

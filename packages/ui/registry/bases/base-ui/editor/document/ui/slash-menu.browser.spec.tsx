@@ -49,6 +49,8 @@ const items: SlashItem[] = Array.from({ length: 16 }, (_, at) => ({
 }));
 
 const popup = page.getByTestId('slash-menu');
+/** The slash menu the Document Editor draws as its part. */
+const editorPopup = page.getByTestId('document-editor-slash-menu');
 const viewport = popup.getByTestId('scroll-area-viewport');
 /** The option titled `title`; given `selected`, only while the list marks it selected, or not. */
 const row = (title: string, selected?: boolean) =>
@@ -156,15 +158,15 @@ describe('SlashMenu over the Document Editor', () => {
     await mountWithSlash();
     await userEvent.keyboard('{Enter}/head');
 
-    await expect.element(popup.getByText('Heading 1', { exact: true })).toBeVisible();
-    await expect.element(popup.getByText('Quote', { exact: true })).not.toBeInTheDocument();
+    await expect.element(editorPopup.getByText('Heading 1', { exact: true })).toBeVisible();
+    await expect.element(editorPopup.getByText('Quote', { exact: true })).not.toBeInTheDocument();
   });
 
   it('says so when no item matches', async () => {
     await mountWithSlash();
     await userEvent.keyboard('{Enter}/zzznomatch');
 
-    await expect.element(popup.getByText('No matching blocks')).toBeVisible();
+    await expect.element(editorPopup.getByText('No matching blocks')).toBeVisible();
   });
 
   it('stays closed while no `/` is typed', async () => {
@@ -172,7 +174,7 @@ describe('SlashMenu over the Document Editor', () => {
     await userEvent.keyboard(' head');
 
     await vi.waitFor(() => expect(editor.getText()).toBe('Notes head'));
-    await expect.element(popup).not.toBeInTheDocument();
+    await expect.element(editorPopup).not.toBeInTheDocument();
   });
 
   it('shows what to type after a bare `/`, and the rest of the item the query leads to', async () => {
@@ -189,7 +191,7 @@ describe('SlashMenu over the Document Editor', () => {
     const editor = await mountWithSlash();
     await userEvent.keyboard('{Enter}/quote');
 
-    await userEvent.click(popup.getByText('Quote', { exact: true }));
+    await userEvent.click(editorPopup.getByText('Quote', { exact: true }));
 
     await vi.waitFor(() => expect(editor.getJSON().content?.map((block) => block.type)).toContain('blockquote'));
     expect(editor.getText()).not.toContain('/quote');

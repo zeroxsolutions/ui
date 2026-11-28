@@ -80,7 +80,7 @@ pnpm dlx shadcn@latest add popover toggle toggle-group tooltip @zui/document-edi
 ## The layout model
 
 A document stores a layout as tokens and fractions, never as pixels or colours, so the Document Editor, the
-Viewer, an exported HTML file and a sent email draw the same document the same way.
+`DocumentViewer`, an exported HTML file and a sent email draw the same document the same way.
 
 | Key                              | Values                                                                | On                                               |
 | -------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
@@ -147,8 +147,8 @@ A document stored before the layout model opens as it was drawn and writes the n
 ## Usage
 
 The standard kit declares the layout keys of [the model](#the-layout-model) on every block, with the commands
-that set them, such as `setBlockLayout`. A block's view draws them with `layoutProps`, as its Viewer codec does, so both
-draw the same:
+that set them, such as `setBlockLayout`. A block's view draws them with `layoutProps`, as its `DocumentViewer`
+codec does, so both draw the same:
 
 ```tsx
 import {

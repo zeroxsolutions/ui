@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
 import { standardKit } from '../standard/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { card } from './card';
 import { card as cardDefinition } from '@zeroxsolutions/editor-core/blocks/index';
 
@@ -16,7 +16,7 @@ const docOf = (attrs: Record<string, unknown>, text = 'Lanterns and tailors'): D
 
 function viewed(doc: DocJSON): HTMLElement {
   const host = document.createElement('div');
-  host.innerHTML = renderToStaticMarkup(<Viewer doc={doc} features={features} />);
+  host.innerHTML = renderToStaticMarkup(<DocumentViewer doc={doc} features={features} />);
   return host;
 }
 

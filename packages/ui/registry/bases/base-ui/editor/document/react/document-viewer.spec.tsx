@@ -1,12 +1,10 @@
-import { render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { defineFeature } from '@zeroxsolutions/editor-core/document/core/index';
 import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { useEditorTheme } from '../../shared/theme/editor-theme-context';
-import { Viewer } from './viewer';
-import { ViewerLive } from './viewer-live';
+import { DocumentViewer } from './document-viewer';
 
 const badge = defineFeature({
   id: 'badge',
@@ -44,37 +42,17 @@ const modeFeature = defineFeature({
   codecs: [{ node: 'mode', toReact: () => <ModeLabel /> }],
 });
 
-describe('editor viewers', () => {
-  it('static Viewer renders JSON to HTML server-side, via feature codecs, no engine', () => {
-    const html = renderToStaticMarkup(<Viewer doc={doc} features={[badge]} />);
+describe('DocumentViewer', () => {
+  it('renders JSON to HTML server-side, via feature codecs, no engine', () => {
+    const html = renderToStaticMarkup(<DocumentViewer doc={doc} features={[badge]} />);
     expect(html).toContain('hi');
     expect(html).toContain('class="badge"');
     expect(html).toContain('NEW');
   });
 
-  it('themes the Viewer independently of any editing surface', () => {
+  it('themes the document independently of any editing surface', () => {
     const modeDoc: DocJSON = { type: 'doc', content: [{ type: 'mode' }] };
-    const html = renderToStaticMarkup(<Viewer doc={modeDoc} features={[modeFeature]} forcedMode="dark" />);
+    const html = renderToStaticMarkup(<DocumentViewer doc={modeDoc} features={[modeFeature]} forcedMode="dark" />);
     expect(html).toContain('data-mode="dark"');
-  });
-
-  it('read-only live Viewer mounts a non-editable engine surface', async () => {
-    const { container } = render(
-      <ViewerLive
-        content={{
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              content: [{ type: 'text', text: 'readonly' }],
-            },
-          ],
-        }}
-      />,
-    );
-    await waitFor(() => {
-      expect(container.querySelector('[contenteditable="false"]')).not.toBeNull();
-    });
-    expect(container.textContent).toContain('readonly');
   });
 });

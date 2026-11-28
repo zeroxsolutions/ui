@@ -6,7 +6,7 @@ import type { DocJSON, IEditor, ToolbarItem } from '@zeroxsolutions/editor-core/
 import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import '../../../../../../test/nova-style.css';
 import { standardKit } from '../features/index';
-import { Editor } from '../react/editor';
+import { DocumentEditor } from '../react/document-editor';
 import { EditorToolbar, EditorToolbarGroup, EditorToolbarItem, EditorToolbarSeparator } from './editor-toolbar';
 
 /** An editor with nothing active, whose commands do nothing: the toolbar's keys are under test, not its commands. */
@@ -165,7 +165,7 @@ function ToolbarHarness({ toolbar = items }: { toolbar?: ToolbarItem[] }): React
   return (
     <div className="style-nova">
       {ready && <EditorToolbar editor={ready} items={toolbar} />}
-      <Editor features={[standardKit()]} content={notes} onReady={setReady} />
+      <DocumentEditor features={[standardKit()]} content={notes} onReady={setReady} />
     </div>
   );
 }

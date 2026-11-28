@@ -5,7 +5,7 @@ import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/edit
 import { callout } from '../callout/index';
 import { standardKit } from '../standard/index';
 import { toggleHeading } from '../toggle-heading/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { tableOfContents } from './table-of-contents';
 
 const features = [standardKit(), callout(), toggleHeading(), tableOfContents()];
@@ -19,7 +19,7 @@ const paragraph = (text: string): NodeJSON => ({ type: 'paragraph', content: [{ 
 
 function viewed(doc: DocJSON): HTMLElement {
   const host = document.createElement('div');
-  host.innerHTML = renderToStaticMarkup(<Viewer doc={doc} features={features} />);
+  host.innerHTML = renderToStaticMarkup(<DocumentViewer doc={doc} features={features} />);
   return host;
 }
 

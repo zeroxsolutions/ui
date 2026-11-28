@@ -12,7 +12,7 @@ import { codeBlock } from '../features/code-block/index';
 import { columns as columnsFeature } from '../features/columns/index';
 import { standardKit } from '../features/standard/index';
 import { table } from '../features/table/index';
-import { Editor } from './editor';
+import { DocumentEditor } from './document-editor';
 
 const content: DocJSON = {
   type: 'doc',
@@ -31,7 +31,7 @@ async function shownGrip(): Promise<HTMLElement> {
 async function mountWithHandle() {
   await render(
     <div className="style-nova" style={{ padding: '0 80px' }}>
-      <Editor features={[standardKit()]} content={content} />
+      <DocumentEditor features={[standardKit()]} content={content} />
     </div>,
   );
   await expect.element(page.getByText('a block')).toBeInTheDocument();
@@ -122,7 +122,11 @@ async function mountDocument(content: DocJSON, index: number, extra: EditorFeatu
   let editor: IEditor | undefined;
   await render(
     <div className="style-nova" style={{ padding: '0 80px' }}>
-      <Editor features={[standardKit(), ...extra]} content={content} onReady={(ready: IEditor) => (editor = ready)} />
+      <DocumentEditor
+        features={[standardKit(), ...extra]}
+        content={content}
+        onReady={(ready: IEditor) => (editor = ready)}
+      />
     </div>,
   );
   const blocks = await vi.waitFor(() => {

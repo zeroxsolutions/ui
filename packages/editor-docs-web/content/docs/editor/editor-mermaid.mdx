@@ -81,20 +81,20 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { mermaid } from '@/components/editor/document/features/mermaid';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), mermaid()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
 `mermaid` adds the `mermaid` block, whose `source` attribute holds the diagram. While editing it shows a source pane beside a drawing, and when read only the drawing. Its slash item is "Mermaid" and its command `insertMermaid` takes an optional `source`.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -102,4 +102,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

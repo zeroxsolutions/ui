@@ -69,20 +69,20 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { link } from '@/components/editor/document/features/link';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), link()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
 `link` adds the `link` mark and the "Link" item of the bubble menu, which asks for an address. The commands are `setLink`, which takes an `href`, and `unsetLink`; both act on the selection.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -90,4 +90,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

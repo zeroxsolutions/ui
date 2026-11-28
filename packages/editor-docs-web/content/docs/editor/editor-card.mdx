@@ -64,14 +64,14 @@ import { card as cardBlock } from '@zeroxsolutions/editor-core/blocks/index';
 
 import { card } from '@/components/editor/document/features/card';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), card(cardBlock)];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -90,4 +90,4 @@ The button is drawn only with both a label and a web or mail link, and the image
 writes the card as a `figure` with its image, a `figcaption` holding the title, the text and the button, and the
 card's fields in `data-block-attrs`, so it reads back whole. Markdown writes the same HTML on one line.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

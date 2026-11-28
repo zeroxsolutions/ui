@@ -4,7 +4,7 @@ import { page, userEvent, type Locator } from 'vitest/browser';
 import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
-import { Editor } from '../../react/editor';
+import { DocumentEditor } from '../../react/document-editor';
 import { standardKit } from './standard-kit';
 
 const line = (text: string, attrs?: Record<string, unknown>) => ({
@@ -17,7 +17,7 @@ async function mount(content: DocJSON): Promise<IEditor> {
   let ready: IEditor | null = null;
   await render(
     <div className="style-nova" style={{ padding: '0 80px' }}>
-      <Editor features={[standardKit()]} content={content} onReady={(editor) => (ready = editor)} />
+      <DocumentEditor features={[standardKit()]} content={content} onReady={(editor) => (ready = editor)} />
     </div>,
   );
   return vi.waitFor(() => {

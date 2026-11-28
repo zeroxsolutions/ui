@@ -75,14 +75,14 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { file } from '@/components/editor/document/features/file';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), file()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -111,4 +111,4 @@ Selected, the file's row shows the block toolbar, which aligns it to the start, 
 keeps its own width, with no handle and no full width. [Editor Layout](/docs/editor/editor-layout) describes the
 model.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

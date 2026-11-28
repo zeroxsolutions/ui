@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { mountDocumentEditor } from '../../../../../../../src/test/document-editor';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { codeBlock } from './code-block';
 
@@ -52,7 +52,7 @@ describe('a code block in the Document Editor', () => {
 
 describe('a code block in the Viewer', () => {
   it('shows its code with nothing to edit it', async () => {
-    await render(<Viewer doc={docOf('text', 'hello')} features={[standardKit(), codeBlock()]} />);
+    await render(<DocumentViewer doc={docOf('text', 'hello')} features={[standardKit(), codeBlock()]} />);
     await expect.element(page.getByText('hello')).toBeVisible();
     expect(page.getByRole('textbox').query()).toBeNull();
     expect(page.getByRole('combobox', { name: 'Language' }).query()).toBeNull();

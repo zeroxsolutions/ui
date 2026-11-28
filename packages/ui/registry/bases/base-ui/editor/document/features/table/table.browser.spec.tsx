@@ -5,8 +5,8 @@ import type { DocJSON, EditorFeature, IEditor, NodeJSON } from '@zeroxsolutions/
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
 import { centreOf, mouse, touch, type Point } from '../../../../../../../test/pointer';
-import { Editor } from '../../react/editor';
-import { Viewer } from '../../react/viewer';
+import { DocumentEditor } from '../../react/document-editor';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { table } from './table';
 
@@ -40,7 +40,7 @@ async function mount(content: DocJSON): Promise<{ editor: IEditor; changes: () =
   let changes = 0;
   await render(
     <div className="style-nova p-12">
-      <Editor
+      <DocumentEditor
         features={features}
         content={content}
         onReady={(editor) => (ready = editor)}
@@ -226,7 +226,7 @@ describe('the table in the Document Editor', () => {
     await userEvent.click(page.getByRole('button', { name: 'Full width' }));
     await vi.waitFor(() => expect(tableOf(editor)?.attrs?.width).toBe('full'));
 
-    const { container } = await render(<Viewer doc={editor.getJSON()} features={features} />);
+    const { container } = await render(<DocumentViewer doc={editor.getJSON()} features={features} />);
     await expect.element(page.elementLocator(container).getByTestId('table')).toHaveAttribute('data-width', 'full');
   });
 });

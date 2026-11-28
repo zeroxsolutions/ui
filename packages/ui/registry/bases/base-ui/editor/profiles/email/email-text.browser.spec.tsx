@@ -12,7 +12,7 @@ import {
 } from '@zeroxsolutions/editor-core/profiles/index';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
-import { Editor } from '../../document/react/editor';
+import { DocumentEditor } from '../../document/react/document-editor';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { emailKit, emailUi } from './email-kit';
 
@@ -31,7 +31,7 @@ function Harness({ blocks, onReady }: { blocks: EditorEmailBlock[]; onReady(edit
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   return (
     <div ref={setRoot} className="style-nova p-12">
-      <Editor
+      <DocumentEditor
         features={features}
         content={fromEmailBlocks(blocks)}
         onReady={(ready) => {

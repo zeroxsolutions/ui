@@ -75,20 +75,20 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { math } from '@/components/editor/document/features/math';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), math()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
 `math` adds `mathInline`, a formula inside a line of text, and `mathBlock`, a formula on its own line, both written in LaTeX in the `latex` attribute and drawn by KaTeX. Its slash items are "Inline math" and "Math block", and the commands `insertMathInline` and `insertMathBlock` take an optional `latex`.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -96,4 +96,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

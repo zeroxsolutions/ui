@@ -192,6 +192,7 @@ export function ResizeHandles({ words, ...options }: ResizeHandlesProps): ReactN
       aria-valuenow={percent}
       aria-valuetext={words.resize(percent)}
       data-slot="resize-handle"
+      data-block-handle
       data-side={side}
       data-dragging={resize.dragging || undefined}
       className="cn-editor-handle absolute top-1/2 z-10 -translate-y-1/2 cursor-ew-resize touch-none outline-none select-none after:absolute after:-inset-x-3 after:-inset-y-2 data-[side=end]:end-1 data-[side=start]:start-1"

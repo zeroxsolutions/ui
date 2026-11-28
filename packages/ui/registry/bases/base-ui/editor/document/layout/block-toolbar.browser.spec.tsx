@@ -13,7 +13,7 @@ import {
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { standardKit } from '../features/standard/index';
-import { Editor } from '../react/editor';
+import { DocumentEditor } from '../react/document-editor';
 import { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth } from './block-toolbar';
 import { layoutProps } from './layout-props';
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from './layout-words';
@@ -71,7 +71,7 @@ async function mount(doc: DocJSON = content, room = 'p-16'): Promise<IEditor> {
   let ready: IEditor | null = null;
   await render(
     <div className={`style-nova ${room}`}>
-      <Editor
+      <DocumentEditor
         features={[standardKit({ layout: { types: { box: ['align', 'width'] } } }), box]}
         content={doc}
         onReady={(e) => (ready = e)}

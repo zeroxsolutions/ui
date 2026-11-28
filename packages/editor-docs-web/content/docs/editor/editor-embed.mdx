@@ -69,14 +69,14 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { embed } from '@/components/editor/document/features/embed';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), embed()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -84,7 +84,7 @@ function NotesEditor({ content }: { content: DocJSON }) {
 
 Selected, the frame shows the block toolbar, which aligns it to the start, the centre or the end and makes it full width, and a handle on each side drags its width as a share of the line; [Editor Layout](/docs/editor/editor-layout) describes the model.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -92,4 +92,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

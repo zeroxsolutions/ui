@@ -86,14 +86,14 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { image } from '@/components/editor/document/features/image';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), image()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -107,7 +107,7 @@ without rebuilding the editor:
 const features = [standardKit(), image({ words: { edit: 'Bearbeiten', empty: 'Leeres Bild' } })];
 ```
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -127,4 +127,4 @@ const features = [standardKit(), image({ upload, maxBytes: 10 * 1024 * 1024 })];
 The block draws the picked file faint, with its progress and a cancel, until your address lands as `src`.
 [Editor Uploads](/docs/editor/editor-uploads) describes `upload`, `accept`, `maxBytes` and `messages`.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

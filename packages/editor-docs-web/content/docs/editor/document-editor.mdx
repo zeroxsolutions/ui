@@ -360,47 +360,51 @@ pnpm dlx shadcn@latest add button checkbox dropdown-menu empty field item popove
 ## Usage
 
 ```tsx
-import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
-
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
-import { BubbleMenu } from '@/components/editor/document/ui/bubble-menu';
-import { EditorToolbar } from '@/components/editor/document/ui/editor-toolbar';
-import { SlashMenu } from '@/components/editor/document/ui/slash-menu';
+import {
+  DocumentEditor,
+  DocumentEditorBlockMenu,
+  DocumentEditorBubbleMenu,
+  DocumentEditorContent,
+  DocumentEditorSlashMenu,
+  DocumentEditorToolbar,
+} from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit()];
-const { toolbar, slash, bubble } = collectUiContributions(features);
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  const [editor, setEditor] = useState<IEditor | null>(null);
   return (
-    <>
-      {editor && <EditorToolbar editor={editor} items={toolbar} />}
-      <Editor features={features} content={content} onReady={setEditor} onChange={save} />
-      {editor && <SlashMenu editor={editor} items={slash} />}
-      {editor && <BubbleMenu editor={editor} items={bubble} />}
-    </>
+    <DocumentEditor features={features} content={content} onChange={save}>
+      <header>
+        <DocumentEditorToolbar />
+      </header>
+      <DocumentEditorContent />
+      <DocumentEditorBlockMenu />
+      <DocumentEditorSlashMenu />
+      <DocumentEditorBubbleMenu />
+    </DocumentEditor>
   );
 }
 ```
 
-`Editor` builds the editor once, on mount, from `features` and `content`; to load another document, give
-it a new `key`. The toolbar and the menus read the editor it hands to `onReady`, and draw the items the
-features contribute. A feature item adds its own feature to `features` beside the standard kit; [Block
-Library](/docs/editor/block-library) lists them all.
+`DocumentEditor` builds the editor once, on mount, from `features` and `content`; to load another document,
+give it a new `key`. Its parts read the editor from it and draw the items the features contribute, wherever the
+host places them. Given no children, it draws `DocumentEditorContent` and `DocumentEditorBlockMenu`. A feature
+item adds its own feature to `features` beside the standard kit; [Block Library](/docs/editor/block-library)
+lists them all.
 
-To show a stored document without the editing engine, render `Viewer`, which a server can render:
+To show a stored document without the editing engine, render `DocumentViewer`, which a server can render:
 
 ```tsx
-import { Viewer } from '@/components/editor/document/react/viewer';
+import { DocumentViewer } from '@/components/editor/document/react/document-viewer';
 
-<Viewer doc={content} features={features} />;
+<DocumentViewer doc={content} features={features} />;
 ```
 
-`ViewerLive` renders the same document through the live editor with editing off, for the reading
-interactions a static render cannot give.
+`<DocumentEditor editable={false}>` renders the same document through the live editor with editing off, for
+the reading interactions a static render cannot give.
 
 ## Text styling
 
@@ -424,22 +428,37 @@ and a colour named as one of the hues, such as `color: teal`, and drops any othe
 
 ## API reference
 
-### Editor
+### DocumentEditor
 
-| Prop             | Type                        | Default           |
-| ---------------- | --------------------------- | ----------------- |
-| `features`       | `EditorFeature[]`           | -                 |
-| `content`        | `DocJSON`                   | -                 |
-| `editable`       | `boolean`                   | `true`            |
-| `className`      | `string`                    | -                 |
-| `onReady`        | `(editor: IEditor) => void` | -                 |
-| `onChange`       | `(delta: Delta) => void`    | -                 |
-| `blockMenuLabel` | `string`                    | `'Block actions'` |
+| Prop              | Type                               | Default           |
+| ----------------- | ---------------------------------- | ----------------- |
+| `features`        | `EditorFeature[]`                  | -                 |
+| `content`         | `DocJSON`                          | -                 |
+| `editable`        | `boolean`                          | `true`            |
+| `onReady`         | `(editor: IEditor) => void`        | -                 |
+| `onChange`        | `(delta: Delta) => void`           | -                 |
+| `blockMenuLabel`  | `string`                           | `'Block actions'` |
+| `gripLabel`       | `string`                           | `'Block handle'`  |
+| `chrome`          | `'web' \| 'host'`                  | `'web'`           |
+| `onChromeRequest` | `(request: ChromeRequest) => void` | -                 |
+| `children`        | `ReactNode`                        | -                 |
 
-It renders the document with `data-editor="document"` and the `document-editor prose` classes its styles
-key on. Beside each block it draws a grip and an "Insert block below" button, which opens the slash menu on
-a new line. A click on the grip, or Mod-/ in the block, opens the block menu: Turn into, Duplicate and
-Delete. The menu acts on the node a drag of that grip moves. Beside a list item, or a later line in one, that
+It takes a `div`'s props besides, and draws that `div`. With `chrome="host"`, every part below but
+`DocumentEditorContent` draws nothing, wherever it is placed, and the editor asks `onChromeRequest` for the
+slash menu instead.
+
+| Part                       | Takes                                               | Draws                                 |
+| -------------------------- | --------------------------------------------------- | ------------------------------------- |
+| `DocumentEditorContent`    | a `div`'s props                                     | the document, its grip and "+" button |
+| `DocumentEditorToolbar`    | `EditorToolbar`'s props but `editor`                | the features' toolbar items           |
+| `DocumentEditorBubbleMenu` | `BubbleMenu`'s props but `editor`, `items` optional | the features' bubble items            |
+| `DocumentEditorSlashMenu`  | `SlashMenu`'s props but `editor`, `items` optional  | the features' slash items             |
+| `DocumentEditorBlockMenu`  | `DropdownMenuContent`'s props, and `items`          | the features' block menu items        |
+
+`DocumentEditorContent` renders the document with `data-editor="document"` and the `document-editor prose`
+classes its styles key on. Beside each block it draws a grip and an "Insert block below" button, which opens
+the slash menu on a new line. Where `DocumentEditorBlockMenu` is placed, a click on the grip, or Mod-/ in the
+block, opens the block menu: Turn into, Duplicate and Delete. The menu acts on the node a drag of that grip moves. Beside a list item, or a later line in one, that
 is the item. Beside a quote inside a list item or another quote, it is that quote. Beside a later line of a
 top-level quote, it is that line. Beside a later block of a column or a table cell, it is that block, and
 the quote holding it when it is a quote's later line. Beside the first line of a columns block or a table,
@@ -462,7 +481,7 @@ The menu draws the `blockMenu` items of `features`. Besides `id`, `title`, `icon
 
 Each function reads the block the grip selected, which is the editor's selection while the menu is open.
 
-### Viewer
+### DocumentViewer
 
 | Prop         | Type                | Default |
 | ------------ | ------------------- | ------- |
@@ -470,11 +489,6 @@ Each function reads the block the grip selected, which is the editor's selection
 | `features`   | `EditorFeature[]`   | `[]`    |
 | `theme`      | `IEditorTheme`      | -       |
 | `forcedMode` | `'light' \| 'dark'` | -       |
-| `className`  | `string`            | -       |
 
-Given `theme` or `forcedMode`, it themes its document apart from the page with
+It takes a `div`'s props besides. Given `theme` or `forcedMode`, it themes its document apart from the page with
 [Editor Theme](/docs/editor/editor-theme), in light mode unless `forcedMode` says otherwise.
-
-### ViewerLive
-
-Takes every prop `Editor` takes except `editable` and `onChange`.

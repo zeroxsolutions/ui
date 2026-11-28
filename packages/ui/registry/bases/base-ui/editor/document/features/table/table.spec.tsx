@@ -8,7 +8,7 @@ import {
   importMarkdown,
   serialize,
 } from '@zeroxsolutions/editor-core/document/serialize/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { table } from './table';
 
@@ -164,7 +164,7 @@ describe('table', () => {
       type: 'doc',
       content: [{ ...tableDoc.content![0], attrs: { columnWidths: [0.25, 0.75], width: 'full' } }],
     };
-    const markup = renderToStaticMarkup(<Viewer doc={laid} features={[standardKit(), table()]} />);
+    const markup = renderToStaticMarkup(<DocumentViewer doc={laid} features={[standardKit(), table()]} />);
     expect(markup).toContain('data-slot="table" data-width="full"');
     expect(markup).toContain('<col style="width:25%"/><col style="width:75%"/>');
   });

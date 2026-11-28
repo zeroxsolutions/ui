@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { mountDocumentEditor } from '../../../../../../../src/test/document-editor';
-import { ViewerLive } from '../../react/viewer-live';
+import { DocumentEditor } from '../../react/document-editor';
 import { standardKit } from '../standard/index';
 import { embed } from './embed';
 
@@ -44,7 +44,7 @@ describe('an empty embed in the Document Editor', () => {
 
 describe('an empty embed in the read-only live Viewer', () => {
   it('draws nothing to type an address into', async () => {
-    await render(<ViewerLive content={empty} features={features} />);
+    await render(<DocumentEditor content={empty} features={features} editable={false} />);
     await expect.element(page.getByRole('textbox')).toBeInTheDocument();
     expect(addressField().query()).toBeNull();
   });

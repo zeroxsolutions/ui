@@ -1,11 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { render } from 'vitest-browser-react';
 import { userEvent } from 'vitest/browser';
 import { vi } from 'vitest';
 import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
-import { Editor } from '../../registry/bases/base-ui/editor/document/react/editor';
-import { SlashMenu } from '../../registry/bases/base-ui/editor/document/ui/slash-menu';
+import {
+  DocumentEditor,
+  DocumentEditorBlockMenu,
+  DocumentEditorContent,
+  DocumentEditorSlashMenu,
+} from '../../registry/bases/base-ui/editor/document/react/document-editor';
 
 /** The Document Editor with its slash menu, as a host draws it. */
 function DocumentEditorHarness({
@@ -17,19 +20,13 @@ function DocumentEditorHarness({
   content?: DocJSON;
   onReady(editor: IEditor): void;
 }): ReactNode {
-  const [editor, setEditor] = useState<IEditor | null>(null);
-  const [slash] = useState(() => collectUiContributions(features).slash);
   return (
     <div className="style-nova" style={{ padding: '0 80px' }}>
-      <Editor
-        features={features}
-        content={content}
-        onReady={(ready) => {
-          setEditor(ready);
-          onReady(ready);
-        }}
-      />
-      {editor && <SlashMenu editor={editor} items={slash} />}
+      <DocumentEditor features={features} content={content} onReady={onReady}>
+        <DocumentEditorContent />
+        <DocumentEditorBlockMenu />
+        <DocumentEditorSlashMenu />
+      </DocumentEditor>
     </div>
   );
 }
@@ -59,5 +56,7 @@ export function findElement(selector: string, text = ''): Promise<HTMLElement> {
 export async function insertFromSlashMenu(title: string): Promise<void> {
   await userEvent.click(await findElement('.ProseMirror p'));
   await userEvent.keyboard('{End}/');
-  await userEvent.click(await findElement('[data-slot=slash-menu] [data-slot=editor-menu-item]', title));
+  await userEvent.click(
+    await findElement('[data-slot=document-editor-slash-menu] [data-slot=editor-menu-item]', title),
+  );
 }

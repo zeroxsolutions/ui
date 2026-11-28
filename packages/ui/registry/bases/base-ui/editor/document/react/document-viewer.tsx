@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { withSectionsAtTop } from '@zeroxsolutions/editor-core/document/layout/index';
 import { createCodecRegistry } from '@zeroxsolutions/editor-core/document/serialize/index';
@@ -9,37 +9,41 @@ import { defaultEditorTheme } from '../../shared/theme/default-theme';
 import { EditorThemeContext, type EditorThemeContextValue } from '../../shared/theme/editor-theme-context';
 import type { IEditorTheme, ThemeMode } from '../../shared/theme/types/editor-theme';
 import type { EditorFeature, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
+import { documentContentVariants } from './document-content';
+
+type DocumentViewerProps = Omit<ComponentProps<'div'>, 'children'> & {
+  doc: DocJSON;
+  /** The features whose codecs draw the document's nodes, the same the editor was given. */
+  features?: EditorFeature[];
+  /** Themes the document apart from the page around it; with `forcedMode` alone, the default theme. */
+  theme?: IEditorTheme;
+  /** The mode the theme draws in, whatever the page's. Default with a `theme`: `light`. */
+  forcedMode?: ThemeMode;
+};
 
 /**
- * The static, SSR-safe Viewer (see the `editor-viewer` spec). It renders stored
- * document JSON to a React tree via the per-node `toReact` codecs — **no editing
- * engine is instantiated and none is imported into this module's graph** (only
- * the engine-free serializer + theme), so it renders on the server without a
- * browser-only runtime. It reuses the same feature registry the Editor does.
- *
- * A `theme`/`forcedMode` prop themes the Viewer independently of any surrounding
- * editing surface (e.g. always-dark), without pulling in `next-themes`.
+ * The static, SSR-safe render of a stored document, through each node's `toReact` codec. No editing engine is built
+ * and none is imported into this module's graph, so it renders on the server without a browser-only runtime. A
+ * document that needs its blocks' live read interactions (a toggle that opens, a code block's copy) is a
+ * `DocumentEditor` with `editable={false}`.
  */
-export interface ViewerProps {
-  doc: DocJSON;
-  features?: EditorFeature[];
-  theme?: IEditorTheme;
-  forcedMode?: ThemeMode;
-  className?: string;
-}
-
-export function Viewer({ doc, features = [], theme, forcedMode, className }: ViewerProps): ReactNode {
+function DocumentViewer({
+  doc,
+  features = [],
+  theme,
+  forcedMode,
+  className,
+  ...props
+}: DocumentViewerProps): ReactNode {
   const registry = useMemo(() => createCodecRegistry(features), [features]);
   // A section below the top draws as its blocks, as the editor opens it.
   const tree = renderToReact(withSectionsAtTop(doc), registry);
   const inner = (
-    // Sized by its container, as the editor is, so an unwrapped block scrolls rather than widening it.
     <div
+      data-slot="document-viewer"
       data-editor="document"
-      className={cn(
-        'cn-editor-content cn-editor-document document-editor prose max-w-none [contain:inline-size]',
-        className,
-      )}
+      className={cn(documentContentVariants(), className)}
+      {...props}
     >
       {tree}
     </div>
@@ -56,3 +60,6 @@ export function Viewer({ doc, features = [], theme, forcedMode, className }: Vie
   };
   return <EditorThemeContext.Provider value={value}>{inner}</EditorThemeContext.Provider>;
 }
+
+export { DocumentViewer };
+export type { DocumentViewerProps };

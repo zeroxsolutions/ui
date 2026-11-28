@@ -5,7 +5,7 @@ import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/cor
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
 import { insertFromSlashMenu, mountDocumentEditor } from '../../../../../../../src/test/document-editor';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { callout } from '../callout/index';
 import { standardKit } from '../standard/index';
 import { toggleHeading } from '../toggle-heading/index';
@@ -67,7 +67,7 @@ describe('the table of contents in the Document Editor', () => {
 describe('the table of contents in the Viewer', () => {
   it('opens the toggle heading folding the heading an entry links to, and brings it into view', async () => {
     const screen = await render(
-      <Viewer
+      <DocumentViewer
         doc={{
           type: 'doc',
           content: [

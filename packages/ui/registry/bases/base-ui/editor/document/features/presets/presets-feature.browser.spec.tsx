@@ -8,7 +8,7 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import { blockIdentity } from '@zeroxsolutions/editor-core/profiles/editor/index';
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
-import { Editor } from '../../react/editor';
+import { DocumentEditor } from '../../react/document-editor';
 import { SlashMenu } from '../../ui/slash-menu';
 import { callout } from '../callout/index';
 import { standardKit } from '../standard/index';
@@ -54,7 +54,7 @@ function Host({
   return (
     <div className="style-nova p-12">
       {children}
-      <Editor
+      <DocumentEditor
         features={features}
         content={content}
         editable={editable}

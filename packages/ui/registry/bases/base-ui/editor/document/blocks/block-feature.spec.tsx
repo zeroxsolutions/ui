@@ -8,7 +8,7 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import { createCodecRegistry, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
 import { choice, link, plainText, richText, toggle } from '@zeroxsolutions/editor-core/template/email/index';
 import { standardKit } from '../features/standard/index';
-import { Viewer } from '../react/viewer';
+import { DocumentViewer } from '../react/document-viewer';
 import { blockFeature, type BlockViewPropsOf } from './block-feature';
 
 const note = defineBlock({
@@ -73,7 +73,10 @@ describe('blockFeature', () => {
 
   it('draws the view in the Viewer with the fields, the defaults and the body', () => {
     const html = renderToStaticMarkup(
-      <Viewer doc={doc({ title: 'Hi' }, [{ type: 'text', text: 'Body' }])} features={[standardKit(), feature]} />,
+      <DocumentViewer
+        doc={doc({ title: 'Hi' }, [{ type: 'text', text: 'Body' }])}
+        features={[standardKit(), feature]}
+      />,
     );
     expect(html).toContain('data-tone="plain"');
     expect(html).toContain('data-pinned="false"');
@@ -85,7 +88,7 @@ describe('blockFeature', () => {
 
   it('hands a view that reads the document the document in the Viewer', () => {
     const stored: DocJSON = { type: 'doc', content: [...doc({}).content!, { type: 'paragraph' }] };
-    const html = renderToStaticMarkup(<Viewer doc={stored} features={[standardKit(), reading]} />);
+    const html = renderToStaticMarkup(<DocumentViewer doc={stored} features={[standardKit(), reading]} />);
     expect(html).toContain('<span data-slot="note-blocks">2</span>');
   });
 

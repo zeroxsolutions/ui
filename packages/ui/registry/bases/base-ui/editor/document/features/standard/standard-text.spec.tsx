@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from './standard-kit';
 
 const registry = createCodecRegistry([standardKit()]);
@@ -89,7 +89,7 @@ describe('the standard text styles in HTML and Markdown', () => {
 
 describe('the Viewer', () => {
   it('draws the alignment, the size and the colours the editor draws', () => {
-    const html = renderToStaticMarkup(<Viewer doc={styled} features={[standardKit()]} />);
+    const html = renderToStaticMarkup(<DocumentViewer doc={styled} features={[standardKit()]} />);
 
     expect(html).toContain('<h2 data-text-align="end">Title</h2>');
     expect(html).toContain('<p data-text-align="center" data-size="lead">Lead line</p>');
@@ -111,7 +111,7 @@ describe('the Viewer', () => {
         },
       ],
     };
-    const html = renderToStaticMarkup(<Viewer doc={tasks} features={[standardKit()]} />);
+    const html = renderToStaticMarkup(<DocumentViewer doc={tasks} features={[standardKit()]} />);
 
     expect(html.match(/role="checkbox"/g)).toHaveLength(2);
     expect(html.match(/aria-checked="true"/g)).toHaveLength(1);

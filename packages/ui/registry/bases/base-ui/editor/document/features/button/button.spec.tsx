@@ -7,7 +7,7 @@ import {
   importMarkdown,
   serialize,
 } from '@zeroxsolutions/editor-core/document/serialize/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { button } from './button';
 
@@ -33,7 +33,7 @@ describe('button', () => {
 
   it('draws its space after in the Viewer', () => {
     const doc = docOf({ label: 'Go', href: 'https://x.test', spaceAfter: 'small' });
-    const markup = renderToStaticMarkup(<Viewer doc={doc} features={[button(), standardKit()]} />);
+    const markup = renderToStaticMarkup(<DocumentViewer doc={doc} features={[button(), standardKit()]} />);
     expect(markup).toContain('data-space-after="small"');
   });
 
@@ -50,7 +50,9 @@ describe('button', () => {
       const doc = docOf({ label: 'Go', href });
       expect(serialize(doc, 'html', registry)).toContain('<a>Go</a>');
       expect(serialize(doc, 'markdown', registry).trim()).toBe('Go');
-      expect(renderToStaticMarkup(<Viewer doc={doc} features={[button(), standardKit()]} />)).not.toContain('href');
+      expect(renderToStaticMarkup(<DocumentViewer doc={doc} features={[button(), standardKit()]} />)).not.toContain(
+        'href',
+      );
     },
   );
 
@@ -86,13 +88,13 @@ describe('button', () => {
     const doc = docOf({ label: 1, href: 'https://x.test' });
     expect(serialize(doc, 'html', registry)).toContain('<a href="https://x.test"></a>');
     expect(() =>
-      renderToStaticMarkup(<Viewer doc={docOf({ label: {} })} features={[button(), standardKit()]} />),
+      renderToStaticMarkup(<DocumentViewer doc={docOf({ label: {} })} features={[button(), standardKit()]} />),
     ).not.toThrow();
   });
 
   it('draws in the Viewer as a link to its address', () => {
     const markup = renderToStaticMarkup(
-      <Viewer doc={docOf({ label: 'Go', href: 'https://x.test' })} features={[button(), standardKit()]} />,
+      <DocumentViewer doc={docOf({ label: 'Go', href: 'https://x.test' })} features={[button(), standardKit()]} />,
     );
     expect(markup).toMatch(/<a href="https:\/\/x.test"[^>]*>Go<\/a>/);
   });

@@ -6,7 +6,7 @@ import { definePreset, type BlockPreset } from '@zeroxsolutions/editor-core/bloc
 import type { DocJSON, EditorFeature, IEditor, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
-import { Editor } from '../../react/editor';
+import { DocumentEditor } from '../../react/document-editor';
 import { columns } from '../columns/index';
 import { standardKit } from '../standard/index';
 import { presetsFeature, type PresetsFeatureOptions } from './presets-feature';
@@ -66,7 +66,7 @@ function Host({ presets, editable = true, messages, options, onReady }: HostProp
   return (
     <div className="style-nova flex flex-col gap-6 p-12">
       <div>
-        <Editor
+        <DocumentEditor
           features={features}
           content={twoLines}
           editable={editable}

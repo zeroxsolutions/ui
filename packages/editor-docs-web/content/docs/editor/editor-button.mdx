@@ -75,14 +75,14 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { button } from '@/components/editor/document/features/button';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), button()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -93,9 +93,9 @@ under it; the email editor's block menu sets both.
 
 HTML keeps the button whole. Markdown, which has no button, writes it as a link on a line of its own, which reads
 back as a paragraph. A link a browser would not open as a page or a mail, `javascript:` among them, is never
-written into HTML, Markdown or the `Viewer`.
+written into HTML, Markdown or the `DocumentViewer`.
 
 The email editor draws its button with this same block, its label a field that holds variables:
 `labelField` takes that field, and `linkField: false` leaves the link to the host's own popover.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

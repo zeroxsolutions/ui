@@ -14,7 +14,7 @@ import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { centreOf, mouse, touch, type Point } from '../../../../../../test/pointer';
 import { standardKit } from '../features/standard/index';
-import { Editor } from '../react/editor';
+import { DocumentEditor } from '../react/document-editor';
 import { layoutProps } from './layout-props';
 import { DEFAULT_LAYOUT_WORDS } from './layout-words';
 import { ResizeHandles } from './resize-handles';
@@ -71,7 +71,7 @@ async function mount(width: number | null = null): Promise<{ editor: IEditor; ch
   let changes = 0;
   await render(
     <div className="style-nova p-4">
-      <Editor
+      <DocumentEditor
         features={features}
         content={documentOf(width)}
         onReady={(e) => (ready = e)}

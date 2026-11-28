@@ -69,14 +69,14 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { media } from '@/components/editor/document/features/media';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), media()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -96,4 +96,4 @@ becomes a media block of its kind. [Editor Uploads](/docs/editor/editor-uploads)
 HTML writes a `figure` holding a `video` or `audio` element with `controls`, and the caption as its
 `figcaption`. Markdown writes the same HTML on one line.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

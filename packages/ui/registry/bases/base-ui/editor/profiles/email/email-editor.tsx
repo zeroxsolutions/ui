@@ -52,7 +52,7 @@ import {
 } from '@zeroxsolutions/editor-core/template/email/index';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { presetsFeature } from '../../document/features/presets/presets-feature';
-import { Editor } from '../../document/react/editor';
+import { DocumentEditor } from '../../document/react/document-editor';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
@@ -741,7 +741,7 @@ export function EmailEditor({
       )}
       {surface &&
         createPortal(
-          <Editor
+          <DocumentEditor
             features={setup.features}
             content={initialContent}
             editable={!readOnly}

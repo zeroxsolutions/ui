@@ -7,8 +7,8 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from '../../layout/layout-words';
-import { Editor } from '../../react/editor';
-import { Viewer } from '../../react/viewer';
+import { DocumentEditor } from '../../react/document-editor';
+import { DocumentViewer } from '../../react/document-viewer';
 import { SlashMenu } from '../../ui/slash-menu';
 import { callout } from '../callout/index';
 import { columns } from '../columns/index';
@@ -65,7 +65,7 @@ function Host({
   const [editor, setEditor] = useState<IEditor | null>(null);
   return (
     <div className="style-nova p-12">
-      <Editor
+      <DocumentEditor
         features={drawn}
         content={content}
         onReady={(ready) => {
@@ -313,7 +313,7 @@ describe('the section in the Document Editor', () => {
       type: 'doc',
       content: [{ ...sectionOf(line('inside')), attrs: { background: 'teal', padding: 'small', width: 'wide' } }],
     };
-    const viewed = await render(<Viewer doc={doc} features={features} />);
+    const viewed = await render(<DocumentViewer doc={doc} features={features} />);
     const drawn = { 'data-background': 'teal', 'data-padding': 'small', 'data-width': 'wide' };
     for (const [name, value] of Object.entries(drawn)) {
       await expect.element(viewed.getByTestId('section')).toHaveAttribute(name, value);

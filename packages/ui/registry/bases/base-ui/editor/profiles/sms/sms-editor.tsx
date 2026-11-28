@@ -22,7 +22,7 @@ import {
 } from '@zeroxsolutions/editor-core/profiles/index';
 import { sameBlockContent } from '@zeroxsolutions/editor-core/template/email/index';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
-import { Editor } from '../../document/react/editor';
+import { DocumentEditor } from '../../document/react/document-editor';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
@@ -316,7 +316,7 @@ export function SmsEditor({
           end={<VariableMenu editor={editor} declarations={profile.variables} messages={text} />}
         />
       )}
-      <Editor
+      <DocumentEditor
         features={setup.features}
         content={fromSmsText(value)}
         editable={!readOnly}

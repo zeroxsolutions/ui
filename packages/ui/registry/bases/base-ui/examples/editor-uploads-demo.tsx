@@ -11,7 +11,7 @@ import { file } from '@/registry/bases/base-ui/editor/document/features/file';
 import { image } from '@/registry/bases/base-ui/editor/document/features/image';
 import { media } from '@/registry/bases/base-ui/editor/document/features/media';
 import { standardKit } from '@/registry/bases/base-ui/editor/document/features/standard';
-import { Editor } from '@/registry/bases/base-ui/editor/document/react';
+import { DocumentEditor } from '@/registry/bases/base-ui/editor/document/react';
 import { simulatedUpload } from '@/registry/bases/base-ui/editor/document/uploads';
 import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-menu';
 import { Label } from '@/registry/bases/base-ui/ui/label';
@@ -67,7 +67,7 @@ function EditorUploadsDemo(): ReactNode {
         <Switch id={switchId} checked={failing} onCheckedChange={setFailing} />
         <Label htmlFor={switchId}>Fail the uploads</Label>
       </div>
-      <Editor features={features} content={content} onReady={setEditor} />
+      <DocumentEditor features={features} content={content} onReady={setEditor} />
       {editor && <SlashMenu editor={editor} items={contributions.slash} />}
     </div>
   );

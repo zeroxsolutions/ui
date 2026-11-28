@@ -11,7 +11,7 @@ import { playMotion } from '../../../../../../test/motion';
 import { heldUpload, pasteImage } from '../../../../../../test/uploads';
 import { image } from '../features/image/image';
 import { standardKit } from '../features/standard/index';
-import { Editor } from '../react/editor';
+import { DocumentEditor } from '../react/document-editor';
 import { BubbleMenu, type BubbleMenuProps } from './bubble-menu';
 
 const notes: DocJSON = {
@@ -38,7 +38,7 @@ function Harness({
   const [bubble] = useState(() => collectUiContributions(features).bubble);
   return (
     <div className="style-nova" style={{ padding: '80px' }}>
-      <Editor
+      <DocumentEditor
         features={features}
         content={content}
         onReady={(ready) => {

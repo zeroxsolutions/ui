@@ -50,14 +50,14 @@ pnpm dlx shadcn@latest add @zui/document-editor @zui/editor-bookmark @zui/editor
 import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { callout, standardKit, toggle } from '@/components/editor/document/features';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), callout(), toggle()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 

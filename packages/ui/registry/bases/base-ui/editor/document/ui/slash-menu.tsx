@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { ItemDescription, ItemTitle } from '@/registry/bases/base-ui/ui/item';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
+import { cn } from '@/registry/bases/base-ui/lib/utils';
 import type { CaretRect, IEditor, SlashItem, TriggerQuery } from '@zeroxsolutions/editor-core/document/core/index';
 import { filterSlashItems, groupByHeading } from '@zeroxsolutions/editor-core/document/ui/index';
 import { RectPopover } from './rect-popover';
@@ -25,7 +26,10 @@ import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from './e
  * handled here because the editor keeps focus (the query is typed into it), so a
  * cmdk input can't own the keys.
  */
-interface SlashMenuProps {
+type SlashMenuProps = Omit<
+  ComponentProps<typeof RectPopover>,
+  'rect' | 'children' | 'side' | 'align' | 'initialFocus'
+> & {
   editor: IEditor;
   items: SlashItem[];
   /** The inline ghost shown right after `/` on an empty query (Notion's
@@ -35,7 +39,7 @@ interface SlashMenuProps {
   emptyText?: string;
   /** The list's accessible name. Defaults to `Blocks`. */
   label?: string;
-}
+};
 
 function SlashMenu({
   editor,
@@ -43,6 +47,8 @@ function SlashMenu({
   placeholder = 'Type to search',
   emptyText = 'No matching blocks',
   label = 'Blocks',
+  className,
+  ...props
 }: SlashMenuProps): ReactNode {
   const listId = useId();
   const [active, setActive] = useState<TriggerQuery | null>(null);
@@ -199,7 +205,8 @@ function SlashMenu({
         // The editor owns the caret; the popover must not steal focus on open.
         initialFocus={false}
         data-slot="slash-menu"
-        className="cn-editor-menu w-72"
+        className={cn('cn-editor-menu w-72', className)}
+        {...props}
       >
         <EditorMenu
           highlighted={ordered[index]?.id ?? null}

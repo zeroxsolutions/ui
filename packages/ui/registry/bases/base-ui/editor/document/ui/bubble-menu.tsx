@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { TextAlignCenterIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-center-icon';
 import { TextAlignEndIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-end-icon';
 import { TextAlignJustifyIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-justify-icon';
@@ -9,6 +9,7 @@ import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { cn } from '@/registry/bases/base-ui/lib/utils';
 import type { BubbleItem, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { TEXT_ALIGNS, type TextAlign } from '@zeroxsolutions/editor-core/template/layout/index';
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from '../layout/layout-words';
@@ -103,14 +104,17 @@ interface BubbleMenuMessages {
 
 const DEFAULT_BUBBLE_MENU_MESSAGES: BubbleMenuMessages = { label: 'Selection formatting' };
 
-interface BubbleMenuProps {
+type BubbleMenuProps = Omit<
+  ComponentProps<typeof RectPopover>,
+  'rect' | 'children' | 'side' | 'align' | 'initialFocus' | 'finalFocus'
+> & {
   editor: IEditor;
   items: BubbleItem[];
   /** The editor's DOM root, to scope the selection to this editor. */
   container?: HTMLElement | null;
-  /** The host's words for any string the bubble draws; the rest stay English. */
+  /** The host's words for any string the bubble draws; the rest stay English. `aria-label` names it over these. */
   messages?: Partial<BubbleMenuMessages>;
-}
+};
 
 /**
  * The selection bubble menu: a floating formatting toolbar over a non-empty text selection, positioned from the
@@ -120,11 +124,29 @@ interface BubbleMenuProps {
  * its controls, as in `EditorToolbar`. Its buttons are the design-system `Toggle` in a `Tooltip`; the items
  * `BubbleMenuControlArgs` names draw the text alignment group and the colour menu instead.
  */
-function BubbleMenu({ editor, items, container, messages }: BubbleMenuProps): ReactNode {
+function BubbleMenu({
+  editor,
+  items,
+  container,
+  messages,
+  className,
+  ref,
+  onFocus,
+  onKeyDown,
+  ...props
+}: BubbleMenuProps): ReactNode {
   const text = { ...DEFAULT_BUBBLE_MENU_MESSAGES, ...messages };
   const [rect, setRect] = useState<Point | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
   const { handlers, enter } = useEditorToolbarKeys(bubble);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      bubble.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
   const shown = rect !== null;
   // Alt+F10 from the selected text moves into the bar, before a block toolbar around the text hears it.
   useEffect(() => {
@@ -190,13 +212,25 @@ function BubbleMenu({ editor, items, container, messages }: BubbleMenuProps): Re
         // The editor owns the caret: opening and closing the bar leave the focus where it is.
         initialFocus={false}
         finalFocus={false}
-        ref={bubble}
         role="toolbar"
         aria-label={text.label}
         data-slot="bubble-menu"
         // A screen narrower than the row wraps it, so every control stays in reach.
-        className="cn-editor-toolbar flex w-max max-w-(--available-width) flex-row flex-wrap items-center"
-        {...handlers}
+        className={cn(
+          'cn-editor-toolbar flex w-max max-w-(--available-width) flex-row flex-wrap items-center',
+          className,
+        )}
+        {...props}
+        ref={attach}
+        // The host's handlers run first; one that calls `preventDefault` keeps the key from the bar.
+        onFocus={(event) => {
+          onFocus?.(event);
+          handlers.onFocus(event);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          handlers.onKeyDown(event);
+        }}
       >
         <TooltipProvider>
           {items.map((item) => {

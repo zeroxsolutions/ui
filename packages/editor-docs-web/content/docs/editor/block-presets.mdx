@@ -159,7 +159,7 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import { callout } from '@/components/editor/document/features/callout';
 import { EditorPresetsPanel, presetsFeature } from '@/components/editor/document/features/presets';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 import { SlashMenu } from '@/components/editor/document/ui/slash-menu';
 ```
 
@@ -172,7 +172,7 @@ function GuideEditor({ content }: { content: DocJSON }) {
   const [editor, setEditor] = useState<IEditor | null>(null);
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
-      <Editor features={features} content={content} onReady={setEditor} />
+      <DocumentEditor features={features} content={content} onReady={setEditor} />
       {editor && <SlashMenu editor={editor} items={contributions.slash} />}
       {editor && <EditorPresetsPanel editor={editor} presets={presets} />}
     </div>

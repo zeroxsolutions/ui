@@ -99,14 +99,14 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { callout } from '@/components/editor/document/features/callout';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), callout()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -114,7 +114,7 @@ function NotesEditor({ content }: { content: DocJSON }) {
 
 The text in a callout, as in a quote or a list, takes the standard kit's text styling: the bubble aligns its paragraphs and colours its words, and Turn into makes a paragraph Lead or Small text, as [Document Editor](/docs/editor/document-editor#text-styling) shows.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -122,4 +122,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

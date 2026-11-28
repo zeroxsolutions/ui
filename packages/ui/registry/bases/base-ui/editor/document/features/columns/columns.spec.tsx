@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { createCodecRegistry, importHTML, serialize } from '@zeroxsolutions/editor-core/document/serialize/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from '../standard/index';
 import { columns } from './columns';
 
@@ -29,7 +29,7 @@ describe('columns', () => {
     const html = serialize(doc, 'html', registry);
     expect(html).toMatch(/^<div data-columns data-ratio="8,4" data-valign="bottom" data-space-before="none">/);
     expect(importHTML(html, registry).doc).toEqual(doc);
-    const markup = renderToStaticMarkup(<Viewer doc={doc} features={[columns(), standardKit()]} />);
+    const markup = renderToStaticMarkup(<DocumentViewer doc={doc} features={[columns(), standardKit()]} />);
     expect(markup).toContain('data-valign="bottom"');
     expect(markup).toContain('data-space-before="none"');
   });
@@ -58,7 +58,7 @@ describe('columns', () => {
   ])('writes and draws no ratio holding %s', (_case, ratio) => {
     const doc = docOf({ ratio }, [line('left')], [line('right')]);
     expect(serialize(doc, 'html', registry)).toMatch(/^<div data-columns><div data-column>/);
-    const markup = renderToStaticMarkup(<Viewer doc={doc} features={[columns(), standardKit()]} />);
+    const markup = renderToStaticMarkup(<DocumentViewer doc={doc} features={[columns(), standardKit()]} />);
     expect(markup).not.toContain('--columns-ratio');
   });
 
@@ -90,7 +90,10 @@ describe('columns', () => {
 
   it('draws in the Viewer with its columns weighed by the ratio', () => {
     const markup = renderToStaticMarkup(
-      <Viewer doc={docOf({ ratio: [2, 1] }, [line('left')], [line('right')])} features={[columns(), standardKit()]} />,
+      <DocumentViewer
+        doc={docOf({ ratio: [2, 1] }, [line('left')], [line('right')])}
+        features={[columns(), standardKit()]}
+      />,
     );
     expect(markup).toContain('--columns-ratio:minmax(0, 2fr) minmax(0, 1fr)');
     expect(markup.match(/data-slot="column"/g)).toHaveLength(2);

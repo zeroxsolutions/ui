@@ -10,7 +10,7 @@ import type { ChatMessagePayload } from '@zeroxsolutions/editor-core/composer/in
  * uses (via `renderToReact` / `toReact`), so every pill is the identical
  * component - one shared render path, no look-alike, no drift. A leading
  * `/command` is an inline node in the doc, so it renders inline in place (no
- * separate badge). No editing engine is instantiated (like the static `Viewer`),
+ * separate badge). No editing engine is instantiated (like the static `DocumentViewer`),
  * so the view renders on the server; the ProseMirror-derived markup rides the
  * design tokens under the `.chat-composer` scope (the foreign-engine exception).
  */

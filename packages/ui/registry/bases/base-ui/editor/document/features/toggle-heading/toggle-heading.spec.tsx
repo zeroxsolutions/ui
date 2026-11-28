@@ -9,7 +9,7 @@ import {
 } from '@zeroxsolutions/editor-core/document/serialize/index';
 import { standardKit } from '../standard/index';
 import { toggle } from '../toggle/index';
-import { Viewer } from '../../react/viewer';
+import { DocumentViewer } from '../../react/document-viewer';
 import { toggleHeading } from './toggle-heading';
 
 // The toggle first, so a toggle heading's element reaches a toggle that must decline it.
@@ -63,7 +63,7 @@ describe('toggleHeading', () => {
   it('draws a details element in the Viewer, its heading in the summary and the rest under it', () => {
     const host = document.createElement('div');
     host.innerHTML = renderToStaticMarkup(
-      <Viewer doc={docOf(false, heading(2, 'Day one'), paragraph('Walk'))} features={features} />,
+      <DocumentViewer doc={docOf(false, heading(2, 'Day one'), paragraph('Walk'))} features={features} />,
     );
     const details = host.querySelector('details[data-slot=toggle-heading]')!;
     expect(details.hasAttribute('open')).toBe(false);
@@ -94,7 +94,7 @@ describe('toggleHeading', () => {
       content: [{ type: 'heading', attrs: { level }, content: [{ type: 'text', text: String(level) }] }],
     });
     host.innerHTML = renderToStaticMarkup(
-      <Viewer doc={{ type: 'doc', content: [stored(undefined), stored(7), stored(0)] }} features={features} />,
+      <DocumentViewer doc={{ type: 'doc', content: [stored(undefined), stored(7), stored(0)] }} features={features} />,
     );
     expect([...host.querySelectorAll('summary > *:last-child')].map((element) => element.tagName)).toEqual([
       'H1',

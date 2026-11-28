@@ -72,14 +72,14 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { tableOfContents } from '@/components/editor/document/features/table-of-contents';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), tableOfContents()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
@@ -91,4 +91,4 @@ list for a screen reader and sets the line the editor shows while the document h
 A block's HTML is written from the block alone, so HTML and Markdown keep the block's place as an empty `nav`,
 which reads back as the block.
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
