@@ -6,7 +6,7 @@ import { DEFAULT_PROFILE_MESSAGES } from '../../messages';
 import { messagesOf } from '../kit-context';
 import { blockClasses, emailSpec, type EmailBlockStyle } from './block-style';
 
-export const emailHtmlSlashItem: SlashItem = {
+const emailHtmlSlashItem: SlashItem = {
   id: 'email-html',
   title: DEFAULT_PROFILE_MESSAGES.blocks.html.title,
   description: DEFAULT_PROFILE_MESSAGES.blocks.html.description,
@@ -18,7 +18,7 @@ export const emailHtmlSlashItem: SlashItem = {
 };
 
 /** Markup edited as its source text; it carries no mark, since the export stores the source as written. */
-function EmailHtmlView({ attrs, children, editor }: NodeViewProps<EmailBlockStyle>) {
+function EmailHtmlView({ attrs, children, editor }: NodeViewProps<EmailBlockStyle>): ReactNode {
   return (
     <div data-slot="email-html" className={cn('cn-editor-block border p-3', blockClasses(attrs))}>
       <span contentEditable={false} className="text-muted-foreground mb-1 block text-xs font-medium select-none">
@@ -29,6 +29,8 @@ function EmailHtmlView({ attrs, children, editor }: NodeViewProps<EmailBlockStyl
   );
 }
 
-export function emailHtmlNode(): NodeSpec {
+function emailHtmlNode(): NodeSpec {
   return { ...emailSpec('emailHtml'), render: EmailHtmlView };
 }
+
+export { emailHtmlNode, emailHtmlSlashItem };

@@ -5,7 +5,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { emailProfile, type EditorEmailBlock } from '@zeroxsolutions/editor-core/profiles/index';
 import { createEmailRenderer, type EmailTheme } from '@zeroxsolutions/editor-core/template/email/index';
 
-import { EmailEditor, type EmailPreviewInput } from '@/registry/bases/base-ui/editor/profiles/email/email-editor';
+import { EmailEditor, type EmailEditorPreviewInput } from '@/registry/bases/base-ui/editor/profiles/email/email-editor';
 
 const profile = emailProfile({ variables: [] });
 
@@ -39,7 +39,7 @@ const logo =
     '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="48"><rect width="240" height="48" rx="8" fill="#007A55"/><text x="120" y="31" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ECFDF5" text-anchor="middle">ZUI</text></svg>',
   );
 
-const previewInput: EmailPreviewInput = {
+const previewInput: EmailEditorPreviewInput = {
   subject: 'A laid out email',
   preheader: null,
   locale: 'en',

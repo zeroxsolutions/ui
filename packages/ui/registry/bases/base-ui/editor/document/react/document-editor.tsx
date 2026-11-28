@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent } from '@tiptap/react';
 import {
@@ -37,6 +37,7 @@ import type {
 import { collectUiContributions, type UiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
+import { attachRef } from '../../shared/attach-ref';
 import { createFamilyContext } from '../../shared/family-context';
 import { createNodeViewRenderer } from '../node-view-adapter';
 import { BubbleMenu, type BubbleMenuProps } from '../ui/bubble-menu';
@@ -71,15 +72,6 @@ interface DocumentEditorState {
 }
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
-
-/** Gives `element` to the component's own setter and then to the ref a host passed. */
-function attachRef<T>(own: (element: T | null) => void, ref: Ref<T> | undefined): (element: T | null) => void {
-  return (element) => {
-    own(element);
-    if (typeof ref === 'function') ref(element);
-    else if (ref) ref.current = element;
-  };
-}
 
 type DocumentEditorProps = Omit<ComponentProps<'div'>, 'content' | 'onChange'> & {
   /** Read once as the editor is built: a change needs a remount, through a React `key`. */

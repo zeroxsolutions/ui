@@ -328,7 +328,7 @@ describe('uploads in the email editor', () => {
 
     await expect.element(page.getByRole('status')).toHaveTextContent('Uploading site.png');
     await expect.element(page.getByRole('img', { name: 'Site' })).toBeVisible();
-    expect(document.querySelector('[data-slot=email-block-item][title]')?.getAttribute('title')).toBe(
+    expect(document.querySelector('[data-slot=email-block-items-item][title]')?.getAttribute('title')).toBe(
       'Uploading site.png',
     );
     calls[0].fail();

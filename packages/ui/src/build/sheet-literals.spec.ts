@@ -161,6 +161,8 @@ const KEPT: Record<string, string> = {
   // The drag handle extension places its handle a fixed distance left of each block.
   "base-ui/editor/styles.css: @layer components > .document-editor .ProseMirror[contenteditable='true'] { padding-inline }":
     'the gutter the drag handle is placed in',
+  'base-ui/editor/styles.css: @utility editor-gutter { padding-inline }':
+    "the drag handle's gutter, for what lines up with the editable text from outside the engine",
   'base-ui/editor/styles.css: @layer components > .drag-handle { height }': 'the handle sized to the gutter it sits in',
   "base-ui/editor/styles.css: .chat-composer [data-slot='command'] { box-shadow }":
     "a hairline drawn inside a pill, so the pill keeps a mention's size",

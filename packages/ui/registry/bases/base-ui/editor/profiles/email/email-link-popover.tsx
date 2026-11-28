@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Field, FieldDescription, FieldError } from '@/registry/bases/base-ui/ui/field';
 import { Popover, PopoverHeader, PopoverTitle } from '@/registry/bases/base-ui/ui/popover';
@@ -13,7 +13,7 @@ import { variableIcon, variableLabel } from '../variables/variable';
 import { VariableTextField } from '../variables/variable-text-field';
 import { contextOf, onEmailLinkRequest, type EmailLinkTarget } from './kit-context';
 
-export interface EmailLinkPopoverProps {
+interface EmailLinkPopoverProps {
   /** An editor built from `emailKit`, whose `editEmailLink` command opens the popover. */
   editor: IEditor;
   /** Its words; the English when absent. */
@@ -58,7 +58,7 @@ function selectEmailLinkTarget(editor: IEditor, target: EmailLinkTarget): boolea
  * toolbar's and the bubble's Link and a button's block menu Link open it, through the kit's `editEmailLink`, on
  * the selection's link or the picked button's href. Render one beside the editor.
  */
-export function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }: EmailLinkPopoverProps) {
+function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }: EmailLinkPopoverProps): ReactNode {
   const [open, setOpen] = useState<{ target: EmailLinkTarget; rect: Point | null } | null>(null);
   const [href, setHref] = useState('');
   const titleId = useId();
@@ -215,3 +215,6 @@ export function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }
     </Popover>
   );
 }
+
+export { EmailLinkPopover };
+export type { EmailLinkPopoverProps };

@@ -1,0 +1,104 @@
+'use client';
+
+import { useMemo, useState, type ReactNode } from 'react';
+
+import {
+  emailProfile,
+  type EditorEmailBlock,
+  type VariableDeclaration,
+} from '@zeroxsolutions/editor-core/profiles/index';
+import { createEmailRenderer, type EmailTheme } from '@zeroxsolutions/editor-core/template/email/index';
+
+import {
+  EmailEditor,
+  EmailEditorContent,
+  EmailEditorFooter,
+  EmailEditorPreview,
+  EmailEditorTabs,
+  EmailEditorToolbar,
+  type EmailEditorPreviewInput,
+} from '@/registry/bases/base-ui/editor/profiles/email/email-editor';
+
+const variables: VariableDeclaration[] = [
+  { name: 'first_name', type: 'string', label: 'first name', sampleValue: 'Lan' },
+  { name: 'account_url', type: 'url', label: 'account link', sampleValue: 'https://example.com/account' },
+];
+
+const profile = emailProfile({ variables });
+
+const theme: EmailTheme = {
+  colors: {
+    background: '#FFFFFF',
+    foreground: '#09090B',
+    primary: '#007A55',
+    primaryForeground: '#ECFDF5',
+    muted: '#F4F4F5',
+    mutedForeground: '#63636D',
+    border: '#E4E4E7',
+  },
+  radius: 10,
+  font: { family: 'Inter', fallback: 'Arial, Helvetica, sans-serif' },
+};
+
+const previewInput: EmailEditorPreviewInput = {
+  subject: 'Your week at ZUI',
+  preheader: 'What changed, and what comes next.',
+  locale: 'en',
+  layoutProps: { footer: ['ZUI'] },
+};
+
+const text = (id: string, content: string): EditorEmailBlock => ({
+  id,
+  key: id,
+  type: 'paragraph',
+  attributes: {},
+  content: { text: content },
+});
+
+const initial: EditorEmailBlock[] = [
+  text('greeting', 'Hi {{first_name}}, here is your week.'),
+  text('one', '**Documents.** Three new pages were shared with your team, and two are waiting for your review.'),
+  text('two', '**Members.** Minh joined the design group, and the support group now has a shared inbox.'),
+  text('three', '**Billing.** Your next invoice is sent on the first day of next month, at the same price.'),
+  text('four', '**Security.** Two people turned on passkeys. Ask the rest of your team to do the same.'),
+  text('five', '**Next week.** The editor gets presets you can share across your workspace.'),
+  {
+    id: 'open',
+    key: 'open',
+    type: 'button',
+    attributes: { align: 'center' },
+    content: { label: 'Open your account', href: '{{account_url}}' },
+  },
+  text('end', 'Reply to this email if anything looks wrong.'),
+];
+
+/**
+ * The email editor's parts placed by the host: its toolbar and the Edit and Preview tabs in a header that stays at
+ * the top while the email scrolls under it, then the content, the preview and the footer.
+ */
+function EmailEditorStickyToolbarDemo(): ReactNode {
+  const [blocks, setBlocks] = useState(initial);
+  const renderer = useMemo(() => createEmailRenderer({ theme }), []);
+  return (
+    <EmailEditor
+      label="Email body"
+      profile={profile}
+      value={blocks}
+      onChange={setBlocks}
+      renderer={renderer}
+      previewInput={previewInput}
+      sender="ZUI"
+      className="max-w-2xl"
+    >
+      <header className="bg-background sticky top-0 z-10 flex items-center gap-3 border-b py-2">
+        <EmailEditorToolbar className="min-w-0" />
+        <EmailEditorTabs className="ms-auto shrink-0" />
+      </header>
+      <EmailEditorContent />
+      <EmailEditorPreview />
+      <EmailEditorFooter />
+    </EmailEditor>
+  );
+}
+
+export { EmailEditorStickyToolbarDemo };

@@ -335,7 +335,7 @@ describe('SmsEditor', () => {
   it('reaches each problem with F8 and Shift+F8, and goes back to its text with Escape', async () => {
     const probe = await mount('{{ one {{nobody}} x');
     const markers = await vi.waitFor(() => {
-      const found = [...document.querySelectorAll<HTMLElement>('[data-slot=sms-problem-marker]')];
+      const found = [...document.querySelectorAll<HTMLElement>('[data-slot=problem-marker]')];
       expect(found).toHaveLength(2);
       return found;
     });

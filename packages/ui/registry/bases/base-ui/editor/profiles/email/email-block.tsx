@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { z } from 'zod';
 import { BlocksIcon } from '@/registry/bases/base-ui/icons/lucide/blocks-icon';
 import { ImageIcon } from '@/registry/bases/base-ui/icons/lucide/image-icon';
@@ -43,7 +43,7 @@ import { UploadStatus } from '../../document/uploads/upload-status';
 import type { BlockPlace } from '../../document/uploads/use-block-upload';
 import { useEmailImageUpload } from './email-uploads';
 
-export interface EmailBlockFeatureOptions {
+interface EmailBlockFeatureOptions {
   /** The slash menu's icon for the block; a blocks icon when absent. */
   icon?: unknown;
   /** Draws the block in the editor in place of `view`, from the node view's own props. */
@@ -95,21 +95,24 @@ function refusalOf(editor: IEditor, block: Found): string | null {
   return typeof id === 'string' && context.required().includes(id) ? words.deleteRequired : null;
 }
 
-/** The root every product block is drawn in, in the editor and out of it: named by its title, with no caption. */
-function EmailBlock({ type, title, children }: { type: string; title: string; children: ReactNode }) {
+/**
+ * The root every product block is drawn in, in the editor and out of it: a group named by its title through
+ * `aria-label`, with no caption.
+ * @param type - the block's type, which the root carries as `data-type`
+ */
+function EmailBlock({ type, className, ...props }: ComponentProps<'div'> & { type: string }): ReactNode {
   return (
     <div
       data-slot="email-block"
       data-type={type}
       role="group"
-      aria-label={title}
-      className={cn('cn-editor-block group/email-block relative flex flex-col gap-2', blockClasses({}))}
-    >
-      {children}
-    </div>
+      className={cn('cn-editor-block group/email-block relative flex flex-col gap-2', blockClasses({}), className)}
+      {...props}
+    />
   );
 }
 
+/** A number setting of the block, in its settings popover, taken once it is in range. */
 function EmailBlockNumberField({
   label,
   value,
@@ -124,13 +127,13 @@ function EmailBlockNumberField({
   max: number;
   disabled: boolean;
   onValueChange(value: number): void;
-}) {
+}): ReactNode {
   const id = useId();
   // What the author is typing, which may pass through a value out of range, as `1` on the way to `15`; the block
   // takes it once it is in range, and the field shows the block's value again when it loses the focus.
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div data-slot="email-block-number-field" className="flex items-center justify-between gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
@@ -152,10 +155,10 @@ function EmailBlockNumberField({
 }
 
 /** The words a block is drawn in: the host's for its type, the definition's labels under them. */
-export type EmailBlockWords = ReturnType<typeof wordsOf>;
+type EmailBlockWords = ReturnType<typeof wordsOf>;
 
 /** What a block's view draws from, in the editor and outside it, where `editor` is null. */
-export interface EmailBlockViewProps {
+interface EmailBlockViewProps {
   readonly block: BlockEditor;
   /** The node's attributes as stored: its fields' text, its items and its attributes. */
   readonly values: Readonly<Record<string, unknown>>;
@@ -176,7 +179,7 @@ export interface EmailBlockViewProps {
 }
 
 /** The text field `name` holds on `values`, `''` where it holds none. */
-export function emailBlockText(values: Readonly<Record<string, unknown>>, name: string): string {
+function emailBlockText(values: Readonly<Record<string, unknown>>, name: string): string {
   const value = values[name];
   return typeof value === 'string' ? value : '';
 }
@@ -241,7 +244,7 @@ function EmailBlockImage({
   if (!live || editor === null) {
     return (
       (drawn || status) && (
-        <div contentEditable={false} className="not-prose flex flex-col gap-2">
+        <div data-slot="email-block-image" contentEditable={false} className="not-prose flex flex-col gap-2">
           {drawn}
           {status}
         </div>
@@ -249,7 +252,7 @@ function EmailBlockImage({
     );
   }
   return (
-    <div contentEditable={false} className="not-prose flex flex-col gap-2">
+    <div data-slot="email-block-image" contentEditable={false} className="not-prose flex flex-col gap-2">
       <EmailAddressPopover
         editor={editor}
         kind="image"
@@ -284,10 +287,11 @@ function EmailBlockImage({
 }
 
 /**
- * A product block as the email draws it: its images, its body and its plain fields written in place, its items in
- * a row, and its links and number settings behind small icons that open a popover.
+ * A product block's content as the email draws it, the view a definition with none of its own takes: its images,
+ * its body and its plain fields written in place, its items in a row, and its links and number settings behind
+ * small icons that open a popover.
  */
-function EmailBlockDefaultView({
+function EmailBlockContent({
   block,
   values,
   body,
@@ -305,7 +309,8 @@ function EmailBlockDefaultView({
   const links = block.fields.filter((field) => field.kind === 'link');
   const live = editor !== null && editable;
   return (
-    <>
+    // Its parts are the root's own rows, so the wrapper draws no box of its own.
+    <div data-slot="email-block-content" className="contents">
       {images.map((field) => (
         <EmailBlockImage
           key={field.name}
@@ -435,7 +440,7 @@ function EmailBlockDefaultView({
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -446,7 +451,7 @@ function EmailBlockDefaultView({
  * toggle.
  * Hand it to `emailKit`'s `extra`, or the definition to `EmailEditor`'s `blocks`, which builds this.
  */
-export function emailBlockFeature(
+function emailBlockFeature(
   definition: Pick<EmailBlockDefinition, 'editor'>,
   options: EmailBlockFeatureOptions = {},
 ): EditorFeature {
@@ -483,7 +488,7 @@ export function emailBlockFeature(
     return attributeSchema(attribute).safeParse(value).success ? { engine: found.engine, at } : undefined;
   };
 
-  const View = options.view ?? EmailBlockDefaultView;
+  const View = options.view ?? EmailBlockContent;
 
   function EmailBlockView(props: NodeViewProps<Record<string, unknown>>) {
     const { attrs: values, updateAttrs, editable, editor, children } = props;
@@ -496,7 +501,7 @@ export function emailBlockFeature(
     // the node's text, still edits.
     const fields = editable && !(context?.locked() ?? false);
     return (
-      <EmailBlock type={block.type} title={shown.title}>
+      <EmailBlock type={block.type} aria-label={shown.title}>
         <View
           block={block}
           values={values}
@@ -526,7 +531,7 @@ export function emailBlockFeature(
           </div>
         );
       return (
-        <EmailBlock type={block.type} title={words.title}>
+        <EmailBlock type={block.type} aria-label={words.title}>
           <View
             block={block}
             values={(node.attrs ?? {}) as Record<string, unknown>}
@@ -636,3 +641,6 @@ export function emailBlockFeature(
   });
   return feature;
 }
+
+export { emailBlockFeature, emailBlockText };
+export type { EmailBlockFeatureOptions, EmailBlockViewProps, EmailBlockWords };

@@ -27,10 +27,10 @@ import { useEmailImageUpload } from './email-uploads';
 import { contextOf, selectBlockOf } from './kit-context';
 
 /** One item of an items field: each of its fields' text, `''` where it holds none. */
-export type EmailBlockItem = Readonly<Record<string, string>>;
+type EmailBlockItemsEntry = Readonly<Record<string, string>>;
 
 /** `value` as `items`' items: each stored entry an object of the item's fields, `''` where it holds none. */
-export function emailBlockItemsOf(items: BlockEditorItems, value: unknown): EmailBlockItem[] {
+function emailBlockItemsOf(items: BlockEditorItems, value: unknown): EmailBlockItemsEntry[] {
   if (!Array.isArray(value)) return [];
   return value.map((entry: unknown) => {
     const stored = typeof entry === 'object' && entry !== null ? (entry as Record<string, unknown>) : {};
@@ -43,13 +43,13 @@ export function emailBlockItemsOf(items: BlockEditorItems, value: unknown): Emai
 /** An image address the editor can draw: a literal web address; one that names a variable has nothing to draw yet. */
 const DRAWN_IMAGE = /^https?:\/\//i;
 
-export interface EmailBlockItemsProps {
+interface EmailBlockItemsProps {
   /** The email editor the block is in; null where the block is drawn outside one. */
   editor: IEditor | null;
   /** Where the block is in the editor, which an upload into an item's image is kept at; null outside one. */
   place?: BlockPlace | null;
   items: BlockEditorItems;
-  entries: readonly EmailBlockItem[];
+  entries: readonly EmailBlockItemsEntry[];
   /** The items field's name, as the block's words give it. */
   label: string;
   fieldLabel(field: string, fallback: string): string;
@@ -61,11 +61,11 @@ export interface EmailBlockItemsProps {
   /** The side of an item drawn as its image, in px. */
   size?: number;
   align?: 'left' | 'center' | 'right';
-  onValueChange(entries: EmailBlockItem[]): void;
+  onValueChange(entries: EmailBlockItemsEntry[]): void;
 }
 
 /** One field of an item in its popover; an address is written once the email can send it, or once it is empty. */
-function EmailBlockItemField({
+function EmailBlockItemsField({
   editor,
   place,
   items,
@@ -114,52 +114,57 @@ function EmailBlockItemField({
       ? emailAddressProblems(draft, field.kind === 'link' ? 'link' : 'image', secure, declarations(), messages)
       : [];
   return (
-    <Field data-invalid={problems.length > 0 || undefined}>
-      <FieldLabel id={id}>{label}</FieldLabel>
-      <UploadTabs
-        upload={upload?.upload ?? null}
-        messages={upload?.messages ?? messages.uploads}
-        defaultTab={value === '' ? 'upload' : 'link'}
-      >
-        <VariableTextField
-          value={address ? draft : value}
-          onValueChange={(next) => {
-            if (!address) return onValueChange(next);
-            setDraft(next);
-            const kind = field.kind === 'link' ? 'link' : 'image';
-            if (next.trim() === '' || emailAddressProblems(next, kind, secure, declarations(), messages).length === 0) {
-              // The author's address wins over a file still uploading into it.
-              upload?.upload.cancel();
-              onValueChange(next.trim());
+    <div data-slot="email-block-items-field" className="contents">
+      <Field data-invalid={problems.length > 0 || undefined}>
+        <FieldLabel id={id}>{label}</FieldLabel>
+        <UploadTabs
+          upload={upload?.upload ?? null}
+          messages={upload?.messages ?? messages.uploads}
+          defaultTab={value === '' ? 'upload' : 'link'}
+        >
+          <VariableTextField
+            value={address ? draft : value}
+            onValueChange={(next) => {
+              if (!address) return onValueChange(next);
+              setDraft(next);
+              const kind = field.kind === 'link' ? 'link' : 'image';
+              if (
+                next.trim() === '' ||
+                emailAddressProblems(next, kind, secure, declarations(), messages).length === 0
+              ) {
+                // The author's address wins over a file still uploading into it.
+                upload?.upload.cancel();
+                onValueChange(next.trim());
+              }
+            }}
+            declarations={declarations}
+            variables={context?.variables}
+            label={label}
+            placeholder={
+              field.kind === 'imageUrl'
+                ? messages.imageAddressPlaceholder
+                : field.kind === 'link'
+                  ? messages.linkPlaceholder
+                  : ''
             }
-          }}
-          declarations={declarations}
-          variables={context?.variables}
-          label={label}
-          placeholder={
-            field.kind === 'imageUrl'
-              ? messages.imageAddressPlaceholder
-              : field.kind === 'link'
-                ? messages.linkPlaceholder
-                : ''
-          }
-          invalid={problems.length > 0}
-          describedBy={problems.length > 0 ? problemId : undefined}
-          autoFocus={autoFocus}
-          messages={messages}
-          className="cn-input h-auto min-h-8"
-        />
-        {problems.length > 0 && <FieldError id={problemId} errors={problems.map((message) => ({ message }))} />}
-      </UploadTabs>
-      {upload && entry && (
-        <UploadStatus
-          entry={entry}
-          messages={upload.messages}
-          onCancel={upload.upload.cancel}
-          onRetry={upload.upload.retry}
-        />
-      )}
-    </Field>
+            invalid={problems.length > 0}
+            describedBy={problems.length > 0 ? problemId : undefined}
+            autoFocus={autoFocus}
+            messages={messages}
+            className="cn-input h-auto min-h-8"
+          />
+          {problems.length > 0 && <FieldError id={problemId} errors={problems.map((message) => ({ message }))} />}
+        </UploadTabs>
+        {upload && entry && (
+          <UploadStatus
+            entry={entry}
+            messages={upload.messages}
+            onCancel={upload.upload.cancel}
+            onRetry={upload.upload.retry}
+          />
+        )}
+      </Field>
+    </div>
   );
 }
 
@@ -204,7 +209,7 @@ function followItem(
  * An item drawn with no popover, in a read-only editor or outside one. In an editor it tells how an upload into
  * its image stands, which it has no popover to show: in words a screen reader announces, and as its title.
  */
-function EmailBlockItemStill({
+function EmailBlockItemsItem({
   place,
   items,
   index,
@@ -216,7 +221,7 @@ function EmailBlockItemStill({
   place: BlockPlace | null;
   items: BlockEditorItems;
   index: number;
-  entry: EmailBlockItem;
+  entry: EmailBlockItemsEntry;
   size: number;
   name: string;
   messages: ProfileEditorMessages;
@@ -230,9 +235,9 @@ function EmailBlockItemStill({
         ? messages.uploads.uploading(uploading.file.name)
         : uploading.message;
   return (
-    <span data-slot="email-block-item" title={status} className="inline-flex">
+    <span data-slot="email-block-items-item" title={status} className="inline-flex">
       <span role="img" aria-label={name}>
-        <EmailBlockItemFace place={place} items={items} index={index} entry={entry} size={size} />
+        <EmailBlockItemsMedia place={place} items={items} index={index} entry={entry} size={size} />
       </span>
       {/* Drawn from the start, so a screen reader announces each change of it. */}
       {place !== null && image && (
@@ -244,8 +249,8 @@ function EmailBlockItemStill({
   );
 }
 
-/** An item's face: its image, the file uploading into it drawn faint, or its text. */
-function EmailBlockItemFace({
+/** What an item shows: its image, the file uploading into it drawn faint, or its text. */
+function EmailBlockItemsMedia({
   place,
   items,
   index,
@@ -255,7 +260,7 @@ function EmailBlockItemFace({
   place: BlockPlace | null;
   items: BlockEditorItems;
   index: number;
-  entry: EmailBlockItem;
+  entry: EmailBlockItemsEntry;
   size: number;
 }): ReactNode {
   const image = items.fields.find((field) => field.kind === 'imageUrl');
@@ -269,6 +274,7 @@ function EmailBlockItemFace({
         alt=""
         width={size}
         height={size}
+        data-slot="email-block-items-media"
         data-dimmed={uploading !== null || undefined}
         className="block object-contain data-dimmed:opacity-50"
         style={{ width: size, height: size }}
@@ -278,6 +284,7 @@ function EmailBlockItemFace({
   if (image) {
     return (
       <span
+        data-slot="email-block-items-media"
         className="cn-editor-inline text-muted-foreground flex items-center justify-center border border-dashed"
         style={{ width: size, height: size }}
       >
@@ -285,7 +292,11 @@ function EmailBlockItemFace({
       </span>
     );
   }
-  return <span className="text-sm underline underline-offset-4">{(text && entry[text.name]) || ''}</span>;
+  return (
+    <span data-slot="email-block-items-media" className="text-sm underline underline-offset-4">
+      {(text && entry[text.name]) || ''}
+    </span>
+  );
 }
 
 /**
@@ -293,7 +304,7 @@ function EmailBlockItemFace({
  * An item opens a popover of its fields and the control that removes it; the plus at the row's end adds one and
  * opens its popover. Outside an editor the row is drawn alone.
  */
-export function EmailBlockItems({
+function EmailBlockItems({
   editor,
   items,
   entries,
@@ -318,8 +329,8 @@ export function EmailBlockItems({
   }, [entries.length]);
   const messages = (editor && contextOf(editor)?.context.messages()) ?? DEFAULT_PROFILE_MESSAGES;
   const text = items.fields.find((field) => field.kind === 'plainText');
-  const empty = (): EmailBlockItem => Object.fromEntries(items.fields.map(({ name }) => [name, '']));
-  const nameOf = (entry: EmailBlockItem, index: number) =>
+  const empty = (): EmailBlockItemsEntry => Object.fromEntries(items.fields.map(({ name }) => [name, '']));
+  const nameOf = (entry: EmailBlockItemsEntry, index: number) =>
     (text && entry[text.name]) || messages.itemRow(label, index + 1);
 
   return (
@@ -337,7 +348,7 @@ export function EmailBlockItems({
     >
       {entries.map((entry, index) =>
         editor === null || readOnly ? (
-          <EmailBlockItemStill
+          <EmailBlockItemsItem
             key={index}
             place={place}
             items={items}
@@ -372,7 +383,7 @@ export function EmailBlockItems({
                     render={
                       <button
                         type="button"
-                        data-slot="email-block-item"
+                        data-slot="email-block-items-item"
                         aria-label={nameOf(entry, index)}
                         className="cn-editor-inline cn-editor-control hover:bg-muted p-1 outline-none"
                       />
@@ -380,14 +391,14 @@ export function EmailBlockItems({
                   />
                 }
               >
-                <EmailBlockItemFace place={place} items={items} index={index} entry={entry} size={size} />
+                <EmailBlockItemsMedia place={place} items={items} index={index} entry={entry} size={size} />
               </TooltipTrigger>
               <TooltipContent>{nameOf(entry, index)}</TooltipContent>
             </Tooltip>
             <PopoverContent
               align="start"
               className="w-80"
-              data-slot="email-block-item-popover"
+              data-slot="email-block-items-popover"
               aria-label={messages.itemRow(label, index + 1)}
               finalFocus={() => (removed.current ? (add.current ?? false) : true)}
             >
@@ -395,7 +406,7 @@ export function EmailBlockItems({
                 <PopoverTitle>{messages.itemRow(label, index + 1)}</PopoverTitle>
               </PopoverHeader>
               {items.fields.map((field, at) => (
-                <EmailBlockItemField
+                <EmailBlockItemsField
                   key={field.name}
                   editor={editor}
                   place={place}
@@ -468,3 +479,6 @@ export function EmailBlockItems({
     </div>
   );
 }
+
+export { EmailBlockItems, emailBlockItemsOf };
+export type { EmailBlockItemsEntry, EmailBlockItemsProps };

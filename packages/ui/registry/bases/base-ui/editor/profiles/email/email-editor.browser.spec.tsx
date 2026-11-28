@@ -26,10 +26,14 @@ import '../../styles.css';
 import { EditorPresetsPanel } from '../../document/features/presets/presets-panel';
 import {
   EmailEditor,
+  EmailEditorContent,
+  EmailEditorPreview,
+  EmailEditorTabs,
+  EmailEditorToolbar,
   type EmailEditorProps,
-  type EmailPreviewInput,
-  type EmailPreviewProps,
-  type EmailPreviewRenderer,
+  type EmailEditorPreviewInput,
+  type EmailEditorRenderer,
+  type EmailEditorRendererProps,
 } from './email-editor';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 
@@ -59,7 +63,7 @@ const layoutProps = {
   footer: ['Example Company Limited.'],
 };
 
-const previewInput = { subject: 'Hello', preheader: null, locale: 'vi', layoutProps } satisfies EmailPreviewInput;
+const previewInput = { subject: 'Hello', preheader: null, locale: 'vi', layoutProps } satisfies EmailEditorPreviewInput;
 
 const sampled = {
   variables: { name: 'Lan', resetUrl: 'https://example.test/reset' },
@@ -106,7 +110,7 @@ interface HarnessProps {
   readOnly?: boolean;
   required?: readonly string[];
   structure?: 'free' | 'locked';
-  preview?: { renderer: EmailPreviewRenderer; input: EmailPreviewInput };
+  preview?: { renderer: EmailEditorRenderer; input: EmailEditorPreviewInput };
   renderBlockAdornment?: EmailEditorProps['renderBlockAdornment'];
   initial: EditorEmailBlock[];
   probe: Probe;
@@ -135,7 +139,9 @@ function Host({
   const [adornment, setAdornment] = useState(() => renderBlockAdornment);
   probe.load = setValue;
   probe.adorn = (next) => setAdornment(() => next);
-  const previewProps: EmailPreviewProps = preview ? { renderer: preview.renderer, previewInput: preview.input } : {};
+  const previewProps: EmailEditorRendererProps = preview
+    ? { renderer: preview.renderer, previewInput: preview.input }
+    : {};
   const [ready, setReady] = useState<IEditor | null>(null);
   return (
     <div className="style-nova p-12">
@@ -347,7 +353,7 @@ describe('EmailEditor', () => {
     await userEvent.keyboard('{Shift>}{Home}{/Shift}{Backspace}');
 
     const message = DEFAULT_PROFILE_MESSAGES.problem({ kind: 'text-empty', block: 'p1', field: 'text' });
-    const marker = await vi.waitFor(() => page.getByTestId('email-problem-marker').element(), { timeout: 1000 });
+    const marker = await vi.waitFor(() => page.getByTestId('problem-marker').element(), { timeout: 1000 });
     const decorated = find('[contenteditable=true] [data-problem]');
     expect(document.getElementById(decorated.getAttribute('aria-describedby') ?? '')?.textContent).toBe(message);
 
@@ -366,7 +372,7 @@ describe('EmailEditor', () => {
   it('reaches each problem from the text with F8 and Shift+F8, and goes back to its block with Escape', async () => {
     const probe = await mount([paragraph('One', 'p1'), paragraph('', 'p2'), paragraph('Three {{nobody}}', 'p3')]);
     const markers = await vi.waitFor(() => {
-      const found = page.getByTestId('email-problem-marker').elements();
+      const found = page.getByTestId('problem-marker').elements();
       expect(found).toHaveLength(2);
       return found;
     });
@@ -477,7 +483,7 @@ describe('EmailEditor', () => {
     await userEvent.paste();
 
     await vi.waitFor(() => expect(last(probe.validated)?.map(({ kind }) => kind)).toEqual(['block-not-carried']));
-    await vi.waitFor(() => expect(page.getByTestId('email-problem-marker').elements()).toHaveLength(1));
+    await vi.waitFor(() => expect(page.getByTestId('problem-marker').elements()).toHaveLength(1));
     const exported = toEmailBlocks(probe.editor.getJSON(), [], { kinds: MAIL_LAYOUT_KINDS });
     expect(exported.map(({ type, content }) => [type, content])).toContainEqual(['paragraph', { text: 'Hi' }]);
   });
@@ -605,7 +611,7 @@ describe('EmailEditor', () => {
   it("draws a problem in the host's words", async () => {
     await mount([paragraph('', 'p1')], { messages: { problem: () => 'Khoi trong' } });
 
-    const marker = await vi.waitFor(() => page.getByTestId('email-problem-marker').element());
+    const marker = await vi.waitFor(() => page.getByTestId('problem-marker').element());
     expect(document.getElementById(marker.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Khoi trong');
   });
 
@@ -834,7 +840,7 @@ describe('EmailEditor frame', () => {
     );
     await userEvent.click(page.getByRole('tab', { name: 'Preview' }));
 
-    const inbox = page.getByTestId('email-preview-inbox');
+    const inbox = page.getByTestId('email-preview-header');
     await expect.element(inbox.getByText('Example')).toBeVisible();
     await expect.element(inbox.getByText('Hi Lan')).toBeVisible();
     await expect.element(inbox.getByText('Your week')).toBeVisible();
@@ -884,13 +890,15 @@ describe('EmailEditor frame', () => {
     const probe = await mount([linked]);
     await caretAfter('Open the page');
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{Shift>}{ArrowLeft}{/Shift}');
-    await userEvent.click(page.getByTestId('bubble-menu').getByRole('button', { name: 'Remove link' }));
+    await userEvent.click(page.getByTestId('email-editor-bubble-menu').getByRole('button', { name: 'Remove link' }));
     await vi.waitFor(() => expect(exportedOf(probe.editor)[0].content).toEqual({ text: 'Open the page' }));
 
     await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
-    await expect.element(page.getByTestId('bubble-menu').getByRole('button', { name: 'Italic' })).toBeVisible();
     await expect
-      .element(page.getByTestId('bubble-menu').getByRole('button', { name: 'Remove link' }))
+      .element(page.getByTestId('email-editor-bubble-menu').getByRole('button', { name: 'Italic' }))
+      .toBeVisible();
+    await expect
+      .element(page.getByTestId('email-editor-bubble-menu').getByRole('button', { name: 'Remove link' }))
       .not.toBeInTheDocument();
   });
 
@@ -909,6 +917,102 @@ describe('EmailEditor frame', () => {
     await expect
       .element(page.getByRole('toolbar').getByRole('button', { name: 'Link', exact: true }))
       .toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('EmailEditor parts', () => {
+  const renderer = createEmailRenderer({ theme });
+
+  it('acts on the editor from a toolbar the host placed in its sticky header', async () => {
+    let ready: IEditor | null = null;
+    await render(
+      <div className="style-nova">
+        <EmailEditor
+          label="Body"
+          profile={profile}
+          value={[paragraph('Hello', 'p1')]}
+          onReady={(editor) => (ready = editor)}
+        >
+          <header className="bg-background sticky top-0 z-10">
+            <EmailEditorToolbar />
+          </header>
+          <EmailEditorContent />
+          <div style={{ height: '200vh' }} />
+        </EmailEditor>
+      </div>,
+    );
+    const editor = await vi.waitFor(() => {
+      if (!ready) throw new Error('the editor is not ready');
+      return ready;
+    });
+    await caretAfter('Hello');
+    await userEvent.keyboard(' ');
+
+    const content = page.getByTestId('email-editor-content').element();
+    window.scrollTo(0, content.getBoundingClientRect().bottom + window.scrollY);
+    await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+    await userEvent.click(page.getByTestId('email-editor-toolbar').getByRole('button', { name: 'Bold' }));
+    await userEvent.keyboard('there');
+    await pickVariable('Name');
+
+    await vi.waitFor(() => expect(exportedOf(editor)[0].content).toEqual({ text: 'Hello **there**{{name}}' }));
+  });
+
+  it('draws no toolbar or tabs a host placed, in host chrome', async () => {
+    await render(
+      <div className="style-nova">
+        <EmailEditor
+          chrome="host"
+          label="Body"
+          profile={profile}
+          value={[paragraph('Hello', 'p1')]}
+          renderer={renderer}
+          previewInput={previewInput}
+        >
+          <header>
+            <EmailEditorToolbar />
+            <EmailEditorTabs />
+          </header>
+          <EmailEditorContent />
+          <EmailEditorPreview />
+        </EmailEditor>
+      </div>,
+    );
+
+    await expect.element(page.getByRole('textbox', { name: 'Body' })).toBeVisible();
+    await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('tablist')).not.toBeInTheDocument();
+    await expect.element(page.getByTitle('Email preview')).not.toBeInTheDocument();
+  });
+
+  it('switches to the preview from tabs placed apart from the content', async () => {
+    await render(
+      <div className="style-nova">
+        <EmailEditor
+          label="Body"
+          profile={profile}
+          value={[paragraph('Hello', 'p1')]}
+          renderer={renderer}
+          previewInput={previewInput}
+        >
+          <EmailEditorContent />
+          <EmailEditorPreview />
+          <footer>
+            <EmailEditorTabs />
+          </footer>
+        </EmailEditor>
+      </div>,
+    );
+    await expect.element(page.getByRole('textbox', { name: 'Body' })).toBeVisible();
+    const text = page.elementLocator(find('[contenteditable=true]'));
+
+    await userEvent.click(page.getByRole('tab', { name: 'Preview' }));
+    await expect.element(page.getByTitle('Email preview')).toBeVisible();
+    await expect.element(text).not.toBeVisible();
+
+    await userEvent.click(page.getByRole('tab', { name: 'Edit' }));
+    await expect.element(text).toBeVisible();
+    await expect.element(page.getByTitle('Email preview')).not.toBeVisible();
   });
 });
 

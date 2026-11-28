@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { SOCIAL_ICON_SIZES } from '@zeroxsolutions/editor-core/template/email/index';
-import type { EmailBlockViewProps } from './email-block-feature';
+import type { EmailBlockViewProps } from './email-block';
 import { EmailBlockItems, emailBlockItemsOf } from './email-block-items';
 
 /**

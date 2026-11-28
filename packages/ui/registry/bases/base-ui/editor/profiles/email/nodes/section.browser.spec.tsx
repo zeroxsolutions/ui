@@ -9,7 +9,7 @@ import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
 import { DEFAULT_LAYOUT_WORDS } from '../../../document/layout/layout-words';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../../messages';
-import { EmailEditor, type EmailPreviewInput } from '../email-editor';
+import { EmailEditor, type EmailEditorPreviewInput } from '../email-editor';
 
 const profile = emailProfile({ variables: [] });
 
@@ -32,7 +32,7 @@ const previewInput = {
   preheader: null,
   locale: 'en',
   layoutProps: { logo: { url: 'https://cdn.example.test/logo@2x.png', alt: 'Example', width: 120 }, footer: ['Ex'] },
-} satisfies EmailPreviewInput;
+} satisfies EmailEditorPreviewInput;
 
 /** Layout words of another catalogue, so a name drawn from the English would show. */
 const messages: Partial<ProfileEditorMessages> = {

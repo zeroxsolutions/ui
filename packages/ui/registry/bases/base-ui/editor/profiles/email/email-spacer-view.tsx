@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { SPACER_HEIGHTS } from '@zeroxsolutions/editor-core/template/email/index';
-import type { EmailBlockViewProps } from './email-block-feature';
+import type { EmailBlockViewProps } from './email-block';
 
 type SpacerHeight = keyof typeof SPACER_HEIGHTS;
 

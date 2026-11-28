@@ -1,7 +1,18 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
+import { attachRef } from '../../shared/attach-ref';
+import { createFamilyContext } from '../../shared/family-context';
 import type { ProfileEditorMessages } from '../messages';
 
 type EmailPreviewScheme = 'light' | 'dark';
@@ -57,17 +68,35 @@ function useSchemeAround(element: HTMLElement | null): EmailPreviewScheme {
   return scheme;
 }
 
-interface EmailPreviewProps {
+/** What the root hands the parts drawn inside it. */
+interface EmailPreviewState {
   /** The rendered email's document. */
   html: string;
-  /** The subject and preheader as rendered, variables filled; an empty preheader draws no line. */
-  subject: string;
-  preheader: string;
+  /** The scheme of the theme around the root, which the frame answers the email's scheme queries in. */
+  scheme: EmailPreviewScheme;
+  /** The frame's accessible name, in the host's words. */
+  title: string;
+}
+
+const [EmailPreviewProvider, useEmailPreview] = createFamilyContext<EmailPreviewState>('EmailPreview');
+
+type EmailPreviewProps = ComponentProps<'div'> & {
+  /** The rendered email's document. */
+  html: string;
+  /** The subject as rendered, variables filled, which the header draws when the preview is given no children. */
+  subject?: string;
+  /** The preheader as rendered; none, or an empty one, draws no line. */
+  preheader?: string;
   /** The sender's name the inbox line shows; none draws no line. */
   sender?: string;
   messages: ProfileEditorMessages;
-  className?: string;
-}
+  /**
+   * The parts a host places: `EmailPreviewHeader` with `EmailPreviewSubject`, `EmailPreviewSender` and
+   * `EmailPreviewPreheader`, and `EmailPreviewFrame`. Given none, the preview draws the header from `subject`,
+   * `sender` and `preheader`, then the frame.
+   */
+  children?: ReactNode;
+};
 
 /**
  * The rendered email as a mail client shows an open message: the subject, sender and preheader over a hairline,
@@ -75,11 +104,98 @@ interface EmailPreviewProps {
  * its narrow-screen rules apply wherever the preview is narrow, and in the scheme of the theme around it. The
  * frame is as tall as the email, so the page scrolls rather than the frame.
  */
-function EmailPreview({ html, subject, preheader, sender, messages, className }: EmailPreviewProps): ReactNode {
-  const [message, setMessage] = useState<HTMLDivElement | null>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
+function EmailPreview({
+  html,
+  subject,
+  preheader,
+  sender,
+  messages,
+  className,
+  children,
+  ref,
+  ...props
+}: EmailPreviewProps): ReactNode {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const scheme = useSchemeAround(element);
+  const attach = useCallback((node: HTMLDivElement | null) => attachRef(setElement, ref)(node), [ref]);
+  return (
+    <div data-slot="email-preview" className={cn('flex flex-col', className)} {...props} ref={attach}>
+      <EmailPreviewProvider value={{ html, scheme, title: messages.emailPreview }}>
+        {children ?? (
+          <>
+            <EmailPreviewHeader>
+              <EmailPreviewSubject>{subject}</EmailPreviewSubject>
+              {sender && <EmailPreviewSender>{sender}</EmailPreviewSender>}
+              {preheader && <EmailPreviewPreheader>{preheader}</EmailPreviewPreheader>}
+            </EmailPreviewHeader>
+            <EmailPreviewFrame />
+          </>
+        )}
+      </EmailPreviewProvider>
+    </div>
+  );
+}
+
+/** The lines over the email, as a mail client heads an open message, over a hairline. */
+function EmailPreviewHeader({ className, ...props }: ComponentProps<'header'>): ReactNode {
+  return (
+    <header
+      data-slot="email-preview-header"
+      className={cn('flex min-w-0 flex-col gap-0.5 border-b pb-3', className)}
+      {...props}
+    />
+  );
+}
+
+/** The subject line, the header's heading. */
+function EmailPreviewSubject({ className, ...props }: ComponentProps<'h2'>): ReactNode {
+  return (
+    <h2 data-slot="email-preview-subject" className={cn('truncate text-base font-medium', className)} {...props} />
+  );
+}
+
+/** Who sent the email, under the subject. */
+function EmailPreviewSender({ className, ...props }: ComponentProps<'p'>): ReactNode {
+  return (
+    <p
+      data-slot="email-preview-sender"
+      className={cn('text-muted-foreground truncate text-sm', className)}
+      {...props}
+    />
+  );
+}
+
+/** The preheader, the line a mail client shows after the subject in a list of messages. */
+function EmailPreviewPreheader({ className, ...props }: ComponentProps<'p'>): ReactNode {
+  return (
+    <p
+      data-slot="email-preview-preheader"
+      className={cn('text-muted-foreground truncate text-sm', className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The email itself, in a sandboxed frame that runs none of its scripts, at the width it is placed at and as tall as
+ * the email. It is named by the root's `messages.emailPreview` unless given a `title`.
+ */
+function EmailPreviewFrame({
+  className,
+  style,
+  ref,
+  ...props
+}: Omit<ComponentProps<'iframe'>, 'srcDoc' | 'sandbox' | 'children'>): ReactNode {
+  const { html, scheme, title } = useEmailPreview('EmailPreviewFrame');
+  const frame = useRef<HTMLIFrameElement | null>(null);
   const [height, setHeight] = useState<number | null>(null);
-  const scheme = useSchemeAround(message);
+  const attach = useCallback(
+    (node: HTMLIFrameElement | null) =>
+      attachRef((own: HTMLIFrameElement | null) => {
+        frame.current = own;
+      }, ref)(node),
+    [ref],
+  );
 
   useEffect(() => {
     const read = (event: MessageEvent) => {
@@ -95,28 +211,28 @@ function EmailPreview({ html, subject, preheader, sender, messages, className }:
   const srcDoc = useMemo(() => framed(html, scheme, randomNonce()), [html, scheme]);
 
   return (
-    <div ref={setMessage} data-slot="email-preview-message" className={cn('flex flex-col', className)}>
-      {/* As a mail client heads an open message: the subject, then who sent it and its preheader. */}
-      <header data-slot="email-preview-inbox" className="flex min-w-0 flex-col gap-0.5 border-b pb-3">
-        <h2 className="truncate text-base font-medium">{subject}</h2>
-        {sender && <p className="text-muted-foreground truncate text-sm">{sender}</p>}
-        {preheader && <p className="text-muted-foreground truncate text-sm">{preheader}</p>}
-      </header>
-      {/* A new frame per scheme: Chromium kept the first document when `srcdoc` changed before it loaded. */}
-      <iframe
-        ref={frame}
-        key={scheme}
-        data-slot="email-preview"
-        data-scheme={scheme}
-        title={messages.emailPreview}
-        sandbox="allow-scripts"
-        srcDoc={srcDoc}
-        className={cn('block w-full', height === null && 'h-96')}
-        style={{ colorScheme: scheme, height: height ?? undefined }}
-      />
-    </div>
+    // A new frame per scheme: Chromium kept the first document when `srcdoc` changed before it loaded.
+    <iframe
+      key={scheme}
+      data-slot="email-preview-frame"
+      data-scheme={scheme}
+      title={title}
+      className={cn('block w-full', height === null && 'h-96', className)}
+      style={{ colorScheme: scheme, height: height ?? undefined, ...style }}
+      {...props}
+      ref={attach}
+      sandbox="allow-scripts"
+      srcDoc={srcDoc}
+    />
   );
 }
 
-export { EmailPreview };
+export {
+  EmailPreview,
+  EmailPreviewFrame,
+  EmailPreviewHeader,
+  EmailPreviewPreheader,
+  EmailPreviewSender,
+  EmailPreviewSubject,
+};
 export type { EmailPreviewProps };

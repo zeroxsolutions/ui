@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -15,7 +16,7 @@ import { createPortal } from 'react-dom';
 import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
 import { TooltipProvider } from '@/registry/bases/base-ui/ui/tooltip';
 import {
   Decoration,
@@ -57,15 +58,17 @@ import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { ChromeControl } from '../../document/ui/chrome-control';
-import { EditorToolbar } from '../../document/ui/editor-toolbar';
+import { EditorToolbar, type EditorToolbarProps } from '../../document/ui/editor-toolbar';
 import { renderToReact } from '../../document/serialize/render-to-react';
+import { documentContentVariants } from '../../document/react/document-content';
+import { createFamilyContext } from '../../shared/family-context';
 import { SlashMenu } from '../../document/ui/slash-menu';
 import { profileMessages, type ProfileEditorMessages } from '../messages';
 import { ProblemMarker } from '../problem-marker';
 import { caretNode, nextMarker, useFocusLeave } from '../problem-navigation';
 import { refreshVariables, variableFeature } from '../variables/variable';
 import { VariableMenu } from '../variables/variable-menu';
-import { emailBlockFeature } from './email-block-feature';
+import { emailBlockFeature } from './email-block';
 import { emailKit, emailUi, type EmailUi } from './email-kit';
 import { emailPresetFits } from './email-presets';
 import { UNLINK_ITEM_ID } from './marks';
@@ -79,17 +82,17 @@ import { problemDecorations, problemMarks, type ProblemMark } from './problem-de
 const SETTLE_MS = 300;
 
 /** What a preview's render takes besides the blocks and the variables, which the editor fills itself. */
-export type EmailPreviewInput = Omit<RenderEmailInput<unknown>, 'blocks' | 'variables' | 'variableTypes'>;
+type EmailEditorPreviewInput = Omit<RenderEmailInput<unknown>, 'blocks' | 'variables' | 'variableTypes'>;
 
 /** The host's `createEmailRenderer` instance. */
-export interface EmailPreviewRenderer {
+interface EmailEditorRenderer {
   render(input: RenderEmailInput<unknown>): RenderedEmail;
 }
 
 /** The preview is drawn only with a renderer, and a renderer needs the subject, locale and layout it renders in. */
-export type EmailPreviewProps =
+type EmailEditorRendererProps =
   | { renderer?: undefined; previewInput?: undefined }
-  | { renderer: EmailPreviewRenderer; previewInput: EmailPreviewInput };
+  | { renderer: EmailEditorRenderer; previewInput: EmailEditorPreviewInput };
 
 /**
  * `value` is the document the editor shows. A host hands back what `onChange` gave it, calls `assignBlockIds`
@@ -97,7 +100,7 @@ export type EmailPreviewProps =
  * `key`. A value whose content differs from the editor's replaces it, so a refetched copy fed back mid-edit
  * drops the edits made since.
  */
-export type EmailEditorProps = EmailEditorBaseProps & EmailPreviewProps;
+type EmailEditorProps = EmailEditorBaseProps & EmailEditorRendererProps;
 
 interface EmailEditorBaseProps {
   profile: EditorProfile;
@@ -169,6 +172,12 @@ interface EmailEditorBaseProps {
   chrome?: EditorChrome;
   /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
   onChromeRequest?(request: ChromeRequest): void;
+  /**
+   * The parts a host places among its own markup: `EmailEditorToolbar`, `EmailEditorTabs`, `EmailEditorContent`,
+   * `EmailEditorPreview` and `EmailEditorFooter`. Given none, the editor draws the toolbar and the tabs in one row,
+   * then the content, the preview and the footer.
+   */
+  children?: ReactNode;
 }
 
 interface Row {
@@ -260,93 +269,73 @@ function sameValue(left: readonly EditorEmailBlock[], right: readonly EditorEmai
   return sameBlockContent(withoutSavedKeys(left), withoutSavedKeys(right));
 }
 
-interface EmailEditorStaticProps {
+/** Which of the Edit and Preview tabs is open. */
+type EmailEditorTab = 'edit' | 'preview';
+
+/** The Edit and Preview tabs, which the editor draws while it has a renderer and draws its own chrome. */
+interface EmailEditorTabsState {
+  value: EmailEditorTab;
+  select(value: EmailEditorTab): void;
+  /** The id of a tab, which names its panel wherever the two are placed. */
+  tabId(value: EmailEditorTab): string;
+  /** The id of a tab's panel, which its tab controls. */
+  panelId(value: EmailEditorTab): string;
+}
+
+/** What `EmailEditorContent` draws: the document as the server drew it, then the pane the editor moves into. */
+interface EmailEditorContentState {
   doc: DocJSON;
   features: EditorFeature[];
-  /** Leaves the editable surface's side gutter, where the block grips sit, so the text does not move as it mounts. */
-  editable: boolean;
-}
-
-/**
- * The document the editor opens on, drawn from its JSON with no engine, in the editor's own frame. The server
- * draws no editor, and the engine mounts only after hydration, so without it the page shows nothing where
- * the document goes until the client has loaded and run the editor.
- */
-function EmailEditorStatic({ doc, features, editable }: EmailEditorStaticProps) {
-  const registry = useMemo(() => createCodecRegistry(features), [features]);
-  return (
-    <div
-      data-slot="email-editor-static"
-      data-editor="document"
-      className="cn-editor-content cn-editor-document document-editor prose max-w-none text-base leading-relaxed [contain:inline-size]"
-    >
-      {/* The engine's own wrapper, which the document's rules in `styles.css` select. */}
-      <div className={cn('ProseMirror', editable && 'px-12')}>{renderToReact(doc, registry)}</div>
-    </div>
-  );
-}
-
-interface EmailEditorPaneProps {
-  /** The element the editor renders into, once for the editor's life. */
+  /** The element the editor renders into, once for the editor's life; null until hydration. */
   surface: HTMLElement | null;
-  /** Called as the pane gives the surface up, before it leaves the document. */
-  onRelease(): void;
-  /** Called once the pane holds the surface. */
-  onAdopt(): void;
+  /** Called as a pane gives the surface up, before it leaves the document. */
+  release(): void;
+  /** Called once a pane holds the surface. */
+  adopt(): void;
 }
 
-/**
- * Where the editor is drawn, alone or under the Edit tab. The pane mounted last takes `surface`, so a renderer
- * given or taken away moves the editor's DOM into the new pane: rendered inside each pane, the editor would mount
- * again and lose its document, selection and history.
- */
-function EmailEditorPane({ surface, onRelease, onAdopt }: EmailEditorPaneProps) {
-  const pane = useRef<HTMLDivElement>(null);
-  const handlers = useRef({ onRelease, onAdopt });
-  handlers.current = { onRelease, onAdopt };
-  // React runs a removed pane's cleanup while its DOM is still in the document, and the new pane's effect after.
-  useLayoutEffect(() => {
-    if (!surface) return;
-    pane.current?.append(surface);
-    handlers.current.onAdopt();
-    return () => handlers.current.onRelease();
-  }, [surface]);
-  return <div ref={pane} data-slot="email-editor-pane" />;
+/** The rendered email the preview draws. */
+interface EmailEditorRendered {
+  html: string;
+  subject: string;
+  preheader: string;
+  problems: string[];
 }
 
-interface EmailEditorBubbleMenuProps {
-  editor: IEditor;
-  items: EmailUi['bubble'];
-  container: HTMLElement | null;
+/** What the root hands the parts drawn inside it. */
+interface EmailEditorState {
+  /** The facade, null until the editor is ready and again once it is torn down. */
+  editor: IEditor | null;
+  /** Whether the toolbar and the menus are drawn: the editor ready and writable, under the editor's own chrome. */
+  menus: boolean;
+  readOnly: boolean;
+  text: ProfileEditorMessages;
+  /** The profile's toolbar items, in the host's words. */
+  toolbar: EmailUi['toolbar'];
+  declarations: EditorProfile['variables'];
+  /** Null without a renderer, and while a host draws the chrome. */
+  tabs: EmailEditorTabsState | null;
+  content: EmailEditorContentState;
+  /** The last render, null until there is one. */
+  rendered: EmailEditorRendered | null;
+  sender: string | undefined;
+  /** The problems no block holds, and the renderer's, which the footer lists. */
+  problems: { unplaced: readonly string[]; rendered: readonly string[] };
 }
 
-/** The selection bubble, offering to remove a link only while the selection is in one. */
-function EmailEditorBubbleMenu({ editor, items, container }: EmailEditorBubbleMenuProps) {
-  const [inLink, setInLink] = useState(() => editor.isActive('emailLink'));
-  // The engine's own events, not the DOM's `selectionchange`, which fires before the engine reads the selection.
-  useEffect(() => {
-    const update = () => setInLink(editor.isActive('emailLink'));
-    const offSelection = editor.onSelectionUpdate(update);
-    const offChange = editor.onChange(update);
-    return () => {
-      offSelection();
-      offChange();
-    };
-  }, [editor]);
-  const offered = items.filter((item) => inLink || item.id !== UNLINK_ITEM_ID);
-  return <BubbleMenu editor={editor} items={offered} container={container} />;
-}
+const [EmailEditorProvider, useEmailEditor] = createFamilyContext<EmailEditorState>('EmailEditor');
 
 /**
  * The email profile's editor: the document editor with `emailKit`'s blocks, marks and variables, the block menu,
  * each problem marked where it is, the host's adornment beside each block, and, with a renderer, the rendered
- * email under a Preview tab, at the editor's own width and in the scheme of the theme around it. The frame is
- * the Document Editor's: the toolbar above the document, the Edit and Preview tabs at the end of the toolbar's
- * row, as a Mermaid block's switch sits, and the problems no block holds under the document.
+ * email under a Preview tab, at the editor's own width and in the scheme of the theme around it. Given no
+ * children, the frame is the Document Editor's: the toolbar above the document, the Edit and Preview tabs at the
+ * end of the toolbar's row, as a Mermaid block's switch sits, and the problems no block holds under the document.
+ * Its parts read the editor from it wherever the host places them, such as the toolbar in a sticky header.
  * `value` loads whenever it differs from what the editor last reported, so a host hands back what `onChange`
  * gave it without moving the caret.
  */
-export function EmailEditor({
+function EmailEditor({
   profile,
   value,
   label,
@@ -370,7 +359,8 @@ export function EmailEditor({
   onReady,
   chrome = 'web',
   onChromeRequest,
-}: EmailEditorProps) {
+  children,
+}: EmailEditorProps): ReactNode {
   const idBase = useId();
   const text = useMemo(() => profileMessages(messages), [messages]);
   // The profile names the blocks too, so the server's `validate` reads them as the editor does.
@@ -454,11 +444,10 @@ export function EmailEditor({
     element.dataset.slot = 'email-editor-surface';
     setSurface(element);
   }, []);
-  const [tab, setTab] = useState<'edit' | 'preview'>('edit');
-  const previewing = Boolean(renderer) && tab === 'preview';
+  const [tab, setTab] = useState<EmailEditorTab>('edit');
 
   // What held the focus in the editor as its pane gave it up: moving the surface drops the focus, and the
-  // author typing as the host passes a renderer keeps typing.
+  // author typing as the host moves the content keeps typing.
   const held = useRef<HTMLElement | null>(null);
 
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -466,12 +455,7 @@ export function EmailEditor({
   const [rows, setRows] = useState<Row[]>([]);
   const [marks, setMarks] = useState<ProblemMark[]>([]);
   const [unplaced, setUnplaced] = useState<string[]>([]);
-  const [preview, setPreview] = useState<{
-    html: string;
-    subject: string;
-    preheader: string;
-    problems: string[];
-  } | null>(null);
+  const [preview, setPreview] = useState<EmailEditorRendered | null>(null);
 
   // What the editor last reported, and the value it last loaded: a value with the same content as either is no news.
   const reported = useRef<EditorEmailBlock[] | null>(null);
@@ -643,14 +627,14 @@ export function EmailEditor({
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!editor || !root) return;
     const target = event.target as Element;
-    const marker = target.closest('[data-slot=email-problem-marker]');
+    const marker = target.closest('[data-slot=problem-marker]');
     if (event.key === 'Escape' && marker) {
       const key = marker.closest<HTMLElement>('[data-slot=email-block-row]')?.dataset.key;
       if (key !== undefined && returnTo(editor, key)) event.preventDefault();
       return;
     }
     if (event.key !== 'F8' || !(marker || target.closest('[contenteditable=true]'))) return;
-    const markers = [...root.querySelectorAll<HTMLElement>('[data-slot=email-problem-marker]')];
+    const markers = [...root.querySelectorAll<HTMLElement>('[data-slot=problem-marker]')];
     if (markers.length === 0) return;
     event.preventDefault();
     const from = marker ?? caretNode() ?? target;
@@ -664,34 +648,48 @@ export function EmailEditor({
   useSlashRequests(editing && chrome === 'host' && !locked ? editor : null, onChromeRequest, text.slashSearch);
   const marksOf = (row: Row) => marks.filter((mark) => mark.block === (row.id ?? row.key));
 
-  const release = () => {
-    const active = document.activeElement;
-    held.current = surface && active instanceof HTMLElement && surface.contains(active) ? active : null;
+  const tabs: EmailEditorTabsState | null =
+    renderer && chrome === 'web'
+      ? {
+          value: tab,
+          select: setTab,
+          tabId: (value) => `${idBase}-tab-${value}`,
+          panelId: (value) => `${idBase}-panel-${value}`,
+        }
+      : null;
+  const content: EmailEditorContentState = {
+    doc: initialContent,
+    features: setup.features,
+    surface,
+    release: () => {
+      const active = document.activeElement;
+      held.current = surface && active instanceof HTMLElement && surface.contains(active) ? active : null;
+    },
+    adopt: () => {
+      const element = held.current;
+      held.current = null;
+      if (!element?.isConnected) return;
+      const view = editor && contextOf(editor)?.engine.view;
+      // The view puts its own selection back as it takes the focus; a bare focus() would let the browser place it.
+      if (view?.dom === element) view.focus();
+      else element.focus({ preventScroll: true });
+    },
   };
-  const adopt = () => {
-    const element = held.current;
-    held.current = null;
-    if (!element?.isConnected) return;
-    const view = editor && contextOf(editor)?.engine.view;
-    // The view puts its own selection back as it takes the focus; a bare focus() would let the browser place it.
-    if (view?.dom === element) view.focus();
-    else element.focus({ preventScroll: true });
+  const state: EmailEditorState = {
+    editor,
+    menus,
+    readOnly,
+    text,
+    toolbar: items.toolbar,
+    declarations: profile.variables,
+    tabs,
+    content,
+    rendered: preview,
+    sender,
+    problems: { unplaced, rendered: (renderer && preview?.problems) || [] },
   };
-  const pane = (
-    <>
-      {editor === null && <EmailEditorStatic doc={initialContent} features={setup.features} editable={!readOnly} />}
-      <EmailEditorPane surface={surface} onRelease={release} onAdopt={adopt} />
-    </>
-  );
-  const toolbar = menus && (
-    <EditorToolbar
-      editor={editor}
-      items={items.toolbar}
-      className="min-w-0 self-start"
-      end={<VariableMenu editor={editor} declarations={profile.variables} messages={text} />}
-    />
-  );
-  const previewProblems = (renderer && preview?.problems) || [];
+  // The bar holds what is drawn in it, so a read-only editor with no renderer draws no empty row above the text.
+  const bar = (menus && tabs?.value !== 'preview') || tabs !== null;
 
   return (
     <div
@@ -701,44 +699,21 @@ export function EmailEditor({
       {...focus}
       onKeyDownCapture={keyDown}
     >
-      {renderer && chrome === 'web' ? (
-        <Tabs value={tab} onValueChange={(value: 'edit' | 'preview') => setTab(value)}>
-          <div data-slot="email-editor-bar" className="flex items-center gap-3">
-            {/* The editor is out of sight on the Preview tab, so its toolbar is too. */}
-            {!previewing && toolbar}
-            <TabsList className="ms-auto shrink-0">
-              <ChromeControl
-                icon={PencilLineIcon}
-                render={(control) => <TabsTrigger value="edit" aria-label={text.editTab} {...control} />}
-              />
-              <ChromeControl
-                icon={EyeIcon}
-                render={(control) => <TabsTrigger value="preview" aria-label={text.previewTab} {...control} />}
-              />
-            </TabsList>
-          </div>
-          {/* Kept mounted, so the editor stays in the document behind the preview and the preview behind it. */}
-          <TabsContent value="edit" keepMounted>
-            {pane}
-          </TabsContent>
-          <TabsContent value="preview" keepMounted>
-            {preview && (
-              <EmailPreview
-                html={preview.html}
-                subject={preview.subject}
-                preheader={preview.preheader}
-                sender={sender}
-                messages={text}
-              />
+      <EmailEditorProvider value={state}>
+        {children ?? (
+          <>
+            {bar && (
+              <div data-slot="email-editor-bar" className="flex items-center gap-3">
+                <EmailEditorToolbar className="min-w-0 self-start" />
+                <EmailEditorTabs className="ms-auto shrink-0" />
+              </div>
             )}
-          </TabsContent>
-        </Tabs>
-      ) : (
-        <>
-          {toolbar}
-          {pane}
-        </>
-      )}
+            <EmailEditorContent />
+            <EmailEditorPreview />
+            <EmailEditorFooter />
+          </>
+        )}
+      </EmailEditorProvider>
       {surface &&
         createPortal(
           <DocumentEditor
@@ -766,13 +741,7 @@ export function EmailEditor({
           createPortal(
             <>
               {marksOf(row).map((mark) => (
-                <ProblemMarker
-                  key={mark.id}
-                  id={mark.id}
-                  messages={mark.messages}
-                  slot="email-problem-marker"
-                  label={text.problemMarker}
-                />
+                <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
               ))}
               {renderBlockAdornment && (
                 <span data-slot="email-block-adornment" className="contents">
@@ -785,28 +754,230 @@ export function EmailEditor({
           ),
         )}
       </TooltipProvider>
-      {(unplaced.length > 0 || previewProblems.length > 0) && (
-        // Under the document, from its text's left edge: the editable text sits past the grip's gutter.
-        <div data-slot="email-editor-footer" className={cn('flex flex-col gap-1 text-sm', !readOnly && 'px-12')}>
-          {unplaced.length > 0 && (
-            <ul data-slot="email-problems" className="text-destructive flex flex-col gap-1">
-              {unplaced.map((message, index) => (
-                <li key={`${index}:${message}`}>{message}</li>
-              ))}
-            </ul>
+    </div>
+  );
+}
+
+type EmailEditorToolbarProps = Omit<EditorToolbarProps, 'editor'>;
+
+/**
+ * The editor's formatting toolbar, wherever the host places it: `EditorToolbar` on this editor, drawing the
+ * profile's marks, the link control and, past a rule, the variable menu, unless given `items`, `end` or children.
+ * It draws nothing until the editor is ready, while it is read-only or on the Preview tab, or while a host draws
+ * the chrome.
+ */
+function EmailEditorToolbar({ items, end, ...props }: EmailEditorToolbarProps): ReactNode {
+  const { editor, menus, tabs, toolbar, declarations, text } = useEmailEditor('EmailEditorToolbar');
+  // The editor is out of sight on the Preview tab, so its toolbar is too.
+  if (!editor || !menus || tabs?.value === 'preview') return null;
+  return (
+    <EditorToolbar
+      data-slot="email-editor-toolbar"
+      {...props}
+      editor={editor}
+      items={items ?? toolbar}
+      end={end ?? <VariableMenu editor={editor} declarations={declarations} messages={text} />}
+    />
+  );
+}
+
+type EmailEditorTabsProps = Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultValue' | 'onValueChange' | 'children'>;
+
+/**
+ * The Edit and Preview tabs, wherever the host places them: the open one shows `EmailEditorContent` or
+ * `EmailEditorPreview` and hides the other. They draw nothing without a renderer, or while a host draws the chrome.
+ */
+function EmailEditorTabs(props: EmailEditorTabsProps): ReactNode {
+  const { tabs, text } = useEmailEditor('EmailEditorTabs');
+  if (!tabs) return null;
+  return (
+    <Tabs
+      data-slot="email-editor-tabs"
+      {...props}
+      value={tabs.value}
+      onValueChange={(value: EmailEditorTab) => tabs.select(value)}
+    >
+      <TabsList>
+        <ChromeControl
+          icon={PencilLineIcon}
+          render={(control) => (
+            <TabsTrigger
+              value="edit"
+              id={tabs.tabId('edit')}
+              aria-controls={tabs.panelId('edit')}
+              aria-label={text.editTab}
+              {...control}
+            />
           )}
-          {previewProblems.length > 0 && (
-            <ul data-slot="email-preview-problems" className="text-destructive flex flex-col gap-1">
-              {previewProblems.map((message, index) => (
-                // The renderer reports a variable once per use, so two lines can read the same.
-                <li key={`${index}:${message}`}>{message}</li>
-              ))}
-            </ul>
+        />
+        <ChromeControl
+          icon={EyeIcon}
+          render={(control) => (
+            <TabsTrigger
+              value="preview"
+              id={tabs.tabId('preview')}
+              aria-controls={tabs.panelId('preview')}
+              aria-label={text.previewTab}
+              {...control}
+            />
           )}
-        </div>
+        />
+      </TabsList>
+    </Tabs>
+  );
+}
+
+/** The ARIA a part takes as the panel of `value`'s tab, hidden while another tab is open; none without the tabs. */
+function emailEditorPanel(tabs: EmailEditorTabsState | null, value: EmailEditorTab): ComponentProps<'div'> {
+  if (!tabs) return {};
+  return {
+    role: 'tabpanel',
+    id: tabs.panelId(value),
+    'aria-labelledby': tabs.tabId(value),
+    hidden: tabs.value !== value,
+  };
+}
+
+/**
+ * The document, wherever the host places it: drawn as the server drew it until the editor mounts, then the editor
+ * itself. Under the tabs it is the Edit tab's panel, kept mounted behind the preview so the editor keeps its
+ * document, selection and history.
+ */
+function EmailEditorContent(props: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+  const { editor, readOnly, tabs, content } = useEmailEditor('EmailEditorContent');
+  return (
+    <div data-slot="email-editor-content" {...emailEditorPanel(tabs, 'edit')} {...props}>
+      {editor === null && <EmailEditorStatic doc={content.doc} features={content.features} editable={!readOnly} />}
+      <EmailEditorPane surface={content.surface} onRelease={content.release} onAdopt={content.adopt} />
+    </div>
+  );
+}
+
+/**
+ * The rendered email, wherever the host places it: the Preview tab's panel, drawn once the editor has rendered and
+ * kept mounted behind the editor. It draws nothing without a renderer, or while a host draws the chrome.
+ */
+function EmailEditorPreview(props: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+  const { tabs, rendered, sender, text } = useEmailEditor('EmailEditorPreview');
+  if (!tabs) return null;
+  return (
+    <div data-slot="email-editor-preview" {...emailEditorPanel(tabs, 'preview')} {...props}>
+      {rendered && (
+        <EmailPreview
+          html={rendered.html}
+          subject={rendered.subject}
+          preheader={rendered.preheader}
+          sender={sender}
+          messages={text}
+        />
       )}
     </div>
   );
+}
+
+/**
+ * The problems no block holds and the renderer's, listed wherever the host places them, from the text's left
+ * edge. It draws nothing while there are none.
+ */
+function EmailEditorFooter({ className, ...props }: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+  const { readOnly, problems } = useEmailEditor('EmailEditorFooter');
+  if (problems.unplaced.length === 0 && problems.rendered.length === 0) return null;
+  return (
+    <div
+      data-slot="email-editor-footer"
+      className={cn('flex flex-col gap-1 text-sm', !readOnly && 'editor-gutter', className)}
+      {...props}
+    >
+      {problems.unplaced.length > 0 && (
+        <ul data-slot="email-problems" className="text-destructive flex flex-col gap-1">
+          {problems.unplaced.map((message, index) => (
+            <li key={`${index}:${message}`}>{message}</li>
+          ))}
+        </ul>
+      )}
+      {problems.rendered.length > 0 && (
+        <ul data-slot="email-preview-problems" className="text-destructive flex flex-col gap-1">
+          {problems.rendered.map((message, index) => (
+            // The renderer reports a variable once per use, so two lines can read the same.
+            <li key={`${index}:${message}`}>{message}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+interface EmailEditorStaticProps {
+  doc: DocJSON;
+  features: EditorFeature[];
+  /** Leaves the editable surface's side gutter, where the block grips sit, so the text does not move as it mounts. */
+  editable: boolean;
+}
+
+/**
+ * The document the editor opens on, drawn from its JSON with no engine, in the editor's own frame. The server
+ * draws no editor, and the engine mounts only after hydration, so without it the page shows nothing where
+ * the document goes until the client has loaded and run the editor.
+ */
+function EmailEditorStatic({ doc, features, editable }: EmailEditorStaticProps): ReactNode {
+  const registry = useMemo(() => createCodecRegistry(features), [features]);
+  return (
+    <div data-slot="email-editor-static" data-editor="document" className={documentContentVariants({ live: true })}>
+      {/* The engine's own wrapper, which the document's rules in `styles.css` select. */}
+      <div className={cn('ProseMirror', editable && 'editor-gutter')}>{renderToReact(doc, registry)}</div>
+    </div>
+  );
+}
+
+interface EmailEditorPaneProps {
+  /** The element the editor renders into, once for the editor's life. */
+  surface: HTMLElement | null;
+  /** Called as the pane gives the surface up, before it leaves the document. */
+  onRelease(): void;
+  /** Called once the pane holds the surface. */
+  onAdopt(): void;
+}
+
+/**
+ * Where the editor is drawn, inside `EmailEditorContent`. The pane mounted last takes `surface`, so a content the
+ * host moves takes the editor's DOM with it: rendered inside each pane, the editor would mount again and lose its
+ * document, selection and history.
+ */
+function EmailEditorPane({ surface, onRelease, onAdopt }: EmailEditorPaneProps): ReactNode {
+  const pane = useRef<HTMLDivElement>(null);
+  const handlers = useRef({ onRelease, onAdopt });
+  handlers.current = { onRelease, onAdopt };
+  // React runs a removed pane's cleanup while its DOM is still in the document, and the new pane's effect after.
+  useLayoutEffect(() => {
+    if (!surface) return;
+    pane.current?.append(surface);
+    handlers.current.onAdopt();
+    return () => handlers.current.onRelease();
+  }, [surface]);
+  return <div ref={pane} data-slot="email-editor-pane" />;
+}
+
+interface EmailEditorBubbleMenuProps {
+  editor: IEditor;
+  items: EmailUi['bubble'];
+  container: HTMLElement | null;
+}
+
+/** The selection bubble, offering to remove a link only while the selection is in one. */
+function EmailEditorBubbleMenu({ editor, items, container }: EmailEditorBubbleMenuProps): ReactNode {
+  const [inLink, setInLink] = useState(() => editor.isActive('emailLink'));
+  // The engine's own events, not the DOM's `selectionchange`, which fires before the engine reads the selection.
+  useEffect(() => {
+    const update = () => setInLink(editor.isActive('emailLink'));
+    const offSelection = editor.onSelectionUpdate(update);
+    const offChange = editor.onChange(update);
+    return () => {
+      offSelection();
+      offChange();
+    };
+  }, [editor]);
+  const offered = items.filter((item) => inLink || item.id !== UNLINK_ITEM_ID);
+  return <BubbleMenu data-slot="email-editor-bubble-menu" editor={editor} items={offered} container={container} />;
 }
 
 /** Puts the caret at the start of the block keyed `key`, or picks the block when it holds no text. */
@@ -824,3 +995,13 @@ function returnTo(editor: IEditor, key: string): boolean {
   engine.view.focus();
   return true;
 }
+
+export { EmailEditor, EmailEditorContent, EmailEditorFooter, EmailEditorPreview, EmailEditorTabs, EmailEditorToolbar };
+export type {
+  EmailEditorPreviewInput,
+  EmailEditorProps,
+  EmailEditorRenderer,
+  EmailEditorRendererProps,
+  EmailEditorTabsProps,
+  EmailEditorToolbarProps,
+};

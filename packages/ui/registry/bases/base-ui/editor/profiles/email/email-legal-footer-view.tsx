@@ -5,7 +5,7 @@ import { LinkIcon } from '@/registry/bases/base-ui/icons/lucide/link-icon';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { UNSUBSCRIBE_LABEL } from '@zeroxsolutions/editor-core/template/email/index';
 import { EmailAddressPopover } from './email-address-popover';
-import { emailBlockText, type EmailBlockViewProps } from './email-block-feature';
+import { emailBlockText, type EmailBlockViewProps } from './email-block';
 import { EmailInlineField } from './email-inline-field';
 
 /**

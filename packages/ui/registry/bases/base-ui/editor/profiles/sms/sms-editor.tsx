@@ -284,14 +284,14 @@ export function SmsEditor({
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!editor || !root) return;
     const target = event.target as Element;
-    const marker = target.closest<HTMLElement>('[data-slot=sms-problem-marker]');
+    const marker = target.closest<HTMLElement>('[data-slot=problem-marker]');
     if (event.key === 'Escape' && marker) {
       const mark = marks.find((candidate) => candidate.id === marker.dataset.markId);
       if (mark && setup.overlay.returnTo(mark)) event.preventDefault();
       return;
     }
     if (event.key !== 'F8' || !(marker || target.closest('[contenteditable=true]'))) return;
-    const markers = [...root.querySelectorAll<HTMLElement>('[data-slot=sms-problem-marker]')];
+    const markers = [...root.querySelectorAll<HTMLElement>('[data-slot=problem-marker]')];
     if (markers.length === 0) return;
     event.preventDefault();
     nextMarker(markers, marker ?? caretNode() ?? target, event.shiftKey).focus();
@@ -329,18 +329,12 @@ export function SmsEditor({
       {menus && <TriggerLayer editor={editor} triggers={[variables]} />}
       {menus && <SlashMenu editor={editor} items={slash} placeholder={text.slashSearch} emptyText={text.noVariables} />}
       {/* From the text's left edge: the editable text sits past the grip's gutter, the read-only text flush. */}
-      <div data-slot="sms-editor-footer" className={cn('flex flex-col gap-1 text-sm', !readOnly && 'px-12')}>
+      <div data-slot="sms-editor-footer" className={cn('flex flex-col gap-1 text-sm', !readOnly && 'editor-gutter')}>
         <TooltipProvider>
           {marks.length > 0 && (
             <div data-slot="sms-problem-markers" className="flex flex-wrap items-center gap-1">
               {marks.map((mark) => (
-                <ProblemMarker
-                  key={mark.id}
-                  id={mark.id}
-                  messages={mark.messages}
-                  slot="sms-problem-marker"
-                  label={text.problemMarker}
-                />
+                <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
               ))}
             </div>
           )}

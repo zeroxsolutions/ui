@@ -1302,6 +1302,11 @@
           "target": "@components/editor/react-types.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/shared/attach-ref.ts",
+          "type": "registry:component",
+          "target": "@components/editor/shared/attach-ref.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/shared/family-context.ts",
           "type": "registry:component",
           "target": "@components/editor/shared/family-context.ts"
@@ -1373,6 +1378,9 @@
         },
         ".document-editor [data-slot='column']": {
           "--layout-container": "100%"
+        },
+        "@utility editor-gutter": {
+          "padding-inline": "3rem"
         },
         ".document-editor .ProseMirror[contenteditable='true']": {
           "--layout-bleed": "3rem",
@@ -2949,6 +2957,22 @@
           "path": "registry/bases/base-ui/examples/document-editor-text-styling-demo.tsx",
           "type": "registry:example",
           "target": "@components/document-editor-text-styling-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "email-editor-sticky-toolbar-demo",
+      "type": "registry:example",
+      "title": "Email Editor Sticky Toolbar Demo",
+      "description": "The email editor's toolbar and its Edit and Preview tabs in a header that stays at the top as the email scrolls.",
+      "categories": ["examples"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": ["@zui/email-editor"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/email-editor-sticky-toolbar-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/email-editor-sticky-toolbar-demo.tsx"
         }
       ]
     },
@@ -4614,9 +4638,9 @@
           "target": "@components/editor/profiles/email/email-preview.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/email-block-feature.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/email-block.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/email-block-feature.tsx"
+          "target": "@components/editor/profiles/email/email-block.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/profiles/email/email-kit.ts",
@@ -4639,9 +4663,14 @@
           "target": "@components/editor/profiles/email/nodes/block-style.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/nodes/button.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/nodes/button.ts",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/nodes/button.tsx"
+          "target": "@components/editor/profiles/email/nodes/button.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/profiles/email/nodes/email-button-label-field.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/profiles/email/nodes/email-button-label-field.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/profiles/email/nodes/columns.tsx",
@@ -4654,14 +4683,14 @@
           "target": "@components/editor/profiles/email/nodes/section.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/nodes/html.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/nodes/email-html-view.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/nodes/html.tsx"
+          "target": "@components/editor/profiles/email/nodes/email-html-view.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/nodes/unknown.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/nodes/email-unknown-view.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/nodes/unknown.tsx"
+          "target": "@components/editor/profiles/email/nodes/email-unknown-view.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/profiles/email/problem-decorations.ts",

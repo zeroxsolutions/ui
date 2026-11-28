@@ -14,7 +14,7 @@ import {
 import { DEFAULT_PROFILE_MESSAGES } from '../messages';
 import { VariableTextField } from '../variables/variable-text-field';
 import { EmailAddressPopover, emailImageVariable } from './email-address-popover';
-import { emailBlockText, type EmailBlockViewProps } from './email-block-feature';
+import { emailBlockText, type EmailBlockViewProps } from './email-block';
 import { EmailInlineField } from './email-inline-field';
 import { contextOf } from './kit-context';
 import { useEmailImageUpload } from './email-uploads';

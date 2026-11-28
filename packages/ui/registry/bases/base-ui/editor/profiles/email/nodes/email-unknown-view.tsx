@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import type { NodeSpec, NodeViewProps } from '@zeroxsolutions/editor-core/document/core/index';
 import { messagesOf } from '../kit-context';
 import { emailSpec } from './block-style';
 
 /** A stored block of a type no feature reads, kept as it came so the export writes it back unchanged. */
-function EmailUnknownView({ attrs, editor }: NodeViewProps<{ block?: { type?: unknown } | null }>) {
+function EmailUnknownView({ attrs, editor }: NodeViewProps<{ block?: { type?: unknown } | null }>): ReactNode {
   const type = typeof attrs.block?.type === 'string' ? attrs.block.type : 'unknown';
   return (
     <div
@@ -16,6 +17,8 @@ function EmailUnknownView({ attrs, editor }: NodeViewProps<{ block?: { type?: un
   );
 }
 
-export function emailUnknownNode(): NodeSpec {
+function emailUnknownNode(): NodeSpec {
   return { ...emailSpec('emailUnknown'), render: EmailUnknownView };
 }
+
+export { emailUnknownNode };

@@ -84,7 +84,7 @@ import {
 import { heldMarks } from '../held-marks';
 import { codeMirrorVariables } from '../variables/code-mirror-variables';
 import { variableFeature, variableIcon, type VariableFeature } from '../variables/variable';
-import { emailBlockFeature, type EmailBlockViewProps } from './email-block-feature';
+import { emailBlockFeature, type EmailBlockViewProps } from './email-block';
 import { EmailFeatureView } from './email-feature-view';
 import { EmailLegalFooterView } from './email-legal-footer-view';
 import { EmailSocialLinksView } from './email-social-links-view';
@@ -109,11 +109,12 @@ import {
 import { emailMarks, LINK_ITEM_ID, UNLINK_ITEM_ID } from './marks';
 import { button } from '../../document/features/button/index';
 import { columns } from '../../document/features/columns/index';
-import { EmailButtonLabelField, emailButtonSlashItem } from './nodes/button';
+import { emailButtonSlashItem } from './nodes/button';
+import { EmailButtonLabelField } from './nodes/email-button-label-field';
 import { emailColumnsSlashItem } from './nodes/columns';
-import { emailHtmlNode, emailHtmlSlashItem } from './nodes/html';
+import { emailHtmlNode, emailHtmlSlashItem } from './nodes/email-html-view';
 import { emailSection } from './nodes/section';
-import { emailUnknownNode } from './nodes/unknown';
+import { emailUnknownNode } from './nodes/email-unknown-view';
 import { emailAddressProblems } from './email-address-popover';
 import type { KitUploads } from './kit-context';
 

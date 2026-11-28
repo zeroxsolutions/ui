@@ -21,7 +21,7 @@ import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import { SlashMenu } from '../../document/ui/slash-menu';
 import { libraryBlocks } from '@zeroxsolutions/editor-core/template/email/index';
-import { emailBlockFeature } from './email-block-feature';
+import { emailBlockFeature } from './email-block';
 import { emailKit, emailUi, type EmailKitOptions } from './email-kit';
 import { EmailLinkPopover } from './email-link-popover';
 import { mouse } from '../../../../../../test/pointer';

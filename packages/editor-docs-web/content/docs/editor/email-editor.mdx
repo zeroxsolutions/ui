@@ -56,8 +56,8 @@ pnpm dlx shadcn@latest add badge button combobox field input label popover tabs 
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/email-block-feature.tsx"
-  title="components/editor/profiles/email/email-block-feature.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/email-block.tsx"
+  title="components/editor/profiles/email/email-block.tsx"
 />
 
 <ComponentSource
@@ -86,8 +86,14 @@ pnpm dlx shadcn@latest add badge button combobox field input label popover tabs 
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/button.tsx"
-  title="components/editor/profiles/email/nodes/button.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/button.ts"
+  title="components/editor/profiles/email/nodes/button.ts"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/email-button-label-field.tsx"
+  title="components/editor/profiles/email/nodes/email-button-label-field.tsx"
 />
 
 <ComponentSource
@@ -104,14 +110,14 @@ pnpm dlx shadcn@latest add badge button combobox field input label popover tabs 
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/html.tsx"
-  title="components/editor/profiles/email/nodes/html.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/email-html-view.tsx"
+  title="components/editor/profiles/email/nodes/email-html-view.tsx"
 />
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/unknown.tsx"
-  title="components/editor/profiles/email/nodes/unknown.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/email-unknown-view.tsx"
+  title="components/editor/profiles/email/nodes/email-unknown-view.tsx"
 />
 
 <ComponentSource
@@ -332,6 +338,47 @@ drawn at the editor's own width, so under 600px the default layout goes full-ble
 around its card, and in the theme around the editor: inside a `.dark` scope its `prefers-color-scheme: dark`
 rules apply, and a theme switched later redraws it. Pick a device and the dark theme on the bar above the demo
 to see both.
+
+## Your own header
+
+<ComponentPreview name="email-editor-sticky-toolbar-demo" />
+
+Given children, the editor draws its parts where you place them, among your own markup. A toolbar in a header
+that stays at the top while the email scrolls under it:
+
+```tsx
+import {
+  EmailEditor,
+  EmailEditorContent,
+  EmailEditorFooter,
+  EmailEditorPreview,
+  EmailEditorTabs,
+  EmailEditorToolbar,
+} from '@/components/editor/profiles/email/email-editor';
+```
+
+```tsx
+<EmailEditor
+  label="Email body"
+  profile={profile}
+  value={blocks}
+  onChange={save}
+  renderer={renderer}
+  previewInput={input}
+>
+  <header className="bg-background sticky top-0 z-10 flex items-center gap-3 border-b py-2">
+    <EmailEditorToolbar className="min-w-0" />
+    <EmailEditorTabs className="ms-auto shrink-0" />
+  </header>
+  <EmailEditorContent />
+  <EmailEditorPreview />
+  <EmailEditorFooter />
+</EmailEditor>
+```
+
+The parts read the editor from `EmailEditor`, so the toolbar's Bold, Link and `{}` act on the email wherever the
+header sits. The Edit tab shows `EmailEditorContent` and hides `EmailEditorPreview`, and the Preview tab the
+other way round, wherever each is placed.
 
 ## Text styling
 
@@ -590,8 +637,8 @@ text or lanes fields, or a default outside its attribute's values. Run `checkEma
 | `profile`              | `EditorProfile`                                  | -        | The blocks and variables the author may use, from `emailProfile`.                                             |
 | `value`                | `EditorEmailBlock[]`                             | -        | The blocks shown. A value that differs from the last `onChange` loads in its place.                           |
 | `label`                | `string`                                         | -        | The accessible name of the editable area.                                                                     |
-| `renderer`             | `EmailPreviewRenderer`                           | -        | A `createEmailRenderer` instance. Without one, the editor draws no preview.                                   |
-| `previewInput`         | `EmailPreviewInput`                              | -        | The subject, preheader, locale and layout props the preview renders with.                                     |
+| `renderer`             | `EmailEditorRenderer`                            | -        | A `createEmailRenderer` instance. Without one, the editor draws no preview.                                   |
+| `previewInput`         | `EmailEditorPreviewInput`                        | -        | The subject, preheader, locale and layout props the preview renders with.                                     |
 | `sender`               | `string`                                         | -        | The sender's name the preview shows above the subject.                                                        |
 | `messages`             | `Partial<ProfileEditorMessages>`                 | -        | Your words for the strings the editor draws. A key left out stays English.                                    |
 | `readOnly`             | `boolean`                                        | `false`  | Shows the blocks and their problems with no toolbar or menus.                                                 |
@@ -608,6 +655,20 @@ text or lanes fields, or a default outside its attribute's values. Run `checkEma
 | `onValidate`           | `(problems: ProfileProblem[]) => void`           | -        | Called with the problems on mount and when they change.                                                       |
 | `renderBlockAdornment` | `(id: string \| null, key: string) => ReactNode` | -        | Draws your content beside each block. `id` is null until the block is saved.                                  |
 | `onReady`              | `(editor: IEditor) => void`                      | -        | Called once with the editor.                                                                                  |
+| `chrome`               | `'web' \| 'host'`                                | `'web'`  | Who draws the toolbar, the tabs, the preview and the menus: the editor, or a native host.                     |
+| `onChromeRequest`      | `(request: ChromeRequest) => void`               | -        | Called with `chrome="host"` where the editor asks the host to open or close a panel, such as the slash menu.  |
+| `children`             | `ReactNode`                                      | -        | The parts below, among your own markup. Without children, the editor draws them in its own frame.             |
+
+| Part                 | Takes                                    | Draws                                                                   |
+| -------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| `EmailEditorToolbar` | `EditorToolbar`'s props but `editor`     | the marks, the link control and the variable menu, on the Edit tab only |
+| `EmailEditorTabs`    | `Tabs`' props but its value and children | the Edit and Preview tabs, with a `renderer` only                       |
+| `EmailEditorContent` | a `div`'s props                          | the email's blocks, the Edit tab's panel                                |
+| `EmailEditorPreview` | a `div`'s props                          | the rendered email, the Preview tab's panel, with a `renderer` only     |
+| `EmailEditorFooter`  | a `div`'s props                          | the problems no block holds and the renderer's, while there are any     |
+
+The toolbar draws nothing while `readOnly` is set. With `chrome="host"`, the toolbar, the tabs and the preview
+draw nothing wherever they are placed, and the editor asks `onChromeRequest` for the slash menu.
 
 Build `messages` once per locale; a new object rebuilds the toolbar and the menus. Its English defaults are
 `DEFAULT_PROFILE_MESSAGES` in `messages.ts`; `messages.uploads` holds the words of the Upload tab and of an image
