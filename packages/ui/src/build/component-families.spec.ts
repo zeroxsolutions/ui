@@ -86,8 +86,6 @@ const OPEN: readonly string[] = [
   'inline-export registry/bases/base-ui/editor/profiles/email/email-legal-footer-view.tsx EmailLegalFooterView',
   'inline-export registry/bases/base-ui/editor/profiles/email/email-social-links-view.tsx EmailSocialLinksView',
   'inline-export registry/bases/base-ui/editor/profiles/email/email-spacer-view.tsx EmailSpacerView',
-  'inline-export registry/bases/base-ui/editor/profiles/sms/sms-editor.tsx SmsEditor',
-  'inline-export registry/bases/base-ui/editor/profiles/sms/sms-meter.tsx SmsMeter',
   'inline-export registry/bases/base-ui/editor/profiles/variables/variable-menu.tsx VariableMenu',
   'inline-export registry/bases/base-ui/editor/profiles/variables/variable-text-field.tsx VariableTextField',
   'inline-export registry/bases/base-ui/editor/shared/code-mirror/code-mirror-pane.tsx CodeMirrorPane',

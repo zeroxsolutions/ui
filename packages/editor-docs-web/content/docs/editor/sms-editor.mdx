@@ -50,12 +50,6 @@ pnpm dlx shadcn@latest add tooltip utils @zui/chat-input @zui/document-editor @z
 
 <ComponentSource
   name="sms-editor"
-  file="registry/bases/base-ui/editor/profiles/sms/sms-meter.tsx"
-  title="components/editor/profiles/sms/sms-meter.tsx"
-/>
-
-<ComponentSource
-  name="sms-editor"
   file="registry/bases/base-ui/editor/profiles/sms/sms-problems.ts"
   title="components/editor/profiles/sms/sms-problems.ts"
 />
@@ -75,11 +69,18 @@ Installing it also installs the email editor's files, since the variable pills a
 ```tsx
 import { smsProfile } from '@zeroxsolutions/editor-core/profiles/index';
 
-import { SmsEditor } from '@/components/editor/profiles/sms/sms-editor';
+import {
+  SmsEditor,
+  SmsEditorContent,
+  SmsEditorMeter,
+  SmsEditorToolbar,
+} from '@/components/editor/profiles/sms/sms-editor';
 ```
 
 ```tsx
-const profile = smsProfile({ variables: [{ name: 'code', type: 'string', label: 'code', sampleValue: '482913' }] });
+const profile = smsProfile({
+  variables: [{ name: 'code', type: 'string', label: 'code', sampleValue: '482913' }],
+});
 
 function SignInMessage({ body, save }: { body: string; save: (body: string) => void }) {
   return <SmsEditor label="Message" profile={profile} value={body} onChange={save} />;
@@ -103,10 +104,35 @@ segments, the meter and the text past the limit are marked.
 | `messages`   | `Partial<ProfileEditorMessages>`       | -       | Your words for the strings it draws, `smsMeter` among them.                       |
 | `readOnly`   | `boolean`                              | `false` | Shows the body, its problems and its cost with no variable menu.                  |
 | `className`  | `string`                               | -       | Classes for the frame.                                                            |
+| `chrome`     | `'web' \| 'host'`                      | `'web'` | Who draws the toolbar and the menus; with `'host'` the toolbar draws nothing.     |
+| `children`   | `ReactNode`                            | -       | The parts you place; given none, the toolbar, the content and the footer.         |
 | `onChange`   | `(body: string) => void`               | -       | Called with the body after each edit.                                             |
 | `onBlur`     | `() => void`                           | -       | Called when the focus leaves the editor and the menus it opened.                  |
 | `onValidate` | `(problems: ProfileProblem[]) => void` | -       | Called with the problems on mount and when they change.                           |
 | `onReady`    | `(editor: IEditor) => void`            | -       | Called once with the editor.                                                      |
+
+### Parts
+
+`SmsEditor` hands its parts the editor through context, so each draws wherever you place it inside the root. A
+part outside it throws `<Part> must be inside SmsEditor`. Each takes its element's props, with your handlers
+running before its own.
+
+| Part               | Draws                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| `SmsEditorToolbar` | The toolbar with the variable menu; nothing while read-only or with `chrome="host"`.            |
+| `SmsEditorContent` | The editable text. The editor is built as it mounts, so place it with any other part.           |
+| `SmsEditorFooter`  | The problem markers, its children, then the problems no place holds; nothing while it has none. |
+| `SmsEditorMeter`   | The cost of the body against one segment's limit. It also draws with `chrome="host"`.           |
+
+```tsx
+<SmsEditor label="Message" profile={profile} value={body} onChange={save}>
+  <header className="sticky top-0">
+    <SmsEditorToolbar />
+  </header>
+  <SmsEditorContent />
+  <SmsEditorMeter />
+</SmsEditor>
+```
 
 `smsMeter` takes `units`, `limit`, `encoding` (`gsm7` or `ucs2`), `segments` and `maxSegments`, and returns
 the meter's text.

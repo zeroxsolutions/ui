@@ -4847,11 +4847,6 @@
           "target": "@components/editor/profiles/sms/sms-kit.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/sms/sms-meter.tsx",
-          "type": "registry:component",
-          "target": "@components/editor/profiles/sms/sms-meter.tsx"
-        },
-        {
           "path": "registry/bases/base-ui/editor/profiles/sms/sms-problems.ts",
           "type": "registry:component",
           "target": "@components/editor/profiles/sms/sms-problems.ts"

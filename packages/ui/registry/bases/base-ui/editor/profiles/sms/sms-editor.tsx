@@ -1,6 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { TooltipProvider } from '@/registry/bases/base-ui/ui/tooltip';
 import {
@@ -12,9 +22,10 @@ import {
   type EditorView,
   type ProseMirrorNode,
 } from '@zeroxsolutions/editor-core/document/advanced';
-import type { EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
+import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
   fromSmsText,
+  measureSmsBody,
   toSmsText,
   validate,
   type EditorProfile,
@@ -23,10 +34,11 @@ import {
 import { sameBlockContent } from '@zeroxsolutions/editor-core/template/email/index';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { DocumentEditor } from '../../document/react/document-editor';
-import { EditorToolbar } from '../../document/ui/editor-toolbar';
+import { EditorToolbar, type EditorToolbarProps } from '../../document/ui/editor-toolbar';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { SlashMenu } from '../../document/ui/slash-menu';
+import { createFamilyContext } from '../../shared/family-context';
 import { profileMessages, type ProfileEditorMessages } from '../messages';
 import { ProblemMarker } from '../problem-marker';
 import { caretNode, nextMarker, useFocusLeave } from '../problem-navigation';
@@ -34,12 +46,11 @@ import { refreshVariables, variableFeature } from '../variables/variable';
 import { VariableMenu } from '../variables/variable-menu';
 import { smsDecorations, smsMarks, type SmsMark } from './sms-problems';
 import { smsKit, smsSlashItems } from './sms-kit';
-import { SmsMeter } from './sms-meter';
 
 /** How long after an edit the problems are read again, at most. */
 const SETTLE_MS = 300;
 
-export interface SmsEditorProps {
+interface SmsEditorProps {
   profile: EditorProfile;
   /**
    * The body the editor shows. A host hands back what `onChange` gave it, and passes a different `value` only to
@@ -70,7 +81,37 @@ export interface SmsEditorProps {
   chrome?: EditorChrome;
   /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
   onChromeRequest?(request: ChromeRequest): void;
+  /**
+   * The parts a host places among its own markup: `SmsEditorToolbar`, `SmsEditorContent`, `SmsEditorFooter` and
+   * `SmsEditorMeter`. Given none, the editor draws the toolbar, the content, then the footer holding the meter.
+   * The editor mounts with `SmsEditorContent`, so a host places it.
+   */
+  children?: ReactNode;
 }
+
+/** What the root hands the parts drawn inside it. */
+interface SmsEditorState {
+  /** The facade, null until the editor is ready. */
+  editor: IEditor | null;
+  /** Whether the toolbar is drawn: the editor ready and writable, under the editor's own chrome. */
+  menus: boolean;
+  readOnly: boolean;
+  chrome: EditorChrome;
+  text: ProfileEditorMessages;
+  profile: EditorProfile;
+  /** The body as the editor holds it, which the meter measures. */
+  body: string;
+  /** What `SmsEditorContent` mounts the editor with. */
+  content: {
+    doc: DocJSON;
+    features: EditorFeature[];
+    ready(editor: IEditor): void;
+  };
+  /** The marked problems, and those no place holds, which the footer lists. */
+  problems: { marks: readonly SmsMark[]; unplaced: readonly string[] };
+}
+
+const [SmsEditorProvider, useSmsEditor] = createFamilyContext<SmsEditorState>('SmsEditor');
 
 const overlayKey = new PluginKey('smsEditorOverlay');
 
@@ -81,7 +122,11 @@ const overlayKey = new PluginKey('smsEditorOverlay');
  */
 function overlayFeature(read: () => readonly SmsMark[], label: () => string) {
   let view: EditorView | null = null;
-  let drawn: { doc: ProseMirrorNode; marks: readonly SmsMark[]; set: DecorationSet } | null = null;
+  let drawn: {
+    doc: ProseMirrorNode;
+    marks: readonly SmsMark[];
+    set: DecorationSet;
+  } | null = null;
   const plugin = new Plugin({
     key: overlayKey,
     view(editorView) {
@@ -106,7 +151,12 @@ function overlayFeature(read: () => readonly SmsMark[], label: () => string) {
   const feature: EditorFeature = {
     id: 'smsEditorOverlay',
     advanced: {
-      engineExtensions: [Extension.create({ name: 'smsEditorOverlay', addProseMirrorPlugins: () => [plugin] })],
+      engineExtensions: [
+        Extension.create({
+          name: 'smsEditorOverlay',
+          addProseMirrorPlugins: () => [plugin],
+        }),
+      ],
     },
   };
   return {
@@ -128,11 +178,12 @@ function overlayFeature(read: () => readonly SmsMark[], label: () => string) {
 
 /**
  * The SMS profile's editor: the document editor with `smsKit`'s paragraphs and variables, each problem marked in
- * the text, a "/" menu of the declared variables, and the segment meter under it. The frame is the Document Editor's: the toolbar above the text and
- * nothing around it. `value` loads whenever it differs from what the editor last reported, so a
- * host hands back what `onChange` gave it without moving the caret.
+ * the text, a "/" menu of the declared variables, and the segment meter under it. Given no children, the frame is
+ * the Document Editor's: the toolbar above the text and the footer under it. Its parts read the editor from it
+ * wherever the host places them, such as the toolbar in a sticky header. `value` loads whenever it differs from
+ * what the editor last reported, so a host hands back what `onChange` gave it without moving the caret.
  */
-export function SmsEditor({
+function SmsEditor({
   profile,
   value,
   label,
@@ -145,7 +196,8 @@ export function SmsEditor({
   onReady,
   chrome = 'web',
   onChromeRequest,
-}: SmsEditorProps) {
+  children,
+}: SmsEditorProps): ReactNode {
   const idBase = useId();
   const text = useMemo(() => profileMessages(messages), [messages]);
   const live = useRef({ profile, label, text, onChange, onValidate, onBlur });
@@ -159,7 +211,11 @@ export function SmsEditor({
       () => marksRef.current,
       () => live.current.label,
     );
-    return { variables, overlay, features: [...smsKit(profile, { variables }), overlay.feature] };
+    return {
+      variables,
+      overlay,
+      features: [...smsKit(profile, { variables }), overlay.feature],
+    };
   });
 
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -300,6 +356,25 @@ export function SmsEditor({
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
   useSlashRequests(editing && chrome === 'host' ? editor : null, onChromeRequest, text.slashSearch);
+  const [initialContent] = useState(() => fromSmsText(value));
+  const state: SmsEditorState = {
+    editor,
+    menus,
+    readOnly,
+    chrome,
+    text,
+    profile,
+    body,
+    content: {
+      doc: initialContent,
+      features: setup.features,
+      ready: (ready) => {
+        setEditor(ready);
+        onReady?.(ready);
+      },
+    },
+    problems: { marks, unplaced },
+  };
   return (
     <div
       ref={setRoot}
@@ -308,46 +383,127 @@ export function SmsEditor({
       {...focus}
       onKeyDownCapture={keyDown}
     >
-      {menus && (
-        <EditorToolbar
-          editor={editor}
-          items={[]}
-          className="min-w-0 self-start"
-          end={<VariableMenu editor={editor} declarations={profile.variables} messages={text} />}
-        />
-      )}
-      <DocumentEditor
-        features={setup.features}
-        content={fromSmsText(value)}
-        editable={!readOnly}
-        chrome={chrome}
-        onReady={(ready) => {
-          setEditor(ready);
-          onReady?.(ready);
-        }}
-      />
+      <SmsEditorProvider value={state}>
+        {children ?? (
+          <>
+            <SmsEditorToolbar className="min-w-0 self-start" />
+            <SmsEditorContent />
+            <SmsEditorFooter>
+              <SmsEditorMeter />
+            </SmsEditorFooter>
+          </>
+        )}
+      </SmsEditorProvider>
       {menus && <TriggerLayer editor={editor} triggers={[variables]} />}
       {menus && <SlashMenu editor={editor} items={slash} placeholder={text.slashSearch} emptyText={text.noVariables} />}
-      {/* From the text's left edge: the editable text sits past the grip's gutter, the read-only text flush. */}
-      <div data-slot="sms-editor-footer" className={cn('flex flex-col gap-1 text-sm', !readOnly && 'editor-gutter')}>
-        <TooltipProvider>
-          {marks.length > 0 && (
-            <div data-slot="sms-problem-markers" className="flex flex-wrap items-center gap-1">
-              {marks.map((mark) => (
-                <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
-              ))}
-            </div>
-          )}
-        </TooltipProvider>
-        <SmsMeter body={body} profile={profile} messages={text} />
-        {unplaced.length > 0 && (
-          <ul data-slot="sms-problems" className="text-destructive flex flex-col gap-1">
-            {unplaced.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        )}
-      </div>
     </div>
   );
 }
+
+type SmsEditorToolbarProps = Omit<EditorToolbarProps, 'editor'>;
+
+/**
+ * The editor's toolbar, wherever the host places it: `EditorToolbar` on this editor, drawing the variable menu
+ * unless given `items`, `end` or children. It draws nothing until the editor is ready, while it is read-only or
+ * while a host draws the chrome.
+ */
+function SmsEditorToolbar({ items, end, ...props }: SmsEditorToolbarProps): ReactNode {
+  const { editor, menus, profile, text } = useSmsEditor('SmsEditorToolbar');
+  if (!editor || !menus) return null;
+  return (
+    <EditorToolbar
+      data-slot="sms-editor-toolbar"
+      {...props}
+      editor={editor}
+      items={items ?? []}
+      end={end ?? <VariableMenu editor={editor} declarations={profile.variables} messages={text} />}
+    />
+  );
+}
+
+/** A content part's props: a `div`'s, less what the editor owns of the document. */
+type SmsEditorContentProps = Omit<ComponentProps<'div'>, 'children' | 'content' | 'onChange'>;
+
+/**
+ * The editable text, wherever the host places it. The editor is built as this part mounts, so a host that
+ * places the toolbar, the footer or the meter places this too.
+ */
+function SmsEditorContent(props: SmsEditorContentProps): ReactNode {
+  const { readOnly, chrome, content } = useSmsEditor('SmsEditorContent');
+  return (
+    <div data-slot="sms-editor-content" {...props}>
+      <DocumentEditor
+        features={content.features}
+        content={content.doc}
+        editable={!readOnly}
+        chrome={chrome}
+        onReady={content.ready}
+      />
+    </div>
+  );
+}
+
+/**
+ * The markers of the problems the text holds, `children` such as the meter, then the problems no place holds,
+ * from the text's left edge: the editable text sits past the grip's gutter, the read-only text flush. It draws
+ * nothing while it has none of them.
+ */
+function SmsEditorFooter({ className, children, ...props }: ComponentProps<'div'>): ReactNode {
+  const { readOnly, text, problems } = useSmsEditor('SmsEditorFooter');
+  if (problems.marks.length === 0 && problems.unplaced.length === 0 && children === undefined) return null;
+  return (
+    <div
+      data-slot="sms-editor-footer"
+      className={cn('flex flex-col gap-1 text-sm', !readOnly && 'editor-gutter', className)}
+      {...props}
+    >
+      <TooltipProvider>
+        {problems.marks.length > 0 && (
+          <div data-slot="sms-problem-markers" className="flex flex-wrap items-center gap-1">
+            {problems.marks.map((mark) => (
+              <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
+            ))}
+          </div>
+        )}
+      </TooltipProvider>
+      {children}
+      {problems.unplaced.length > 0 && (
+        <ul data-slot="sms-problems" className="text-destructive flex flex-col gap-1">
+          {problems.unplaced.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What the body costs a carrier, wherever the host places it: the units used of a segment's limit in its
+ * encoding, and, past the limit the profile allows, the message of the `sms-segment-exceeded` problem, both in
+ * the editor's words. A polite live region, so a screen reader hears the count change. It draws in host chrome
+ * too, which draws no cost of its own.
+ */
+function SmsEditorMeter({ className, ...props }: Omit<ComponentProps<'p'>, 'children'>): ReactNode {
+  const { body, profile, text } = useSmsEditor('SmsEditorMeter');
+  const { units, limit, encoding, segments } = measureSmsBody(body);
+  const maxSegments = profile.maxSegments ?? 1;
+  const exceeded = units > limit && segments > maxSegments;
+  return (
+    <p
+      data-slot="sms-editor-meter"
+      data-problem={exceeded ? 'sms-segment-exceeded' : undefined}
+      aria-live="polite"
+      className={cn('text-muted-foreground text-sm tabular-nums', exceeded && 'text-destructive', className)}
+      {...props}
+    >
+      <span data-slot="sms-editor-meter-count">{text.smsMeter({ units, limit, encoding, segments, maxSegments })}</span>
+      {exceeded && (
+        <span data-slot="sms-editor-meter-message"> {text.problem({ kind: 'sms-segment-exceeded', block: null })}</span>
+      )}
+    </p>
+  );
+}
+
+export { SmsEditor, SmsEditorContent, SmsEditorFooter, SmsEditorMeter, SmsEditorToolbar };
+export type { SmsEditorContentProps, SmsEditorProps, SmsEditorToolbarProps };

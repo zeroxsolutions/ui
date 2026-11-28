@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
   smsProfile,
+  toSmsText,
   validate,
   type EditorProfile,
   type ProfileProblem,
@@ -13,7 +15,7 @@ import {
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
-import { SmsEditor } from './sms-editor';
+import { SmsEditor, SmsEditorContent, SmsEditorFooter, SmsEditorMeter, SmsEditorToolbar } from './sms-editor';
 
 const declared: VariableDeclaration[] = [
   { name: 'a', type: 'string', label: 'A', sampleValue: 'x' },
@@ -93,7 +95,7 @@ function find(selector: string, text?: string): HTMLElement {
   return found;
 }
 
-const meter = () => find('[data-slot=sms-meter-count]').textContent;
+const meter = () => find('[data-slot=sms-editor-meter-count]').textContent;
 
 /** Clicks past the end of the last line, where a person puts the caret to type on. */
 async function caretAtEnd(): Promise<void> {
@@ -160,9 +162,12 @@ describe('SmsEditor', () => {
     await caretAtEnd();
     await userEvent.keyboard('yz');
 
-    const message = DEFAULT_PROFILE_MESSAGES.problem({ kind: 'sms-segment-exceeded', block: null });
-    await vi.waitFor(() => expect(find('[data-slot=sms-meter]').textContent).toContain(message));
-    expect(find('[data-slot=sms-meter]').getAttribute('data-problem')).toBe('sms-segment-exceeded');
+    const message = DEFAULT_PROFILE_MESSAGES.problem({
+      kind: 'sms-segment-exceeded',
+      block: null,
+    });
+    await vi.waitFor(() => expect(find('[data-slot=sms-editor-meter]').textContent).toContain(message));
+    expect(find('[data-slot=sms-editor-meter]').getAttribute('data-problem')).toBe('sms-segment-exceeded');
     const decorated = await vi.waitFor(() => find('[contenteditable=true] [data-problem]'), { timeout: 1000 });
     expect(decorated.getAttribute('data-problem')).toBe('sms-segment-exceeded');
     expect(decorated.textContent).toBe('yz');
@@ -310,7 +315,11 @@ describe('SmsEditor', () => {
     expect(probe.validated[0]).toEqual(validate('Hi {{a}}', profile));
     await vi.waitFor(() =>
       expect(find('[data-slot=sms-problems]').textContent).toBe(
-        DEFAULT_PROFILE_MESSAGES.problem({ kind: 'required-variable-not-printed', block: null, name: 'code' }),
+        DEFAULT_PROFILE_MESSAGES.problem({
+          kind: 'required-variable-not-printed',
+          block: null,
+          name: 'code',
+        }),
       ),
     );
   });
@@ -328,7 +337,11 @@ describe('SmsEditor', () => {
     expect(kinds).toEqual(['sms-placeholder-malformed', 'variable-undeclared']);
     expect(marked[0].textContent).toBe('{{');
     expect(document.getElementById(marked[0].getAttribute('aria-describedby') ?? '')?.textContent).toBe(
-      DEFAULT_PROFILE_MESSAGES.problem({ kind: 'sms-placeholder-malformed', block: null, offset: 0 }),
+      DEFAULT_PROFILE_MESSAGES.problem({
+        kind: 'sms-placeholder-malformed',
+        block: null,
+        offset: 0,
+      }),
     );
   });
 
@@ -364,11 +377,19 @@ describe('SmsEditor', () => {
     const probe = await mount('Hi {{a}}');
     await vi.waitFor(() => expect(find('[contenteditable=true] p').textContent).toContain('A'));
 
-    probe.declare(smsProfile({ variables: [{ ...declared[0], label: 'First name' }, declared[1]] }));
+    probe.declare(
+      smsProfile({
+        variables: [{ ...declared[0], label: 'First name' }, declared[1]],
+      }),
+    );
     await vi.waitFor(() => expect(find('[contenteditable=true] p').textContent).toContain('First name'));
 
     const count = probe.validated.length;
-    probe.declare(smsProfile({ variables: [{ ...declared[0], label: 'First name' }, declared[1]] }));
+    probe.declare(
+      smsProfile({
+        variables: [{ ...declared[0], label: 'First name' }, declared[1]],
+      }),
+    );
     await vi.waitFor(() => expect(find('[contenteditable=true] p').textContent).toContain('First name'));
     settleTimers();
     expect(probe.validated).toHaveLength(count);
@@ -394,17 +415,19 @@ describe('SmsEditor', () => {
   it('shows the segments against the cap when the profile allows several', async () => {
     await mount('x'.repeat(200), smsProfile({ variables: declared, maxSegments: 2 }));
     await vi.waitFor(() => expect(meter()).toBe('200 / 160 GSM-7 - 2 of 2 segments'));
-    expect(find('[data-slot=sms-meter]').getAttribute('data-problem')).toBeNull();
+    expect(find('[data-slot=sms-editor-meter]').getAttribute('data-problem')).toBeNull();
   });
 
   it('marks the meter exceeded past the segment cap', async () => {
     await mount('x'.repeat(307), smsProfile({ variables: declared, maxSegments: 2 }));
     await vi.waitFor(() => expect(meter()).toBe('307 / 160 GSM-7 - 3 of 2 segments'));
-    expect(find('[data-slot=sms-meter]').getAttribute('data-problem')).toBe('sms-segment-exceeded');
+    expect(find('[data-slot=sms-editor-meter]').getAttribute('data-problem')).toBe('sms-segment-exceeded');
   });
 
   it("reads the meter in the host's words", async () => {
-    await mount('', undefined, { messages: { smsMeter: ({ units, limit }) => units + '/' + limit } });
+    await mount('', undefined, {
+      messages: { smsMeter: ({ units, limit }) => units + '/' + limit },
+    });
 
     await vi.waitFor(() => expect(meter()).toBe('0/160'));
   });
@@ -422,5 +445,85 @@ describe('SmsEditor', () => {
     await mount('Hello');
 
     await expect.element(page.getByRole('toolbar').getByTestId('variable-menu')).toBeVisible();
+  });
+});
+
+describe('SmsEditor parts', () => {
+  it('inserts a variable from a toolbar the host placed in its sticky header', async () => {
+    let ready: IEditor | null = null;
+    await render(
+      <div className="style-nova">
+        <SmsEditor label="Message" profile={profile} value="Hello" onReady={(editor) => (ready = editor)}>
+          <header className="bg-background sticky top-0 z-10">
+            <SmsEditorToolbar />
+          </header>
+          <SmsEditorContent />
+          <div style={{ height: '200vh' }} />
+        </SmsEditor>
+      </div>,
+    );
+    const editor = await vi.waitFor(() => {
+      if (!ready) throw new Error('the editor is not ready');
+      return ready;
+    });
+    await caretAtEnd();
+    await userEvent.keyboard(' ');
+
+    const content = page.getByTestId('sms-editor-content').element();
+    window.scrollTo(0, content.getBoundingClientRect().bottom + window.scrollY);
+    await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+    await userEvent.click(page.getByTestId('sms-editor-toolbar').getByTestId('variable-menu'));
+    await userEvent.click(page.getByRole('option', { name: 'Code', exact: true }));
+
+    await vi.waitFor(() => expect(toSmsText(editor.getJSON())).toBe('Hello {{code}}'));
+  });
+
+  it('counts typed characters in a meter the host placed apart from the content', async () => {
+    await render(
+      <div className="style-nova">
+        <SmsEditor label="Message" profile={profile} value="Hello">
+          <SmsEditorContent />
+          <aside aria-label="Cost">
+            <SmsEditorMeter />
+          </aside>
+        </SmsEditor>
+      </div>,
+    );
+    await vi.waitFor(() => expect(meter()).toBe('5 / 160 GSM-7'));
+
+    await caretAtEnd();
+    await userEvent.keyboard('abc');
+
+    await vi.waitFor(() => expect(meter()).toBe('8 / 160 GSM-7'));
+    expect(
+      page.getByRole('complementary', { name: 'Cost' }).element().contains(find('[data-slot=sms-editor-meter]')),
+    ).toBe(true);
+  });
+
+  it('draws no toolbar a host placed, in host chrome, and still draws the meter', async () => {
+    await render(
+      <div className="style-nova">
+        <SmsEditor chrome="host" label="Message" profile={profile} value="Hello">
+          <header>
+            <SmsEditorToolbar />
+          </header>
+          <SmsEditorContent />
+          <SmsEditorFooter>
+            <SmsEditorMeter />
+          </SmsEditorFooter>
+        </SmsEditor>
+      </div>,
+    );
+
+    await expect.element(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
+    await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(meter()).toBe('5 / 160 GSM-7'));
+  });
+
+  it('refuses a part drawn outside the editor, naming both', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => quiet.mockRestore());
+
+    expect(() => renderToString(<SmsEditorMeter />)).toThrow('SmsEditorMeter must be inside SmsEditor');
   });
 });
