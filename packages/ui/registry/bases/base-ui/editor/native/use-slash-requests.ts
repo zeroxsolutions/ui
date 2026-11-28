@@ -7,7 +7,8 @@ import { caretRectOf } from './request-rect';
 
 /**
  * Asks the host for the slash menu where `SlashMenu` would open it: a `slash` request each time the typed `/query`
- * changes or the page scrolls or resizes under it, and `slash-closed` once the `/` is gone or Escape dismissed it.
+ * changes or the page scrolls or resizes under it, and `slash-closed` once the `/` is gone, Escape dismissed it, or
+ * `editor` became null or the component unmounted with the menu open.
  * The `/query` keeps its inline highlight, with `placeholder` after a bare `/`. Pass a null `editor` to ask nothing.
  */
 export function useSlashRequests(
@@ -28,7 +29,7 @@ export function useSlashRequests(
     let openFrom: number | null = null;
 
     const close = () => {
-      editor.setSlashDecoration(null);
+      if (editor.status !== 'destroyed') editor.setSlashDecoration(null);
       openFrom = null;
       if (sent === null) return;
       sent = null;
@@ -79,7 +80,8 @@ export function useSlashRequests(
       window.removeEventListener('scroll', moved, true);
       window.removeEventListener('resize', moved);
       document.removeEventListener('keydown', onKeyDown, true);
-      if (editor.status !== 'destroyed') editor.setSlashDecoration(null);
+      // The editor stops asking as it turns read-only or unmounts, which leaves no `/` change to close the menu on.
+      close();
     };
   }, [editor]);
 }

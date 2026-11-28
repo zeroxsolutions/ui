@@ -41,29 +41,45 @@ interface Mounted {
   requests: ChromeRequest[];
 }
 
+const renderer = createEmailRenderer({ theme });
+const profile = emailProfile({ variables: [] });
+
 /** Mounts the email editor with a preview, which the web draws under a Preview tab. */
-async function mountEmail(chrome: EditorChrome): Promise<Mounted> {
+async function mountEmail(
+  chrome: EditorChrome,
+): Promise<Mounted & { reload(readOnly: boolean): Promise<void>; unmount(): Promise<void> }> {
   const requests: ChromeRequest[] = [];
   let ready: IEditor | null = null;
-  await render(
+  const drawn = (readOnly: boolean) => (
     <div className="style-nova p-12">
       <EmailEditor
         chrome={chrome}
-        profile={emailProfile({ variables: [] })}
+        readOnly={readOnly}
+        profile={profile}
         value={hello}
         label="Body"
-        renderer={createEmailRenderer({ theme })}
+        renderer={renderer}
         previewInput={{ subject: 'Hello', preheader: null, locale: 'en', layoutProps }}
         onChromeRequest={(request) => requests.push(request)}
         onReady={(editor) => (ready = editor)}
       />
-    </div>,
+    </div>
   );
+  const screen = await render(drawn(false));
   const editor = await vi.waitFor(() => {
     if (!ready) throw new Error('the editor is not ready');
     return ready;
   });
-  return { editor, requests };
+  return {
+    editor,
+    requests,
+    reload: async (readOnly) => {
+      await screen.rerender(drawn(readOnly));
+    },
+    unmount: async () => {
+      await screen.unmount();
+    },
+  };
 }
 
 async function mountSms(): Promise<Mounted> {
@@ -159,6 +175,20 @@ describe('an editor whose chrome a host draws', () => {
       if (request.type === 'slash') expect(request.rect).toEqual(expect.objectContaining({ x: expect.any(Number) }));
     }
     await expect.element(page.getByTestId('slash-menu')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['turns read-only', (mounted: Awaited<ReturnType<typeof mountEmail>>) => mounted.reload(true)],
+    ['unmounts', (mounted: Awaited<ReturnType<typeof mountEmail>>) => mounted.unmount()],
+  ])('closes the host slash menu it opened when the editor %s', async (_, leave) => {
+    const mounted = await mountEmail('host');
+    await caretAfter('Hello');
+    await userEvent.keyboard(' /');
+    await vi.waitFor(() => expect(mounted.requests.at(-1)).toMatchObject({ type: 'slash', query: '' }));
+
+    await leave(mounted);
+
+    await vi.waitFor(() => expect(mounted.requests.at(-1)).toEqual({ type: 'slash-closed' }));
   });
 
   it('still draws every web chrome with chrome web', async () => {
