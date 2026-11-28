@@ -42,8 +42,9 @@ phone).
 - Chrome that looks like a web page inside an app: toolbars, menus, sheets and pickers are `native-ui`
   components in the active style, never the web registry's popovers drawn in the WebView.
 - A popover, toolbar or caret hidden behind the keyboard.
-- A host that has to know about the WebView: it passes the same value, `onChange`, `messages` and features
-  props it passes on the web, and an `upload` callback of the same shape that takes a native file.
+- A host that has to know about the WebView: it passes the same value, `onChange` and `messages` props it
+  passes on the web, the standard features by name, and an `upload` callback of the same shape that takes a
+  native file. Its own features and blocks live in one file the item writes once and the host owns.
 
 ## Approaches
 
@@ -102,15 +103,19 @@ phone).
 
 Open to the owner's review.
 
-1. **How the web editor reaches a host.** A native editor item lists the web editor items it runs as registry
-   dependencies by their URL on the web registry, so one install brings the web sources into the host app
-   beside the native chrome, at the versions the docs serve. No new published package.
+1. **How the web editor reaches a host.** The native build copies the web editor's sources, resolved per style,
+   into the native items under `components/editor/web/`, with their imports pointed at that folder, and the
+   items declare those sources' npm packages. One install, no new published package. Listing the web items as
+   dependencies instead would write web `button`, `utils` and icon files over the native ones, and their
+   `@zui/...` names would resolve to the native registry.
+   Revised 2026-11-28 during planning: the first version listed the web items as URL dependencies.
 2. **The content's CSS.** The native build compiles the web editor's stylesheet once per style and theme with
    the web registry's Tailwind 4 and ships it in the item as plain CSS that the DOM component loads. The host's
    own Tailwind (3 under NativeWind, 4 under Uniwind) never builds it, so both engines ship the same content
    look.
-3. **The WebView.** Expo DOM components on their default WebView, `react-native-webview`, which Expo Go ships,
-   so the per-style QR demos keep working without a development build. `@expo/dom-webview` is not used.
+3. **The WebView.** Expo DOM components on their default WebView, which in SDK 58 is `@expo/dom-webview`, a
+   dependency of `expo` itself, so Expo Go has it and the per-style QR demos need no development build.
+   Revised 2026-11-28 during planning: the first version named `react-native-webview` as the default.
 4. **Uploads.** The in-flight store lives on the native side, beside the pickers, and owns the `AbortSignal`
    and progress. The content shows the local preview and status it is sent. An image pasted or dropped inside
    the content is passed to the native side as a file in the app's cache and uploads through the same store,
@@ -118,7 +123,13 @@ Open to the owner's review.
 5. **Controlled value.** The snapshot carries `can` for every command the chrome shows, because a call across
    the bridge is asynchronous. `onChange` fires from the snapshot at most once per frame; a `value` prop is
    applied only when it differs from the last document emitted, so the round trip never resets the caret.
-6. **Both engines.** `nativewind-*` and `uniwind-*`, and both preview apps (`native-preview`,
+6. **What crosses the bridge.** DOM component props are JSON, and only top-level function props are called
+   across it. So `features` crosses as the standard features' names, a host's own features sit in the owned
+   file of the anti-goals, and a message that is a function (`uploading(fileName)`) is evaluated on the
+   native side and crosses as a string.
+7. **Move up / Move down** do not exist on the web; they land there first, in editor-core and the web block
+   menu, before native uses them.
+8. **Both engines.** `nativewind-*` and `uniwind-*`, and both preview apps (`native-preview`,
    `native-preview-uniwind`), carry every editor item and demo.
 
 ## Left to the builder
