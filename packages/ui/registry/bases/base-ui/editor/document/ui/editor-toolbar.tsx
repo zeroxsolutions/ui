@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useLayoutEffect,
   useRef,
   type ComponentProps,
@@ -138,23 +139,42 @@ function EditorToolbar({
   messages,
   className,
   children,
+  ref,
+  onFocus,
+  onKeyDown,
   ...props
 }: EditorToolbarProps): ReactNode {
   useEditorChanges(editor);
   const text = { ...DEFAULT_EDITOR_TOOLBAR_MESSAGES, ...messages };
   const toolbar = useRef<HTMLDivElement>(null);
   const { handlers } = useEditorToolbarKeys(toolbar);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      toolbar.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
 
   return (
     <div
-      ref={toolbar}
       role="toolbar"
       aria-label={text.label}
       data-slot="editor-toolbar"
       aria-disabled={disabled || undefined}
       className={cn('cn-editor-toolbar flex flex-wrap items-center bg-popover', className)}
-      {...handlers}
       {...props}
+      ref={attach}
+      // The host's handlers run first; one that calls `preventDefault` keeps the key from the toolbar.
+      onFocus={(event) => {
+        onFocus?.(event);
+        handlers.onFocus(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        handlers.onKeyDown(event);
+      }}
     >
       <EditorToolbarProvider value={{ editor, disabled }}>
         <TooltipProvider>
@@ -180,7 +200,9 @@ function EditorToolbar({
 function EditorToolbarItem({
   item,
   separated = false,
-}: {
+  className,
+  ...props
+}: ComponentProps<'span'> & {
   item: ToolbarItem;
   /** Draws a rule before the item, as a `sep` id asks in the contributed order. */
   separated?: boolean;
@@ -188,7 +210,7 @@ function EditorToolbarItem({
   const { editor, disabled } = useEditorToolbar('EditorToolbarItem');
   const active = item.activeWhen ? editor.isActive(item.activeWhen) : false;
   return (
-    <span data-slot="editor-toolbar-item" className="contents">
+    <span data-slot="editor-toolbar-item" className={cn('contents', className)} {...props}>
       {separated && <EditorToolbarSeparator />}
       <ChromeControl
         icon={item.icon}
@@ -216,8 +238,11 @@ function EditorToolbarItem({
   );
 }
 
-/** Controls that belong together, named by the `aria-label` a host gives it. */
-function EditorToolbarGroup({ className, ...props }: ComponentProps<'div'>): ReactNode {
+/** Controls that belong together, named by the host, as a group with no name is not told apart from another. */
+type EditorToolbarGroupProps = ComponentProps<'div'> & ({ 'aria-label': string } | { 'aria-labelledby': string });
+
+/** Controls that belong together, named by the `aria-label` or `aria-labelledby` a host gives it. */
+function EditorToolbarGroup({ className, ...props }: EditorToolbarGroupProps): ReactNode {
   useEditorToolbar('EditorToolbarGroup');
   return (
     <div role="group" data-slot="editor-toolbar-group" className={cn('flex items-center', className)} {...props} />
@@ -287,4 +312,4 @@ export {
   EditorToolbarTrigger,
   useEditorToolbarKeys,
 };
-export type { EditorToolbarMessages, EditorToolbarProps, EditorToolbarTriggerProps };
+export type { EditorToolbarGroupProps, EditorToolbarMessages, EditorToolbarProps, EditorToolbarTriggerProps };

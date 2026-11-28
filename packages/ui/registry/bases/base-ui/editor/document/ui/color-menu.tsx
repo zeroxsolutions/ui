@@ -126,6 +126,7 @@ function ColorMenu({ editor, words, onOpenChange }: ColorMenuProps): ReactNode {
                 <PopoverTrigger
                   render={
                     <Toggle
+                      data-slot="color-menu"
                       size="sm"
                       pressed={painted}
                       aria-label={words.textColor}

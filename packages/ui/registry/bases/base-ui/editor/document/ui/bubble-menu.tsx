@@ -57,6 +57,7 @@ function BubbleMenuTextAlign({ editor, words }: { editor: IEditor; words: Layout
   if (offered.length === 0) return null;
   return (
     <ToggleGroup
+      data-slot="bubble-menu-text-align"
       aria-label={words.textAlign}
       size="sm"
       // At the group's edge the arrow keys go on to the bubble's next control.

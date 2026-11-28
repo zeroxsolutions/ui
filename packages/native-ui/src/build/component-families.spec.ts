@@ -13,11 +13,14 @@ const FAMILIES = [
   join(SRC, 'preview'),
 ];
 
-/** Each `.tsx` source under `directory`; a spec and the `ui/` and `icons/` folders are none. */
+/** The vendored design system and the generated icons, which no family rule decides. */
+const SKIPPED = [join(SRC, 'registry/ui'), join(SRC, 'registry/icons/lucide')];
+
+/** Each `.tsx` source under `directory`; a spec and the `SKIPPED` folders are none. */
 function sources(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) return entry.name === 'ui' || entry.name === 'icons' ? [] : sources(path);
+    if (entry.isDirectory()) return SKIPPED.includes(path) ? [] : sources(path);
     return entry.name.endsWith('.tsx') && !entry.name.endsWith('.spec.tsx') ? [path] : [];
   });
 }

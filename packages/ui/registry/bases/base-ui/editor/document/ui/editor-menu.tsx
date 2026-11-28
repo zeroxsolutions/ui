@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -103,9 +104,17 @@ const EDITOR_MENU_STEPS: Readonly<Record<string, (index: number, count: number) 
  * the focus and its own keys: the arrow keys, Home and End move the highlight, and Enter or Space picks the
  * highlighted option as a click does. A list the editor's keys drive takes no focus.
  */
-function EditorMenuList({ className, onKeyDown, onFocus, ...props }: ComponentProps<'div'>): ReactNode {
+function EditorMenuList({ className, onKeyDown, onFocus, ref, ...props }: ComponentProps<'div'>): ReactNode {
   const { id, highlighted, highlight, values } = useEditorMenu('EditorMenuList');
   const list = useRef<HTMLDivElement>(null);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      list.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
   const options = (): HTMLElement[] => [...(list.current?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
   const at = (): number => options().findIndex((option) => values.get(option) === highlighted);
   // The keys move the highlight without moving the list, so the highlighted option is brought into view; `nearest`
@@ -136,14 +145,14 @@ function EditorMenuList({ className, onKeyDown, onFocus, ...props }: ComponentPr
   };
   return (
     <div
-      ref={list}
       role="listbox"
       data-slot="editor-menu-list"
       aria-activedescendant={highlighted === null ? undefined : editorMenuOptionId(id, highlighted)}
       className={cn('p-1', className)}
+      {...props}
+      ref={attach}
       onFocus={focus}
       onKeyDown={keyDown}
-      {...props}
     />
   );
 }

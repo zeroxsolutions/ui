@@ -15,14 +15,28 @@ const FAMILIES = [
 /** Next.js route files, whose names the framework fixes. */
 const ROUTES = new Set(['layout.tsx', 'not-found.tsx', 'page.tsx']);
 
-/** Each `.tsx` source under `directory`; a spec, a route file and the `ui/` and `icons/` folders are none. */
+/** The vendored design system and the generated icons, which no family rule decides. */
+const SKIPPED = [join(BASE, 'ui'), join(BASE, 'icons/lucide')];
+
+/** Each `.tsx` source under `directory`; a spec, a route file and the `SKIPPED` folders are none. */
 function sources(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) return entry.name === 'ui' || entry.name === 'icons' ? [] : sources(path);
+    if (entry.isDirectory()) return SKIPPED.includes(path) ? [] : sources(path);
     return entry.name.endsWith('.tsx') && !entry.name.endsWith('.spec.tsx') && !ROUTES.has(entry.name) ? [path] : [];
   });
 }
+
+/**
+ * The findings kept on purpose, each `<rule> <path under the package> <name>`, with why the family rules do not
+ * decide them.
+ */
+const KEPT: Record<string, string> = {
+  'no-data-slot registry/bases/base-ui/editor/document/ui/chrome-control.tsx ChromeControl':
+    'draws no element of its own; the control its render prop draws keeps its own data-slot',
+  'no-data-slot registry/bases/base-ui/editor/document/ui/chrome-icon.tsx ChromeIcon':
+    'draws the icon component as given, whose own data-slot names it',
+};
 
 /**
  * Where a family still departs from the house rules, each `<rule> <path under the package> <name>`. A task that
@@ -219,10 +233,14 @@ describe('the component families', () => {
     .map(({ rule, file, name }) => `${rule} ${relative(ROOT, file)} ${name}`);
 
   it('finds no component off the house rules beyond the open list', () => {
-    expect(found.filter((entry) => !OPEN.includes(entry))).toEqual([]);
+    expect(found.filter((entry) => !(entry in KEPT) && !OPEN.includes(entry))).toEqual([]);
   });
 
   it('keeps no open entry that no longer occurs', () => {
     expect(OPEN.filter((entry) => !found.includes(entry))).toEqual([]);
+  });
+
+  it('keeps no entry that no longer occurs', () => {
+    expect(Object.keys(KEPT).filter((entry) => !found.includes(entry))).toEqual([]);
   });
 });

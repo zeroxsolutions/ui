@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { cdp, page, userEvent } from 'vitest/browser';
@@ -131,6 +131,25 @@ describe('EditorToolbar', () => {
     expect(focused()).toBe('Pick');
     await userEvent.keyboard('{End}');
     expect(focused()).toBe(strike.title);
+  });
+
+  it("runs a host's key handler and takes its ref, its arrow keys still moving the focus", async () => {
+    const keys: string[] = [];
+    const host = createRef<HTMLDivElement>();
+    await render(
+      <div className="style-nova">
+        <button type="button">Before</button>
+        <EditorToolbar editor={editor} items={items} ref={host} onKeyDown={(event) => keys.push(event.key)} />
+      </div>,
+    );
+    await userEvent.click(page.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+
+    await userEvent.keyboard('{ArrowRight}');
+
+    expect(focused()).toBe(items[1].title);
+    expect(keys).toEqual(['ArrowRight']);
+    expect(host.current).toBe(page.getByRole('toolbar').element());
   });
 
   it('throws, naming the toolbar, for an item drawn outside one', async () => {

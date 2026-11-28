@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { TextAlignCenterIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-center-icon';
 import { TextAlignEndIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-end-icon';
 import { TextAlignStartIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-start-icon';
@@ -350,27 +359,29 @@ const BLOCK_TOOLBAR_ALIGN_ICONS = {
   end: TextAlignEndIcon,
 } as const satisfies Record<LayoutAlign, unknown>;
 
-interface BlockToolbarAlignProps {
+type BlockToolbarAlignProps = Omit<
+  ComponentProps<typeof ToggleGroup>,
+  'value' | 'defaultValue' | 'onValueChange' | 'onChange' | 'children'
+> & {
   /** The block's alignment; a block that sets none reads as `start`. */
   value: LayoutAlign | null | undefined;
   /** Called with the place picked; pressing the one already picked keeps it. */
   onChange(align: LayoutAlign): void;
   words: LayoutWords;
-  disabled?: boolean;
-}
+};
 
 /** Where a block sits across its line: a toggle group of start, centre and end, each named and shown in a tooltip from words. */
-function BlockToolbarAlign({ value, onChange, words, disabled = false }: BlockToolbarAlignProps): ReactNode {
+function BlockToolbarAlign({ value, onChange, words, ...props }: BlockToolbarAlignProps): ReactNode {
   useBlockToolbar('BlockToolbarAlign');
   return (
     <ToggleGroup
       data-slot="block-toolbar-align"
       aria-label={words.align}
       size="sm"
-      value={[value ?? 'start']}
-      disabled={disabled}
       // At the group's edge the arrow keys go on to the toolbar's next control.
       loopFocus={false}
+      {...props}
+      value={[value ?? 'start']}
       onValueChange={(values) => {
         const [picked] = values as LayoutAlign[];
         if (picked !== undefined) onChange(picked);
@@ -395,20 +406,22 @@ function BlockToolbarAlign({ value, onChange, words, disabled = false }: BlockTo
   );
 }
 
-interface BlockToolbarWidthProps {
+type BlockToolbarWidthProps = Omit<
+  ComponentProps<typeof Toggle>,
+  'pressed' | 'defaultPressed' | 'onPressedChange' | 'onChange' | 'children'
+> & {
   /** Whether the block bleeds to its container's edges. */
   full: boolean;
   /** Called with whether the block is to bleed; the view sets `width: 'full'`, or takes it back. */
   onChange(full: boolean): void;
   words: LayoutWords;
-  disabled?: boolean;
-}
+};
 
 /**
  * The toggle that bleeds a block to its container's edges, named and shown in a tooltip from words. A surface that
  * cannot draw a bleed, as the email, does not draw it.
  */
-function BlockToolbarWidth({ full, onChange, words, disabled = false }: BlockToolbarWidthProps): ReactNode {
+function BlockToolbarWidth({ full, onChange, words, ...props }: BlockToolbarWidthProps): ReactNode {
   useBlockToolbar('BlockToolbarWidth');
   return (
     <ChromeControl
@@ -421,9 +434,9 @@ function BlockToolbarWidth({ full, onChange, words, disabled = false }: BlockToo
               <Toggle
                 data-slot="block-toolbar-width"
                 size="sm"
-                pressed={full}
-                disabled={disabled}
                 aria-label={words.fullWidth}
+                {...props}
+                pressed={full}
                 onPressedChange={onChange}
                 {...control}
               />

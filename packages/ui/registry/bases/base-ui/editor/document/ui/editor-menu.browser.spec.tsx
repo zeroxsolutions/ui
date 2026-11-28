@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
@@ -62,6 +63,29 @@ describe('EditorMenu', () => {
     await userEvent.keyboard('{ArrowDown} ');
 
     expect(picked.mock.calls).toEqual([['Banana'], ['Cherry']]);
+  });
+
+  it("runs a host's key handler and takes its ref, its arrow keys still moving the highlight", async () => {
+    const keys: string[] = [];
+    const host = createRef<HTMLDivElement>();
+    await render(
+      <EditorMenu>
+        <EditorMenuList aria-label="Fruits" tabIndex={0} ref={host} onKeyDown={(event) => keys.push(event.key)}>
+          {fruits.map((fruit) => (
+            <EditorMenuItem key={fruit} value={fruit}>
+              <ItemTitle>{fruit}</ItemTitle>
+            </EditorMenuItem>
+          ))}
+        </EditorMenuList>
+      </EditorMenu>,
+    );
+    await userEvent.tab();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await expect.element(option('Banana')).toHaveAttribute('aria-selected', 'true');
+    expect(keys).toEqual(['ArrowDown']);
+    expect(host.current).toBe(list.element());
   });
 
   it('highlights the option the pointer moves onto', async () => {
