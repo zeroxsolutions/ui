@@ -171,13 +171,17 @@ import {
   ResizeHandles,
   WidthToggle,
 } from '@/components/editor/document/layout';
+import { Card, CardContent } from '@/components/ui/card';
 
-function PanelView({ attrs, editor, getPos, selected }: NodeViewProps<PanelAttrs>) {
+function EditorLayoutDemoPanel({ attrs, editor, getPos, selected }: NodeViewProps<PanelAttrs>) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
   const set = (layout: Partial<Layout>) => editor.run('setBlockLayout', { pos: getPos(), layout });
   return (
     <div ref={setAnchor} {...layoutProps({ ...attrs, width: preview ?? attrs.width })} className="relative">
+      <Card>
+        <CardContent>A block that takes a layout</CardContent>
+      </Card>
       {selected && (
         <ResizeHandles
           value={typeof attrs.width === 'number' ? attrs.width : 1}

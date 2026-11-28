@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { z } from 'zod';
 
 import {
@@ -11,8 +11,14 @@ import {
 } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { standardKit } from '@/registry/bases/base-ui/editor/document/features/standard';
-import { BlockLayoutFrame } from '@/registry/bases/base-ui/editor/document/blocks/block-layout-frame';
-import { DEFAULT_LAYOUT_WORDS } from '@/registry/bases/base-ui/editor/document/layout';
+import {
+  AlignControl,
+  BlockToolbar,
+  DEFAULT_LAYOUT_WORDS,
+  layoutProps,
+  ResizeHandles,
+  WidthToggle,
+} from '@/registry/bases/base-ui/editor/document/layout';
 import { Editor } from '@/registry/bases/base-ui/editor/document/react';
 import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
 
@@ -24,26 +30,48 @@ const panelAttrs = z.object({
     .default(null),
 });
 
-/** A block drawn as a media block's view draws it: a card inside the frame that carries its layout. */
+/**
+ * A block drawn as a media block's view draws its layout: its toolbar while it is selected, the handles on its
+ * sides, and the width a drag previews before the one change it commits.
+ */
 function EditorLayoutDemoPanel({
   attrs,
   editor,
   getPos,
+  selected,
   editable,
 }: NodeViewProps<z.infer<typeof panelAttrs>>): ReactNode {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [preview, setPreview] = useState<number | null>(null);
+  const words = DEFAULT_LAYOUT_WORDS;
+  const set = (layout: Record<string, unknown>) => editor.run('setBlockLayout', { pos: getPos(), layout });
   return (
-    <BlockLayoutFrame
-      align={attrs.align}
-      width={attrs.width}
-      resizable
-      fit={false}
-      place={editable ? { editor, getPos } : null}
-      words={DEFAULT_LAYOUT_WORDS}
-    >
+    <div ref={setAnchor} {...layoutProps({ ...attrs, width: preview ?? attrs.width })} className="relative">
       <Card>
         <CardContent>A block that takes a layout</CardContent>
       </Card>
-    </BlockLayoutFrame>
+      {editable && selected && attrs.width !== 'full' && (
+        <ResizeHandles
+          value={typeof attrs.width === 'number' ? attrs.width : 1}
+          align={attrs.align ?? 'start'}
+          words={words}
+          onPreview={setPreview}
+          onCommit={(width) => {
+            setPreview(null);
+            set({ width });
+          }}
+          onCancel={() => setPreview(null)}
+        />
+      )}
+      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar}>
+        <AlignControl value={attrs.align} onChange={(align) => set({ align })} words={words} />
+        <WidthToggle
+          full={attrs.width === 'full'}
+          onChange={(full) => set({ width: full ? 'full' : null })}
+          words={words}
+        />
+      </BlockToolbar>
+    </div>
   );
 }
 
