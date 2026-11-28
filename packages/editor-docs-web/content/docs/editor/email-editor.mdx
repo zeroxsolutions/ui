@@ -377,7 +377,7 @@ import {
 ```
 
 The parts read the editor from `EmailEditor`, so the toolbar's Bold, Link and `{}` act on the email wherever the
-header sits. The Edit tab shows `EmailEditorContent` and hides `EmailEditorPreview`, and the Preview tab the
+header sits. Given children, `EmailEditor` holds them in one `Tabs` root, which the tabs and both panels share. The Edit tab shows `EmailEditorContent` and hides `EmailEditorPreview`, and the Preview tab the
 other way round, wherever each is placed.
 
 ## Text styling
@@ -659,13 +659,13 @@ text or lanes fields, or a default outside its attribute's values. Run `checkEma
 | `onChromeRequest`      | `(request: ChromeRequest) => void`               | -        | Called with `chrome="host"` where the editor asks the host to open or close a panel, such as the slash menu.  |
 | `children`             | `ReactNode`                                      | -        | The parts below, among your own markup. Without children, the editor draws them in its own frame.             |
 
-| Part                 | Takes                                    | Draws                                                                   |
-| -------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
-| `EmailEditorToolbar` | `EditorToolbar`'s props but `editor`     | the marks, the link control and the variable menu, on the Edit tab only |
-| `EmailEditorTabs`    | `Tabs`' props but its value and children | the Edit and Preview tabs, with a `renderer` only                       |
-| `EmailEditorContent` | a `div`'s props                          | the email's blocks, the Edit tab's panel                                |
-| `EmailEditorPreview` | a `div`'s props                          | the rendered email, the Preview tab's panel, with a `renderer` only     |
-| `EmailEditorFooter`  | a `div`'s props                          | the problems no block holds and the renderer's, while there are any     |
+| Part                 | Takes                                | Draws                                                                   |
+| -------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| `EmailEditorToolbar` | `EditorToolbar`'s props but `editor` | the marks, the link control and the variable menu, on the Edit tab only |
+| `EmailEditorTabs`    | `TabsList`'s props                   | the Edit and Preview tabs, with a `renderer` only                       |
+| `EmailEditorContent` | a `div`'s props                      | the email's blocks, the Edit tab's `TabsContent` with a `renderer`      |
+| `EmailEditorPreview` | a `div`'s props                      | the rendered email, the Preview tab's `TabsContent`, with a `renderer`  |
+| `EmailEditorFooter`  | a `div`'s props                      | the problems no block holds and the renderer's, while there are any     |
 
 The toolbar draws nothing while `readOnly` is set. With `chrome="host"`, the toolbar, the tabs and the preview
 draw nothing wherever they are placed, and the editor asks `onChromeRequest` for the slash menu.

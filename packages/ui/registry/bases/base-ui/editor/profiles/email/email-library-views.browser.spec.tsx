@@ -225,6 +225,8 @@ describe("the email editor's library blocks", () => {
       );
     }
     const { unmount } = await render(<Required structure="free" />);
+    // The static first paint draws the same control before the editor mounts; a click on it reaches no editor.
+    await expect.element(page.getByRole('textbox', { name: 'Body' })).toBeVisible();
 
     await userEvent.click(page.getByRole('button', { name: 'Unsubscribe link' }));
     await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}https://out.test/leave{Enter}');

@@ -83,7 +83,10 @@ const [EmailPreviewProvider, useEmailPreview] = createFamilyContext<EmailPreview
 type EmailPreviewProps = ComponentProps<'div'> & {
   /** The rendered email's document. */
   html: string;
-  /** The subject as rendered, variables filled, which the header draws when the preview is given no children. */
+  /**
+   * The subject as rendered, variables filled, which the header draws when the preview is given no children; none,
+   * or an empty one, draws no heading.
+   */
   subject?: string;
   /** The preheader as rendered; none, or an empty one, draws no line. */
   preheader?: string;
@@ -124,7 +127,7 @@ function EmailPreview({
         {children ?? (
           <>
             <EmailPreviewHeader>
-              <EmailPreviewSubject>{subject}</EmailPreviewSubject>
+              {subject && <EmailPreviewSubject>{subject}</EmailPreviewSubject>}
               {sender && <EmailPreviewSender>{sender}</EmailPreviewSender>}
               {preheader && <EmailPreviewPreheader>{preheader}</EmailPreviewPreheader>}
             </EmailPreviewHeader>

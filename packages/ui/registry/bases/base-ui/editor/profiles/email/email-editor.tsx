@@ -16,7 +16,7 @@ import { createPortal } from 'react-dom';
 import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
-import { Tabs, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
 import { TooltipProvider } from '@/registry/bases/base-ui/ui/tooltip';
 import {
   Decoration,
@@ -276,10 +276,6 @@ type EmailEditorTab = 'edit' | 'preview';
 interface EmailEditorTabsState {
   value: EmailEditorTab;
   select(value: EmailEditorTab): void;
-  /** The id of a tab, which names its panel wherever the two are placed. */
-  tabId(value: EmailEditorTab): string;
-  /** The id of a tab's panel, which its tab controls. */
-  panelId(value: EmailEditorTab): string;
 }
 
 /** What `EmailEditorContent` draws: the document as the server drew it, then the pane the editor moves into. */
@@ -653,8 +649,6 @@ function EmailEditor({
       ? {
           value: tab,
           select: setTab,
-          tabId: (value) => `${idBase}-tab-${value}`,
-          panelId: (value) => `${idBase}-panel-${value}`,
         }
       : null;
   const content: EmailEditorContentState = {
@@ -688,8 +682,12 @@ function EmailEditor({
     sender,
     problems: { unplaced, rendered: (renderer && preview?.problems) || [] },
   };
-  // The bar holds what is drawn in it, so a read-only editor with no renderer draws no empty row above the text.
-  const bar = (menus && tabs?.value !== 'preview') || tabs !== null;
+  // The one Tabs root the list and the panels share, wherever a host places them; the tabs are the root's state.
+  const tabbed = (parts: ReactNode) => (
+    <Tabs value={tab} onValueChange={(value: EmailEditorTab) => setTab(value)}>
+      {parts}
+    </Tabs>
+  );
 
   return (
     <div
@@ -700,16 +698,27 @@ function EmailEditor({
       onKeyDownCapture={keyDown}
     >
       <EmailEditorProvider value={state}>
-        {children ?? (
+        {children !== undefined ? (
+          tabbed(children)
+        ) : (
           <>
-            {bar && (
-              <div data-slot="email-editor-bar" className="flex items-center gap-3">
+            {tabs ? (
+              tabbed(
+                <>
+                  <div data-slot="email-editor-bar" className="flex items-center gap-3">
+                    <EmailEditorToolbar className="min-w-0 self-start" />
+                    <EmailEditorTabs className="ms-auto shrink-0" />
+                  </div>
+                  <EmailEditorContent />
+                  <EmailEditorPreview />
+                </>,
+              )
+            ) : (
+              <>
                 <EmailEditorToolbar className="min-w-0 self-start" />
-                <EmailEditorTabs className="ms-auto shrink-0" />
-              </div>
+                <EmailEditorContent />
+              </>
             )}
-            <EmailEditorContent />
-            <EmailEditorPreview />
             <EmailEditorFooter />
           </>
         )}
@@ -781,7 +790,7 @@ function EmailEditorToolbar({ items, end, ...props }: EmailEditorToolbarProps): 
   );
 }
 
-type EmailEditorTabsProps = Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultValue' | 'onValueChange' | 'children'>;
+type EmailEditorTabsProps = Omit<ComponentProps<typeof TabsList>, 'children'>;
 
 /**
  * The Edit and Preview tabs, wherever the host places them: the open one shows `EmailEditorContent` or
@@ -791,65 +800,46 @@ function EmailEditorTabs(props: EmailEditorTabsProps): ReactNode {
   const { tabs, text } = useEmailEditor('EmailEditorTabs');
   if (!tabs) return null;
   return (
-    <Tabs
-      data-slot="email-editor-tabs"
-      {...props}
-      value={tabs.value}
-      onValueChange={(value: EmailEditorTab) => tabs.select(value)}
-    >
-      <TabsList>
-        <ChromeControl
-          icon={PencilLineIcon}
-          render={(control) => (
-            <TabsTrigger
-              value="edit"
-              id={tabs.tabId('edit')}
-              aria-controls={tabs.panelId('edit')}
-              aria-label={text.editTab}
-              {...control}
-            />
-          )}
-        />
-        <ChromeControl
-          icon={EyeIcon}
-          render={(control) => (
-            <TabsTrigger
-              value="preview"
-              id={tabs.tabId('preview')}
-              aria-controls={tabs.panelId('preview')}
-              aria-label={text.previewTab}
-              {...control}
-            />
-          )}
-        />
-      </TabsList>
-    </Tabs>
+    <TabsList data-slot="email-editor-tabs" {...props}>
+      <ChromeControl
+        icon={PencilLineIcon}
+        render={(control) => <TabsTrigger value="edit" aria-label={text.editTab} {...control} />}
+      />
+      <ChromeControl
+        icon={EyeIcon}
+        render={(control) => <TabsTrigger value="preview" aria-label={text.previewTab} {...control} />}
+      />
+    </TabsList>
   );
 }
 
-/** The ARIA a part takes as the panel of `value`'s tab, hidden while another tab is open; none without the tabs. */
-function emailEditorPanel(tabs: EmailEditorTabsState | null, value: EmailEditorTab): ComponentProps<'div'> {
-  if (!tabs) return {};
-  return {
-    role: 'tabpanel',
-    id: tabs.panelId(value),
-    'aria-labelledby': tabs.tabId(value),
-    hidden: tabs.value !== value,
-  };
-}
+/** A panel part's props: a `div`'s, which the part draws as a `TabsContent` under the tabs and a plain `div` without. */
+type EmailEditorPanelProps = Omit<ComponentProps<'div'>, 'children'>;
 
 /**
  * The document, wherever the host places it: drawn as the server drew it until the editor mounts, then the editor
  * itself. Under the tabs it is the Edit tab's panel, kept mounted behind the preview so the editor keeps its
  * document, selection and history.
  */
-function EmailEditorContent(props: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+function EmailEditorContent(props: EmailEditorPanelProps): ReactNode {
   const { editor, readOnly, tabs, content } = useEmailEditor('EmailEditorContent');
-  return (
-    <div data-slot="email-editor-content" {...emailEditorPanel(tabs, 'edit')} {...props}>
+  const drawn = (
+    <>
       {editor === null && <EmailEditorStatic doc={content.doc} features={content.features} editable={!readOnly} />}
       <EmailEditorPane surface={content.surface} onRelease={content.release} onAdopt={content.adopt} />
-    </div>
+    </>
+  );
+  if (!tabs) {
+    return (
+      <div data-slot="email-editor-content" {...props}>
+        {drawn}
+      </div>
+    );
+  }
+  return (
+    <TabsContent value="edit" keepMounted data-slot="email-editor-content" {...props}>
+      {drawn}
+    </TabsContent>
   );
 }
 
@@ -857,11 +847,11 @@ function EmailEditorContent(props: Omit<ComponentProps<'div'>, 'children'>): Rea
  * The rendered email, wherever the host places it: the Preview tab's panel, drawn once the editor has rendered and
  * kept mounted behind the editor. It draws nothing without a renderer, or while a host draws the chrome.
  */
-function EmailEditorPreview(props: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+function EmailEditorPreview(props: EmailEditorPanelProps): ReactNode {
   const { tabs, rendered, sender, text } = useEmailEditor('EmailEditorPreview');
   if (!tabs) return null;
   return (
-    <div data-slot="email-editor-preview" {...emailEditorPanel(tabs, 'preview')} {...props}>
+    <TabsContent value="preview" keepMounted data-slot="email-editor-preview" {...props}>
       {rendered && (
         <EmailPreview
           html={rendered.html}
@@ -871,7 +861,7 @@ function EmailEditorPreview(props: Omit<ComponentProps<'div'>, 'children'>): Rea
           messages={text}
         />
       )}
-    </div>
+    </TabsContent>
   );
 }
 
@@ -998,6 +988,7 @@ function returnTo(editor: IEditor, key: string): boolean {
 
 export { EmailEditor, EmailEditorContent, EmailEditorFooter, EmailEditorPreview, EmailEditorTabs, EmailEditorToolbar };
 export type {
+  EmailEditorPanelProps,
   EmailEditorPreviewInput,
   EmailEditorProps,
   EmailEditorRenderer,

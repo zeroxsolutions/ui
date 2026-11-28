@@ -1014,6 +1014,41 @@ describe('EmailEditor parts', () => {
     await expect.element(text).toBeVisible();
     await expect.element(page.getByTitle('Email preview')).not.toBeVisible();
   });
+
+  it('moves between tabs placed apart with the arrow keys, each tab naming the panel it opens', async () => {
+    await render(
+      <div className="style-nova">
+        <EmailEditor
+          label="Body"
+          profile={profile}
+          value={[paragraph('Hello', 'p1')]}
+          renderer={renderer}
+          previewInput={previewInput}
+        >
+          <EmailEditorContent />
+          <EmailEditorPreview />
+          <footer>
+            <EmailEditorTabs />
+          </footer>
+        </EmailEditor>
+      </div>,
+    );
+    await expect.element(page.getByRole('textbox', { name: 'Body' })).toBeVisible();
+
+    await userEvent.click(page.getByRole('tab', { name: 'Edit' }));
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('tab', { name: 'Preview' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true');
+    await expect.element(page.getByRole('tabpanel', { name: 'Preview' })).toBeVisible();
+    await expect.element(page.getByRole('tabpanel', { name: 'Preview' }).getByTitle('Email preview')).toBeVisible();
+
+    await userEvent.keyboard('{ArrowLeft}{Enter}');
+    await expect.element(page.getByRole('tabpanel', { name: 'Edit' })).toBeVisible();
+    await expect
+      .element(page.getByRole('tabpanel', { name: 'Edit' }).getByRole('textbox', { name: 'Body' }))
+      .toBeVisible();
+  });
 });
 
 describe('EmailEditor variables in code and html', () => {

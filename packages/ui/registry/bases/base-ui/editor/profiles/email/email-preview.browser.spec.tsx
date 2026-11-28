@@ -36,4 +36,15 @@ describe('EmailPreview', () => {
     await expect.element(frame).toBeVisible();
     await expect.element(frame).toHaveAttribute('srcdoc', expect.stringContaining('Hi Lan'));
   });
+
+  it('draws no heading without a subject', async () => {
+    await render(
+      <div className="style-nova">
+        <EmailPreview html={html} sender="Example" messages={DEFAULT_PROFILE_MESSAGES} />
+      </div>,
+    );
+
+    await expect.element(page.getByText('Example')).toBeVisible();
+    await expect.element(page.getByRole('heading')).not.toBeInTheDocument();
+  });
 });
