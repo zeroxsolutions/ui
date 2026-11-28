@@ -952,6 +952,8 @@ describe('EmailEditor parts', () => {
     window.scrollTo(0, content.getBoundingClientRect().bottom + window.scrollY);
     await vi.waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
     await userEvent.click(page.getByTestId('email-editor-toolbar').getByRole('button', { name: 'Bold' }));
+    // Tiptap's focus command hands the focus back to the text in the next animation frame, as a caret shows.
+    await expect.element(page.getByRole('textbox', { name: 'Body' })).toHaveFocus();
     await userEvent.keyboard('there');
     await pickVariable('Name');
 
