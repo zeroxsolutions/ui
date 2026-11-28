@@ -13,6 +13,8 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { createDocumentEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { Delta, IEditor, EditorFeature, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
+import type { ChromeRequest, EditorChrome } from '../../native/protocol';
+import { useSlashRequests } from '../../native/use-slash-requests';
 import { createNodeViewRenderer } from '../node-view-adapter';
 import { EditorBlockMenu } from './editor-block-menu';
 
@@ -36,6 +38,13 @@ export interface EditorProps {
   blockMenuLabel?: string;
   /** The accessible name of the grip beside a block, which drags it and opens its menu. Default: `Block handle`. */
   gripLabel?: string;
+  /**
+   * Who draws the block menu and the "+" beside a block: the editor (`'web'`, the default), or a host (`'host'`),
+   * which `onChromeRequest` asks instead. Read once: a change needs a remount.
+   */
+  chrome?: EditorChrome;
+  /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
+  onChromeRequest?(request: ChromeRequest): void;
 }
 
 /** The handles a block draws on itself, which a drag of theirs starts from. */
@@ -53,6 +62,8 @@ export function Editor({
   onChange,
   blockMenuLabel,
   gripLabel = 'Block handle',
+  chrome = 'web',
+  onChromeRequest,
 }: EditorProps) {
   // The raw engine instance — needed only to hand to `@tiptap/react`'s
   // `EditorContent`, which hosts the React node-view portals (without it, custom
@@ -60,6 +71,7 @@ export function Editor({
   // engine type crosses this component's props/exports.
   const [engine, setEngine] = useState<unknown>(null);
   const editorRef = useRef<IEditor | null>(null);
+  const [facade, setFacade] = useState<IEditor | null>(null);
   const callbacks = useRef({ onReady, onChange });
   callbacks.current = { onReady, onChange };
 
@@ -78,10 +90,12 @@ export function Editor({
       onChange: (delta) => callbacks.current.onChange?.(delta),
     });
     editorRef.current = editor;
+    setFacade(editor);
     callbacks.current.onReady?.(editor);
     return () => {
       editor.destroy();
       editorRef.current = null;
+      setFacade(null);
       setEngine(null);
     };
     // Intentionally build once — see the note above.
@@ -149,7 +163,8 @@ export function Editor({
   }, [handleEl]);
   const [menu, setMenu] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   // The features are read once on mount (see the note on the build effect), so the items are too.
-  const [blockMenuItems] = useState(() => collectUiContributions(features ?? []).blockMenu);
+  // A host draws the block menu, so the grip and Mod-/ open none here.
+  const [blockMenuItems] = useState(() => (chrome === 'host' ? [] : collectUiContributions(features ?? []).blockMenu));
   const press = useRef<{ x: number; y: number } | null>(null);
   // The handle is the extension's own node, so it is named here, as a button that opens the block menu when one
   // has items.
@@ -323,6 +338,9 @@ export function Editor({
     return () => rootEl.removeEventListener('mousemove', overHandle);
   }, [rootEl, handleEl]);
 
+  // A profile editor passes `chrome` with no `onChromeRequest` and asks in its own words, so only one of them asks.
+  useSlashRequests(chrome === 'host' && onChromeRequest ? facade : null, onChromeRequest, 'Type to search');
+
   // Grayout-while-dragging: the block drag handle is a *sibling* of the editor
   // DOM (the extension appends it next to `.ProseMirror`), so a handle-initiated
   // drag's native `dragstart` never bubbles through `.ProseMirror` and the
@@ -387,7 +405,8 @@ export function Editor({
           }}
         />
       )}
-      {plusHost &&
+      {chrome === 'web' &&
+        plusHost &&
         plus &&
         !plus.hidden &&
         createPortal(

@@ -53,6 +53,8 @@ import {
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { presetsFeature } from '../../document/features/presets/presets-feature';
 import { Editor } from '../../document/react/editor';
+import type { ChromeRequest, EditorChrome } from '../../native/protocol';
+import { useSlashRequests } from '../../native/use-slash-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { ChromeControl } from '../../document/ui/chrome-icon';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
@@ -159,6 +161,14 @@ interface EmailEditorBaseProps {
   /** What the host draws beside a block, such as a translation's standing. */
   renderBlockAdornment?(id: string | null, key: string): ReactNode;
   onReady?(editor: IEditor): void;
+  /**
+   * Who draws the toolbar, the Edit and Preview tabs, the preview and the editor's menus and popovers: the editor
+   * (`'web'`, the default), or a host (`'host'`), which `onChromeRequest` asks instead. The document, its
+   * problems and the adornments are drawn either way.
+   */
+  chrome?: EditorChrome;
+  /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
+  onChromeRequest?(request: ChromeRequest): void;
 }
 
 interface Row {
@@ -358,6 +368,8 @@ export function EmailEditor({
   onValidate,
   renderBlockAdornment,
   onReady,
+  chrome = 'web',
+  onChromeRequest,
 }: EmailEditorProps) {
   const idBase = useId();
   const text = useMemo(() => profileMessages(messages), [messages]);
@@ -647,7 +659,9 @@ export function EmailEditor({
   };
 
   const locked = structure === 'locked';
-  const menus = editor !== null && !readOnly;
+  const editing = editor !== null && !readOnly;
+  const menus = editing && chrome === 'web';
+  useSlashRequests(editing && chrome === 'host' && !locked ? editor : null, onChromeRequest, text.slashSearch);
   const marksOf = (row: Row) => marks.filter((mark) => mark.block === (row.id ?? row.key));
 
   const release = () => {
@@ -687,7 +701,7 @@ export function EmailEditor({
       {...focus}
       onKeyDownCapture={keyDown}
     >
-      {renderer ? (
+      {renderer && chrome === 'web' ? (
         <Tabs value={tab} onValueChange={(value: 'edit' | 'preview') => setTab(value)}>
           <div data-slot="email-editor-bar" className="flex items-center gap-3">
             {/* The editor is out of sight on the Preview tab, so its toolbar is too. */}
@@ -731,6 +745,7 @@ export function EmailEditor({
             features={setup.features}
             content={initialContent}
             editable={!readOnly}
+            chrome={chrome}
             blockMenuLabel={text.blockActions}
             gripLabel={text.blockHandle}
             onReady={(ready) => {

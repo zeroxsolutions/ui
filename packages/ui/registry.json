@@ -1282,6 +1282,21 @@
           "target": "@components/editor/document/ui/use-editor-changes.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/protocol.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/protocol.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/request-rect.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/request-rect.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/use-slash-requests.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/use-slash-requests.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/react-types.ts",
           "type": "registry:component",
           "target": "@components/editor/react-types.ts"

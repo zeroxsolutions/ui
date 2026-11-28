@@ -24,6 +24,8 @@ import { sameBlockContent } from '@zeroxsolutions/editor-core/template/email/ind
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { Editor } from '../../document/react/editor';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
+import type { ChromeRequest, EditorChrome } from '../../native/protocol';
+import { useSlashRequests } from '../../native/use-slash-requests';
 import { SlashMenu } from '../../document/ui/slash-menu';
 import { profileMessages, type ProfileEditorMessages } from '../messages';
 import { ProblemMarker } from '../problem-marker';
@@ -61,6 +63,13 @@ export interface SmsEditorProps {
   /** The problems, on mount and whenever the list changes. */
   onValidate?(problems: ProfileProblem[]): void;
   onReady?(editor: IEditor): void;
+  /**
+   * Who draws the toolbar and the variable menus: the editor (`'web'`, the default), or a host (`'host'`), which
+   * `onChromeRequest` asks instead. The body, its problems and its cost are drawn either way.
+   */
+  chrome?: EditorChrome;
+  /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
+  onChromeRequest?(request: ChromeRequest): void;
 }
 
 const overlayKey = new PluginKey('smsEditorOverlay');
@@ -134,6 +143,8 @@ export function SmsEditor({
   onBlur,
   onValidate,
   onReady,
+  chrome = 'web',
+  onChromeRequest,
 }: SmsEditorProps) {
   const idBase = useId();
   const text = useMemo(() => profileMessages(messages), [messages]);
@@ -286,7 +297,9 @@ export function SmsEditor({
     nextMarker(markers, marker ?? caretNode() ?? target, event.shiftKey).focus();
   };
 
-  const menus = editor !== null && !readOnly;
+  const editing = editor !== null && !readOnly;
+  const menus = editing && chrome === 'web';
+  useSlashRequests(editing && chrome === 'host' ? editor : null, onChromeRequest, text.slashSearch);
   return (
     <div
       ref={setRoot}
@@ -307,6 +320,7 @@ export function SmsEditor({
         features={setup.features}
         content={fromSmsText(value)}
         editable={!readOnly}
+        chrome={chrome}
         onReady={(ready) => {
           setEditor(ready);
           onReady?.(ready);
