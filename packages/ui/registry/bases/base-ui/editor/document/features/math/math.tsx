@@ -33,13 +33,12 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/registry/bases/base-ui/ui/popover';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
-import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { defineFeature, type EditorFeature, type NodeCodec } from '@zeroxsolutions/editor-core/document/core/index';
 import type { NodeViewProps } from '@zeroxsolutions/editor-core/document/core/index';
 import { CodeMirrorPane } from '../../../shared/code-mirror/index';
-import { FormulaPreview } from '../../../math/react/preview';
-import { FormulaViewer } from '../../../math/react/viewer';
-import { MathPalette } from '../../../math/react/palette';
+import { MathPalette } from '../../../math/react/math-palette';
+import { MathPreview } from '../../../math/react/math-preview';
+import { MathViewer } from '../../../math/react/math-viewer';
 
 /**
  * Inline + block **math**, rendered with **KaTeX**. The node contract is
@@ -68,10 +67,6 @@ const mathAttrs = z.object({
   latex: z.string().default(''),
 });
 type MathAttrs = z.infer<typeof mathAttrs>;
-
-/** Wrapper classes shared by the `toReact` codecs so the static export matches the view. */
-const MATH_BLOCK_WRAPPER = 'my-4 overflow-x-auto bg-muted/40 p-3 text-center';
-const MATH_INLINE_WRAPPER = 'inline-block align-middle';
 
 /**
  * The inline popover body: a compact LaTeX input with palette/commit/cancel
@@ -160,7 +155,7 @@ function MathInlineForm({
           />
         </InputGroupAddon>
       </InputGroup>
-      <FormulaPreview source={draft} displayMode={false} compact />
+      <MathPreview source={draft} displayMode={false} compact />
     </div>
   );
 }
@@ -174,8 +169,8 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
 
   if (!editable) {
     return (
-      <span data-math="inline" className={MATH_INLINE_WRAPPER} contentEditable={false}>
-        <FormulaViewer source={attrs.latex} displayMode={false} />
+      <span data-math="inline" className="inline-block align-middle" contentEditable={false}>
+        <MathViewer source={attrs.latex} displayMode={false} />
       </span>
     );
   }
@@ -192,7 +187,7 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
         onMouseDown={(event) => event.stopPropagation()}
       >
         {attrs.latex ? (
-          <FormulaViewer source={attrs.latex} displayMode={false} />
+          <MathViewer source={attrs.latex} displayMode={false} />
         ) : (
           <span className="text-muted-foreground text-sm italic">empty formula</span>
         )}
@@ -221,7 +216,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
     return (
       <Card size="sm" className="my-4" data-math="block" contentEditable={false}>
         <CardContent>
-          <FormulaViewer source={attrs.latex} />
+          <MathViewer source={attrs.latex} />
         </CardContent>
       </Card>
     );
@@ -268,7 +263,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
           <Separator />
           <TabsContent value="view">
             <div className="p-2">
-              <FormulaPreview source={attrs.latex} />
+              <MathPreview source={attrs.latex} />
             </div>
           </TabsContent>
           <TabsContent value="edit" className="flex flex-col">
@@ -292,7 +287,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
             />
             <Separator />
             <div className="p-2">
-              <FormulaPreview source={attrs.latex} />
+              <MathPreview source={attrs.latex} />
             </div>
           </TabsContent>
         </CollapsibleCardContent>
@@ -333,7 +328,7 @@ const mathInlineCodec: NodeCodec<MathAttrs> = {
     return (
       <span
         data-math-inline
-        className={MATH_INLINE_WRAPPER}
+        className="inline-block align-middle"
         dangerouslySetInnerHTML={{
           __html: katex.renderToString(latex, { throwOnError: false }),
         }}
@@ -368,7 +363,7 @@ const mathBlockCodec: NodeCodec<MathAttrs> = {
     return (
       <div
         data-math-block
-        className={cn('cn-editor-block', MATH_BLOCK_WRAPPER)}
+        className="cn-editor-block bg-muted/40 my-4 overflow-x-auto p-3 text-center"
         dangerouslySetInnerHTML={{
           __html: katex.renderToString(latex, {
             throwOnError: false,

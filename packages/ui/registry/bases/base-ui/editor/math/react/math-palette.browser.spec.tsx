@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { MATH_TEMPLATES } from '@zeroxsolutions/editor-core/math/core/index';
 import '../../../../../../test/nova-style.css';
 import { Button } from '@/registry/bases/base-ui/ui/button';
-import { MathPalette } from './palette';
+import { MathPalette } from './math-palette';
 
 describe('MathPalette', () => {
   it('names each template by its whole source in its title', async () => {

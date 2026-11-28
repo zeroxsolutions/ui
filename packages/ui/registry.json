@@ -3042,7 +3042,6 @@
         "@shadcn/popover",
         "@shadcn/separator",
         "@shadcn/tabs",
-        "@shadcn/utils",
         "@zui/lucide-check-icon",
         "@zui/collapsible-card",
         "@zui/copy-button",
@@ -4236,15 +4235,16 @@
         "@zui/collapsible-card",
         "@zui/lucide-copy-icon",
         "@zui/lucide-download-icon",
+        "@zui/document-editor",
         "@zui/editor-code-mirror",
         "@zui/editor-theme",
         "@zui/lucide-omega-icon"
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/editor/math/react/editor.tsx",
+          "path": "registry/bases/base-ui/editor/math/react/math-editor.tsx",
           "type": "registry:component",
-          "target": "@components/editor/math/react/editor.tsx"
+          "target": "@components/editor/math/react/math-editor.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/math/react/index.ts",
@@ -4252,29 +4252,24 @@
           "target": "@components/editor/math/react/index.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/math/react/palette.tsx",
+          "path": "registry/bases/base-ui/editor/math/react/math-palette.tsx",
           "type": "registry:component",
-          "target": "@components/editor/math/react/palette.tsx"
+          "target": "@components/editor/math/react/math-palette.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/math/react/preview.tsx",
+          "path": "registry/bases/base-ui/editor/math/react/math-preview.tsx",
           "type": "registry:component",
-          "target": "@components/editor/math/react/preview.tsx"
+          "target": "@components/editor/math/react/math-preview.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/math/react/toolbar.tsx",
+          "path": "registry/bases/base-ui/editor/math/react/math-viewer.tsx",
           "type": "registry:component",
-          "target": "@components/editor/math/react/toolbar.tsx"
+          "target": "@components/editor/math/react/math-viewer.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/math/react/use-math-render.ts",
           "type": "registry:component",
           "target": "@components/editor/math/react/use-math-render.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/math/react/viewer.tsx",
-          "type": "registry:component",
-          "target": "@components/editor/math/react/viewer.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -4325,6 +4320,7 @@
         "@zui/collapsible-card",
         "@zui/lucide-copy-icon",
         "@zui/lucide-download-icon",
+        "@zui/document-editor",
         "@zui/editor-code-mirror",
         "@zui/editor-theme",
         "@zui/floating-toolbar",
@@ -4337,29 +4333,29 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/editor/mermaid/react/editor.tsx",
+          "path": "registry/bases/base-ui/editor/mermaid/react/mermaid-editor.tsx",
           "type": "registry:component",
-          "target": "@components/editor/mermaid/react/editor.tsx"
+          "target": "@components/editor/mermaid/react/mermaid-editor.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/mermaid/react/preview.tsx",
+          "path": "registry/bases/base-ui/editor/mermaid/react/diagram-canvas.tsx",
           "type": "registry:component",
-          "target": "@components/editor/mermaid/react/preview.tsx"
+          "target": "@components/editor/mermaid/react/diagram-canvas.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/mermaid/react/toolbar.tsx",
+          "path": "registry/bases/base-ui/editor/mermaid/react/mermaid-preview.tsx",
           "type": "registry:component",
-          "target": "@components/editor/mermaid/react/toolbar.tsx"
+          "target": "@components/editor/mermaid/react/mermaid-preview.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/mermaid/react/mermaid-viewer.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/mermaid/react/mermaid-viewer.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/mermaid/react/use-mermaid-render.ts",
           "type": "registry:component",
           "target": "@components/editor/mermaid/react/use-mermaid-render.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/mermaid/react/viewer.tsx",
-          "type": "registry:component",
-          "target": "@components/editor/mermaid/react/viewer.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",

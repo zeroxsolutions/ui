@@ -33,15 +33,15 @@ import {
   DIAGRAM_TYPE_LABEL,
   DEFAULT_DIAGRAM_SOURCE,
 } from '@zeroxsolutions/editor-core/mermaid/core/index';
-import { DiagramPreview } from '../../../mermaid/react/preview';
-import { DiagramViewer } from '../../../mermaid/react/viewer';
+import { MermaidPreview } from '../../../mermaid/react/mermaid-preview';
+import { MermaidViewer } from '../../../mermaid/react/mermaid-viewer';
 
 /**
  * The in-document Mermaid block. A custom **atom** node holding a text `source`;
  * the node view is a **code-block-style header** (diagram-type label on the left;
  * a View/Edit `Tabs` control with icon triggers, a copy control, and the collapse
  * chevron on the right) over the active tab's panel — the rendered diagram under
- * **View** (`DiagramPreview`, which reuses the `mermaid` surface's shared render +
+ * **View** (`MermaidPreview`, which reuses the `mermaid` surface's shared render +
  * pan/zoom), the in-package `CodeMirrorPane` under **Edit**. It composes the same
  * `CollapsibleCard` chrome the read-only `CodeCard` does — same header, same copy +
  * collapse affordances — so the two blocks read identically; only the body differs
@@ -70,7 +70,7 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
     return (
       <Card size="sm" className="my-4" data-mermaid contentEditable={false}>
         <CardContent>
-          <DiagramViewer source={attrs.source} />
+          <MermaidViewer source={attrs.source} />
         </CardContent>
       </Card>
     );
@@ -127,7 +127,7 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
         <CollapsibleCardContent keepMounted>
           <Separator />
           <TabsContent value="view">
-            <DiagramPreview source={attrs.source} variant="flush" />
+            <MermaidPreview source={attrs.source} variant="flush" />
           </TabsContent>
           <TabsContent value="edit">
             <CodeMirrorPane

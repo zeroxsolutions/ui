@@ -4,8 +4,11 @@ import {
   useCallback,
   useRef,
   useState,
+  type ComponentProps,
   type ForwardRefExoticComponent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type RefAttributes,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
@@ -21,20 +24,7 @@ import { FloatingToolbar } from '@/registry/bases/base-ui/components/layout/floa
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/registry/bases/base-ui/ui/empty';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
-import { useMermaidRender, type MermaidRenderState } from './use-mermaid-render';
-
-/**
- * `<DiagramCanvas>` — the diagram render inside a pan/zoom viewport. This
- * transform viewport is the **only** bespoke surface in the Mermaid editor (the
- * design system ships no canvas/zoom-pan primitive); it is a coordinate-anchored
- * shell that `ui-primitive-fidelity` sanctions. Every control rendered over it
- * (zoom buttons, badge) is a design-system `Button` on tokens, and the
- * error/empty states are the design-system `Alert`/`Empty`. Errors are
- * non-destructive — the last good render stays visible beneath the alert.
- *
- * It is presentational (takes a render `state`); `<DiagramPreview>` wraps it with
- * the shared render hook for self-contained callers (the in-document block).
- */
+import type { MermaidRenderState } from './use-mermaid-render';
 
 interface Transform {
   x: number;
@@ -45,24 +35,10 @@ interface Transform {
 const IDENTITY: Transform = { x: 0, y: 0, k: 1 };
 const MIN_SCALE = 0.1;
 const MAX_SCALE = 8;
-
-/** An icon button of the zoom toolbar; its icon plays while the pointer or the focus is on it. */
-function ZoomButton({
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  icon: ForwardRefExoticComponent<RefAttributes<AnimatedIconHandle>>;
-  label: string;
-  onClick: () => void;
-}) {
-  const { ref, handlers } = useAnimatedIcon();
-  return (
-    <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick} {...handlers}>
-      <Icon ref={ref} aria-hidden />
-    </Button>
-  );
-}
+/** The factor one press of a zoom button or key scales by. */
+const ZOOM_STEP = 1.2;
+/** How far, in CSS pixels, one arrow key moves the diagram. */
+const PAN_STEP = 40;
 
 const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));
 
@@ -74,12 +50,19 @@ const diagramCanvasVariants = cva('bg-card relative flex h-full min-h-48 flex-co
   defaultVariants: { variant: 'card' },
 });
 
-export interface DiagramCanvasProps extends VariantProps<typeof diagramCanvasVariants> {
-  state: MermaidRenderState;
-  className?: string;
-}
+type DiagramCanvasProps = Omit<ComponentProps<'div'>, 'children'> &
+  VariantProps<typeof diagramCanvasVariants> & {
+    /** The render to draw, from `useMermaidRender`. */
+    state: MermaidRenderState;
+  };
 
-export function DiagramCanvas({ state, variant, className }: DiagramCanvasProps) {
+/**
+ * A drawn diagram in a viewport that pans and zooms: by dragging and the wheel, by the zoom toolbar's buttons, and,
+ * with the viewport focused, by the arrow keys, `+`, `-` and `0` to reset. A render that failed keeps the last
+ * good drawing under a destructive alert; an empty source shows an empty state and no toolbar. `data-status`
+ * carries the render's status.
+ */
+function DiagramCanvas({ state, variant, className, ...props }: DiagramCanvasProps): ReactNode {
   const { svg, status, error, line } = state;
   const [transform, setTransform] = useState<Transform>(IDENTITY);
 
@@ -144,7 +127,7 @@ export function DiagramCanvas({ state, variant, className }: DiagramCanvasProps)
     zoomAt(event.deltaY < 0 ? 1.1 : 1 / 1.1, cx, cy);
   };
 
-  const zoomButton = (factor: number) => {
+  const zoomCentred = (factor: number) => {
     const viewport = viewportRef.current;
     const cx = viewport ? viewport.clientWidth / 2 : 0;
     const cy = viewport ? viewport.clientHeight / 2 : 0;
@@ -178,18 +161,61 @@ export function DiagramCanvas({ state, variant, className }: DiagramCanvasProps)
 
   const reset = useCallback(() => setTransform(IDENTITY), []);
 
+  const panBy = (dx: number, dy: number) => setTransform((prev) => ({ ...prev, x: prev.x + dx, y: prev.y + dy }));
+
+  const keys: Readonly<Record<string, () => void>> = {
+    '+': () => zoomCentred(ZOOM_STEP),
+    '=': () => zoomCentred(ZOOM_STEP),
+    '-': () => zoomCentred(1 / ZOOM_STEP),
+    '0': reset,
+    // An arrow shows more of the diagram on its side, so the drawing moves the other way.
+    ArrowLeft: () => panBy(PAN_STEP, 0),
+    ArrowRight: () => panBy(-PAN_STEP, 0),
+    ArrowUp: () => panBy(0, PAN_STEP),
+    ArrowDown: () => panBy(0, -PAN_STEP),
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const action = keys[event.key];
+    if (!action || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    action();
+  };
+
+  const drawn = status !== 'empty';
+
   return (
-    <div data-slot="diagram-canvas" data-status={status} className={cn(diagramCanvasVariants({ variant }), className)}>
+    <div
+      data-slot="diagram-canvas"
+      data-status={status}
+      className={cn(diagramCanvasVariants({ variant }), className)}
+      {...props}
+    >
       <div
         ref={viewportRef}
-        className="relative flex-1 touch-none overflow-hidden"
+        data-slot="diagram-canvas-viewport"
+        role="group"
+        aria-label="Diagram"
+        aria-keyshortcuts={drawn ? '+ - 0 ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
+        tabIndex={drawn ? 0 : undefined}
+        className="focus-visible:outline-ring relative flex-1 touch-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPan}
         onPointerCancel={endPan}
         onWheel={onWheel}
+        onKeyDown={drawn ? onKeyDown : undefined}
       >
-        {status === 'empty' ? (
+        {drawn ? (
+          <div
+            ref={contentRef}
+            className="absolute top-0 left-0 origin-top-left will-change-transform"
+            style={{
+              transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.k})`,
+            }}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        ) : (
           <Empty className="absolute inset-0 h-full">
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -199,27 +225,22 @@ export function DiagramCanvas({ state, variant, className }: DiagramCanvasProps)
               <EmptyDescription>Write Mermaid source to render a diagram.</EmptyDescription>
             </EmptyHeader>
           </Empty>
-        ) : (
-          <div
-            ref={contentRef}
-            className="absolute top-0 left-0 origin-top-left will-change-transform"
-            style={{
-              transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.k})`,
-            }}
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
         )}
       </div>
 
-      {status !== 'empty' && (
+      {drawn && (
         <FloatingToolbar aria-label="Zoom controls" className="absolute right-2 bottom-2">
-          <ZoomButton icon={MinusIcon} label="Zoom out" onClick={() => zoomButton(1 / 1.2)} />
-          <span className="text-muted-foreground min-w-10 text-center text-xs tabular-nums">
+          <DiagramCanvasZoomButton icon={MinusIcon} label="Zoom out" onClick={() => zoomCentred(1 / ZOOM_STEP)} />
+          <span
+            data-slot="diagram-canvas-zoom"
+            aria-live="polite"
+            className="text-muted-foreground min-w-10 text-center text-xs tabular-nums"
+          >
             {Math.round(transform.k * 100)}%
           </span>
-          <ZoomButton icon={PlusIcon} label="Zoom in" onClick={() => zoomButton(1.2)} />
-          <ZoomButton icon={MaximizeIcon} label="Fit to view" onClick={fit} />
-          <ZoomButton icon={RotateCcwIcon} label="Reset view" onClick={reset} />
+          <DiagramCanvasZoomButton icon={PlusIcon} label="Zoom in" onClick={() => zoomCentred(ZOOM_STEP)} />
+          <DiagramCanvasZoomButton icon={MaximizeIcon} label="Fit to view" onClick={fit} />
+          <DiagramCanvasZoomButton icon={RotateCcwIcon} label="Reset view" onClick={reset} />
         </FloatingToolbar>
       )}
 
@@ -233,13 +254,30 @@ export function DiagramCanvas({ state, variant, className }: DiagramCanvasProps)
   );
 }
 
-export interface DiagramPreviewProps extends VariantProps<typeof diagramCanvasVariants> {
-  source: string;
-  className?: string;
+/** A zoom toolbar's icon button, named by `label`; its icon plays while the pointer or the focus is on it. */
+function DiagramCanvasZoomButton({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: ForwardRefExoticComponent<RefAttributes<AnimatedIconHandle>>;
+  label: string;
+  onClick: () => void;
+}): ReactNode {
+  const { ref, handlers } = useAnimatedIcon();
+  return (
+    <Button
+      data-slot="diagram-canvas-zoom-button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={label}
+      onClick={onClick}
+      {...handlers}
+    >
+      <Icon ref={ref} aria-hidden />
+    </Button>
+  );
 }
 
-/** Self-contained preview: owns the shared render hook. Used by the block. */
-export function DiagramPreview({ source, variant, className }: DiagramPreviewProps) {
-  const state = useMermaidRender(source);
-  return <DiagramCanvas state={state} variant={variant} className={className} />;
-}
+export { DiagramCanvas };
+export type { DiagramCanvasProps };

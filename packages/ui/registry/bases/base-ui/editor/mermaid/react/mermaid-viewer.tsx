@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   CodeCard,
   CodeCardCode,
@@ -16,7 +17,7 @@ import {
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { useMermaidRender } from './use-mermaid-render';
 
-export interface DiagramViewerProps {
+interface MermaidViewerProps {
   /** The Mermaid source to render. */
   source: string;
   /** External layout only. */
@@ -24,19 +25,17 @@ export interface DiagramViewerProps {
 }
 
 /**
- * Read-only diagram render — no pan/zoom chrome, no controls. SSR-safe: the
- * first paint (and any environment without a live DOM) renders the readable
- * source through the design-system read-only `CodeCard` (Shiki-highlighted,
- * copyable), and the client render effect swaps in the rendered SVG once mounted.
- * Used by the in-document block's read-only viewer.
+ * A stored diagram, read-only, with no pan, zoom or controls. Mermaid draws only in a live DOM, so the server's
+ * paint, and every paint until the diagram has drawn, shows the source in a read-only `CodeCard`, highlighted and
+ * copyable; the drawing replaces it once it has drawn.
  */
-export function DiagramViewer({ source, className }: DiagramViewerProps) {
+function MermaidViewer({ source, className }: MermaidViewerProps): ReactNode {
   const { svg, status } = useMermaidRender(source);
 
   if (status === 'ok' && svg) {
     return (
       <div
-        data-slot="diagram-viewer"
+        data-slot="mermaid-viewer"
         className={cn('flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full', className)}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
@@ -60,3 +59,6 @@ export function DiagramViewer({ source, className }: DiagramViewerProps) {
     </CodeCard>
   );
 }
+
+export { MermaidViewer };
+export type { MermaidViewerProps };

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import {
   Command,
   CommandEmpty,
@@ -14,33 +14,26 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/registry/bases/base-u
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { SYMBOL_GROUPS, MATH_TEMPLATES } from '@zeroxsolutions/editor-core/math/core/index';
 
-/**
- * `<MathPalette>` - the symbol/template inserter. It composes the shipped
- * `Command` inside a `Popover` (search `CommandInput`, a `CommandGroup` per
- * category, a `CommandItem` per entry) - two shipped components composed the same
- * way `Combobox` itself is built, not hand-rolled markup. It is deliberately NOT a
- * `Combobox`: a palette inserts many entries in succession, so it stays open
- * across inserts (selecting an item never closes the popover). A structural
- * template carries a `caretOffset` so the host can land the caret in the first
- * hole. The trigger is supplied by the caller (a toolbar `Button`, or an
- * `InputGroupButton` in an inline addon) via the Base UI `render` prop; a
- * non-native-button trigger passes `nativeButton={false}`.
- */
-export interface MathPaletteProps {
-  /** Insert a snippet at the caret; `caretOffset` lands the caret inside a hole. */
+interface MathPaletteProps {
+  /** Inserts a snippet at the caret; `caretOffset` lands the caret inside the template's first hole. */
   onInsert: (snippet: string, caretOffset?: number) => void;
-  /** The popover trigger element, forwarded to Base UI `PopoverTrigger`'s `render`. */
+  /** The element that opens the palette, given to `PopoverTrigger`'s `render`. */
   trigger: ReactElement;
-  /** Set `false` when the trigger is not a native `<button>` (e.g. an addon control). */
+  /** `false` where the trigger is not a native `<button>`, such as an input group's addon. Default `true`. */
   nativeButton?: boolean;
   className?: string;
 }
 
-export function MathPalette({ onInsert, trigger, nativeButton = true, className }: MathPaletteProps) {
+/**
+ * The symbol and template inserter: a searchable `Command` in a `Popover`, a group per symbol category and one of
+ * templates. It stays open across inserts, so several symbols go in one after another, which is why it is not a
+ * `Combobox`. The caller supplies the trigger and decides where an insert lands.
+ */
+function MathPalette({ onInsert, trigger, nativeButton = true, className }: MathPaletteProps): ReactNode {
   return (
     <Popover>
       <PopoverTrigger render={trigger} nativeButton={nativeButton} />
-      <PopoverContent align="start" className={cn('cn-editor-menu w-72', className)}>
+      <PopoverContent data-slot="math-palette" align="start" className={cn('cn-editor-menu', className)}>
         <Command>
           <CommandInput placeholder="Search symbols..." />
           <CommandList>
@@ -87,3 +80,6 @@ export function MathPalette({ onInsert, trigger, nativeButton = true, className 
     </Popover>
   );
 }
+
+export { MathPalette };
+export type { MathPaletteProps };
