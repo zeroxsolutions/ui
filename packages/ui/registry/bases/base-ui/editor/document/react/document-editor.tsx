@@ -246,7 +246,7 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
   // open its menu.
   useEffect(() => {
     if (!handleEl) return;
-    handleEl.dataset.slot = 'editor-grip';
+    handleEl.dataset.slot = 'document-editor-grip';
     handleEl.setAttribute('role', 'button');
     handleEl.setAttribute('aria-label', gripLabel);
   }, [handleEl, gripLabel]);

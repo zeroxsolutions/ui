@@ -9,7 +9,7 @@ import { cva } from 'class-variance-authority';
  * static render
  */
 const documentContentVariants = cva(
-  'cn-editor-content cn-editor-document document-editor prose max-w-none [contain:inline-size]',
+  'cn-editor-content cn-editor-document document-editor prose max-w-none contain-inline-size',
   {
     variants: {
       live: { true: 'text-base leading-relaxed focus:outline-none', false: '' },

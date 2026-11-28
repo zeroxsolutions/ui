@@ -770,7 +770,7 @@
    * `tiptap-extension-global-drag-handle` places it at `blockLeft − dragHandleWidth`,
    * so the text needs room to its left for the handle to land inside the editor
    * rather than float in the outer margin. The gutter is wide enough to seat
-   * both the "+" affordance and the grip handle side by side (see `<Editor/>`). */
+   * both the "+" affordance and the grip handle side by side (see `<DocumentEditorContent>`). */
   .document-editor .ProseMirror {
     outline: none;
   }
@@ -965,7 +965,7 @@
 
   /* Drag in flight — GRAY OUT the source block, don't fill. The editor root
    * carries `.is-dragging` ONLY while a block is dragged off its handle (set by
-   * `<Editor/>` off a handle-scoped dragstart/dragend — never a plain click,
+   * `<DocumentEditorContent>` off a handle-scoped dragstart/dragend — never a plain click,
    * text selection, or a node view's internal drag). The global-drag-handle
    * extension puts a `NodeSelection` on the grabbed block, so the block in flight
    * is exactly `.ProseMirror-selectednode`: dim only THAT block — the browser's
@@ -995,7 +995,7 @@
    * `.hide`, NOT a `:hover`/opacity scheme (which would fight the extension and
    * leave the grip invisible and ungrabbable). Position is set inline by the
    * extension (viewport coords → `position: fixed`). Its radius and hover fill
-   * are a ghost button's, on the span `<Editor/>` renders the grip into. */
+   * are a ghost button's, on the span `<DocumentEditorContent>` renders the grip into. */
   .drag-handle {
     position: fixed;
     width: 1.25rem;
@@ -1004,7 +1004,7 @@
     align-items: center;
     justify-content: center;
     background: transparent;
-    /* The house `GripVertical` icon (rendered into this div by `<Editor/>`)
+    /* The house `GripVertical` icon (rendered into this div by `<DocumentEditorContent>`)
      * inherits this as its `currentColor` stroke. */
     color: var(--muted-foreground);
     cursor: grab;
