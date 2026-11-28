@@ -59,5 +59,5 @@ export function findElement(selector: string, text = ''): Promise<HTMLElement> {
 export async function insertFromSlashMenu(title: string): Promise<void> {
   await userEvent.click(await findElement('.ProseMirror p'));
   await userEvent.keyboard('{End}/');
-  await userEvent.click(await findElement('[data-slot=slash-menu] [data-slot=item]', title));
+  await userEvent.click(await findElement('[data-slot=slash-menu] [data-slot=editor-menu-item]', title));
 }

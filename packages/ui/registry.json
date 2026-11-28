@@ -1252,14 +1252,19 @@
           "target": "@components/editor/document/ui/chrome-icon.tsx"
         },
         {
+          "path": "registry/bases/base-ui/editor/document/ui/chrome-control.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/document/ui/chrome-control.tsx"
+        },
+        {
           "path": "registry/bases/base-ui/editor/document/ui/editor-toolbar.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/ui/editor-toolbar.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/document/ui/editor-toolbar-combobox-trigger.tsx",
+          "path": "registry/bases/base-ui/editor/document/ui/editor-menu.tsx",
           "type": "registry:component",
-          "target": "@components/editor/document/ui/editor-toolbar-combobox-trigger.tsx"
+          "target": "@components/editor/document/ui/editor-menu.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/document/ui/rect-popover.tsx",
@@ -1300,6 +1305,11 @@
           "path": "registry/bases/base-ui/editor/react-types.ts",
           "type": "registry:component",
           "target": "@components/editor/react-types.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/shared/family-context.ts",
+          "type": "registry:component",
+          "target": "@components/editor/shared/family-context.ts"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -3513,11 +3523,6 @@
           "target": "@components/editor/document/layout/index.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/document/layout/align-control.tsx",
-          "type": "registry:component",
-          "target": "@components/editor/document/layout/align-control.tsx"
-        },
-        {
           "path": "registry/bases/base-ui/editor/document/layout/block-toolbar.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/layout/block-toolbar.tsx"
@@ -3536,11 +3541,6 @@
           "path": "registry/bases/base-ui/editor/document/layout/resize-handles.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/layout/resize-handles.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/document/layout/width-toggle.tsx",
-          "type": "registry:component",
-          "target": "@components/editor/document/layout/width-toggle.tsx"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core"]

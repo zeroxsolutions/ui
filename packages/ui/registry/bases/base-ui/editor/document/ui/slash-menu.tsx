@@ -1,15 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/registry/bases/base-ui/ui/item';
-import { Empty, EmptyDescription } from '@/registry/bases/base-ui/ui/empty';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ItemDescription, ItemTitle } from '@/registry/bases/base-ui/ui/item';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
-import { ScrollArea } from '@/registry/bases/base-ui/ui/scroll-area';
 import type { CaretRect, IEditor, SlashItem, TriggerQuery } from '@zeroxsolutions/editor-core/document/core/index';
 import { filterSlashItems, groupByHeading } from '@zeroxsolutions/editor-core/document/ui/index';
 import { RectPopover } from './rect-popover';
 import { pinHorizontal } from './selection-rect';
-import { ChromeIcon } from './chrome-icon';
+import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from './editor-menu';
 
 /**
  * The slash (`/`) insert menu — Notion-style **inline**: typing `/` leaves the
@@ -19,15 +17,15 @@ import { ChromeIcon } from './chrome-icon';
  * autocomplete completion as you type). The popup is a `Popover` anchored to the
  * caret by `RectPopover` (non-modal by default and with `initialFocus={false}` so
  * the editor keeps focus and the typed `/query` keeps flowing into the document);
- * its rows, empty-state, and scrolling are the design-system `Item` / `Empty` /
- * `ScrollArea` components. Detection, the delete-on-select range, and the inline
+ * its rows, empty state and scrolling are `EditorMenu`'s, whose list points its
+ * active descendant at the highlighted item. Detection, the delete-on-select range, and the inline
  * decoration come from the engine-free `IEditor` seams (`triggerQuery`,
  * `setSlashDecoration`); picking an item deletes the typed `/query` and dispatches
  * the item's command through the façade. Keyboard nav (↑/↓, Enter/Tab, Esc) is
  * handled here because the editor keeps focus (the query is typed into it), so a
  * cmdk input can't own the keys.
  */
-export interface SlashMenuProps {
+interface SlashMenuProps {
   editor: IEditor;
   items: SlashItem[];
   /** The inline ghost shown right after `/` on an empty query (Notion's
@@ -39,24 +37,17 @@ export interface SlashMenuProps {
   label?: string;
 }
 
-export function SlashMenu({
+function SlashMenu({
   editor,
   items,
   placeholder = 'Type to search',
   emptyText = 'No matching blocks',
   label = 'Blocks',
-}: SlashMenuProps) {
+}: SlashMenuProps): ReactNode {
   const listId = useId();
   const [active, setActive] = useState<TriggerQuery | null>(null);
   const [point, setPoint] = useState<CaretRect | null>(null);
   const [index, setIndex] = useState(0);
-  const listRef = useRef<HTMLDivElement>(null);
-  // The keys move the highlight without moving the list, so bring the highlighted
-  // option into view, and so does a query that refilters the list; `nearest` leaves
-  // the list still while the option is already shown.
-  useEffect(() => {
-    listRef.current?.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
-  }, [index, active?.query]);
   // Position dismissed via Esc — suppresses reopening at the same `/` while the
   // text lingers, until the caret moves to a different trigger (or none).
   const dismissedFrom = useRef<number | null>(null);
@@ -210,54 +201,40 @@ export function SlashMenu({
         data-slot="slash-menu"
         className="cn-editor-menu w-72"
       >
-        <ScrollArea className="flex max-h-80 flex-col *:data-[slot=scroll-area-viewport]:max-h-80">
-          <div ref={listRef} role="listbox" aria-label={label} className="p-1">
-            {ordered.length === 0 ? (
-              <Empty className="cn-editor-menu-empty min-h-0">
-                <EmptyDescription>{emptyText}</EmptyDescription>
-              </Empty>
-            ) : (
-              groups.map(([heading, groupItems], groupIndex) => (
+        <EditorMenu
+          highlighted={ordered[index]?.id ?? null}
+          onHighlightedChange={(id) => setIndex(ordered.findIndex((item) => item.id === id))}
+        >
+          {ordered.length === 0 ? (
+            <EditorMenuEmpty>{emptyText}</EditorMenuEmpty>
+          ) : (
+            <EditorMenuList
+              aria-label={label}
+              // Keep the editor focused so the selection/range survives the click.
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              {groups.map(([heading, groupItems], groupIndex) => (
                 <div key={heading} role="group" aria-labelledby={`${listId}-${groupIndex}`} className="pb-1">
                   <div id={`${listId}-${groupIndex}`} className="cn-combobox-label">
                     {heading}
                   </div>
-                  {groupItems.map((item) => {
-                    const position = ordered.indexOf(item);
-                    const highlighted = position === index;
-                    return (
-                      <Item
-                        key={item.id}
-                        size="sm"
-                        role="option"
-                        aria-selected={highlighted}
-                        data-highlighted={highlighted || undefined}
-                        // The browser fires mouseenter on a cursor that stays still while the list opens or
-                        // scrolls under it, which would take the highlight from the keys; only a move does.
-                        onMouseMove={() => setIndex(position)}
-                        // Keep the editor focused so the selection/range survives the click.
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => select(item)}
-                        className="cn-editor-menu-item cursor-pointer"
-                      >
-                        <ItemMedia variant="icon" className="cn-editor-menu-media cn-editor-menu-tile">
-                          <ChromeIcon icon={item.icon} sized="menu" active={highlighted} />
-                        </ItemMedia>
-                        <ItemContent className="cn-editor-menu-content">
-                          <ItemTitle>{item.title}</ItemTitle>
-                          {item.description && (
-                            <ItemDescription className="line-clamp-1">{item.description}</ItemDescription>
-                          )}
-                        </ItemContent>
-                      </Item>
-                    );
-                  })}
+                  {groupItems.map((item) => (
+                    <EditorMenuItem key={item.id} value={item.id} icon={item.icon} onClick={() => select(item)}>
+                      <ItemTitle>{item.title}</ItemTitle>
+                      {item.description && (
+                        <ItemDescription className="line-clamp-1">{item.description}</ItemDescription>
+                      )}
+                    </EditorMenuItem>
+                  ))}
                 </div>
-              ))
-            )}
-          </div>
-        </ScrollArea>
+              ))}
+            </EditorMenuList>
+          )}
+        </EditorMenu>
       </RectPopover>
     </Popover>
   );
 }
+
+export { SlashMenu };
+export type { SlashMenuProps };

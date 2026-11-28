@@ -236,8 +236,9 @@ function Newsletter({ blocks, save }: { blocks: EditorEmailBlock[]; save: (block
 
 ## The panel
 
-Each row of `EditorPresetsPanel` is a button showing a preset's icon, label and description. A click, or Enter or
-Space on the focused row, inserts the preset at the top level: after the top-level block holding the caret, so
+Each row of `EditorPresetsPanel` is an option showing a preset's icon, label and description, in a list that is one
+Tab stop: the arrow keys, Home and End move between the rows. A click, or Enter or Space on the row the keys rest
+on, inserts the preset at the top level: after the top-level block holding the caret, so
 with the caret in a column it goes after the columns block, or at the end of the document if the author has not
 put the caret in the editor yet. Only the slash menu and the "+" insert into the column the caret is in. A drag
 carries the preset to the spot it drops on, a column included. The panel lists every preset the editor can hold

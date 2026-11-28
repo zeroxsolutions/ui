@@ -1,7 +1,7 @@
 'use client';
 
 import { Settings2Icon } from '@/registry/bases/base-ui/icons/lucide/settings-2-icon';
-import { ChromeControl } from '../../ui/chrome-icon';
+import { ChromeControl } from '../../ui/chrome-control';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import {
   DropdownMenu,

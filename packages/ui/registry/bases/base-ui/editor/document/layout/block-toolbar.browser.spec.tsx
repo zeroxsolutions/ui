@@ -14,11 +14,9 @@ import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { standardKit } from '../features/standard/index';
 import { Editor } from '../react/editor';
-import { AlignControl } from './align-control';
-import { BlockToolbar } from './block-toolbar';
+import { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth } from './block-toolbar';
 import { layoutProps } from './layout-props';
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from './layout-words';
-import { WidthToggle } from './width-toggle';
 
 /** Words of another catalogue, so a name drawn from the English would show. */
 const words: LayoutWords = {
@@ -44,8 +42,8 @@ function BoxView({ attrs, editor, getPos }: NodeViewProps<z.infer<typeof boxAttr
   return (
     <div ref={setAnchor} data-slot="box" {...layoutProps(attrs)} className="h-16">
       <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar}>
-        <AlignControl value={attrs.align} onChange={(align) => set({ align })} words={words} />
-        <WidthToggle
+        <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={words} />
+        <BlockToolbarWidth
           full={attrs.width === 'full'}
           onChange={(full) => set({ width: full ? 'full' : null })}
           words={words}
@@ -96,6 +94,12 @@ async function selectBox(): Promise<void> {
 }
 
 describe('BlockToolbar', () => {
+  it('throws, naming the toolbar, for a control drawn outside one', async () => {
+    await expect(render(<BlockToolbarWidth full={false} onChange={() => {}} words={words} />)).rejects.toThrow(
+      'BlockToolbarWidth must be inside BlockToolbar',
+    );
+  });
+
   it('selecting a block opens the toolbar without moving focus', async () => {
     await mount();
     await expect.element(page.getByTestId('box')).toBeInTheDocument();

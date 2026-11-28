@@ -108,13 +108,14 @@ const summary = (editor: IEditor) =>
     (node) => `${node.type}:${(node.content ?? []).map((child) => child.text ?? '').join('')}`,
   );
 
-const rows = () => page.getByRole('list', { name: 'Presets' }).getByRole('button');
+const list = page.getByRole('listbox', { name: 'Presets' });
+const rows = () => list.getByRole('option');
 
 describe('EditorPresetsPanel', () => {
   it('lists the presets the editor can hold, each with its line', async () => {
     await mount({ presets: [intro, note] });
 
-    await expect.element(page.getByRole('button', { name: /Title and text/ })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: /Title and text/ })).toBeVisible();
     await expect.element(page.getByText('A heading over a line of text')).toBeVisible();
     expect(rows().elements()).toHaveLength(1);
   });
@@ -123,7 +124,7 @@ describe('EditorPresetsPanel', () => {
     const editor = await mount({ presets: [intro] });
     await userEvent.click(await lineHolding('First'));
 
-    await userEvent.click(page.getByRole('button', { name: /Title and text/ }));
+    await userEvent.click(page.getByRole('option', { name: /Title and text/ }));
 
     await vi.waitFor(() =>
       expect(summary(editor)).toEqual(['paragraph:First', 'heading:Title', 'paragraph:Body', 'paragraph:Second']),
@@ -134,9 +135,9 @@ describe('EditorPresetsPanel', () => {
     const editor = await mount({ presets: [split, intro] });
     await userEvent.click(await lineHolding('First'));
 
-    await userEvent.click(page.getByRole('button', { name: /Two columns/ }));
+    await userEvent.click(page.getByRole('option', { name: /Two columns/ }));
     await vi.waitFor(() => expect(summary(editor)).toEqual(['paragraph:First', 'columns:', 'paragraph:Second']));
-    await userEvent.click(page.getByRole('button', { name: /Title and text/ }));
+    await userEvent.click(page.getByRole('option', { name: /Title and text/ }));
 
     await vi.waitFor(() =>
       expect(summary(editor)).toEqual([
@@ -152,7 +153,7 @@ describe('EditorPresetsPanel', () => {
   it('inserts the preset clicked at the end of the document while the editor has never had the caret', async () => {
     const editor = await mount({ presets: [intro] });
 
-    await userEvent.click(page.getByRole('button', { name: /Title and text/ }));
+    await userEvent.click(page.getByRole('option', { name: /Title and text/ }));
 
     await vi.waitFor(() =>
       expect(summary(editor)).toEqual(['paragraph:First', 'paragraph:Second', 'heading:Title', 'paragraph:Body']),
@@ -162,7 +163,7 @@ describe('EditorPresetsPanel', () => {
   it('lists a preset the editor refuses after the caret block, refusing its click and saying why', async () => {
     const editor = await mount({ presets: [intro], options: { fits: (_preset, _editor, at) => at === 0 } });
     await userEvent.click(await lineHolding('First'));
-    const row = page.getByRole('button', { name: /Title and text/ });
+    const row = page.getByRole('option', { name: /Title and text/ });
 
     await vi.waitFor(() => expect(row.element().getAttribute('aria-disabled')).toBe('true'));
     await expect.element(row).toHaveAccessibleDescription(/Does not fit/);
@@ -175,7 +176,7 @@ describe('EditorPresetsPanel', () => {
   it('inserts the preset dragged onto the editor where it is dropped', async () => {
     const editor = await mount({ presets: [intro] });
 
-    await userEvent.dragAndDrop(page.getByRole('button', { name: /Title and text/ }), await lineHolding('Second'), {
+    await userEvent.dragAndDrop(page.getByRole('option', { name: /Title and text/ }), await lineHolding('Second'), {
       steps: 10,
       targetPosition: { x: 2, y: 4 },
     });
@@ -193,7 +194,7 @@ describe('EditorPresetsPanel', () => {
 
     await userEvent.fill(search, 'opening');
     await vi.waitFor(() => expect(rows().elements()).toHaveLength(1));
-    await expect.element(page.getByRole('button', { name: /Title and text/ })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: /Title and text/ })).toBeVisible();
 
     await userEvent.fill(search, 'divided 3');
     await vi.waitFor(() =>
@@ -217,18 +218,23 @@ describe('EditorPresetsPanel', () => {
 
     await expect.element(page.getByText('Nothing to add here')).toBeVisible();
     await expect.element(page.getByRole('region', { name: 'Blocks' })).toBeVisible();
-    expect(page.getByRole('button', { name: /Title and text/ }).elements()).toHaveLength(0);
+    expect(page.getByRole('option', { name: /Title and text/ }).elements()).toHaveLength(0);
   });
 
-  it('inserts the preset a keyboard user presses Enter or Space on', async () => {
-    const editor = await mount({ presets: [intro] });
+  it('inserts the preset a keyboard user moves to with the arrow keys and picks with Enter or Space', async () => {
+    const editor = await mount({ presets: [split, intro] });
     await userEvent.click(await lineHolding('First'));
-    const row = page.getByRole('button', { name: /Title and text/ });
 
-    await tabTo(row.element());
+    await tabTo(list.element());
+    await userEvent.keyboard('{ArrowDown}');
+    await expect
+      .element(list)
+      .toHaveAttribute('aria-activedescendant', page.getByRole('option', { name: /Title and text/ }).element().id);
     await userEvent.keyboard('{Enter}');
-    await vi.waitFor(() => expect(summary(editor)).toHaveLength(4));
-    await tabTo(row.element());
+    await vi.waitFor(() =>
+      expect(summary(editor)).toEqual(['paragraph:First', 'heading:Title', 'paragraph:Body', 'paragraph:Second']),
+    );
+    await tabTo(list.element());
     await userEvent.keyboard(' ');
 
     await vi.waitFor(() => expect(summary(editor)).toHaveLength(6));
@@ -236,7 +242,7 @@ describe('EditorPresetsPanel', () => {
 
   it('reads the presets again as the pointer comes over it, after the editor stopped taking edits', async () => {
     const editor = await mount({ presets: [intro] });
-    await expect.element(page.getByRole('button', { name: /Title and text/ })).toBeVisible();
+    await expect.element(page.getByRole('option', { name: /Title and text/ })).toBeVisible();
 
     editor.setEditable(false);
     await userEvent.hover(page.getByRole('region', { name: 'Presets' }));

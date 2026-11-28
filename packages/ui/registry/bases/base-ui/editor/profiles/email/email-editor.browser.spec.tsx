@@ -1009,11 +1009,11 @@ describe('EmailEditor presets', () => {
     content: {},
     lanes: [[paragraph('Left', 'l1')], [paragraph('Right', 'l2')]],
   });
-  const row = (label: string) => page.getByRole('button', { name: label, exact: true });
+  const row = (label: string) => page.getByRole('option', { name: label, exact: true });
   const offered = () =>
     page
-      .getByRole('list', { name: 'Presets' })
-      .getByRole('button')
+      .getByRole('listbox', { name: 'Presets' })
+      .getByRole('option')
       .elements()
       .map((element) => element.textContent);
 

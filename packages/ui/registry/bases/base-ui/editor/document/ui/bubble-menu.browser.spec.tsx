@@ -12,7 +12,7 @@ import { heldUpload, pasteImage } from '../../../../../../test/uploads';
 import { image } from '../features/image/image';
 import { standardKit } from '../features/standard/index';
 import { Editor } from '../react/editor';
-import { BubbleMenu } from './bubble-menu';
+import { BubbleMenu, type BubbleMenuProps } from './bubble-menu';
 
 const notes: DocJSON = {
   type: 'doc',
@@ -26,10 +26,12 @@ const notes: DocJSON = {
 function Harness({
   features,
   content = notes,
+  messages,
   onReady,
 }: {
   features: EditorFeature[];
   content?: DocJSON;
+  messages?: BubbleMenuProps['messages'];
   onReady(editor: IEditor): void;
 }): ReactNode {
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -44,14 +46,19 @@ function Harness({
           onReady(ready);
         }}
       />
-      {editor && <BubbleMenu editor={editor} items={bubble} />}
+      {editor && <BubbleMenu editor={editor} items={bubble} messages={messages} />}
     </div>
   );
 }
 
-async function mount(features: EditorFeature[], { content }: { content?: DocJSON } = {}): Promise<IEditor> {
+async function mount(
+  features: EditorFeature[],
+  { content, messages }: { content?: DocJSON; messages?: BubbleMenuProps['messages'] } = {},
+): Promise<IEditor> {
   let ready: IEditor | null = null;
-  await render(<Harness features={features} content={content} onReady={(editor) => (ready = editor)} />);
+  await render(
+    <Harness features={features} content={content} messages={messages} onReady={(editor) => (ready = editor)} />,
+  );
   return vi.waitFor(() => {
     if (ready === null || document.querySelector('.ProseMirror') === null) throw new Error('the editor is not mounted');
     return ready;
@@ -110,6 +117,33 @@ describe('the bubble menu', () => {
 
     await vi.waitFor(() => expect(JSON.stringify(editor.getJSON())).toContain('https://cdn.test/cat.png'));
     await vi.waitFor(() => expect(bubble()).toBeNull());
+  });
+});
+
+describe('the bubble menu as a toolbar', () => {
+  it('is named by its messages', async () => {
+    await mount([standardKit()], { content: plain, messages: { label: 'Mise en forme' } });
+    await selectNotes();
+
+    await expect.element(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+  });
+
+  it('is entered by Alt+F10 from the selected text, one Tab stop, the arrow keys, Home and End moving between its controls', async () => {
+    await mount([standardKit()], { content: plain });
+    await selectNotes();
+    const controls = page.getByRole('toolbar', { name: 'Selection formatting' }).getByRole('button');
+
+    await userEvent.keyboard('{Alt>}{F10}{/Alt}');
+    await expect.element(controls.first()).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(controls.nth(1)).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect.element(controls.last()).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect.element(controls.first()).toHaveFocus();
+
+    await userEvent.tab();
+    expect(bubble()?.contains(document.activeElement) ?? false).toBe(false);
   });
 });
 

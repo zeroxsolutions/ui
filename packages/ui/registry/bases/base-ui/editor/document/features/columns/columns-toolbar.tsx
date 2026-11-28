@@ -14,7 +14,7 @@ import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { VALIGNS, type VAlign } from '@zeroxsolutions/editor-core/template/layout/index';
 import { BlockToolbar } from '../../layout/block-toolbar';
 import type { LayoutWords } from '../../layout/layout-words';
-import { ChromeControl } from '../../ui/chrome-icon';
+import { ChromeControl } from '../../ui/chrome-control';
 
 /** The fewest lanes a columns block holds. */
 const LANES_MIN = 2;

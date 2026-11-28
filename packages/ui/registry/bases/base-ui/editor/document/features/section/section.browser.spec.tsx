@@ -99,7 +99,7 @@ async function openSlash(at: HTMLElement): Promise<void> {
   await expect.element(slashItems().first()).toBeVisible();
 }
 
-const slashItems = () => page.getByTestId('slash-menu').getByTestId('item');
+const slashItems = () => page.getByTestId('slash-menu').getByTestId('editor-menu-item');
 const slashTitles = () =>
   slashItems()
     .elements()

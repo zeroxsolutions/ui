@@ -66,6 +66,19 @@ describe('TriggerMenu, opening', () => {
 
     await expect.element(menu.getByText('Alice')).toBeVisible();
   });
+
+  it('offers its options as a listbox, pointing its active descendant at the one the keys move to', async () => {
+    await mountComposer();
+    await userEvent.keyboard('hi @');
+    const list = menu.getByRole('listbox', { name: 'mention' });
+    await expect.element(list.getByRole('option', { name: 'Alice', selected: true })).toBeVisible();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    const bob = list.getByRole('option', { name: 'Bob', selected: true });
+    await expect.element(bob).toBeVisible();
+    await expect.element(list).toHaveAttribute('aria-activedescendant', bob.element().id);
+  });
 });
 
 describe('TriggerMenu, committing', () => {

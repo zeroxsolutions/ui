@@ -88,6 +88,17 @@ describe('SlashMenu with more items than it holds', () => {
     await expect.element(row('Item 15', true)).toBeInTheDocument();
   });
 
+  it("points the list's active descendant at the option the keys move to", async () => {
+    render(<SlashMenu editor={slashEditor()} items={items} />);
+    const list = popup.getByRole('listbox', { name: 'Blocks' });
+    await expect.element(row('Item 0', true)).toBeVisible();
+
+    await userEvent.keyboard('{ArrowDown}');
+
+    await expect.element(row('Item 1', true)).toBeVisible();
+    await expect.element(list).toHaveAttribute('aria-activedescendant', row('Item 1').element().id);
+  });
+
   it('highlights the option the pointer moves onto', async () => {
     render(<SlashMenu editor={slashEditor()} items={items} />);
 

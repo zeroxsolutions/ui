@@ -47,12 +47,6 @@ pnpm dlx shadcn@latest add popover toggle toggle-group tooltip @zui/document-edi
 
 <ComponentSource
   name="editor-layout"
-  file="registry/bases/base-ui/editor/document/layout/align-control.tsx"
-  title="components/editor/document/layout/align-control.tsx"
-/>
-
-<ComponentSource
-  name="editor-layout"
   file="registry/bases/base-ui/editor/document/layout/block-toolbar.tsx"
   title="components/editor/document/layout/block-toolbar.tsx"
 />
@@ -73,12 +67,6 @@ pnpm dlx shadcn@latest add popover toggle toggle-group tooltip @zui/document-edi
   name="editor-layout"
   file="registry/bases/base-ui/editor/document/layout/resize-handles.tsx"
   title="components/editor/document/layout/resize-handles.tsx"
-/>
-
-<ComponentSource
-  name="editor-layout"
-  file="registry/bases/base-ui/editor/document/layout/width-toggle.tsx"
-  title="components/editor/document/layout/width-toggle.tsx"
 />
 
 <Step>Update the import paths to match your project.</Step>
@@ -164,12 +152,12 @@ draw the same:
 
 ```tsx
 import {
-  AlignControl,
   BlockToolbar,
+  BlockToolbarAlign,
+  BlockToolbarWidth,
   DEFAULT_LAYOUT_WORDS,
   layoutProps,
   ResizeHandles,
-  WidthToggle,
 } from '@/components/editor/document/layout';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -196,8 +184,8 @@ function EditorLayoutDemoPanel({ attrs, editor, getPos, selected }: NodeViewProp
         />
       )}
       <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={DEFAULT_LAYOUT_WORDS.toolbar}>
-        <AlignControl value={attrs.align} onChange={(align) => set({ align })} words={DEFAULT_LAYOUT_WORDS} />
-        <WidthToggle
+        <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={DEFAULT_LAYOUT_WORDS} />
+        <BlockToolbarWidth
           full={attrs.width === 'full'}
           onChange={(full) => set({ width: full ? 'full' : null })}
           words={DEFAULT_LAYOUT_WORDS}

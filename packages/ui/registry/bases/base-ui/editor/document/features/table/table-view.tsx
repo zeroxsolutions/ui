@@ -4,10 +4,9 @@ import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from '@tipt
 import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { facadeFor, type EngineHandle } from '@zeroxsolutions/editor-core/document/advanced';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { BlockToolbar } from '../../layout/block-toolbar';
+import { BlockToolbar, BlockToolbarWidth } from '../../layout/block-toolbar';
 import { layoutProps } from '../../layout/layout-props';
 import type { LayoutWords } from '../../layout/layout-words';
-import { WidthToggle } from '../../layout/width-toggle';
 import { TableBorders } from './table-borders';
 import { fittedShares, storedShares } from './table-widths';
 
@@ -167,7 +166,7 @@ export function TableView({
       )}
       {offersFull && (
         <BlockToolbar editor={editor} pos={pos} anchor={root} label={layout.toolbar}>
-          <WidthToggle
+          <BlockToolbarWidth
             full={full}
             onChange={(bleed) =>
               editor.run('setBlockLayout', { pos: getPos(), layout: { width: bleed ? 'full' : null } })

@@ -5,12 +5,11 @@ import { LayoutPanelTopIcon } from '@/registry/bases/base-ui/icons/lucide/layout
 import { SearchIcon } from '@/registry/bases/base-ui/icons/lucide/search-icon';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/registry/bases/base-ui/ui/card';
-import { Empty, EmptyDescription } from '@/registry/bases/base-ui/ui/empty';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/registry/bases/base-ui/ui/input-group';
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/registry/bases/base-ui/ui/item';
+import { ItemDescription, ItemTitle } from '@/registry/bases/base-ui/ui/item';
 import type { BlockPreset } from '@zeroxsolutions/editor-core/blocks/index';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { ChromeIcon, useChromeActive } from '../../ui/chrome-icon';
+import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from '../../ui/editor-menu';
 import { startPresetDrag } from './presets-feature';
 
 /** Every string the presets panel draws. */
@@ -113,38 +112,29 @@ interface EditorPresetsPanelItemProps {
 }
 
 /**
- * One preset: a click, Enter or Space inserts it after the top-level block holding the caret, and a drag carries
- * it to the spot it drops on. A preset that does not fit there is still dragged, and its click is refused.
+ * One preset: a click, or Enter or Space while the list has it highlighted, inserts it after the top-level block
+ * holding the caret, and a drag carries it to the spot it drops on. A preset that does not fit there is still
+ * dragged, and its click is refused.
  */
 function EditorPresetsPanelItem({ row, notAtCaretId, onInsert }: EditorPresetsPanelItemProps): ReactNode {
   const { preset, clickable } = row;
-  const { active, handlers } = useChromeActive();
   return (
-    <div role="listitem" data-slot="editor-presets-panel-item">
-      <Item
-        size="sm"
-        render={<button type="button" />}
-        draggable
-        aria-disabled={clickable ? undefined : true}
-        aria-describedby={clickable ? undefined : notAtCaretId}
-        onDragStart={(event) => startPresetDrag(event.dataTransfer, preset.id)}
-        onClick={() => {
-          if (clickable) onInsert(preset.id);
-        }}
-        {...handlers}
-        className="cn-editor-menu-item cn-editor-preset-item cursor-grab text-start active:cursor-grabbing aria-disabled:opacity-60"
-      >
-        <ItemMedia variant="icon" className="cn-editor-menu-media cn-editor-menu-tile">
-          <ChromeIcon icon={preset.icon ?? LayoutPanelTopIcon} sized="menu" active={active} />
-        </ItemMedia>
-        <ItemContent className="cn-editor-menu-content">
-          <ItemTitle>{preset.label}</ItemTitle>
-          {preset.description !== null && (
-            <ItemDescription className="line-clamp-2">{preset.description}</ItemDescription>
-          )}
-        </ItemContent>
-      </Item>
-    </div>
+    <EditorMenuItem
+      data-slot="editor-presets-panel-item"
+      value={preset.id}
+      icon={preset.icon ?? LayoutPanelTopIcon}
+      draggable
+      aria-disabled={clickable ? undefined : true}
+      aria-describedby={clickable ? undefined : notAtCaretId}
+      onDragStart={(event) => startPresetDrag(event.dataTransfer, preset.id)}
+      onClick={() => {
+        if (clickable) onInsert(preset.id);
+      }}
+      className="cn-editor-preset-item cursor-grab active:cursor-grabbing aria-disabled:opacity-60"
+    >
+      <ItemTitle>{preset.label}</ItemTitle>
+      {preset.description !== null && <ItemDescription>{preset.description}</ItemDescription>}
+    </EditorMenuItem>
   );
 }
 
@@ -202,17 +192,17 @@ function EditorPresetsPanel({ editor, presets, messages, className }: EditorPres
             </InputGroupAddon>
           </InputGroup>
         )}
-        {shown.length === 0 ? (
-          <Empty className="cn-editor-menu-empty min-h-0">
-            <EmptyDescription>{text.empty}</EmptyDescription>
-          </Empty>
-        ) : (
-          <div role="list" aria-labelledby={titleId} data-slot="editor-presets-panel-list" className="flex flex-col">
-            {shown.map((row) => (
-              <EditorPresetsPanelItem key={row.preset.id} row={row} notAtCaretId={notAtCaretId} onInsert={insert} />
-            ))}
-          </div>
-        )}
+        <EditorMenu size="fill">
+          {shown.length === 0 ? (
+            <EditorMenuEmpty>{text.empty}</EditorMenuEmpty>
+          ) : (
+            <EditorMenuList aria-labelledby={titleId} tabIndex={0}>
+              {shown.map((row) => (
+                <EditorPresetsPanelItem key={row.preset.id} row={row} notAtCaretId={notAtCaretId} onInsert={insert} />
+              ))}
+            </EditorMenuList>
+          )}
+        </EditorMenu>
         <span id={notAtCaretId} hidden>
           {text.notAtCaret}
         </span>

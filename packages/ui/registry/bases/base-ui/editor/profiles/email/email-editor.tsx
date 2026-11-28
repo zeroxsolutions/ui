@@ -56,7 +56,7 @@ import { Editor } from '../../document/react/editor';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
-import { ChromeControl } from '../../document/ui/chrome-icon';
+import { ChromeControl } from '../../document/ui/chrome-control';
 import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import { renderToReact } from '../../document/serialize/render-to-react';
 import { SlashMenu } from '../../document/ui/slash-menu';

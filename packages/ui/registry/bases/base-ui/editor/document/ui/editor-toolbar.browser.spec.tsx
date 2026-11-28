@@ -7,7 +7,7 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import '../../../../../../test/nova-style.css';
 import { standardKit } from '../features/index';
 import { Editor } from '../react/editor';
-import { EditorToolbar } from './editor-toolbar';
+import { EditorToolbar, EditorToolbarGroup, EditorToolbarItem, EditorToolbarSeparator } from './editor-toolbar';
 
 /** An editor with nothing active, whose commands do nothing: the toolbar's keys are under test, not its commands. */
 const editor = {
@@ -95,6 +95,48 @@ describe('EditorToolbar', () => {
 
     for (const item of items)
       await expect.element(page.getByRole('button', { name: item.title, exact: true })).toBeDisabled();
+  });
+
+  it('is named by its messages, and by aria-label over them', async () => {
+    const { rerender } = await render(
+      <EditorToolbar editor={editor} items={items} messages={{ label: 'Mise en forme' }} />,
+    );
+    await expect.element(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+
+    await rerender(<EditorToolbar editor={editor} items={items} aria-label="Notes formatting" />);
+    await expect.element(page.getByRole('toolbar', { name: 'Notes formatting' })).toBeVisible();
+  });
+
+  it('draws the parts a host composes, grouped and named as the host says, in the arrow-key order', async () => {
+    const [bold, italic, strike] = items;
+    await render(
+      <div className="style-nova">
+        <button type="button">Before</button>
+        <EditorToolbar editor={editor}>
+          <EditorToolbarGroup aria-label="Marks">
+            <EditorToolbarItem item={bold} />
+            <EditorToolbarItem item={italic} />
+          </EditorToolbarGroup>
+          <EditorToolbarSeparator />
+          <button type="button">Pick</button>
+          <EditorToolbarItem item={strike} />
+        </EditorToolbar>
+      </div>,
+    );
+    await expect.element(page.getByRole('group', { name: 'Marks' })).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    expect(focused()).toBe('Pick');
+    await userEvent.keyboard('{End}');
+    expect(focused()).toBe(strike.title);
+  });
+
+  it('throws, naming the toolbar, for an item drawn outside one', async () => {
+    await expect(render(<EditorToolbarItem item={items[0]} />)).rejects.toThrow(
+      'EditorToolbarItem must be inside EditorToolbar',
+    );
   });
 });
 

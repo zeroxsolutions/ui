@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-u
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { COLOR_TOKENS, type ColorToken } from '@zeroxsolutions/editor-core/template/layout/index';
 import type { LayoutWords } from '../layout/layout-words';
-import { ChromeControl } from './chrome-icon';
+import { ChromeControl } from './chrome-control';
 import { useEditorChanges } from './use-editor-changes';
 
 type Paint = 'text' | 'background';

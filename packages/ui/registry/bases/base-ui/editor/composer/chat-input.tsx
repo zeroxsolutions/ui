@@ -8,7 +8,7 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { createDocumentEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { createNodeViewRenderer } from '../document/node-view-adapter';
-import { ChromeControl } from '../document/ui/chrome-icon';
+import { ChromeControl } from '../document/ui/chrome-control';
 import { COMPOSER_TOP_CONTENT, composerKit } from './composer-kit';
 import { defaultComposerTriggers, type ComposerTrigger } from './composer-triggers';
 import type { ChatMessagePayload } from '@zeroxsolutions/editor-core/composer/index';

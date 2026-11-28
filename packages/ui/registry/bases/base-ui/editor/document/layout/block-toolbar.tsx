@@ -1,23 +1,23 @@
 'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { TextAlignCenterIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-center-icon';
+import { TextAlignEndIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-end-icon';
+import { TextAlignStartIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-start-icon';
+import { Maximize2Icon } from '@/registry/bases/base-ui/icons/lucide/maximize-2-icon';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
-import { TooltipProvider } from '@/registry/bases/base-ui/ui/tooltip';
+import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
+import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
+import { ALIGNS, type LayoutAlign } from '@zeroxsolutions/editor-core/template/layout/index';
+import { createFamilyContext } from '../../shared/family-context';
+import { ChromeControl } from '../ui/chrome-control';
 import { RectPopover } from '../ui/rect-popover';
 import type { RectLike } from '../ui/selection-rect';
+import type { LayoutWords } from './layout-words';
 
-export interface BlockToolbarProps {
+interface BlockToolbarProps {
   editor: IEditor;
   /** Where the block starts in the document, as its view's `getPos()` reads it; undefined draws nothing. */
   pos: number | undefined;
@@ -25,26 +25,29 @@ export interface BlockToolbarProps {
   anchor: HTMLElement | null;
   /** The toolbar's accessible name, from words, such as `LayoutWords.toolbar`. */
   label: string;
-  /** The controls, each a design-system control such as `AlignControl` or `WidthToggle`. */
+  /** The controls, such as `BlockToolbarAlign` and `BlockToolbarWidth`, or a design-system control of the block's. */
   children: ReactNode;
 }
 
-/**
- * Called with the way to close a control's menu as it opens, and with null as it closes; no toolbar around the control
- * holds nothing.
- */
+/** Called with the way to close a control's menu as it opens, and with null as it closes. */
 type BlockToolbarHold = (close: (() => void) | null) => void;
 
-const BlockToolbarHoldContext = createContext<BlockToolbarHold>(() => {});
+/** What the toolbar hands the controls drawn inside it. */
+interface BlockToolbarState {
+  hold: BlockToolbarHold;
+}
+
+const [BlockToolbarProvider, useBlockToolbar] = createFamilyContext<BlockToolbarState>('BlockToolbar');
 
 /**
  * What a control of a `BlockToolbar` calls as its menu or popover opens, with the way to close it, and with null as it
  * closes, so the toolbar stays drawn while the focus is in that menu, which its portal draws outside the toolbar. The
  * toolbar reads again whether it shows on the next focus or selection change after the menu closes, so a menu handing
  * the focus back to its trigger keeps it. Escape pressed on the trigger before the menu takes the focus closes it.
+ * @throws {Error} `useBlockToolbarHold must be inside BlockToolbar`, called from a control drawn outside one
  */
-export function useBlockToolbarHold(): BlockToolbarHold {
-  return useContext(BlockToolbarHoldContext);
+function useBlockToolbarHold(): BlockToolbarHold {
+  return useBlockToolbar('useBlockToolbarHold').hold;
 }
 
 /** The toolbar's controls that take the focus, in order. */
@@ -159,7 +162,7 @@ function useDragInFlight(): boolean {
  * The arrow keys, Home and End move between its controls past what a group's own arrow keys reach, and Escape gives
  * the focus back to the text.
  */
-export function BlockToolbar({ editor, pos, anchor, label, children }: BlockToolbarProps): ReactNode {
+function BlockToolbar({ editor, pos, anchor, label, children }: BlockToolbarProps): ReactNode {
   const toolbar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const entering = useRef(false);
@@ -223,6 +226,8 @@ export function BlockToolbar({ editor, pos, anchor, label, children }: BlockTool
 
     const text = anchor.closest<HTMLElement>('[contenteditable=true]');
     const enter = (event: globalThis.KeyboardEvent) => {
+      // A bubble over the selected text took the key first.
+      if (event.defaultPrevented) return;
       const tab = event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
       const shortcut = event.key === 'F10' && event.altKey;
       if (!(tab && picked()) && !(shortcut && own.around())) return;
@@ -331,10 +336,105 @@ export function BlockToolbar({ editor, pos, anchor, label, children }: BlockTool
           if (!(event.target instanceof HTMLElement) || !event.target.closest('input')) event.preventDefault();
         }}
       >
-        <BlockToolbarHoldContext value={hold}>
+        <BlockToolbarProvider value={{ hold }}>
           <TooltipProvider>{children}</TooltipProvider>
-        </BlockToolbarHoldContext>
+        </BlockToolbarProvider>
       </RectPopover>
     </Popover>
   );
 }
+
+const BLOCK_TOOLBAR_ALIGN_ICONS = {
+  start: TextAlignStartIcon,
+  center: TextAlignCenterIcon,
+  end: TextAlignEndIcon,
+} as const satisfies Record<LayoutAlign, unknown>;
+
+interface BlockToolbarAlignProps {
+  /** The block's alignment; a block that sets none reads as `start`. */
+  value: LayoutAlign | null | undefined;
+  /** Called with the place picked; pressing the one already picked keeps it. */
+  onChange(align: LayoutAlign): void;
+  words: LayoutWords;
+  disabled?: boolean;
+}
+
+/** Where a block sits across its line: a toggle group of start, centre and end, each named and shown in a tooltip from words. */
+function BlockToolbarAlign({ value, onChange, words, disabled = false }: BlockToolbarAlignProps): ReactNode {
+  useBlockToolbar('BlockToolbarAlign');
+  return (
+    <ToggleGroup
+      data-slot="block-toolbar-align"
+      aria-label={words.align}
+      size="sm"
+      value={[value ?? 'start']}
+      disabled={disabled}
+      // At the group's edge the arrow keys go on to the toolbar's next control.
+      loopFocus={false}
+      onValueChange={(values) => {
+        const [picked] = values as LayoutAlign[];
+        if (picked !== undefined) onChange(picked);
+      }}
+    >
+      {ALIGNS.map((align) => (
+        <ChromeControl
+          key={align}
+          icon={BLOCK_TOOLBAR_ALIGN_ICONS[align]}
+          iconSized="toolbar"
+          render={(control) => (
+            <Tooltip>
+              <TooltipTrigger
+                render={<ToggleGroupItem value={align} aria-label={words.aligns[align]} {...control} />}
+              />
+              <TooltipContent>{words.aligns[align]}</TooltipContent>
+            </Tooltip>
+          )}
+        />
+      ))}
+    </ToggleGroup>
+  );
+}
+
+interface BlockToolbarWidthProps {
+  /** Whether the block bleeds to its container's edges. */
+  full: boolean;
+  /** Called with whether the block is to bleed; the view sets `width: 'full'`, or takes it back. */
+  onChange(full: boolean): void;
+  words: LayoutWords;
+  disabled?: boolean;
+}
+
+/**
+ * The toggle that bleeds a block to its container's edges, named and shown in a tooltip from words. A surface that
+ * cannot draw a bleed, as the email, does not draw it.
+ */
+function BlockToolbarWidth({ full, onChange, words, disabled = false }: BlockToolbarWidthProps): ReactNode {
+  useBlockToolbar('BlockToolbarWidth');
+  return (
+    <ChromeControl
+      icon={Maximize2Icon}
+      iconSized="toolbar"
+      render={(control) => (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Toggle
+                data-slot="block-toolbar-width"
+                size="sm"
+                pressed={full}
+                disabled={disabled}
+                aria-label={words.fullWidth}
+                onPressedChange={onChange}
+                {...control}
+              />
+            }
+          />
+          <TooltipContent>{words.fullWidth}</TooltipContent>
+        </Tooltip>
+      )}
+    />
+  );
+}
+
+export { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth, useBlockToolbarHold };
+export type { BlockToolbarAlignProps, BlockToolbarProps, BlockToolbarWidthProps };

@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/registry/bases/base-ui/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
-import { ChromeControl } from '../ui/chrome-icon';
+import { ChromeControl } from '../ui/chrome-control';
 import type { BlockMenuItem, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 
 export interface EditorBlockMenuProps {

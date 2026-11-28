@@ -12,12 +12,12 @@ import {
 
 import { standardKit } from '@/registry/bases/base-ui/editor/document/features/standard';
 import {
-  AlignControl,
   BlockToolbar,
+  BlockToolbarAlign,
+  BlockToolbarWidth,
   DEFAULT_LAYOUT_WORDS,
   layoutProps,
   ResizeHandles,
-  WidthToggle,
 } from '@/registry/bases/base-ui/editor/document/layout';
 import { Editor } from '@/registry/bases/base-ui/editor/document/react';
 import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
@@ -64,8 +64,8 @@ function EditorLayoutDemoPanel({
         />
       )}
       <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar}>
-        <AlignControl value={attrs.align} onChange={(align) => set({ align })} words={words} />
-        <WidthToggle
+        <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={words} />
+        <BlockToolbarWidth
           full={attrs.width === 'full'}
           onChange={(full) => set({ width: full ? 'full' : null })}
           words={words}

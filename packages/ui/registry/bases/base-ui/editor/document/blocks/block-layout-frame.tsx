@@ -9,12 +9,10 @@ import {
   type LayoutAlign,
   type LayoutWidth,
 } from '@zeroxsolutions/editor-core/template/layout/index';
-import { AlignControl } from '../layout/align-control';
-import { BlockToolbar } from '../layout/block-toolbar';
+import { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth } from '../layout/block-toolbar';
 import { layoutProps } from '../layout/layout-props';
 import type { LayoutWords } from '../layout/layout-words';
 import { ResizeHandles } from '../layout/resize-handles';
-import { WidthToggle } from '../layout/width-toggle';
 
 /** Where a block is edited: the editor and the block's position in it, as its node view reads them. */
 export interface BlockLayoutPlace {
@@ -154,9 +152,9 @@ function BlockLayoutFrameControls({
   return (
     <>
       <BlockToolbar editor={editor} pos={pos} anchor={frame} label={words.toolbar}>
-        <AlignControl value={align} onChange={(picked) => set({ align: picked })} words={words} />
+        <BlockToolbarAlign value={align} onChange={(picked) => set({ align: picked })} words={words} />
         {bleeds && (
-          <WidthToggle
+          <BlockToolbarWidth
             full={width === 'full'}
             onChange={(full) => set({ width: full ? 'full' : null })}
             words={words}

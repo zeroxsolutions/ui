@@ -27,7 +27,7 @@ import {
 } from '@zeroxsolutions/editor-core/template/layout/index';
 import { BlockToolbar, useBlockToolbarHold } from '../../layout/block-toolbar';
 import type { LayoutWords } from '../../layout/layout-words';
-import { ChromeControl } from '../../ui/chrome-icon';
+import { ChromeControl } from '../../ui/chrome-control';
 
 /** What a section draws as while it sets no value: no background, a medium padding, the content's width. */
 const SECTION_DEFAULTS = {

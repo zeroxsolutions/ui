@@ -13,7 +13,7 @@ import { useRef } from 'react';
 import type { EditorView } from '@codemirror/view';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
-import { EditorToolbarComboboxTrigger } from '../../document/ui/editor-toolbar-combobox-trigger';
+import { EditorToolbarTrigger } from '../../document/ui/editor-toolbar';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 import { insertVariable, matchesVariable, variableIcon, variableLabel } from './variable';
 import { variableTextFieldOf } from './variable-text-field';
@@ -82,7 +82,7 @@ export function VariableMenu({
       // The same match as the `{{` menu: a label or a name.
       filter={(declaration: VariableDeclaration, query: string) => matchesVariable(declaration, query)}
     >
-      <EditorToolbarComboboxTrigger
+      <EditorToolbarTrigger
         data-slot="variable-menu"
         icon={BracesIcon}
         label={messages.variable}

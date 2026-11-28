@@ -8,6 +8,7 @@ import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { Editor } from '../../document/react/editor';
+import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import { standardKit } from '../../document/features/standard/index';
 import { refreshVariables, variableFeature } from './variable';
 import { VariableMenu } from './variable-menu';
@@ -38,7 +39,11 @@ function VariableEditor({
   const [variables] = useState(() => variableFeature(() => declarations));
   return (
     <div className="style-nova">
-      {editor && <VariableMenu editor={editor} declarations={declarations} />}
+      {editor && (
+        <EditorToolbar editor={editor}>
+          <VariableMenu editor={editor} declarations={declarations} />
+        </EditorToolbar>
+      )}
       <Editor
         features={[standardKit(), emailHtml, variables.feature]}
         content={content}
@@ -94,7 +99,7 @@ async function copyText(value: string): Promise<void> {
 async function openMenu(): Promise<Element> {
   return vi.waitFor(() => {
     const found = document.querySelector('[data-slot=trigger-menu][data-token-kind=variable]');
-    if (!found?.querySelector('[data-slot=item]')) throw new Error('the menu is not open');
+    if (!found?.querySelector('[data-slot=editor-menu-item]')) throw new Error('the menu is not open');
     return found;
   });
 }

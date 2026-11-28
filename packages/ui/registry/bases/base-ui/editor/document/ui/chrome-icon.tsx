@@ -11,10 +11,8 @@ import {
 import { cva } from 'class-variance-authority';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
-export type { AnimatedIconHandle };
-
 /** An animated icon component: a ref to its handle, and nothing else the chrome needs from it. */
-export type AnimatedIconComponent = ComponentType<{
+type AnimatedIconComponent = ComponentType<{
   className?: string;
   'aria-hidden'?: boolean;
   ref?: Ref<AnimatedIconHandle>;
@@ -28,7 +26,7 @@ function isComponent(icon: unknown): icon is AnimatedIconComponent {
   );
 }
 
-export interface ChromeIconProps {
+interface ChromeIconProps {
   /** An animated icon component, or any node, which renders as given. */
   icon: unknown;
   className?: string;
@@ -43,7 +41,7 @@ export interface ChromeIconProps {
 }
 
 /** Where a chrome icon sits, which decides the style's size for it. */
-export type ChromeIconSize = 'menu' | 'toolbar';
+type ChromeIconSize = 'menu' | 'toolbar';
 
 const chromeIconVariants = cva('', {
   variants: { sized: { menu: 'cn-editor-icon', toolbar: 'cn-editor-toolbar-icon' } },
@@ -54,7 +52,7 @@ const chromeIconVariants = cva('', {
  * plays while `active` is true; a node is the feature's own markup and renders
  * as given.
  */
-export function ChromeIcon({ icon, className, active, sized }: ChromeIconProps): ReactNode {
+function ChromeIcon({ icon, className, active, sized }: ChromeIconProps): ReactNode {
   const handle = useRef<AnimatedIconHandle>(null);
   usePlayWhile(handle, active, { playOnFirstDraw: true });
 
@@ -66,24 +64,10 @@ export function ChromeIcon({ icon, className, active, sized }: ChromeIconProps):
   return icon as ReactNode;
 }
 
-export type ChromeActiveHandlers = AnimatedIconHandlers;
+type ChromeActiveHandlers = AnimatedIconHandlers;
 
 /** The pointer-over and focus of one control, as the `active` of the icon inside it. */
-export const useChromeActive = useAnimatedActive;
+const useChromeActive = useAnimatedActive;
 
-export interface ChromeControlProps {
-  icon: unknown;
-  /** Rendered in place of the icon when the item has none. */
-  fallback?: ReactNode;
-  /** Draws the icon at the style's size for where it sits, as {@link ChromeIconProps.sized} does. */
-  iconSized?: ChromeIconSize;
-  /** Renders the control with the handlers that start its icon, and the icon as children. */
-  render: (props: ChromeActiveHandlers & { children: ReactNode }) => ReactNode;
-}
-
-/** A control whose icon starts on pointer enter and focus and stops on leave and blur. */
-export function ChromeControl({ icon, fallback, iconSized, render }: ChromeControlProps): ReactNode {
-  const { active, handlers } = useChromeActive();
-  const node = icon == null ? fallback : <ChromeIcon icon={icon} sized={iconSized} active={active} />;
-  return render({ ...handlers, children: node });
-}
+export { ChromeIcon, useChromeActive };
+export type { AnimatedIconComponent, AnimatedIconHandle, ChromeActiveHandlers, ChromeIconProps, ChromeIconSize };

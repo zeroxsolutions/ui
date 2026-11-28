@@ -14,15 +14,16 @@ import { TEXT_ALIGNS, type TextAlign } from '@zeroxsolutions/editor-core/templat
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from '../layout/layout-words';
 import { selectionRect, selectionWithin, type Point } from './selection-rect';
 import { RectPopover } from './rect-popover';
-import { ChromeControl } from './chrome-icon';
+import { ChromeControl } from './chrome-control';
 import { ColorMenu } from './color-menu';
+import { useEditorToolbarKeys } from './editor-toolbar';
 
 /**
  * The args of a bubble item drawn as a control of its own rather than a toggle: an item whose command is
  * `setTextAlign` draws the text alignment group, one whose command is `setTextColor` the colour menu, each in
  * `words`. Neither is drawn where the editor cannot run its command, as without `blockLayout`.
  */
-export interface BubbleMenuControlArgs {
+interface BubbleMenuControlArgs {
   readonly words: LayoutWords;
 }
 
@@ -58,6 +59,8 @@ function BubbleMenuTextAlign({ editor, words }: { editor: IEditor; words: Layout
     <ToggleGroup
       aria-label={words.textAlign}
       size="sm"
+      // At the group's edge the arrow keys go on to the bubble's next control.
+      loopFocus={false}
       value={[textAlignIn(editor)]}
       onValueChange={(values) => {
         const [picked] = values as TextAlign[];
@@ -91,26 +94,48 @@ function BubbleMenuTextAlign({ editor, words }: { editor: IEditor; words: Layout
   );
 }
 
-/**
- * The selection bubble menu (task 8.2): a floating formatting bar that appears
- * over a non-empty text selection. It reads the browser selection geometry (not
- * the engine) to position itself, and dispatches its buttons' commands through the
- * `IEditor` façade. The bar is a `Popover` anchored to the selection by `RectPopover`
- * (non-modal by default and with `initialFocus={false}` so it never steals the
- * selection), and its buttons are the design-system `Toggle` (native pressed
- * state) wrapped in a `Tooltip`; the items `BubbleMenuControlArgs` names draw the
- * text alignment group and the colour menu instead. The floating "+" affordance for an empty line
- * reuses the slash menu's `/` trigger, so it is not duplicated here.
- */
-export interface BubbleMenuProps {
+/** Every string the bubble menu draws. */
+interface BubbleMenuMessages {
+  /** The bubble's accessible name, which tells it from the editor's toolbar. */
+  label: string;
+}
+
+const DEFAULT_BUBBLE_MENU_MESSAGES: BubbleMenuMessages = { label: 'Selection formatting' };
+
+interface BubbleMenuProps {
   editor: IEditor;
   items: BubbleItem[];
   /** The editor's DOM root, to scope the selection to this editor. */
   container?: HTMLElement | null;
+  /** The host's words for any string the bubble draws; the rest stay English. */
+  messages?: Partial<BubbleMenuMessages>;
 }
 
-export function BubbleMenu({ editor, items, container }: BubbleMenuProps) {
+/**
+ * The selection bubble menu: a floating formatting toolbar over a non-empty text selection, positioned from the
+ * browser's selection geometry rather than the engine's, its buttons dispatching their commands through the
+ * `IEditor` facade. The bar is a `Popover` anchored to the selection by `RectPopover`, opening without taking the
+ * focus, so the selection stays; Alt+F10 from the text moves into it, and the arrow keys, Home and End move between
+ * its controls, as in `EditorToolbar`. Its buttons are the design-system `Toggle` in a `Tooltip`; the items
+ * `BubbleMenuControlArgs` names draw the text alignment group and the colour menu instead.
+ */
+function BubbleMenu({ editor, items, container, messages }: BubbleMenuProps): ReactNode {
+  const text = { ...DEFAULT_BUBBLE_MENU_MESSAGES, ...messages };
   const [rect, setRect] = useState<Point | null>(null);
+  const bubble = useRef<HTMLDivElement>(null);
+  const { handlers, enter } = useEditorToolbarKeys(bubble);
+  const shown = rect !== null;
+  // Alt+F10 from the selected text moves into the bar, before a block toolbar around the text hears it.
+  useEffect(() => {
+    if (!shown) return;
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'F10' || !event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+      if (!editor.isFocused() || !enter()) return;
+      event.preventDefault();
+    };
+    document.addEventListener('keydown', keyDown, true);
+    return () => document.removeEventListener('keydown', keyDown, true);
+  }, [editor, shown, enter]);
   // While the colour menu is open the focus is in it, which would hide the bar it opened from.
   const held = useRef(false);
   const refresh = useRef<() => void>(() => {});
@@ -125,11 +150,11 @@ export function BubbleMenu({ editor, items, container }: BubbleMenuProps) {
       const selection = editor.getSelection();
       const active =
         editor.isEditable() &&
-        // Hide when focus leaves the editor: a blurred selection stays visually
+        // Hide when focus leaves the editor and the bar: a blurred selection stays visually
         // "selected" in the DOM, so without this the bar would linger after an
         // outside click. Formatting buttons `preventDefault` on mousedown, so
         // clicking one keeps focus and the bar stays open.
-        editor.isFocused() &&
+        (editor.isFocused() || bubble.current?.contains(document.activeElement) === true) &&
         !selection.empty &&
         // Only a text range gets the formatting bar — never a whole-node
         // selection (a block picked up by the drag handle, a selected image),
@@ -146,9 +171,12 @@ export function BubbleMenu({ editor, items, container }: BubbleMenuProps) {
     // the bar never appeared. `onChange` covers edits that reshape the selection.
     const offSelection = editor.onSelectionUpdate(update);
     const offChange = editor.onChange(update);
+    // The focus moving between the text and the bar is no selection change.
+    document.addEventListener('focusin', update);
     return () => {
       offSelection();
       offChange();
+      document.removeEventListener('focusin', update);
     };
   }, [editor, container]);
 
@@ -158,12 +186,16 @@ export function BubbleMenu({ editor, items, container }: BubbleMenuProps) {
         rect={rect}
         side="top"
         align="center"
-        // The editor owns the caret; the popover must not steal focus on open.
+        // The editor owns the caret: opening and closing the bar leave the focus where it is.
         initialFocus={false}
+        finalFocus={false}
+        ref={bubble}
         role="toolbar"
+        aria-label={text.label}
         data-slot="bubble-menu"
         // A screen narrower than the row wraps it, so every control stays in reach.
         className="cn-editor-toolbar flex w-max max-w-(--available-width) flex-row flex-wrap items-center"
+        {...handlers}
       >
         <TooltipProvider>
           {items.map((item) => {
@@ -217,3 +249,6 @@ export function BubbleMenu({ editor, items, container }: BubbleMenuProps) {
     </Popover>
   );
 }
+
+export { BubbleMenu, DEFAULT_BUBBLE_MENU_MESSAGES };
+export type { BubbleMenuControlArgs, BubbleMenuMessages, BubbleMenuProps };
