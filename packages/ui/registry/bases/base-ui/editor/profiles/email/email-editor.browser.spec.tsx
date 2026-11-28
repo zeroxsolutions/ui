@@ -435,13 +435,13 @@ describe('EmailEditor', () => {
     await vi.waitFor(() =>
       expect(
         page
-          .getByTestId('email-block-adornment')
+          .getByTestId('email-editor-block-adornment')
           .elements()
           .map((row) => row.textContent),
       ).toEqual(['badge p1', 'badge c1', 'badge l1', 'badge l2']),
     );
     probe.adorn((id) => <span>stale {id}</span>);
-    await expect.element(page.getByTestId('email-block-adornment').first()).toHaveTextContent('stale p1');
+    await expect.element(page.getByTestId('email-editor-block-adornment').first()).toHaveTextContent('stale p1');
   });
 
   it('selects the block the grip opened its menu for, while the menu is open', async () => {
@@ -527,10 +527,10 @@ describe('EmailEditor', () => {
     expect(rendered(frame)).toBe(expected.html);
     expect(expected.problems.length).toBeGreaterThan(0);
     // In words, at the place of its block in the document: the columns, Left, then Right.
-    expect(page.getByTestId('email-preview-problems').element().textContent).toContain(
+    expect(page.getByTestId('email-editor-preview-problems').element().textContent).toContain(
       DEFAULT_PROFILE_MESSAGES.renderProblem({ kind: 'variable-missing', name: 'nobody', blockId: 'x' }, 3),
     );
-    expect(page.getByTestId('email-preview-problems').element().textContent).not.toContain('variable-missing');
+    expect(page.getByTestId('email-editor-preview-problems').element().textContent).not.toContain('variable-missing');
   });
 
   it('lists two render problems that read the same as two lines', async () => {
@@ -552,7 +552,7 @@ describe('EmailEditor', () => {
       region: 'footer',
     });
     await vi.waitFor(() => {
-      const lines = [...page.getByTestId('email-preview-problems').element().querySelectorAll('li')].map(
+      const lines = [...page.getByTestId('email-editor-preview-problems').element().querySelectorAll('li')].map(
         (li) => li.textContent,
       );
       expect(lines).toEqual([line, line]);

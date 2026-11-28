@@ -3791,7 +3791,7 @@
             "grid-template-columns": "none"
           }
         },
-        ".document-editor .ProseMirror > [data-slot='email-block-row']:first-child + *, .document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :first-child, .document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > [data-slot='email-block-row']:first-child + *": {
+        ".document-editor .ProseMirror > [data-slot='email-editor-block-row']:first-child + *, .document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :first-child, .document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > [data-slot='email-editor-block-row']:first-child + *": {
           "margin-top": "0"
         },
         ".document-editor :where( [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :last-child, [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :last-child > [data-node-view-wrapper] > * )": {
@@ -3889,7 +3889,7 @@
         ".document-editor .ProseMirror[contenteditable='true'] [data-slot='section']:is(:not([data-background]), [data-background='none'])": {
           "outline": "1px dashed var(--border)"
         },
-        ".document-editor [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :first-child, .document-editor [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > [data-slot='email-block-row']:first-child + *": {
+        ".document-editor [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :first-child, .document-editor [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > [data-slot='email-editor-block-row']:first-child + *": {
           "margin-top": "0"
         },
         ".document-editor :where( [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :last-child, [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :last-child > [data-node-view-wrapper] > * )": {

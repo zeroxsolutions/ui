@@ -314,7 +314,7 @@ describe('SmsEditor', () => {
     expect(probe.validated).toHaveLength(1);
     expect(probe.validated[0]).toEqual(validate('Hi {{a}}', profile));
     await vi.waitFor(() =>
-      expect(find('[data-slot=sms-problems]').textContent).toBe(
+      expect(find('[data-slot=sms-editor-problems]').textContent).toBe(
         DEFAULT_PROFILE_MESSAGES.problem({
           kind: 'required-variable-not-printed',
           block: null,

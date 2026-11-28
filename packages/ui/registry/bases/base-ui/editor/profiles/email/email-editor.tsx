@@ -389,7 +389,7 @@ function EmailEditor({
     if (!element) {
       element = document.createElement('div');
       element.contentEditable = 'false';
-      element.dataset.slot = 'email-block-row';
+      element.dataset.slot = 'email-editor-block-row';
       element.dataset.key = key;
       element.className = 'not-prose flex items-center justify-end gap-1 empty:hidden';
       hosts.current.set(key, element);
@@ -625,7 +625,7 @@ function EmailEditor({
     const target = event.target as Element;
     const marker = target.closest('[data-slot=problem-marker]');
     if (event.key === 'Escape' && marker) {
-      const key = marker.closest<HTMLElement>('[data-slot=email-block-row]')?.dataset.key;
+      const key = marker.closest<HTMLElement>('[data-slot=email-editor-block-row]')?.dataset.key;
       if (key !== undefined && returnTo(editor, key)) event.preventDefault();
       return;
     }
@@ -753,7 +753,7 @@ function EmailEditor({
                 <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
               ))}
               {renderBlockAdornment && (
-                <span data-slot="email-block-adornment" className="contents">
+                <span data-slot="email-editor-block-adornment" className="contents">
                   {renderBlockAdornment(row.id, row.key)}
                 </span>
               )}
@@ -879,14 +879,14 @@ function EmailEditorFooter({ className, ...props }: Omit<ComponentProps<'div'>, 
       {...props}
     >
       {problems.unplaced.length > 0 && (
-        <ul data-slot="email-problems" className="text-destructive flex flex-col gap-1">
+        <ul data-slot="email-editor-problems" className="text-destructive flex flex-col gap-1">
           {problems.unplaced.map((message, index) => (
             <li key={`${index}:${message}`}>{message}</li>
           ))}
         </ul>
       )}
       {problems.rendered.length > 0 && (
-        <ul data-slot="email-preview-problems" className="text-destructive flex flex-col gap-1">
+        <ul data-slot="email-editor-preview-problems" className="text-destructive flex flex-col gap-1">
           {problems.rendered.map((message, index) => (
             // The renderer reports a variable once per use, so two lines can read the same.
             <li key={`${index}:${message}`}>{message}</li>

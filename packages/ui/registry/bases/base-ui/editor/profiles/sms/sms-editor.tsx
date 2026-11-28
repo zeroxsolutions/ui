@@ -459,7 +459,7 @@ function SmsEditorFooter({ className, children, ...props }: ComponentProps<'div'
     >
       <TooltipProvider>
         {problems.marks.length > 0 && (
-          <div data-slot="sms-problem-markers" className="flex flex-wrap items-center gap-1">
+          <div data-slot="sms-editor-problem-markers" className="flex flex-wrap items-center gap-1">
             {problems.marks.map((mark) => (
               <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
             ))}
@@ -468,7 +468,7 @@ function SmsEditorFooter({ className, children, ...props }: ComponentProps<'div'
       </TooltipProvider>
       {children}
       {problems.unplaced.length > 0 && (
-        <ul data-slot="sms-problems" className="text-destructive flex flex-col gap-1">
+        <ul data-slot="sms-editor-problems" className="text-destructive flex flex-col gap-1">
           {problems.unplaced.map((message) => (
             <li key={message}>{message}</li>
           ))}

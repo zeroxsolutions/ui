@@ -488,7 +488,7 @@
   [data-slot='section']
   > [data-node-view-content]
   > [data-node-view-content-react]
-  > [data-slot='email-block-row']:first-child
+  > [data-slot='email-editor-block-row']:first-child
   + * {
   margin-top: 0;
 }
@@ -619,13 +619,13 @@
 /* An email block's marker row, empty and hidden while its block has no problem, sits before the block, so the
  * first block is not the `:first-child` the reset above reaches. A column's first and last block sit flush with
  * its padding, as the document's do with the editor's edge. `:where` keeps a block's own `spaceAfter` above. */
-.document-editor .ProseMirror > [data-slot='email-block-row']:first-child + *,
+.document-editor .ProseMirror > [data-slot='email-editor-block-row']:first-child + *,
 .document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :first-child,
 .document-editor
   [data-slot='column']
   > [data-node-view-content]
   > [data-node-view-content-react]
-  > [data-slot='email-block-row']:first-child
+  > [data-slot='email-editor-block-row']:first-child
   + * {
   margin-top: 0;
 }
