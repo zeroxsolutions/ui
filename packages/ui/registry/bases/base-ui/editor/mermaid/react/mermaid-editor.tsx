@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   CollapsibleCard,
   CollapsibleCardActions,
@@ -9,6 +9,7 @@ import {
 } from '@/registry/bases/base-ui/components/layout/collapsible-card';
 import { usePlayWhile, useAnimatedIcon } from '@/registry/bases/base-ui/hooks/use-animated-icon';
 import { useIsMobile } from '@/registry/bases/base-ui/hooks/use-mobile';
+import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 import { CheckIcon } from '@/registry/bases/base-ui/icons/lucide/check-icon';
 import { CopyIcon } from '@/registry/bases/base-ui/icons/lucide/copy-icon';
 import { DownloadIcon } from '@/registry/bases/base-ui/icons/lucide/download-icon';
@@ -55,7 +56,7 @@ import {
   type MermaidEditorProps as MermaidEditorCoreProps,
 } from '@zeroxsolutions/editor-core/mermaid/core/index';
 import { CodeMirrorPane, type CodeMirrorPaneProps } from '../../shared/code-mirror/index';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { DiagramCanvas, type DiagramCanvasProps } from './diagram-canvas';
 import { useMermaidRender, type MermaidRenderState } from './use-mermaid-render';
 
@@ -74,8 +75,8 @@ interface MermaidEditorState {
   source: string;
   edit(next: string): void;
   readOnly: boolean;
-  /** The source's render, which the preview draws and the export menu exports. */
-  render: MermaidRenderState;
+  /** The source drawn, which the preview shows and the export menu exports. */
+  drawing: MermaidRenderState;
 }
 
 const [MermaidEditorProvider, useMermaidEditor] = createFamilyContext<MermaidEditorState>('MermaidEditor');
@@ -86,10 +87,10 @@ const TEMPLATE_ITEMS: DiagramTemplate[] = [...DIAGRAM_TEMPLATES];
 /**
  * The standalone Mermaid editor: a source pane beside the live diagram, which pans and zooms, under a header
  * holding the diagram type and template switcher and the export menu, in the muted `CollapsibleCard` the
- * in-document blocks also draw. It is controlled under `value` and starts from `defaultValue` otherwise. Given no
- * children, `layout='auto'` sets the source and the diagram side by side on a wide viewport and in tabs on a
- * narrow one; its parts read the source and its render from it wherever the host places them. The engine loads
- * with the first render.
+ * in-document blocks also draw. It is controlled under `value` and starts from `defaultValue` otherwise; under
+ * `readOnly` no part changes the source. Given no children, `layout='auto'` sets the source and the diagram side
+ * by side on a wide viewport and in tabs on a narrow one; its parts read the source and its drawing from it
+ * wherever the host places them. The engine loads with the first render.
  */
 function MermaidEditor({
   value,
@@ -104,17 +105,18 @@ function MermaidEditor({
   const controlled = value !== undefined;
   const source = controlled ? value : internal;
   const edit = (next: string) => {
+    if (readOnly) return;
     if (!controlled) setInternal(next);
     onValueChange?.(next);
   };
 
-  const render = useMermaidRender(source);
+  const drawing = useMermaidRender(source);
   const mobile = useIsMobile();
   const tabbed = layout === 'tabs' || (layout === 'auto' && mobile);
 
   return (
     <CollapsibleCard variant="muted" data-slot="mermaid-editor" className={className}>
-      <MermaidEditorProvider value={{ source, edit, readOnly, render }}>
+      <MermaidEditorProvider value={{ source, edit, readOnly, drawing }}>
         {children ?? (
           <>
             <MermaidEditorToolbar />
@@ -156,14 +158,31 @@ function MermaidEditor({
 }
 
 /**
- * The header, wherever the host places it: a switcher showing the source's diagram type, whose templates replace
- * the source, asking first when the source is not empty; then the export menu, which copies or downloads the
- * source, the SVG or a PNG and shows a check for a moment once it has. Export is disabled until the diagram has
- * drawn.
+ * The header, wherever the host places it: a toolbar named "Diagram" (an `aria-label` renames it) of one Tab stop,
+ * the arrow keys, Home and End moving between its controls. It holds a switcher showing the source's diagram
+ * type, whose templates replace the source, asking first when the source is not empty and disabled while the
+ * editor is read-only; then the export menu, which copies or downloads the source, the SVG or a PNG and shows a
+ * check for a moment once it has. Export is disabled until the diagram has drawn.
  */
-function MermaidEditorToolbar({ className, ...props }: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
-  const { source, edit, render } = useMermaidEditor('MermaidEditorToolbar');
-  const { svg } = render;
+function MermaidEditorToolbar({
+  className,
+  ref,
+  onFocus,
+  onKeyDown,
+  ...props
+}: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+  const { source, edit, readOnly, drawing } = useMermaidEditor('MermaidEditorToolbar');
+  const { svg } = drawing;
+  const toolbar = useRef<HTMLDivElement>(null);
+  const { handlers } = useToolbarKeys(toolbar);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      toolbar.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
   const type = detectDiagramType(source);
   // A type no template draws (a journey, a timeline, a quadrant chart) still shows its label.
   const current: DiagramTemplate = TEMPLATE_ITEMS.find((template) => template.type === type) ?? {
@@ -203,9 +222,26 @@ function MermaidEditorToolbar({ className, ...props }: Omit<ComponentProps<'div'
 
   return (
     <>
-      <CollapsibleCardHeader data-slot="mermaid-editor-toolbar" className={className} {...props}>
+      <CollapsibleCardHeader
+        role="toolbar"
+        aria-label="Diagram"
+        data-slot="mermaid-editor-toolbar"
+        className={className}
+        {...props}
+        ref={attach}
+        // The host's handlers run first; one that calls `preventDefault` keeps the key from the toolbar.
+        onFocus={(event) => {
+          onFocus?.(event);
+          handlers.onFocus(event);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          handlers.onKeyDown(event);
+        }}
+      >
         <CollapsibleCardTitle>
           <Combobox
+            disabled={readOnly}
             items={TEMPLATE_ITEMS}
             value={current}
             onValueChange={(template: DiagramTemplate | null) => {
@@ -329,10 +365,10 @@ type MermaidEditorPreviewProps = Omit<DiagramCanvasProps, 'state'>;
  * keeps its own `data-slot` inside this part's.
  */
 function MermaidEditorPreview({ variant = 'flush', className, ...props }: MermaidEditorPreviewProps): ReactNode {
-  const { render } = useMermaidEditor('MermaidEditorPreview');
+  const { drawing } = useMermaidEditor('MermaidEditorPreview');
   return (
     <div data-slot="mermaid-editor-preview" className="contents">
-      <DiagramCanvas variant={variant} className={className} {...props} state={render} />
+      <DiagramCanvas variant={variant} className={className} {...props} state={drawing} />
     </div>
   );
 }

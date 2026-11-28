@@ -61,7 +61,7 @@ import { ChromeControl } from '../../document/ui/chrome-control';
 import { EditorToolbar, type EditorToolbarProps } from '../../document/ui/editor-toolbar';
 import { renderToReact } from '../../document/serialize/render-to-react';
 import { documentContentVariants } from '../../document/react/document-content';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { SlashMenu } from '../../document/ui/slash-menu';
 import { profileMessages, type ProfileEditorMessages } from '../messages';
 import { ProblemMarker } from '../problem-marker';

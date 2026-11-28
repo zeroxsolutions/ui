@@ -38,7 +38,7 @@ import { collectUiContributions, type UiContributions } from '@zeroxsolutions/ed
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { attachRef } from '../../shared/attach-ref';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { createNodeViewRenderer } from '../node-view-adapter';
 import { BubbleMenu, type BubbleMenuProps } from '../ui/bubble-menu';
 import { ChromeControl } from '../ui/chrome-control';

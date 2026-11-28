@@ -1111,6 +1111,19 @@
       ]
     },
     {
+      "name": "family-context",
+      "type": "registry:lib",
+      "title": "Family Context",
+      "description": "The context a component family's root hands its parts, which throws when a part is drawn outside its root.",
+      "files": [
+        {
+          "path": "registry/bases/base-ui/lib/family-context.ts",
+          "type": "registry:lib",
+          "target": "@lib/family-context.ts"
+        }
+      ]
+    },
+    {
       "name": "document-editor",
       "type": "registry:component",
       "title": "Document Editor",
@@ -1168,7 +1181,8 @@
         "@zui/lucide-text-align-center-icon",
         "@zui/lucide-text-align-end-icon",
         "@zui/lucide-text-align-justify-icon",
-        "@zui/lucide-text-align-start-icon"
+        "@zui/lucide-text-align-start-icon",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -1307,14 +1321,14 @@
           "target": "@components/editor/shared/attach-ref.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/shared/family-context.ts",
-          "type": "registry:component",
-          "target": "@components/editor/shared/family-context.ts"
-        },
-        {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-toolbar-keys.ts"
         }
       ],
       "css": {
@@ -2530,7 +2544,6 @@
       "title": "Document Editor Demo",
       "description": "A short document with a heading, a paragraph, a list and a task list, under the toolbar.",
       "categories": ["examples"],
-      "dependencies": ["@zeroxsolutions/editor-core"],
       "registryDependencies": ["@zui/document-editor"],
       "files": [
         {
@@ -2549,7 +2562,6 @@
       "dependencies": ["@zeroxsolutions/editor-core", "zod"],
       "registryDependencies": [
         "@shadcn/card",
-        "@shadcn/empty",
         "@shadcn/input-group",
         "@shadcn/item",
         "@shadcn/utils",
@@ -2896,7 +2908,7 @@
       "description": "A block of the Document Editor laid out with the layout kit: its floating toolbar aligns it and makes it full width, and its handles resize it by drag or by the arrow keys.",
       "categories": ["examples"],
       "dependencies": ["@zeroxsolutions/editor-core", "zod"],
-      "registryDependencies": ["@zui/document-editor", "@zui/editor-layout"],
+      "registryDependencies": ["@zui/document-editor", "@zui/editor-layout", "@shadcn/card"],
       "files": [
         {
           "path": "registry/bases/base-ui/examples/editor-layout-demo.tsx",
@@ -3532,7 +3544,8 @@
         "@zui/lucide-maximize-2-icon",
         "@zui/lucide-text-align-center-icon",
         "@zui/lucide-text-align-end-icon",
-        "@zui/lucide-text-align-start-icon"
+        "@zui/lucide-text-align-start-icon",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -4235,10 +4248,10 @@
         "@zui/collapsible-card",
         "@zui/lucide-copy-icon",
         "@zui/lucide-download-icon",
-        "@zui/document-editor",
         "@zui/editor-code-mirror",
         "@zui/editor-theme",
-        "@zui/lucide-omega-icon"
+        "@zui/lucide-omega-icon",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -4275,6 +4288,11 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-toolbar-keys.ts"
         }
       ],
       "css": {
@@ -4320,7 +4338,6 @@
         "@zui/collapsible-card",
         "@zui/lucide-copy-icon",
         "@zui/lucide-download-icon",
-        "@zui/document-editor",
         "@zui/editor-code-mirror",
         "@zui/editor-theme",
         "@zui/floating-toolbar",
@@ -4329,7 +4346,8 @@
         "@zui/lucide-minus-icon",
         "@zui/lucide-plus-icon",
         "@zui/lucide-rotate-ccw-icon",
-        "@zui/lucide-workflow-icon"
+        "@zui/lucide-workflow-icon",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -4361,6 +4379,11 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-toolbar-keys.ts"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core", "class-variance-authority", "lucide-react"]
@@ -4440,11 +4463,9 @@
       "categories": ["editor"],
       "registryDependencies": [
         "@shadcn/badge",
-        "@shadcn/empty",
         "@shadcn/input-group",
         "@shadcn/item",
         "@shadcn/popover",
-        "@shadcn/scroll-area",
         "@shadcn/utils",
         "@zui/lucide-arrow-up-icon",
         "@zui/document-editor",
@@ -4615,7 +4636,8 @@
         "@zui/lucide-table-icon",
         "@zui/lucide-text-align-start-icon",
         "@zui/lucide-text-quote-icon",
-        "@zui/lucide-trash-icon"
+        "@zui/lucide-trash-icon",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -4829,7 +4851,8 @@
         "@shadcn/utils",
         "@zui/chat-input",
         "@zui/document-editor",
-        "@zui/email-editor"
+        "@zui/email-editor",
+        "@zui/family-context"
       ],
       "files": [
         {

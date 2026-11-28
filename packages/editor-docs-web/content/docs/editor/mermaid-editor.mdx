@@ -35,7 +35,7 @@ pnpm add @zeroxsolutions/editor-core class-variance-authority lucide-react
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add alert alert-dialog button combobox dropdown-menu empty resizable tabs use-mobile utils @zui/lucide-check-icon @zui/code-card @zui/collapsible-card @zui/lucide-copy-icon @zui/lucide-download-icon @zui/document-editor @zui/editor-code-mirror @zui/editor-theme @zui/floating-toolbar @zui/lucide-image-icon @zui/lucide-maximize-icon @zui/lucide-minus-icon @zui/lucide-plus-icon @zui/lucide-rotate-ccw-icon @zui/lucide-workflow-icon
+pnpm dlx shadcn@latest add alert alert-dialog button combobox dropdown-menu empty resizable tabs use-mobile utils @zui/lucide-check-icon @zui/code-card @zui/collapsible-card @zui/lucide-copy-icon @zui/lucide-download-icon @zui/editor-code-mirror @zui/editor-theme @zui/floating-toolbar @zui/lucide-image-icon @zui/lucide-maximize-icon @zui/lucide-minus-icon @zui/lucide-plus-icon @zui/lucide-rotate-ccw-icon @zui/lucide-workflow-icon @zui/family-context
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -70,6 +70,12 @@ pnpm dlx shadcn@latest add alert alert-dialog button combobox dropdown-menu empt
   name="mermaid-editor"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
+/>
+
+<ComponentSource
+  name="mermaid-editor"
+  file="registry/bases/base-ui/hooks/use-toolbar-keys.ts"
+  title="hooks/use-toolbar-keys.ts"
 />
 
 <Step>Update the import paths to match your project.</Step>
@@ -121,12 +127,14 @@ With `layout="auto"` the source and the diagram sit side by side on a wide viewp
 
 `MermaidEditor` hands its parts the source and its drawing through context, so each draws wherever you place it
 inside the root. A part outside it throws `<Part> must be inside MermaidEditor`. Each takes its element's props.
+The toolbar is one Tab stop whose controls the arrow keys, Home and End move between; an `aria-label` renames it.
+While read-only, the template switcher is disabled.
 
-| Part                   | Draws                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| `MermaidEditorToolbar` | The header: the diagram type, whose templates replace the source, and the export menu. |
-| `MermaidEditorSource`  | The Mermaid source pane.                                                               |
-| `MermaidEditorPreview` | The live diagram in a `DiagramCanvas`, set flush unless given a `variant`.             |
+| Part                   | Draws                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `MermaidEditorToolbar` | A toolbar named Diagram: the diagram type, whose templates replace the source, and export. |
+| `MermaidEditorSource`  | The Mermaid source pane.                                                                   |
+| `MermaidEditorPreview` | The live diagram in a `DiagramCanvas`, set flush unless given a `variant`.                 |
 
 ```tsx
 <MermaidEditor value={source} onValueChange={save}>

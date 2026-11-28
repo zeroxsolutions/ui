@@ -17,7 +17,7 @@ import { selectionRect, selectionWithin, type Point } from './selection-rect';
 import { RectPopover } from './rect-popover';
 import { ChromeControl } from './chrome-control';
 import { ColorMenu } from './color-menu';
-import { useEditorToolbarKeys } from './editor-toolbar';
+import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 
 /**
  * The args of a bubble item drawn as a control of its own rather than a toggle: an item whose command is
@@ -138,7 +138,7 @@ function BubbleMenu({
   const text = { ...DEFAULT_BUBBLE_MENU_MESSAGES, ...messages };
   const [rect, setRect] = useState<Point | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
-  const { handlers, enter } = useEditorToolbarKeys(bubble);
+  const { handlers, enter } = useToolbarKeys(bubble);
   const attach = useCallback(
     (element: HTMLDivElement | null) => {
       bubble.current = element;

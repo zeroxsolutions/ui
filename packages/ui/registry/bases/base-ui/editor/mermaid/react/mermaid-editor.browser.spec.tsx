@@ -78,6 +78,34 @@ describe('MermaidEditor', () => {
     await expect.element(page.getByRole('button', { name: /export/i }), { timeout: 15_000 }).toBeEnabled();
   });
 
+  it('moves between the toolbar controls by the arrow keys from one Tab stop', async () => {
+    await render(
+      <MermaidEditor defaultValue={FLOWCHART}>
+        <MermaidEditorToolbar />
+      </MermaidEditor>,
+    );
+    const toolbar = page.getByRole('toolbar', { name: 'Diagram' });
+    // Export joins the arrow-key order once the diagram has drawn.
+    await expect.element(toolbar.getByRole('button', { name: /export/i }), { timeout: 15_000 }).toBeEnabled();
+
+    await userEvent.tab();
+    await expect.element(toolbar.getByRole('combobox', { name: 'Diagram type' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(toolbar.getByRole('button', { name: /export/i })).toHaveFocus();
+  });
+
+  it('offers no template while read-only', async () => {
+    const onValueChange = vi.fn();
+    await render(
+      <MermaidEditor defaultValue={FLOWCHART} readOnly onValueChange={onValueChange}>
+        <MermaidEditorToolbar />
+      </MermaidEditor>,
+    );
+
+    await expect.element(page.getByRole('combobox', { name: 'Diagram type' })).toBeDisabled();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('names its root when a part is drawn outside it', () => {
     expect(() => renderToString(<MermaidEditorSource />)).toThrow('MermaidEditorSource must be inside MermaidEditor');
   });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Sigma } from 'lucide-react';
 import {
   CollapsibleCard,
@@ -10,6 +10,7 @@ import {
 } from '@/registry/bases/base-ui/components/layout/collapsible-card';
 import { usePlayWhile, useAnimatedIcon } from '@/registry/bases/base-ui/hooks/use-animated-icon';
 import { useIsMobile } from '@/registry/bases/base-ui/hooks/use-mobile';
+import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 import { CheckIcon } from '@/registry/bases/base-ui/icons/lucide/check-icon';
 import { CopyIcon } from '@/registry/bases/base-ui/icons/lucide/copy-icon';
 import { DownloadIcon } from '@/registry/bases/base-ui/icons/lucide/download-icon';
@@ -31,7 +32,7 @@ import {
   type MathEditorProps as MathEditorCoreProps,
 } from '@zeroxsolutions/editor-core/math/core/index';
 import { CodeMirrorPane, type CodeMirrorPaneProps } from '../../shared/code-mirror/index';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { MathPalette, type MathPaletteProps } from './math-palette';
 import { MathPreview, type MathPreviewProps } from './math-preview';
 
@@ -57,9 +58,9 @@ const [MathEditorProvider, useMathEditor] = createFamilyContext<MathEditorState>
 /**
  * The standalone LaTeX editor: a source pane beside the live formula, under a header holding the symbol palette
  * and the export menu, in the muted `CollapsibleCard` the in-document blocks also draw. It is controlled under
- * `value` and starts from `defaultValue` otherwise. Given no children, `layout='auto'` sets the source and the
- * formula side by side on a wide viewport and in tabs on a narrow one; its parts read the source from it wherever
- * the host places them.
+ * `value` and starts from `defaultValue` otherwise; under `readOnly` no part changes the source. Given no
+ * children, `layout='auto'` sets the source and the formula side by side on a wide viewport and in tabs on a
+ * narrow one; its parts read the source from it wherever the host places them.
  *
  * The palette appends to the source: `CodeMirrorPane` takes no caret from outside, so inserting at the caret is
  * the inline editor's, whose field is a native input.
@@ -77,6 +78,7 @@ function MathEditor({
   const controlled = value !== undefined;
   const source = controlled ? value : internal;
   const edit = (next: string) => {
+    if (readOnly) return;
     if (!controlled) setInternal(next);
     onValueChange?.(next);
   };
@@ -128,12 +130,29 @@ function MathEditor({
 }
 
 /**
- * The header, wherever the host places it: the "Math" title, then the palette and the export menu, which copies
- * the source as LaTeX or MathML and shows a check for a moment once it has. Export is disabled while the source
- * is empty.
+ * The header, wherever the host places it: a toolbar named "Math" (an `aria-label` renames it) of one Tab stop,
+ * the arrow keys, Home and End moving between its controls. It holds the title, then the palette and the export
+ * menu, which copies the source as LaTeX or MathML and shows a check for a moment once it has. Export is disabled
+ * while the source is empty.
  */
-function MathEditorToolbar({ className, ...props }: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
+function MathEditorToolbar({
+  className,
+  ref,
+  onFocus,
+  onKeyDown,
+  ...props
+}: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
   const { source } = useMathEditor('MathEditorToolbar');
+  const toolbar = useRef<HTMLDivElement>(null);
+  const { handlers } = useToolbarKeys(toolbar);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      toolbar.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
   const exportPlay = useAnimatedIcon();
   const copyLatexPlay = useAnimatedIcon();
   const copyMathMLPlay = useAnimatedIcon();
@@ -155,7 +174,23 @@ function MathEditorToolbar({ className, ...props }: Omit<ComponentProps<'div'>, 
   };
 
   return (
-    <CollapsibleCardHeader data-slot="math-editor-toolbar" className={className} {...props}>
+    <CollapsibleCardHeader
+      role="toolbar"
+      aria-label="Math"
+      data-slot="math-editor-toolbar"
+      className={className}
+      {...props}
+      ref={attach}
+      // The host's handlers run first; one that calls `preventDefault` keeps the key from the toolbar.
+      onFocus={(event) => {
+        onFocus?.(event);
+        handlers.onFocus(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        handlers.onKeyDown(event);
+      }}
+    >
       <CollapsibleCardTitle>
         <Sigma className="shrink-0" />
         <span>Math</span>
@@ -194,21 +229,23 @@ function MathEditorToolbar({ className, ...props }: Omit<ComponentProps<'div'>, 
   );
 }
 
-type MathEditorPaletteProps = Omit<MathPaletteProps, 'onInsert' | 'trigger'> & {
+type MathEditorPaletteProps = Omit<MathPaletteProps, 'onInsert' | 'trigger' | 'disabled'> & {
   /** The element that opens the palette; an "Insert" button by default. */
   trigger?: ReactElement;
 };
 
 /**
- * The symbol and template palette, wherever the host places it, appending what is picked to the source. A host's
+ * The symbol and template palette, wherever the host places it, appending what is picked to the source; disabled
+ * while the editor is read-only. A host's
  * `trigger` keeps its own `data-slot`; the default one is `math-editor-palette`.
  */
 function MathEditorPalette({ trigger, ...props }: MathEditorPaletteProps): ReactNode {
-  const { source, edit } = useMathEditor('MathEditorPalette');
+  const { source, edit, readOnly } = useMathEditor('MathEditorPalette');
   const play = useAnimatedIcon();
   return (
     <MathPalette
       {...props}
+      disabled={readOnly}
       onInsert={(snippet) => edit(source + snippet)}
       trigger={
         trigger ?? (

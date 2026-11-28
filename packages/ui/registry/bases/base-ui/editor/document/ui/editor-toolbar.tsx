@@ -1,22 +1,14 @@
 'use client';
 
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  type ComponentProps,
-  type FocusEvent,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useCallback, useRef, type ComponentProps, type ReactNode } from 'react';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
 import { Toggle, toggleVariants } from '@/registry/bases/base-ui/ui/toggle';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
+import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 import type { IEditor, ToolbarItem } from '@zeroxsolutions/editor-core/document/core/index';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import type { AnimatedIconComponent } from './chrome-icon';
 import { ChromeControl } from './chrome-control';
 import { useEditorChanges } from './use-editor-changes';
@@ -55,76 +47,6 @@ type EditorToolbarProps = Omit<ComponentProps<'div'>, 'children'> & {
   children?: ReactNode;
 };
 
-/** The toolbar's enabled controls, a host's own buttons included, in document order. */
-function editorToolbarControls(toolbar: HTMLElement | null): HTMLElement[] {
-  return [...(toolbar?.querySelectorAll<HTMLElement>('button') ?? [])].filter(
-    (control) => !control.matches(':disabled'),
-  );
-}
-
-const EDITOR_TOOLBAR_STEPS: Readonly<Record<string, (index: number, count: number) => number>> = {
-  ArrowRight: (index, count) => (index + 1) % count,
-  ArrowLeft: (index, count) => (index - 1 + count) % count,
-  Home: () => 0,
-  End: (_index, count) => count - 1,
-};
-
-/** What makes the element `toolbar` holds a toolbar of one Tab stop. */
-interface EditorToolbarKeys {
-  /** The handlers the toolbar's element takes. */
-  handlers: {
-    onFocus(event: FocusEvent<HTMLElement>): void;
-    onKeyDown(event: KeyboardEvent<HTMLElement>): void;
-  };
-  /** Moves the focus to the control focused last, or the first; false where the toolbar draws none. */
-  enter(): boolean;
-}
-
-/**
- * One Tab stop, the control focused last, with the arrow keys, Home and End moving between the controls (WAI-ARIA
- * APG, Toolbar), for the element `toolbar` holds. A key a control's own group already moved on, by calling
- * `preventDefault`, is the group's.
- */
-function useEditorToolbarKeys(toolbar: RefObject<HTMLElement | null>): EditorToolbarKeys {
-  const current = useRef(0);
-  const rove = (index: number): HTMLElement[] => {
-    const controls = editorToolbarControls(toolbar.current);
-    current.current = Math.max(0, Math.min(index, controls.length - 1));
-    controls.forEach((control, at) => {
-      control.tabIndex = at === current.current ? 0 : -1;
-    });
-    return controls;
-  };
-  // The controls are the host's as well as the toolbar's, so the tab order is set on the DOM after each render.
-  useLayoutEffect(() => {
-    rove(current.current);
-  });
-  return {
-    handlers: {
-      onFocus: (event) => {
-        const index = editorToolbarControls(toolbar.current).indexOf(event.target as HTMLElement);
-        if (index >= 0) rove(index);
-      },
-      onKeyDown: (event) => {
-        // Shift, Ctrl, Alt and Meta with these keys are the platform's or the page's, not the toolbar's.
-        if (event.defaultPrevented || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
-        const step = EDITOR_TOOLBAR_STEPS[event.key];
-        const controls = editorToolbarControls(toolbar.current);
-        // A popup a control opened is a React child, so its keys arrive here too; they are its own.
-        const index = controls.indexOf(event.target as HTMLElement);
-        if (!step || index < 0) return;
-        event.preventDefault();
-        rove(step(index, controls.length))[current.current]?.focus();
-      },
-    },
-    enter: () => {
-      const control = rove(current.current)[current.current];
-      control?.focus();
-      return control !== undefined;
-    },
-  };
-}
-
 /**
  * The editor's formatting toolbar: a named toolbar of one Tab stop whose items dispatch their commands through the
  * `IEditor` facade and show `isActive(activeWhen)` as pressed, drawn again on every editor change. Given no children
@@ -147,7 +69,7 @@ function EditorToolbar({
   useEditorChanges(editor);
   const text = { ...DEFAULT_EDITOR_TOOLBAR_MESSAGES, ...messages };
   const toolbar = useRef<HTMLDivElement>(null);
-  const { handlers } = useEditorToolbarKeys(toolbar);
+  const { handlers } = useToolbarKeys(toolbar);
   const attach = useCallback(
     (element: HTMLDivElement | null) => {
       toolbar.current = element;
@@ -310,6 +232,5 @@ export {
   EditorToolbarItem,
   EditorToolbarSeparator,
   EditorToolbarTrigger,
-  useEditorToolbarKeys,
 };
 export type { EditorToolbarGroupProps, EditorToolbarMessages, EditorToolbarProps, EditorToolbarTriggerProps };

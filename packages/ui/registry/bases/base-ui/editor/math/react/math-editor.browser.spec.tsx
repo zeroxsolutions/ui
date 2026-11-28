@@ -50,6 +50,38 @@ describe('MathEditor', () => {
     await expect.element(page.getByTestId('math-editor-preview')).toBeVisible();
   });
 
+  it('moves between the toolbar controls by the arrow keys from one Tab stop', async () => {
+    await render(
+      <div className="style-nova">
+        <MathEditor defaultValue="x^2">
+          <MathEditorToolbar />
+        </MathEditor>
+      </div>,
+    );
+    const toolbar = page.getByRole('toolbar', { name: 'Math' });
+
+    await userEvent.tab();
+    await expect.element(toolbar.getByRole('button', { name: 'Insert' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(toolbar.getByRole('button', { name: 'Export' })).toHaveFocus();
+  });
+
+  it('offers no palette while read-only', async () => {
+    const onValueChange = vi.fn();
+    await render(
+      <div className="style-nova">
+        <MathEditor defaultValue="x = " readOnly onValueChange={onValueChange}>
+          <MathEditorToolbar />
+          <MathEditorSource />
+        </MathEditor>
+      </div>,
+    );
+
+    await expect.element(page.getByRole('button', { name: 'Insert' })).toBeDisabled();
+    await expect.element(page.getByTestId('math-editor-source')).toHaveTextContent('x =');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('names its root when a part is drawn outside it', () => {
     expect(() => renderToString(<MathEditorSource />)).toThrow('MathEditorSource must be inside MathEditor');
   });

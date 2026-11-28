@@ -16,7 +16,7 @@ import { Empty, EmptyDescription } from '@/registry/bases/base-ui/ui/empty';
 import { Item, ItemContent, ItemMedia } from '@/registry/bases/base-ui/ui/item';
 import { ScrollArea } from '@/registry/bases/base-ui/ui/scroll-area';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { ChromeIcon } from './chrome-icon';
 
 /** What the menu hands the parts drawn inside it. */

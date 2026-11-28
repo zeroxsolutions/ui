@@ -35,7 +35,7 @@ pnpm add @zeroxsolutions/editor-core katex lucide-react
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add alert button command dropdown-menu empty popover resizable tabs use-mobile utils @zui/lucide-check-icon @zui/collapsible-card @zui/lucide-copy-icon @zui/lucide-download-icon @zui/document-editor @zui/editor-code-mirror @zui/editor-theme @zui/lucide-omega-icon
+pnpm dlx shadcn@latest add alert button command dropdown-menu empty popover resizable tabs use-mobile utils @zui/lucide-check-icon @zui/collapsible-card @zui/lucide-copy-icon @zui/lucide-download-icon @zui/editor-code-mirror @zui/editor-theme @zui/lucide-omega-icon @zui/family-context
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -76,6 +76,12 @@ pnpm dlx shadcn@latest add alert button command dropdown-menu empty popover resi
   name="math-editor"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
+/>
+
+<ComponentSource
+  name="math-editor"
+  file="registry/bases/base-ui/hooks/use-toolbar-keys.ts"
+  title="hooks/use-toolbar-keys.ts"
 />
 
 <Step>Add its styles to your global CSS.</Step>
@@ -127,14 +133,15 @@ With `layout="auto"` the source and the formula sit side by side on a wide viewp
 ### Parts
 
 `MathEditor` hands its parts the source through context, so each draws wherever you place it inside the root. A
-part outside it throws `<Part> must be inside MathEditor`. Each takes its element's props.
+part outside it throws `<Part> must be inside MathEditor`. Each takes its element's props. The toolbar is one Tab
+stop whose controls the arrow keys, Home and End move between; an `aria-label` renames it.
 
-| Part                | Draws                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| `MathEditorToolbar` | The header: the title, the palette and the export menu, which copies LaTeX or MathML. |
-| `MathEditorPalette` | The symbol and template menu, appending what you pick; `trigger` replaces its button. |
-| `MathEditorSource`  | The LaTeX source pane.                                                                |
-| `MathEditorPreview` | The live formula, keeping the last good one under an alert while the source fails.    |
+| Part                | Draws                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `MathEditorToolbar` | A toolbar named Math: the title, the palette and the export menu (LaTeX or MathML). |
+| `MathEditorPalette` | The symbol and template menu, appending what you pick; disabled while read-only.    |
+| `MathEditorSource`  | The LaTeX source pane.                                                              |
+| `MathEditorPreview` | The live formula, keeping the last good one under an alert while the source fails.  |
 
 ```tsx
 <MathEditor value={latex} onValueChange={save}>

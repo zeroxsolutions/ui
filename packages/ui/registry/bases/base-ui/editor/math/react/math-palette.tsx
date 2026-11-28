@@ -21,6 +21,8 @@ interface MathPaletteProps {
   trigger: ReactElement;
   /** `false` where the trigger is not a native `<button>`, such as an input group's addon. Default `true`. */
   nativeButton?: boolean;
+  /** Keeps the palette from opening, as while the source is read-only. */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -29,10 +31,10 @@ interface MathPaletteProps {
  * templates. It stays open across inserts, so several symbols go in one after another, which is why it is not a
  * `Combobox`. The caller supplies the trigger and decides where an insert lands.
  */
-function MathPalette({ onInsert, trigger, nativeButton = true, className }: MathPaletteProps): ReactNode {
+function MathPalette({ onInsert, trigger, nativeButton = true, disabled, className }: MathPaletteProps): ReactNode {
   return (
     <Popover>
-      <PopoverTrigger render={trigger} nativeButton={nativeButton} />
+      <PopoverTrigger render={trigger} nativeButton={nativeButton} disabled={disabled} />
       <PopoverContent data-slot="math-palette" align="start" className={cn('cn-editor-menu', className)}>
         <Command>
           <CommandInput placeholder="Search symbols..." />

@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { attachRef } from '../../shared/attach-ref';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import type { ProfileEditorMessages } from '../messages';
 
 type EmailPreviewScheme = 'light' | 'dark';

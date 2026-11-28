@@ -117,7 +117,12 @@ export function registryChecks(root: string) {
     return at === -1 ? entry : entry.slice(0, at);
   }
 
-  /** Each component or block file an item ships, mapped to that item's name. */
+  /** A lib item publishing one lib/, hooks/ or types/ file, which items importing that file name instead of copying it. */
+  function isOwnLib(item: RegistryItem): boolean {
+    return item.type === 'registry:lib' && item.files.length === 1 && SHIPPED.test(item.files[0]?.path ?? '');
+  }
+
+  /** Each component, block or editor file an item ships, and each file a one-file lib item publishes, mapped to that item's name. */
   function ownersOf(items: RegistryItem[]): Map<string, string> {
     return new Map(
       items.flatMap((item) =>
@@ -127,7 +132,8 @@ export function registryChecks(root: string) {
               file.path.startsWith(`${BASE}/components/`) ||
               file.path.startsWith(`${BASE}/blocks/`) ||
               file.path.startsWith(`${BASE}/editor/`) ||
-              HOUSE_ICON.test(file.path),
+              HOUSE_ICON.test(file.path) ||
+              isOwnLib(item),
           )
           .map((file) => [file.path, item.name] as const),
       ),
@@ -136,14 +142,15 @@ export function registryChecks(root: string) {
 
   /**
    * What the item has to declare for `shadcn add` to write files that compile: its own files (every one
-   * outside lib/, hooks/ and types/), the lib/, hooks/ and types/ files they reach, the upstream item for a
-   * vendored file, another item's `@zui/` name for a file that item ships, and the package for a bare import
+   * outside lib/, hooks/ and types/, or the one a one-file lib item publishes), the lib/, hooks/ and types/ files
+   * they reach that no lib item publishes, the upstream item for a vendored file, another item's `@zui/` name for a
+   * file that item ships, and the package for a bare import
    * or for a stylesheet its `css` imports, which the consumer's own stylesheet has to resolve. A document editor
    * feature also names `document-editor` even where no file imports it, since a feature plugs into that editor and
    * does nothing without it.
    */
   function expectedDeclaration(item: RegistryItem, owners: ReadonlyMap<string, string>): Declaration {
-    const roots = item.files.filter((file) => !SHIPPED.test(file.path));
+    const roots = item.files.filter((file) => !SHIPPED.test(file.path) || owners.get(file.path) === item.name);
     const files = new Set(roots.map((file) => `${file.path} (${file.type})`));
     const registryDependencies = new Set<string>();
     const dependencies = new Set<string>();
@@ -158,7 +165,7 @@ export function registryChecks(root: string) {
           if (name !== 'react' && name !== 'react-dom') dependencies.add(name);
         } else if (upstream !== undefined) {
           registryDependencies.add(upstream);
-        } else if (SHIPPED.test(source)) {
+        } else if (SHIPPED.test(source) && !owners.has(source)) {
           if (!seen.has(source)) {
             seen.add(source);
             pending.push(source);

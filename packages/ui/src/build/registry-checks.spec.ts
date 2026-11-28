@@ -169,6 +169,20 @@ describe('declarationProblems', () => {
     ]);
   });
 
+  it('names a lib file its own lib item ships by that item, rather than shipping it again', () => {
+    const ime: RegistryItem = {
+      name: 'ime',
+      type: 'registry:lib',
+      files: [{ path: `${BASE}/lib/ime.ts`, type: 'registry:lib' }],
+    };
+    const owners = ownersOf([ime, ...['chevron-right-icon', 'copy-icon', 'check-icon'].map(icon)]);
+    expect(declarationProblems(ime, owners)).toEqual([]);
+    expect(declarationProblems(treeItem, owners)).toEqual([
+      'tree-item: files declares registry/bases/base-ui/lib/ime.ts (registry:lib), which its files do not import',
+      'tree-item: registryDependencies lacks @zui/ime',
+    ]);
+  });
+
   it('reports a shipped file no file of the item imports', () => {
     const item = {
       ...treeItem,

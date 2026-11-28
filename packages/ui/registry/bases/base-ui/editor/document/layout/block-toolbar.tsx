@@ -20,7 +20,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { ALIGNS, type LayoutAlign } from '@zeroxsolutions/editor-core/template/layout/index';
-import { createFamilyContext } from '../../shared/family-context';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { ChromeControl } from '../ui/chrome-control';
 import { RectPopover } from '../ui/rect-popover';
 import type { RectLike } from '../ui/selection-rect';
