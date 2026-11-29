@@ -12,6 +12,9 @@ test('every page fits a phone, the header in reach on it, in every style', async
     for (const style of STYLES) {
       await page.goto(`${path}?style=${style}`);
       await waitForHydration(page);
+      // An overflow the style or its fonts bring would come after the first measure.
+      await expect(page.locator('html')).toHaveClass(new RegExp(`(^|\\s)style-${style}(\\s|$)`));
+      await page.evaluate('document.fonts.ready.then(() => undefined)');
       const header = page.getByRole('banner');
       for (const width of PHONES) {
         await page.setViewportSize({ width, height: 800 });
