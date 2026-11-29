@@ -1,6 +1,6 @@
 ---
 title: Unsaved Changes Toolbar
-description: A toolbar floating at the top or bottom of the viewport while a form has unsaved changes, with a polite message and Reset and Save actions that wait while saving.
+description: A toolbar shown while a form has unsaved changes, with a polite message and Reset and Save actions that wait while saving.
 ---
 
 <ComponentPreview name="unsaved-changes-toolbar-demo" />
@@ -59,20 +59,25 @@ import {
 ```tsx
 {
   isDirty && (
-    <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
-      <UnsavedChangesToolbarMessage>
-        {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
-      </UnsavedChangesToolbarMessage>
-      <UnsavedChangesToolbarActions>
-        <UnsavedChangesToolbarReset onClick={reset}>Reset</UnsavedChangesToolbarReset>
-        <UnsavedChangesToolbarSave type="submit" form="profile">
-          {isSaving ? 'Saving...' : 'Save changes'}
-        </UnsavedChangesToolbarSave>
-      </UnsavedChangesToolbarActions>
-    </UnsavedChangesToolbar>
+    <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg">
+      <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
+        <UnsavedChangesToolbarMessage>
+          {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
+        </UnsavedChangesToolbarMessage>
+        <UnsavedChangesToolbarActions>
+          <UnsavedChangesToolbarReset onClick={reset}>Reset</UnsavedChangesToolbarReset>
+          <UnsavedChangesToolbarSave type="submit" form="profile">
+            {isSaving ? 'Saving...' : 'Save changes'}
+          </UnsavedChangesToolbarSave>
+        </UnsavedChangesToolbarActions>
+      </UnsavedChangesToolbar>
+    </div>
   );
 }
 ```
+
+The toolbar stands where you put it. The wrapper above floats it 16px in from the viewport's bottom edge; put it
+in the page's own header to keep it there instead.
 
 Render it while the form differs from its saved values, and write every word: the message and the labels
 change with the state. Use `error` after a save fails, with `Try again` on Save, and `attention` when the
@@ -97,12 +102,9 @@ UnsavedChangesToolbar
 
 ### UnsavedChangesToolbar
 
-A `div` that takes every prop a `div` takes, fixed 16px in from the viewport's sides and centred, up to
-512px wide, on a toast's surface. `side` is `bottom` (the default) or `top`, the edge it floats at, 16px in.
-`state` is `default` (the default), `saving`, `error` or `attention`: `error` and `attention` turn the
-message destructive, and `attention` the ring too. It is a group named by its message, carries `data-side`
-and `data-state`, and sets `data-slot="unsaved-changes-toolbar"`. Inside an element with `contain: layout`
-it floats at that element's edge instead of the viewport's.
+A `div` that takes every prop a `div` takes, as wide as its box up to 512px, on a toast's surface. `state` is `default` (the default), `saving`, `error` or `attention`: `error` and `attention` turn the
+message destructive, and `attention` the ring too. It is a group named by its message, carries
+`data-state`, and sets `data-slot="unsaved-changes-toolbar"`.
 
 ### UnsavedChangesToolbarMessage
 

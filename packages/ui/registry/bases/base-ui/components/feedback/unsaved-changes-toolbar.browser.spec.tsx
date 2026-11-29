@@ -30,6 +30,25 @@ function toolbar(state: UnsavedChangesToolbarState, onSave = vi.fn()): ReactNode
 }
 
 describe('UnsavedChangesToolbar', () => {
+  it('stands where a host places it, so its Save saves in the header and in the footer alike', async () => {
+    const saveHeader = vi.fn();
+    const saveFooter = vi.fn();
+    await render(
+      <>
+        <header>{toolbar('default', saveHeader)}</header>
+        <footer>{toolbar('default', saveFooter)}</footer>
+      </>,
+    );
+
+    await userEvent.click(page.getByRole('banner').getByRole('button', { name: 'Save changes' }), { timeout: 3_000 });
+    await userEvent.click(page.getByRole('contentinfo').getByRole('button', { name: 'Save changes' }), {
+      timeout: 3_000,
+    });
+
+    expect(saveHeader).toHaveBeenCalledTimes(1);
+    expect(saveFooter).toHaveBeenCalledTimes(1);
+  });
+
   it('is a group named by its message, and the message is a polite live region', async () => {
     await render(toolbar('default'));
     const status = page.getByRole('status');

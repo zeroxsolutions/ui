@@ -15,9 +15,6 @@ import { Spinner } from '../../ui/spinner';
 import { Text } from '../../ui/text';
 import { cn } from '../../lib/utils';
 
-/** Which edge of the screen the toolbar floats at. */
-type UnsavedChangesToolbarSide = 'top' | 'bottom';
-
 /**
  * Where saving stands: `default` while there are changes to save, `saving` while a save runs, `error`
  * after one failed, `attention` when the person tries to leave with changes unsaved.
@@ -41,19 +38,17 @@ function useUnsavedChangesToolbar(): UnsavedChangesToolbarContextValue {
 }
 
 type UnsavedChangesToolbarProps = ComponentProps<typeof View> & {
-  /** The screen edge it floats at, 16px in; `bottom` when omitted. */
-  side?: UnsavedChangesToolbarSide;
   /** Where saving stands; `default` when omitted. */
   state?: UnsavedChangesToolbarState;
 };
 
 /**
- * A toolbar floating at the top or bottom of its parent while a form differs from its saved values, on
- * a popover's surface, centred and at most `max-w-lg` wide. It is absolutely positioned, so render it
- * inside a full-screen parent. A screen reader reads it as a group named by its message, unless you pass
- * `aria-labelledby`, `aria-label` or `accessibilityLabel`. React Native reads `aria-labelledby` on Android
- * only, so on iOS the group's `accessibilityLabel` is the message's text. The caller renders it only while there are changes, and writes
- * every word. A `testID` goes to the group, and `<testID>-wrapper` to the box that places it:
+ * A toolbar for a form that differs from its saved values, on a popover's surface, as wide as its box up to
+ * `max-w-lg`. A screen reader reads it as a group named by its message, unless you pass `aria-labelledby`,
+ * `aria-label` or `accessibilityLabel`. React Native reads `aria-labelledby` on Android only, so on iOS the
+ * group's `accessibilityLabel` is the message's text. The caller renders it only while there are changes, places
+ * it with a view of its own, such as `absolute inset-x-4 bottom-4 items-center` or the screen's header, and
+ * writes every word:
  *
  *   <UnsavedChangesToolbar state={state}>
  *     <UnsavedChangesToolbarMessage>You have unsaved changes.</UnsavedChangesToolbarMessage>
@@ -65,13 +60,7 @@ type UnsavedChangesToolbarProps = ComponentProps<typeof View> & {
  *
  * `error` and `attention` turn the message destructive, and `attention` the border too.
  */
-function UnsavedChangesToolbar({
-  side = 'bottom',
-  state = 'default',
-  className,
-  testID,
-  ...props
-}: UnsavedChangesToolbarProps): ReactNode {
+function UnsavedChangesToolbar({ state = 'default', className, ...props }: UnsavedChangesToolbarProps): ReactNode {
   const messageId = useId();
   const named = props.accessibilityLabel !== undefined || props['aria-label'] !== undefined;
   const [messageText, setMessageText] = useState<string>();
@@ -79,23 +68,16 @@ function UnsavedChangesToolbar({
   return (
     <UnsavedChangesToolbarContext.Provider value={context}>
       <View
-        pointerEvents="box-none"
-        className={cn('absolute inset-x-4 z-50 items-center', side === 'top' ? 'top-4' : 'bottom-4')}
-        testID={testID === undefined ? undefined : `${testID}-wrapper`}
-      >
-        <View
-          role="group"
-          aria-labelledby={named ? undefined : messageId}
-          accessibilityLabel={!named && Platform.OS === 'ios' ? messageText : undefined}
-          testID={testID}
-          className={cn(
-            'cn-unsaved-changes-toolbar bg-popover border-foreground/10 w-full max-w-lg flex-row items-center gap-3 border py-2 pr-2 pl-4 shadow-lg',
-            state === 'attention' && 'border-destructive',
-            className,
-          )}
-          {...props}
-        />
-      </View>
+        role="group"
+        aria-labelledby={named ? undefined : messageId}
+        accessibilityLabel={!named && Platform.OS === 'ios' ? messageText : undefined}
+        className={cn(
+          'cn-unsaved-changes-toolbar bg-popover border-foreground/10 w-full max-w-lg flex-row items-center gap-3 border py-2 pr-2 pl-4 shadow-lg',
+          state === 'attention' && 'border-destructive',
+          className,
+        )}
+        {...props}
+      />
     </UnsavedChangesToolbarContext.Provider>
   );
 }
@@ -199,6 +181,5 @@ export type {
   UnsavedChangesToolbarActionProps,
   UnsavedChangesToolbarMessageProps,
   UnsavedChangesToolbarProps,
-  UnsavedChangesToolbarSide,
   UnsavedChangesToolbarState,
 };

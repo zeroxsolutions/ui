@@ -1,26 +1,24 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import {
   UnsavedChangesToolbar,
   UnsavedChangesToolbarActions,
   UnsavedChangesToolbarMessage,
   UnsavedChangesToolbarReset,
   UnsavedChangesToolbarSave,
-  type UnsavedChangesToolbarSide,
   type UnsavedChangesToolbarState,
 } from './unsaved-changes-toolbar';
 
 type ExampleProps = {
-  side?: UnsavedChangesToolbarSide;
   state?: UnsavedChangesToolbarState;
   message?: string;
   onReset?: () => void;
   onSave?: () => void;
 };
 
-function Example({ side, state, message = 'You have unsaved changes.', onReset, onSave }: ExampleProps) {
+function Example({ state, message = 'You have unsaved changes.', onReset, onSave }: ExampleProps) {
   return (
-    <UnsavedChangesToolbar side={side} state={state} testID="toolbar">
+    <UnsavedChangesToolbar state={state} testID="toolbar">
       <UnsavedChangesToolbarMessage>{message}</UnsavedChangesToolbarMessage>
       <UnsavedChangesToolbarActions>
         <UnsavedChangesToolbarReset onPress={onReset}>Reset</UnsavedChangesToolbarReset>
@@ -51,6 +49,20 @@ afterEach(() => {
 });
 
 describe('UnsavedChangesToolbar', () => {
+  it('draws straight into the header a host places it in, where its Save saves', async () => {
+    const user = userEvent.setup();
+    const onSave = jest.fn();
+    await render(
+      <View testID="header">
+        <Example onSave={onSave} />
+      </View>,
+    );
+
+    expect(screen.getByTestId('header').children).toEqual([screen.getByTestId('toolbar')]);
+    await user.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
   it('is named by its message', async () => {
     await render(<Example message="Could not save." />);
 

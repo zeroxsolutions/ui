@@ -6,9 +6,6 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Spinner } from '@/registry/bases/base-ui/ui/spinner';
 
-/** Which edge of the viewport the toolbar floats at. */
-type UnsavedChangesToolbarSide = 'top' | 'bottom';
-
 /**
  * Where saving stands: `default` while there are changes to save, `saving` while a save runs, `error`
  * after one failed, `attention` when the person tries to leave with changes unsaved.
@@ -29,16 +26,14 @@ function useUnsavedChangesToolbar(): UnsavedChangesToolbarContextValue {
 }
 
 interface UnsavedChangesToolbarProps extends React.ComponentProps<'div'> {
-  /** The viewport edge it floats at, 16px in; `bottom` when omitted. Carried as `data-side`. */
-  side?: UnsavedChangesToolbarSide;
   /** Where saving stands; `default` when omitted. Carried as `data-state`. */
   state?: UnsavedChangesToolbarState;
 }
 
 /**
- * A toolbar floating at the top or bottom of the viewport while a form differs from its saved values,
- * on a toast's surface, up to 512px wide. It is a group named by its message. The caller renders it only
- * while there are changes, and writes every word:
+ * A toolbar for a form that differs from its saved values, on a toast's surface, as wide as its box up to
+ * 512px. It is a group named by its message. The caller renders it only while there are changes, places it
+ * with a wrapper of its own, such as `fixed inset-x-4 bottom-4` or the page's header, and writes every word:
  *
  *   <UnsavedChangesToolbar state={state}>
  *     <UnsavedChangesToolbarMessage>You have unsaved changes.</UnsavedChangesToolbarMessage>
@@ -51,7 +46,6 @@ interface UnsavedChangesToolbarProps extends React.ComponentProps<'div'> {
  * `error` and `attention` turn the message destructive, and `attention` the ring too.
  */
 function UnsavedChangesToolbar({
-  side = 'bottom',
   state = 'default',
   className,
   ...props
@@ -62,12 +56,11 @@ function UnsavedChangesToolbar({
     <UnsavedChangesToolbarContext.Provider value={context}>
       <div
         data-slot="unsaved-changes-toolbar"
-        data-side={side}
         data-state={state}
         role="group"
         aria-labelledby={messageId}
         className={cn(
-          'group/unsaved-changes-toolbar fixed inset-x-4 z-50 mx-auto flex max-w-lg items-center gap-3 cn-unsaved-changes-toolbar bg-popover py-2 pr-2 pl-4 text-popover-foreground shadow-lg ring-1 ring-foreground/10 data-[side=bottom]:bottom-4 data-[side=top]:top-4 data-[state=attention]:ring-destructive',
+          'group/unsaved-changes-toolbar flex w-full max-w-lg items-center gap-3 cn-unsaved-changes-toolbar bg-popover py-2 pr-2 pl-4 text-popover-foreground shadow-lg ring-1 ring-foreground/10 data-[state=attention]:ring-destructive',
           className,
         )}
         {...props}
@@ -174,4 +167,4 @@ export {
   UnsavedChangesToolbarReset,
   UnsavedChangesToolbarSave,
 };
-export type { UnsavedChangesToolbarSide, UnsavedChangesToolbarState };
+export type { UnsavedChangesToolbarState };

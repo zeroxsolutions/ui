@@ -34,8 +34,8 @@ const SAVE_LABEL: Record<UnsavedChangesToolbarState, string> = {
  * A profile name, with the toolbar shown while it differs from the saved one. The first save fails, as
  * if the network dropped, so the error state shows; trying again saves. Leaving with the change unsaved
  * asks for attention instead. Reset and a successful save hand focus back to the field before the
- * toolbar unmounts. The preview contains the toolbar, which otherwise floats at the viewport's bottom
- * edge.
+ * toolbar unmounts. The wrapper floats the toolbar at the bottom edge, of the viewport in an app and here of
+ * the preview, which contains it.
  */
 function UnsavedChangesToolbarDemo(): ReactNode {
   const [saved, setSaved] = useState('Ada Lovelace');
@@ -92,13 +92,15 @@ function UnsavedChangesToolbarDemo(): ReactNode {
         Back to settings
       </Button>
       {isDirty && (
-        <UnsavedChangesToolbar ref={toolbarRef} state={state}>
-          <UnsavedChangesToolbarMessage>{MESSAGE[state]}</UnsavedChangesToolbarMessage>
-          <UnsavedChangesToolbarActions>
-            <UnsavedChangesToolbarReset onClick={reset}>Reset</UnsavedChangesToolbarReset>
-            <UnsavedChangesToolbarSave onClick={save}>{SAVE_LABEL[state]}</UnsavedChangesToolbarSave>
-          </UnsavedChangesToolbarActions>
-        </UnsavedChangesToolbar>
+        <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg">
+          <UnsavedChangesToolbar ref={toolbarRef} state={state}>
+            <UnsavedChangesToolbarMessage>{MESSAGE[state]}</UnsavedChangesToolbarMessage>
+            <UnsavedChangesToolbarActions>
+              <UnsavedChangesToolbarReset onClick={reset}>Reset</UnsavedChangesToolbarReset>
+              <UnsavedChangesToolbarSave onClick={save}>{SAVE_LABEL[state]}</UnsavedChangesToolbarSave>
+            </UnsavedChangesToolbarActions>
+          </UnsavedChangesToolbar>
+        </div>
       )}
     </div>
   );

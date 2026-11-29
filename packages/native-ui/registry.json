@@ -8684,7 +8684,7 @@
       "name": "unsaved-changes-toolbar",
       "type": "registry:component",
       "title": "Unsaved changes toolbar",
-      "description": "A toolbar floating at the top or bottom of its parent while a form has unsaved changes, with a live message and Reset and Save buttons that are disabled while saving.",
+      "description": "A toolbar shown while a form has unsaved changes, with a live message and Reset and Save buttons that are disabled while saving.",
       "categories": ["feedback"],
       "registryDependencies": ["@zui/button", "@zui/spinner", "@zui/text", "@zui/utils"],
       "files": [
