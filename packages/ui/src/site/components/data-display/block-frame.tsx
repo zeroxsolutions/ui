@@ -12,7 +12,7 @@ interface BlockFrameProps extends ComponentProps<'iframe'> {
   /** What the frame shows, which a screen reader announces for it. */
   title: string;
   /**
-   * Makes the frame as tall as the page's `[data-slot=example-view]`, following it as it grows, rather than a
+   * Makes the frame as tall as the page's `[data-slot=example-view-stage]`, following it as it grows, rather than a
    * fixed height. The page has to be on this origin.
    */
   fit?: boolean;
@@ -49,7 +49,7 @@ function BlockFrameAt({ src, fit = false, className, style, onLoad, ...props }: 
     if (!fit) return;
     observer.current?.disconnect();
     const view = event.currentTarget.contentWindow;
-    const content = view?.document.querySelector('[data-slot=example-view]');
+    const content = view?.document.querySelector('[data-slot=example-view-stage]');
     if (!view || !content) return;
     // Observed from the frame's own window, which lays out the frame's document.
     const Observer = (view as Window & typeof globalThis).ResizeObserver;

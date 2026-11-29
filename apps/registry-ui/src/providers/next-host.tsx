@@ -13,7 +13,7 @@ import { inEditorZone } from '@/lib/editor-nav';
  * prefetches and soft-navigates, and this app has no page at the editor zone's paths, so a link there
  * loads the whole document, in the same tab.
  */
-function AppLink({ href, ...props }: ComponentProps<'a'> & { href: string }): ReactNode {
+function NextHostLink({ href, ...props }: ComponentProps<'a'> & { href: string }): ReactNode {
   return inEditorZone(href) ? <a href={href} {...props} /> : <Link href={href} {...props} />;
 }
 
@@ -32,7 +32,7 @@ function useNextHost(): Host {
   const router = useRouter();
   return useMemo(
     () => ({
-      Link: AppLink,
+      Link: NextHostLink,
       usePathname: () => usePathname(),
       useSearchParams: () => new URLSearchParams(useSearchParams().toString()),
       push: (href) => (inEditorZone(href) ? window.location.assign(href) : router.push(href)),

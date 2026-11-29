@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { TestHost } from '../../../test/test-host';
 import type { IconSet } from '../../lib/icon-sets';
 
-import { IconGallery } from './icon-gallery';
+import { IconGallery, IconGalleryInstall, IconGallerySearch, useIconGallery } from './icon-gallery';
 
 const SETS: IconSet[] = [
   {
@@ -19,19 +19,15 @@ const SETS: IconSet[] = [
   },
 ];
 
-interface GridProps {
-  query: string;
-  onPick: (name: string) => void;
-}
-
-/** A grid drawing one pick button for each icon whose glyph holds the query it is handed. */
-function Grid({ query, onPick }: GridProps): ReactNode {
+/** A grid drawing one pick button for each icon whose glyph holds the gallery's query, the picked one marked. */
+function Grid(): ReactNode {
+  const { query, picked, onPick } = useIconGallery();
   return (
     <div>
       {SETS[0].icons
         .filter(({ glyph }) => glyph.includes(query.trim().toLowerCase().replace(/\s+/g, '-')))
         .map(({ name, glyph }) => (
-          <button key={name} type="button" onClick={() => onPick(name)}>
+          <button key={name} type="button" aria-pressed={name === picked} onClick={() => onPick(name)}>
             {glyph}
           </button>
         ))}
@@ -47,17 +43,19 @@ const start = here();
 function gallery({
   search = '',
   sets = SETS,
-  onPick,
   usage,
 }: {
   search?: string;
   sets?: IconSet[];
-  onPick?: () => void;
   usage?: (set: string, glyph: string) => string;
 } = {}): ReactNode {
   return (
     <TestHost pathname="/icons/base" search={search}>
-      <IconGallery sets={sets} renderGrid={(props) => <Grid {...props} />} onPick={onPick} usage={usage} />
+      <IconGallery sets={sets} usage={usage}>
+        <IconGallerySearch />
+        <Grid />
+        <IconGalleryInstall />
+      </IconGallery>
     </TestHost>
   );
 }
@@ -128,12 +126,12 @@ describe('IconGallery', () => {
   });
 
   it('marks the picked icon, moves focus to its install line, and copies the line its copy button holds', async () => {
-    const onPick = vi.fn();
-    await render(gallery({ onPick }));
+    await render(gallery());
+    const tile = page.getByRole('button', { name: 'arrow-up', exact: true });
 
-    await userEvent.click(page.getByRole('button', { name: 'arrow-up', exact: true }));
+    await userEvent.click(tile);
 
-    expect(onPick).toHaveBeenCalledWith('lucide-arrow-up-icon');
+    await expect.element(tile).toHaveAttribute('aria-pressed', 'true');
     const panel = page.getByRole('region', { name: 'arrow-up' });
     await expect.element(panel.getByRole('heading', { name: 'arrow-up' })).toHaveFocus();
     await expect.element(panel).toHaveTextContent('pnpm dlx shadcn@latest add @zui/lucide-arrow-up-icon');

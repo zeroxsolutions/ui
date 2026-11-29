@@ -4,7 +4,11 @@ import type { ReactNode } from 'react';
 
 import { publishedBlocks } from '@zeroxsolutions/ui-docs-web/lib/published-items';
 import { viewRoute } from '@zeroxsolutions/ui-docs-web/routes';
-import { ExampleView } from '@zeroxsolutions/ui/site/components/layout/example-view';
+import {
+  ExampleView,
+  ExampleViewControls,
+  ExampleViewStage,
+} from '@zeroxsolutions/ui/site/components/layout/example-view';
 import { exampleDemos } from '@zeroxsolutions/ui/site/lib/example-demos';
 import { pagePreviewing } from '@zeroxsolutions/ui/site/lib/page-markdown';
 
@@ -50,5 +54,10 @@ async function demoMetadata(name: string): Promise<Metadata> {
 
 export default async function Page({ params }: ViewPageProps): Promise<ReactNode> {
   const { name } = await params;
-  return <ExampleView name={name} href={viewRoute.build({ name })} />;
+  return (
+    <ExampleView name={name} href={viewRoute.build({ name })}>
+      <ExampleViewControls className="fixed top-3 right-3 z-50" />
+      <ExampleViewStage />
+    </ExampleView>
+  );
 }

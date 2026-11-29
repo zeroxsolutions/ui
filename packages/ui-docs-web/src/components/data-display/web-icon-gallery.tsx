@@ -2,18 +2,39 @@
 
 import type { ReactNode } from 'react';
 
-import { IconGallery } from '@zeroxsolutions/ui/site/components/data-display/icon-gallery';
+import {
+  IconGallery,
+  IconGalleryInstall,
+  IconGallerySearch,
+  useIconGallery,
+} from '@zeroxsolutions/ui/site/components/data-display/icon-gallery';
 import { IconGrid } from '@zeroxsolutions/ui/site/components/data-display/icon-grid';
 import type { IconSet } from '@zeroxsolutions/ui/site/lib/icon-sets';
 
-/** The gallery of the web icons, each drawn in a tile that plays it; on the client side, since its grid is a function. */
-function WebIconGallery({ sets }: { sets: IconSet[] }): ReactNode {
+interface WebIconGalleryProps {
+  sets: IconSet[];
+}
+
+/** The gallery of the web icons, each drawn in a tile that plays it. */
+function WebIconGallery({ sets }: WebIconGalleryProps): ReactNode {
   return (
-    <IconGallery
-      sets={sets}
-      renderGrid={({ query, picked, onPick }) => <IconGrid sets={sets} query={query} picked={picked} onPick={onPick} />}
-    />
+    <IconGallery data-slot="web-icon-gallery" sets={sets}>
+      <IconGallerySearch />
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
+          <WebIconGalleryGrid sets={sets} />
+        </div>
+        <div className="lg:sticky lg:top-20 lg:w-96">
+          <IconGalleryInstall />
+        </div>
+      </div>
+    </IconGallery>
   );
+}
+
+/** The icons the search leaves, the picked one marked. */
+function WebIconGalleryGrid({ sets }: WebIconGalleryProps): ReactNode {
+  return <IconGrid data-slot="web-icon-gallery-grid" sets={sets} {...useIconGallery()} />;
 }
 
 export { WebIconGallery };

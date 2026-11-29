@@ -3,7 +3,7 @@
 import { useTheme } from 'next-themes';
 import { useCallback, type ReactNode } from 'react';
 
-import { useHydrated } from '../../hooks/use-hydrated';
+import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrated';
 import { useAnimatedIcon } from '../../../../registry/bases/base-ui/hooks/use-animated-icon';
 
 import { Button } from '../../../../registry/bases/base-ui/ui/button';

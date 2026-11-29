@@ -4,9 +4,9 @@ import {
   ComponentPreview,
   ComponentPreviewCaption,
   ComponentPreviewStage,
-} from '@zeroxsolutions/ui/site/components/data-display/component-preview';
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
 import { RegistryExample } from '@zeroxsolutions/ui/site/components/data-display/registry-example';
-import { HomePageCode } from '@zeroxsolutions/ui/site/components/data-display/home-page-code';
+import { SourceCodeCard } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { HomeGrid } from '@zeroxsolutions/ui/site/components/general/home-grid';
 import { HomeShader } from '@zeroxsolutions/ui/site/components/general/home-shader';
 import { HostLink } from '@zeroxsolutions/ui/site/components/navigation/host-link';
@@ -85,7 +85,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
   if (!featured) throw new Error(`HomePage: "${HOME_FEATURED_ITEM}" is not a published item`);
 
   return (
-    <div className="flex flex-col gap-24 pb-24">
+    <div data-slot="home-page" className="flex flex-col gap-24 pb-24">
       <section className="relative isolate">
         <HomeShader />
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-6 pt-24 pb-16 text-center">
@@ -111,7 +111,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
             </HostLink>
           </div>
           <div className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards w-full text-left delay-200 duration-200 ease-out motion-reduce:animate-none">
-            <HomePageCode code={homePageInstallCommand('status-indicator')} language="bash" />
+            <SourceCodeCard code={homePageInstallCommand('status-indicator')} language="bash" />
           </div>
         </div>
       </section>
@@ -169,7 +169,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
               <h3 className="font-medium">
                 {index + 1}. {step.title}
               </h3>
-              <HomePageCode code={step.code} language={step.language} />
+              <SourceCodeCard code={step.code} language={step.language} />
             </li>
           ))}
         </ol>

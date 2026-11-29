@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ComponentPreview } from '@zeroxsolutions/ui/site/components/data-display/component-preview';
+import { ComponentPreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
 import {
   SourceCodeCard,
   SourceCodeCardActions,
@@ -31,6 +31,8 @@ interface NativePreviewProps {
   code?: string;
   language?: string;
   lines?: string;
+  /** The tabs' classes, such as their place in the page. */
+  className?: string;
 }
 
 /**
@@ -39,11 +41,11 @@ interface NativePreviewProps {
  * that opens it on a phone, offered only while the page's engine has an Expo project. Its source is read
  * as the page compiles, so it works only inside a native page; anywhere else it throws.
  */
-function NativePreview({ engine, name, code, language, lines }: NativePreviewProps): ReactNode {
+function NativePreview({ engine, name, code, language, lines, className }: NativePreviewProps): ReactNode {
   if (code === undefined) throw new Error(`NativePreview: "${name}" has no source; only a native page reads it`);
 
   return (
-    <Tabs data-slot="native-preview" defaultValue="preview" className="mt-4 mb-12">
+    <Tabs data-slot="native-preview" defaultValue="preview" className={className}>
       <div className="flex items-center justify-between gap-2">
         <TabsList variant="line">
           <TabsTrigger value="preview">Preview</TabsTrigger>

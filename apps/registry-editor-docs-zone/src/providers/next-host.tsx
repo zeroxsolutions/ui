@@ -13,7 +13,7 @@ import { inZone } from '@/lib/editor-nav';
  * soft-navigates, and this app has no page at another zone's path, so the site components' links into
  * registry-ui's docs, header and home load the whole document.
  */
-function ZoneLink({ href, ...props }: ComponentProps<'a'> & { href: string }): ReactNode {
+function NextHostLink({ href, ...props }: ComponentProps<'a'> & { href: string }): ReactNode {
   return inZone(href) ? <Link href={href} {...props} /> : <a href={href} {...props} />;
 }
 
@@ -32,7 +32,7 @@ function useNextHost(): Host {
   const router = useRouter();
   return useMemo(
     () => ({
-      Link: ZoneLink,
+      Link: NextHostLink,
       usePathname: () => usePathname(),
       useSearchParams: () => new URLSearchParams(useSearchParams().toString()),
       push: (href) => (inZone(href) ? router.push(href) : window.location.assign(href)),

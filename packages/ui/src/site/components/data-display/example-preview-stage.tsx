@@ -3,9 +3,9 @@
 import { useState, type ReactNode } from 'react';
 import { useTheme } from 'next-themes';
 
-import { useHydrated } from '../../hooks/use-hydrated';
+import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrated';
 import type { PageTheme } from '../../lib/view-params';
-import { ComponentPreviewStage } from './component-preview';
+import { ComponentPreviewStage } from '../../../../registry/bases/base-ui/components/layout/component-preview';
 import { ExampleFrame } from './example-frame';
 import { ExamplePreviewToolbar, type ExamplePreviewDevice } from './example-preview-toolbar';
 import { ExampleViewLink } from './example-view-link';

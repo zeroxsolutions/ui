@@ -3,7 +3,7 @@
 import { Suspense, useEffect, type ReactNode } from 'react';
 
 import { useCurrentStyle } from '../../hooks/use-current-style';
-import { useHydrated } from '../../hooks/use-hydrated';
+import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrated';
 import { applyStyleClass, styleClassScript } from '../../lib/style-class';
 import type { Platform } from '../../types/platform';
 

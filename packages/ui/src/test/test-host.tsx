@@ -19,7 +19,7 @@ interface TestHostProps {
 }
 
 // Cancels the click as a client-side router does; jsdom implements no navigation and reports an error for one.
-function TestLink({ href, onClick, ...props }: ComponentProps<'a'> & { href: string }): ReactNode {
+function TestHostLink({ href, onClick, ...props }: ComponentProps<'a'> & { href: string }): ReactNode {
   return (
     <a
       href={href}
@@ -46,7 +46,7 @@ function TestHost({
   children,
 }: TestHostProps): ReactNode {
   const host: Host = {
-    Link: TestLink,
+    Link: TestHostLink,
     usePathname: () => pathname,
     useSearchParams: () => new URLSearchParams(search),
     push,

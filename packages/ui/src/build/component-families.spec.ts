@@ -7,17 +7,26 @@ import { familyFindings } from './component-families';
 const ROOT = resolve(import.meta.dirname, '../..');
 const BASE = join(ROOT, 'registry/bases/base-ui');
 
-/** The folders of composed items, demos and the docs site, whose files are each one family. */
+const APPS = ['registry-ui', 'registry-editor-docs-zone', 'registry-native-ui-docs-zone'].map((app) =>
+  resolve(ROOT, '../../apps', app, 'src'),
+);
+
+/**
+ * The folders of composed items, demos and the docs sites, the packages their pages come from included, whose files
+ * are each one family.
+ */
 const FAMILIES = [
   ...['components', 'editor', 'examples', 'hooks'].map((folder) => join(BASE, folder)),
   join(ROOT, 'src/site'),
+  ...['ui-docs-web', 'editor-docs-web', 'native-ui-docs-web'].map((name) => resolve(ROOT, '..', name, 'src')),
+  ...APPS,
 ];
 
 /** Next.js route files, whose names the framework fixes. */
-const ROUTES = new Set(['layout.tsx', 'not-found.tsx', 'page.tsx']);
+const ROUTES = new Set(['layout.tsx', 'not-found.tsx', 'page.tsx', 'route.tsx']);
 
-/** The vendored design system and the generated icons, which no family rule decides. */
-const SKIPPED = [join(BASE, 'ui'), join(BASE, 'icons/lucide')];
+/** The vendored design system, the generated icons and the apps' spec setup, which no family rule decides. */
+const SKIPPED = [join(BASE, 'ui'), join(BASE, 'icons/lucide'), ...APPS.map((app) => join(app, 'test'))];
 
 /** Each `.tsx` source under `directory`; a spec, a route file and the `SKIPPED` folders are none. */
 function sources(directory: string): string[] {
@@ -43,6 +52,89 @@ const KEPT: Record<string, string> = {
     'draws no element of its own, only the context its children read the theme from',
   'class-const registry/bases/base-ui/examples/email-editor-demo.tsx css':
     'the stylesheet the email renderer inlines into the mail, which no class recipe can hold',
+  // Sites.
+  'no-data-slot ../../apps/registry-ui/src/providers/app-providers.tsx AppProviders':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../../apps/registry-ui/src/providers/icon-examples-provider.tsx IconExamplesProvider':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../../apps/registry-ui/src/providers/platform-nav-provider.tsx PlatformNavProvider':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/providers/app-providers.tsx AppProviders':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/providers/editor-nav-provider.tsx EditorNavProvider':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/providers/app-providers.tsx AppProviders':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/providers/native-nav-provider.tsx NativeNavProvider':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExamplesProvider':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot src/site/providers/site-nav-provider.tsx SiteNavProvider':
+    'draws no element of its own, only the context its children read',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/components-json.tsx ComponentsJson':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/components-json.tsx ComponentsJsonFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-install-command.tsx NativeInstallCommand':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-install-command.tsx NativeInstallCommandFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-frame.tsx NativePreviewFrame':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-frame.tsx NativePreviewFrameFromPage':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-platform.tsx NativePreviewPlatform':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-qr-code.tsx NativePreviewQrCode':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-qr-code.tsx NativePreviewQrCodeFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-registry-entry.tsx NativeRegistryEntry':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-registry-entry.tsx NativeRegistryEntryFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../ui-docs-web/src/components/data-display/web-components-json.tsx WebComponentsJson':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../ui-docs-web/src/components/data-display/web-components-json.tsx WebComponentsJsonFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../ui-docs-web/src/components/data-display/web-init-command.tsx WebInitCommand':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../ui-docs-web/src/components/data-display/web-init-command.tsx WebInitCommandFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot src/site/components/data-display/block-frame.tsx BlockFrame':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot src/site/components/data-display/block-frame.tsx BlockFrameInStyle':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot src/site/components/data-display/styled-source.tsx StyledSource':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot src/site/components/navigation/style-picker.tsx StylePicker':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot src/site/components/navigation/style-picker.tsx StylePickerFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsEngineTabs':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsInstallCommand':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsJson':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsPreview':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsJson':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/providers/next-host.tsx NextHostLink':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/providers/next-host.tsx NextHostLink':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExample':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../ui-docs-web/src/pages/docs-layout-page.tsx DocsLayoutPage':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../native-ui-docs-web/src/pages/native-components-layout-page.tsx NativeComponentsLayoutPage':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../native-ui-docs-web/src/pages/native-docs-layout-page.tsx NativeDocsLayoutPage':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot src/site/components/general/page-style.tsx PageStyle':
+    'draws the script that sets the style on <html>, and no element of the page',
 };
 
 /**
@@ -50,44 +142,15 @@ const KEPT: Record<string, string> = {
  * brings a file to the rules deletes its entries.
  */
 const OPEN: readonly string[] = [
-  'arrow-component src/site/components/data-display/mdx-components.tsx Callout',
-  'arrow-component src/site/components/data-display/mdx-components.tsx CodeTabs',
-  'arrow-component src/site/components/data-display/mdx-components.tsx Step',
-  'arrow-component src/site/components/data-display/mdx-components.tsx Steps',
-  'arrow-component src/site/components/data-display/mdx-components.tsx TabsContent',
-  'arrow-component src/site/components/data-display/mdx-components.tsx TabsList',
-  'name-off-root src/site/components/data-display/mdx-components.tsx Callout',
-  'name-off-root src/site/components/data-display/mdx-components.tsx CodeTabs',
-  'name-off-root src/site/components/data-display/mdx-components.tsx HeadingAnchor',
-  'name-off-root src/site/components/data-display/mdx-components.tsx Step',
-  'name-off-root src/site/components/data-display/mdx-components.tsx Steps',
-  'name-off-root src/site/components/data-display/mdx-components.tsx TabsContent',
-  'name-off-root src/site/components/data-display/mdx-components.tsx TabsList',
+  'name-off-root ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx CopyPageButton',
   'name-off-root src/site/components/layout/site-footer.tsx FooterLink',
-  'name-off-root src/site/components/navigation/style-picker.tsx StyleRow',
-  'no-data-slot src/site/components/data-display/block-frame.tsx BlockFrame',
-  'no-data-slot src/site/components/data-display/block-frame.tsx BlockFrameInStyle',
-  'no-data-slot src/site/components/data-display/component-source.tsx ComponentSource',
-  'no-data-slot src/site/components/data-display/docs-code-card.tsx DocsCodeCard',
-  'no-data-slot src/site/components/data-display/example-preview-toolbar.tsx ExamplePreviewToolbarDevice',
-  'no-data-slot src/site/components/data-display/example-preview.tsx ExamplePreview',
-  'no-data-slot src/site/components/data-display/example-source.tsx ExampleSource',
-  'no-data-slot src/site/components/data-display/example-view-link.tsx ExampleViewLink',
-  'no-data-slot src/site/components/data-display/home-page-code.tsx HomePageCode',
-  'no-data-slot src/site/components/data-display/icon-gallery.tsx IconGallery',
-  'no-data-slot src/site/components/data-display/icon-gallery.tsx IconGalleryCode',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx Callout',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx CodeTabs',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx HeadingAnchor',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx Step',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx Steps',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx TabsContent',
-  'no-data-slot src/site/components/data-display/mdx-components.tsx TabsList',
-  'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExample',
-  'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExamplesProvider',
-  'no-data-slot src/site/components/data-display/source-code-card.tsx SourceCodeCard',
-  'no-data-slot src/site/components/data-display/styled-source.tsx StyledSource',
-  'no-data-slot src/site/components/general/page-style.tsx PageStyle',
+  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx CopyPageButton',
+  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx NativeCopyPageButton',
+  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx NativeCopyPageButtonFromUrl',
+  'no-data-slot ../native-ui-docs-web/src/components/navigation/native-docs-sidebar.tsx NativeDocsSidebar',
+  'no-data-slot ../native-ui-docs-web/src/pages/native-component-page.tsx NativeComponentPage',
+  'no-data-slot ../native-ui-docs-web/src/pages/native-docs-page.tsx NativeDocsPage',
+  'no-data-slot ../ui-docs-web/src/pages/docs-page.tsx DocsPage',
   'no-data-slot src/site/components/layout/docs-columns.tsx DocsColumns',
   'no-data-slot src/site/components/layout/site-footer.tsx FooterLink',
   'no-data-slot src/site/components/navigation/docs-search.tsx DocsSearch',
@@ -99,10 +162,6 @@ const OPEN: readonly string[] = [
   'no-data-slot src/site/components/navigation/link-tabs.tsx LinkTabsItemFromUrl',
   'no-data-slot src/site/components/navigation/mobile-nav.tsx MobileNav',
   'no-data-slot src/site/components/navigation/site-header-nav.tsx SiteHeaderNav',
-  'no-data-slot src/site/components/navigation/style-picker.tsx StylePicker',
-  'no-data-slot src/site/components/navigation/style-picker.tsx StylePickerFromUrl',
-  'no-data-slot src/site/components/navigation/style-picker.tsx StylePickerLabel',
-  'no-data-slot src/site/providers/site-nav-provider.tsx SiteNavProvider',
 ];
 
 describe('the component families', () => {

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { useHost } from '@zeroxsolutions/ui/host';
-import { SectionNotFound } from '@zeroxsolutions/ui/site/components/feedback/section-not-found';
+import { SectionNotFound, SectionNotFoundPage } from '@zeroxsolutions/ui/site/components/feedback/section-not-found';
 
 import { componentRoute, componentsRoute } from '../routes';
 
@@ -23,10 +23,15 @@ function DocsNotFoundPage({ docs, components }: DocsNotFoundPageProps): ReactNod
   const pathname = useHost().usePathname();
   const component = componentRoute.matcher(pathname) || componentsRoute.matcher(pathname);
 
-  return component ? (
-    <SectionNotFound section="Components" pages={components} />
-  ) : (
-    <SectionNotFound section="Docs" pages={docs} />
+  const pages = component ? components : docs;
+  return (
+    <SectionNotFound data-slot="docs-not-found-page" section={component ? 'Components' : 'Docs'}>
+      {pages.map((page) => (
+        <SectionNotFoundPage key={page.url} href={page.url}>
+          {page.title}
+        </SectionNotFoundPage>
+      ))}
+    </SectionNotFound>
   );
 }
 

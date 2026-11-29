@@ -44,11 +44,27 @@ function ComponentSource({
 }: ComponentSourceProps): ReactNode {
   if (code === undefined) throw new Error(`ComponentSource: "${name}" has no source; only a docs page reads it`);
   const card = (source: string, sourceLines: string | undefined): ReactNode => {
-    if (!maxLines) return <SourceCodeCard code={source} language={language} lines={sourceLines ?? 'null'} {...props} />;
+    if (!maxLines) {
+      return (
+        <SourceCodeCard
+          data-slot="component-source"
+          code={source}
+          language={language}
+          lines={sourceLines ?? 'null'}
+          {...props}
+        />
+      );
+    }
     const excerpt = source.split('\n').slice(0, maxLines).join('\n');
     const excerptLines = unpackHighlightLines(sourceLines, source)?.slice(0, maxLines) ?? null;
     return (
-      <SourceCodeCard code={excerpt} language={language} lines={packHighlightLines(excerptLines, excerpt)} {...props} />
+      <SourceCodeCard
+        data-slot="component-source"
+        code={excerpt}
+        language={language}
+        lines={packHighlightLines(excerptLines, excerpt)}
+        {...props}
+      />
     );
   };
   if (!styleSources) return card(code, lines);

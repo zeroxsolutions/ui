@@ -3,14 +3,14 @@ import type { ReactNode } from 'react';
 import {
   ComponentPreview,
   ComponentPreviewCaption,
-} from '@zeroxsolutions/ui/site/components/data-display/component-preview';
-import { HomePageCode } from '@zeroxsolutions/ui/site/components/data-display/home-page-code';
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+import { SourceCodeCard } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { HomeGrid } from '@zeroxsolutions/ui/site/components/general/home-grid';
 import { HomeShader } from '@zeroxsolutions/ui/site/components/general/home-shader';
 import { DEFAULT_NATIVE_ENGINE } from '@zeroxsolutions/ui/site/constants/native-engines';
 import { buttonVariants } from '@zeroxsolutions/ui/registry/bases/base-ui/ui/button';
 
-import { EngineTab, EngineTabs } from '../components/data-display/engine-tabs';
+import { EngineTabs, EngineTabsItem } from '../components/data-display/engine-tabs';
 import { NativePreviewFrame } from '../components/data-display/native-preview-frame';
 import { NativeRegistryEntry } from '../components/data-display/native-registry-entry';
 import { NativeEngineLink } from '../components/navigation/native-engine-link';
@@ -43,7 +43,7 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
   });
 
   return (
-    <div className="flex flex-col gap-24 pb-24">
+    <div data-slot="native-home-page" className="flex flex-col gap-24 pb-24">
       <section className="relative isolate">
         <HomeShader />
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-6 pt-24 pb-16 text-center">
@@ -71,7 +71,7 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
             </NativeEngineLink>
           </div>
           <div className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards w-full text-left delay-200 duration-200 ease-out motion-reduce:animate-none">
-            <HomePageCode code={NATIVE_HOME_INSTALL_COMMAND} language="bash" />
+            <SourceCodeCard code={NATIVE_HOME_INSTALL_COMMAND} language="bash" />
           </div>
         </div>
       </section>
@@ -104,26 +104,26 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
         <ol className="flex flex-col gap-6">
           <li className="flex flex-col gap-3">
             <h3 className="font-medium">1. Add the @zui registry to components.json</h3>
-            <EngineTabs>
-              <EngineTab engine="nativewind">
+            <EngineTabs className="mt-6">
+              <EngineTabsItem engine="nativewind">
                 <NativeRegistryEntry engine="nativewind" origin={origin} />
-              </EngineTab>
-              <EngineTab engine="uniwind">
+              </EngineTabsItem>
+              <EngineTabsItem engine="uniwind">
                 <NativeRegistryEntry engine="uniwind" origin={origin} />
-              </EngineTab>
+              </EngineTabsItem>
             </EngineTabs>
           </li>
           <li className="flex flex-col gap-3">
             <h3 className="font-medium">2. Add an item with the shadcn CLI</h3>
-            <HomePageCode code={NATIVE_HOME_INSTALL_COMMAND} language="bash" />
+            <SourceCodeCard code={NATIVE_HOME_INSTALL_COMMAND} language="bash" />
           </li>
           <li className="flex flex-col gap-3">
             <h3 className="font-medium">3. The CLI writes it into your app</h3>
-            <HomePageCode code="components/data-entry/password-input.tsx" language="text" />
+            <SourceCodeCard code="components/data-entry/password-input.tsx" language="text" />
           </li>
           <li className="flex flex-col gap-3">
             <h3 className="font-medium">4. Import it and compose</h3>
-            <HomePageCode
+            <SourceCodeCard
               code={[
                 "import { PasswordInput, PasswordInputInput, PasswordInputToggle } from '@/components/data-entry/password-input';",
                 "import { InputGroupAddon } from '@/components/ui/input-group';",

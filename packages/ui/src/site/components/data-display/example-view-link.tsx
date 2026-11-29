@@ -19,6 +19,7 @@ function ExampleViewLink({ name, href }: ExampleViewLinkProps): ReactNode {
 
   return (
     <a
+      data-slot="example-view-link"
       href={href}
       target="_blank"
       rel="noreferrer"

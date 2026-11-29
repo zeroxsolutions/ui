@@ -1,16 +1,17 @@
 'use client';
 
 import { useInView } from 'motion/react';
-import { Suspense, useRef, type ComponentType, type ReactNode, type Ref } from 'react';
+import { Suspense, useRef, type ComponentProps, type ComponentType, type ReactNode, type Ref } from 'react';
 
 import { type AnimatedIconHandle, useAnimatedIcon } from '../../../../registry/bases/base-ui/hooks/use-animated-icon';
+import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 import { filterIconSets, type IconSet } from '../../lib/icon-sets';
 import { useRegistryExample } from './registry-example';
 
 /** One of the registry's animated icons, as a tile draws it. */
 type AnimatedIcon = ComponentType<{ ref?: Ref<AnimatedIconHandle>; size?: number; 'aria-hidden'?: boolean }>;
 
-interface IconGridProps {
+interface IconGridProps extends Omit<ComponentProps<'div'>, 'children'> {
   sets: IconSet[];
   /** What the reader typed; the grid shows the icons whose glyph holds it. */
   query: string;
@@ -66,9 +67,9 @@ function IconGridTile({ name, glyph, picked, onPick }: IconGridTileProps) {
 }
 
 /** The web icons of `sets` whose glyph holds `query`, a grid of tiles per set under the set's name. */
-function IconGrid({ sets, query, picked, onPick }: IconGridProps): ReactNode {
+function IconGrid({ sets, query, picked, onPick, className, ...props }: IconGridProps): ReactNode {
   return (
-    <div data-slot="icon-grid" className="flex flex-col gap-8">
+    <div data-slot="icon-grid" className={cn('flex flex-col gap-8', className)} {...props}>
       {filterIconSets(sets, query).map(({ set, icons }) => (
         <section key={set} aria-label={set} className="flex flex-col gap-3">
           <h2 className="font-mono text-sm font-medium">{set}</h2>

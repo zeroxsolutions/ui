@@ -10,12 +10,21 @@ export interface NativeInstallOf {
 }
 
 /**
- * The two commands that add the native item `name`: by its `@zui` name, which `components.json` resolves
- * to the style it names, and by its URL in `engine` and `style`, for an app without the `@zui` entry.
+ * What the CLI names the native item `name` by: its `@zui` name, which `components.json` resolves to the style it
+ * names, and its URL in `engine` and `style`, for an app without the `@zui` entry.
  */
-export function nativeInstallCommands(name: string, of: NativeInstallOf): { registry: string; url: string } {
+export function nativeInstallItems(name: string, of: NativeInstallOf): { registry: string; url: string } {
   const url = new URL(`r/styles/${registryStyle({ platform: 'native', ...of })}/${name}.json`, of.origin);
-  return { registry: `pnpm dlx shadcn@latest add @zui/${name}`, url: `pnpm dlx shadcn@latest add ${url.href}` };
+  return { registry: `@zui/${name}`, url: url.href };
+}
+
+/** The two commands that add the native item `name`, one for each way the CLI names it. */
+export function nativeInstallCommands(name: string, of: NativeInstallOf): { registry: string; url: string } {
+  const items = nativeInstallItems(name, of);
+  return {
+    registry: `pnpm dlx shadcn@latest add ${items.registry}`,
+    url: `pnpm dlx shadcn@latest add ${items.url}`,
+  };
 }
 
 /** A native app's `components.json` for `engine` in `style`: NativeWind names its Tailwind 3 config, Uniwind's Tailwind 4 has none. */

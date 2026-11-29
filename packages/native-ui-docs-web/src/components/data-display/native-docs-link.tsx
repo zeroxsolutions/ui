@@ -2,7 +2,8 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { useHydrated } from '@zeroxsolutions/ui/site/hooks/use-hydrated';
+import { useHydrated } from '@zeroxsolutions/ui/registry/bases/base-ui/hooks/use-hydrated';
+import { MdxComponentsLink } from '@zeroxsolutions/ui/site/components/data-display/mdx-components';
 import { useRememberedEngine } from '@zeroxsolutions/ui/site/hooks/use-remembered-choice';
 import { withNativeEngine } from '../../lib/native-location';
 import { DEFAULT_NATIVE_ENGINE } from '@zeroxsolutions/ui/site/constants/native-engines';
@@ -18,11 +19,7 @@ function NativeDocsLink({ href, ...props }: ComponentProps<'a'>): ReactNode {
   const engine = hydrated ? remembered : DEFAULT_NATIVE_ENGINE;
 
   return (
-    <a
-      className="font-medium underline underline-offset-4"
-      href={href ? withNativeEngine(href, engine) : href}
-      {...props}
-    />
+    <MdxComponentsLink data-slot="native-docs-link" href={href ? withNativeEngine(href, engine) : href} {...props} />
   );
 }
 

@@ -1,5 +1,5 @@
 import { useHost } from '../../../registry/bases/base-ui/lib/host-provider';
-import { useHydrated } from './use-hydrated';
+import { useHydrated } from '../../../registry/bases/base-ui/hooks/use-hydrated';
 import { useRememberedStyle } from './use-remembered-choice';
 import { currentStyle, STYLE_PARAM } from '../lib/style-choice';
 import type { Platform, PlatformStyle } from '../types/platform';

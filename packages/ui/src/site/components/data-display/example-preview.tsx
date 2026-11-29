@@ -1,13 +1,16 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { ComponentPreview, ComponentPreviewStage } from './component-preview';
+import {
+  ComponentPreview,
+  ComponentPreviewStage,
+} from '../../../../registry/bases/base-ui/components/layout/component-preview';
 import { RegistryExample } from './registry-example';
 import { Index } from '../../../../registry/bases/base-ui/examples/__index__';
 
 import { ExamplePreviewStage } from './example-preview-stage';
 import { ExampleSource } from './example-source';
 
-interface ExamplePreviewProps {
+interface ExamplePreviewProps extends Omit<ComponentProps<typeof ComponentPreview>, 'children'> {
   /** A demo name in the examples index. */
   name: string;
   /**
@@ -24,12 +27,15 @@ interface ExamplePreviewProps {
   viewHref?: string;
 }
 
-/** A docs page's `<ComponentPreview name>`: the demo live above its source. Throws for a name the index lacks, so the page fails its build. */
-function ExamplePreview({ name, viewHref, ...source }: ExamplePreviewProps): ReactNode {
+/**
+ * A docs page's `<ComponentPreview name>`: the demo live above its source.
+ * @throws for a name the index lacks, so the page fails its build
+ */
+function ExamplePreview({ name, code, language, lines, viewHref, ...props }: ExamplePreviewProps): ReactNode {
   if (!Index[name]) throw new Error(`ComponentPreview: "${name}" is not in the examples index`);
   const demo = <RegistryExample name={name} />;
   return (
-    <ComponentPreview className="mt-4 mb-12">
+    <ComponentPreview data-slot="example-preview" {...props}>
       {viewHref ? (
         <ExamplePreviewStage name={name} viewHref={viewHref}>
           {demo}
@@ -37,7 +43,7 @@ function ExamplePreview({ name, viewHref, ...source }: ExamplePreviewProps): Rea
       ) : (
         <ComponentPreviewStage>{demo}</ComponentPreviewStage>
       )}
-      <ExampleSource name={name} {...source} />
+      <ExampleSource name={name} code={code} language={language} lines={lines} />
     </ComponentPreview>
   );
 }
