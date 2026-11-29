@@ -1079,6 +1079,26 @@
       ]
     },
     {
+      "name": "docs-sidebar",
+      "type": "registry:component",
+      "title": "Docs Sidebar",
+      "description": "The pages of a docs site as a list of links, grouped by folder, with the one being read marked.",
+      "categories": ["navigation"],
+      "registryDependencies": ["@shadcn/sidebar", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/docs-sidebar.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/docs-sidebar.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/current-page.ts",
+          "type": "registry:lib",
+          "target": "@lib/current-page.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5041,6 +5061,26 @@
           "path": "registry/bases/base-ui/examples/docs-toc-demo.tsx",
           "type": "registry:example",
           "target": "@components/docs-toc-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "docs-sidebar-demo",
+      "type": "registry:example",
+      "title": "Docs Sidebar Demo",
+      "description": "A guide's pages and its one folder, the page being read marked.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/sidebar", "@zui/docs-sidebar", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/docs-sidebar-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/docs-sidebar-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
         }
       ]
     },

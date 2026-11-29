@@ -1,0 +1,126 @@
+---
+title: Docs Sidebar
+description: The pages of a docs site as a list of links, grouped by folder, with the one being read marked.
+---
+
+<ComponentPreview name="docs-sidebar-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/docs-sidebar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add sidebar utils @zui/family-context @zui/host-provider
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="docs-sidebar" title="components/navigation/docs-sidebar.tsx" />
+
+<ComponentSource name="docs-sidebar" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  DocsSidebar,
+  DocsSidebarTree,
+  DocsSidebarGroup,
+  DocsSidebarGroupLabel,
+  DocsSidebarGroupContent,
+  DocsSidebarItem,
+} from '@/components/navigation/docs-sidebar';
+```
+
+```tsx
+<SidebarProvider>
+  <DocsSidebar
+    tree={[
+      { name: 'Introduction', url: '/guide' },
+      { name: 'Records', children: [{ name: 'Write', url: '/guide/records/write' }] },
+    ]}
+  />
+</SidebarProvider>
+```
+
+A node with `children` is a folder: it draws a group under its name, with its own page first when it has a `url`, and
+each folder inside it draws a group after it. The sidebar needs shadcn's `SidebarProvider` above it, which
+`DocsLayout` and `MobileNavContent` render, and a `HostProvider` for its links.
+
+To list groups of your own beside the tree's, compose them around `DocsSidebarTree`:
+
+```tsx
+<DocsSidebar tree={tree}>
+  <DocsSidebarGroup>
+    <DocsSidebarGroupLabel>Sections</DocsSidebarGroupLabel>
+    <DocsSidebarGroupContent>
+      <DocsSidebarItem href="/blog">Blog</DocsSidebarItem>
+    </DocsSidebarGroupContent>
+  </DocsSidebarGroup>
+  <DocsSidebarTree />
+</DocsSidebar>
+```
+
+## API reference
+
+### DocsSidebar
+
+Renders shadcn's `Sidebar`, not collapsible, as a `nav` landmark named "Docs" until `aria-label` names it, and takes
+every prop `Sidebar` takes.
+
+| Prop   | Type             | Default |
+| ------ | ---------------- | ------- |
+| `tree` | `DocsTreeNode[]` |         |
+
+A `DocsTreeNode` is `{ name: string; url?: string; children?: DocsTreeNode[] }`. With no children of its own it draws
+a `DocsSidebarTree`. It sets `data-slot="docs-sidebar"`.
+
+### DocsSidebarTree
+
+Renders the tree's groups in a `div` that takes no box of its own, and takes every prop a `div` takes but
+`children`. It sets `data-slot="docs-sidebar-tree"`.
+
+### DocsSidebarGroup
+
+Renders shadcn's `SidebarGroup` and takes every prop it takes. It sets `data-slot="docs-sidebar-group"`.
+
+### DocsSidebarGroupLabel
+
+Renders shadcn's `SidebarGroupLabel` and takes every prop it takes. It sets
+`data-slot="docs-sidebar-group-label"`.
+
+### DocsSidebarGroupContent
+
+Renders shadcn's `SidebarMenu` and takes every prop it takes. It sets `data-slot="docs-sidebar-group-content"`.
+
+### DocsSidebarItem
+
+Renders the host's link in a list item and takes every prop an `a` takes. The link to the page being read carries
+`aria-current="page"`; a link to another site never does. It sets `data-slot="docs-sidebar-item"`.
