@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EditorContent } from '@tiptap/react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import {
@@ -235,14 +235,21 @@ function VariableTextField({
     view?.dispatch(view.state.tr.setMeta(fieldKey, true));
   }, [engine, disabled, readOnly, invalid, describedBy]);
 
-  // Enter is the field's in the capture phase, before the engine's own keys; a `{{` menu listing
-  // a variable stops it first.
-  const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' || inputMethodTook(event.nativeEvent)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.shiftKey && field) live.current.onCommit?.(toSmsText(field.editor.getJSON()));
-  };
+  // Enter is the field's in the capture phase, before the engine's own keys. A listener on the field itself, not
+  // React's: a root hydrated on `document` runs React's capture handlers before the `{{` menu's own, and Enter
+  // would commit under a menu listing a variable.
+  useEffect(() => {
+    const element = root.current;
+    if (!element || !field) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Enter' || inputMethodTook(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.shiftKey) live.current.onCommit?.(toSmsText(field.editor.getJSON()));
+    };
+    element.addEventListener('keydown', onKeyDown, true);
+    return () => element.removeEventListener('keydown', onKeyDown, true);
+  }, [field]);
 
   const trigger = useMemo(
     () => field && { ...field.variables.token, emptyText: messages.noVariables },
@@ -262,7 +269,6 @@ function VariableTextField({
         'variable-text-field cn-editor-content cn-editor-field min-w-0 transition-[color,box-shadow] data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className,
       )}
-      onKeyDownCapture={keyDown}
     >
       <label id={labelId} className="sr-only">
         {label}
