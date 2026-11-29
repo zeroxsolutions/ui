@@ -1,7 +1,7 @@
 import type { SearchClient } from 'fumadocs-core/search/client';
 import type { ReactNode } from 'react';
 
-import type { DocsSearchResult } from '../../../registry/bases/base-ui/components/navigation/docs-search';
+import type { DocsSearchFound } from '../../../registry/bases/base-ui/components/navigation/docs-search';
 
 type Found = Awaited<ReturnType<SearchClient['search']>>;
 
@@ -28,10 +28,10 @@ function worthListing(found: Found): Found {
 
 /**
  * What `indexes` find for `query`, in their order; a place two of them hold is listed once, from the first. An index
- * that fails is reported and the rest are listed.
+ * that fails is reported, and the rest are listed as incomplete.
  * @throws the first index's failure where every index fails
  */
-async function searchIndexes(indexes: readonly SearchClient[], query: string): Promise<DocsSearchResult[]> {
+async function searchIndexes(indexes: readonly SearchClient[], query: string): Promise<DocsSearchFound> {
   const answers = await Promise.allSettled(indexes.map((index) => index.search(query)));
   const failures = answers.flatMap((answer) => (answer.status === 'rejected' ? [answer] : []));
   if (failures[0] && failures.length === answers.length) throw failures[0].reason;
@@ -43,7 +43,10 @@ async function searchIndexes(indexes: readonly SearchClient[], query: string): P
     found.push(...answer.value.filter((item) => !seen.has(item.url)));
     for (const item of answer.value) seen.add(item.url);
   }
-  return worthListing(found).map((item) => ({ title: marked(item.content), url: item.url }));
+  return {
+    results: worthListing(found).map((item) => ({ title: marked(item.content), url: item.url })),
+    incomplete: failures.length > 0,
+  };
 }
 
 export { searchIndexes };

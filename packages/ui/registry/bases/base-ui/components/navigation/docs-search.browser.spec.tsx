@@ -489,6 +489,22 @@ describe('DocsSearch', () => {
     await expect.element(status()).toHaveTextContent('No results found.');
   });
 
+  it('says that some results could not be loaded, beside those that were', async () => {
+    onSearch.mockImplementation((query) =>
+      Promise.resolve({ results: query === 'Install' ? PAGES : [], incomplete: true }),
+    );
+    await search();
+
+    await toggle();
+    await userEvent.fill(field(), 'Install');
+    await expect.element(option('Install the client')).toBeVisible();
+    await expect.element(status()).toHaveTextContent('Some results could not be loaded. Try again.');
+    await expect.element(status()).toHaveTextContent('2 results');
+    await userEvent.fill(field(), 'nothing');
+
+    await expect.element(status()).toHaveTextContent(/^Some results could not be loaded. Try again.$/);
+  });
+
   it("says it is searching, and that it failed, beside a host's own item the query matches", async () => {
     vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     let refuse: (error: Error) => void = () => undefined;

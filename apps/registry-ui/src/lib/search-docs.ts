@@ -1,18 +1,17 @@
-import { staticClient } from 'fumadocs-core/search/client/orama-static';
-
-import type { DocsSearchResult } from '@zeroxsolutions/ui/registry/bases/base-ui/components/navigation/docs-search';
+import type { DocsSearchFound } from '@zeroxsolutions/ui/registry/bases/base-ui/components/navigation/docs-search';
+import { searchIndex } from '@zeroxsolutions/ui/site/lib/search-index';
 import { searchIndexes } from '@zeroxsolutions/ui/site/lib/search-indexes';
 
 import { editorSearchRoute } from '@/routes/editor-paths';
 
-// One client per index for the page's lifetime: a client fetches its index once, at the first search.
+// One client per index for the page's lifetime: each fetches its index once, at the first search.
 const indexes = [
-  staticClient({ from: '/api/search', tag: 'web' }),
-  staticClient({ from: editorSearchRoute.build(), tag: 'web' }),
+  searchIndex({ from: '/api/search', tag: 'web' }),
+  searchIndex({ from: editorSearchRoute.build(), tag: 'web' }),
 ];
 
 /** The headings and text of the web docs that match `query`, this app's before the editor zone's. */
-function searchDocs(query: string): Promise<DocsSearchResult[]> {
+function searchDocs(query: string): Promise<DocsSearchFound> {
   return searchIndexes(indexes, query);
 }
 

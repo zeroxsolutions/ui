@@ -40,6 +40,13 @@ interface DocsSearchResult {
   excerpt?: string;
 }
 
+/** What a search found where part of what it searches may have failed. */
+interface DocsSearchFound {
+  results: readonly DocsSearchResult[];
+  /** Whether a part of what is searched failed, which the dialog says beside the results. */
+  incomplete?: boolean;
+}
+
 /** The words the search speaks. */
 interface DocsSearchMessages {
   /** Names the dialog, its field and the button that opens it. */
@@ -53,6 +60,8 @@ interface DocsSearchMessages {
   /** How many options are listed, spoken and not drawn. */
   found: (count: number) => string;
   failed: string;
+  /** Shown beside the results where a part of what is searched failed. */
+  incomplete: string;
   /** Names the group of what the search found. */
   results: string;
 }
@@ -66,6 +75,7 @@ const DEFAULT_DOCS_SEARCH_MESSAGES: Readonly<DocsSearchMessages> = {
   empty: 'No results found.',
   found: (count) => (count === 1 ? '1 result' : `${count} results`),
   failed: 'The search failed. Try again.',
+  incomplete: 'Some results could not be loaded. Try again.',
   results: 'Search results',
 };
 
@@ -73,7 +83,7 @@ const DEFAULT_DOCS_SEARCH_MESSAGES: Readonly<DocsSearchMessages> = {
 type DocsSearchState =
   | { status: 'idle' }
   | { status: 'searching' }
-  | { status: 'found'; results: readonly DocsSearchResult[] }
+  | ({ status: 'found' } & DocsSearchFound)
   | { status: 'failed' };
 
 type CommandFilter = NonNullable<ComponentProps<typeof Command>['filter']>;
@@ -114,7 +124,8 @@ function useSearch(query: string, onSearch: DocsSearchProps['onSearch']): DocsSe
     const timer = setTimeout(async () => {
       let next: DocsSearchAnswer;
       try {
-        next = { term, status: 'found', results: await searchFor.current(term) };
+        const found = await searchFor.current(term);
+        next = { term, status: 'found', ...('results' in found ? found : { results: found }) };
       } catch (error) {
         reportError(error);
         next = { term, status: 'failed' };
@@ -133,7 +144,7 @@ function useSearch(query: string, onSearch: DocsSearchProps['onSearch']): DocsSe
 
 interface DocsSearchProps extends ComponentProps<'div'> {
   /** Answers what `query`, trimmed and never empty, finds; a rejection or a throw shows the `failed` message and is reported. */
-  onSearch: (query: string) => Promise<readonly DocsSearchResult[]>;
+  onSearch: (query: string) => Promise<readonly DocsSearchResult[] | DocsSearchFound>;
   /** The words it speaks, in place of the English ones. */
   messages?: Partial<DocsSearchMessages>;
 }
@@ -312,13 +323,12 @@ function DocsSearchStatus(): ReactNode {
   const settled = search.status === 'idle' || search.status === 'found';
   const idle = search.status === 'idle' ? messages.prompt : messages.empty;
   const words = settled ? (listed === 0 ? idle : messages.found(listed)) : messages[search.status];
+  const incomplete = search.status === 'found' && search.incomplete === true;
   return (
     <div data-slot="docs-search-status" role="status">
-      {settled && listed > 0 ? (
-        <span className="sr-only">{words}</span>
-      ) : (
-        <div className="cn-command-empty">{words}</div>
-      )}
+      {settled && listed > 0 ? <span className="sr-only">{words}</span> : null}
+      {incomplete ? <div className="cn-command-empty">{messages.incomplete}</div> : null}
+      {!incomplete && (!settled || listed === 0) ? <div className="cn-command-empty">{words}</div> : null}
     </div>
   );
 }
@@ -406,4 +416,4 @@ function DocsSearchOption({ href, onSelect, ...props }: DocsSearchItemProps): Re
 }
 
 export { DocsSearch, DocsSearchTrigger, DocsSearchContent, DocsSearchResults, DocsSearchGroup, DocsSearchItem };
-export type { DocsSearchResult, DocsSearchMessages, DocsSearchProps, DocsSearchItemProps };
+export type { DocsSearchResult, DocsSearchFound, DocsSearchMessages, DocsSearchProps, DocsSearchItemProps };

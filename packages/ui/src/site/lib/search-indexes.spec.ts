@@ -23,7 +23,9 @@ afterEach(() => {
 
 describe('searchIndexes', () => {
   it("shows a text without the Markdown ticks the index keeps, the query's words in bold", async () => {
-    const [result] = await searchIndexes([index(text('It sets `data-slot` on its <mark>root</mark>.', '/a'))], 'root');
+    const {
+      results: [result],
+    } = await searchIndexes([index(text('It sets `data-slot` on its <mark>root</mark>.', '/a'))], 'root');
 
     expect(renderToStaticMarkup(result?.title)).toBe('It sets data-slot on its <strong>root</strong>.');
   });
@@ -37,11 +39,14 @@ describe('searchIndexes', () => {
       text('The label names it.', '/label#three'),
     );
 
-    expect((await searchIndexes([found], 'label')).map(({ url }) => url)).toEqual(['/label#usage', '/label#two']);
+    expect((await searchIndexes([found], 'label')).results.map(({ url }) => url)).toEqual([
+      '/label#usage',
+      '/label#two',
+    ]);
   });
 
   it('lists what every index finds in their order, and a place two of them hold once, from the first', async () => {
-    const results = await searchIndexes(
+    const { results, incomplete } = await searchIndexes(
       [
         index(text('A dot and a label.', '/dot')),
         index(text('Its dot has a slot.', '/dot'), text('A dot in a bar.', '/bar')),
@@ -53,15 +58,17 @@ describe('searchIndexes', () => {
       ['A dot and a label.', '/dot'],
       ['A dot in a bar.', '/bar'],
     ]);
+    expect(incomplete).toBe(false);
   });
 
-  it('reports an index that fails, and lists what the others find', async () => {
+  it('reports an index that fails, and lists what the others find as incomplete', async () => {
     const reportError = vi.fn<(error: unknown) => void>();
     vi.stubGlobal('reportError', reportError);
 
-    const results = await searchIndexes([broken, index(text('A dot and a label.', '/dot'))], 'dot');
+    const { results, incomplete } = await searchIndexes([broken, index(text('A dot and a label.', '/dot'))], 'dot');
 
     expect(results.map(({ url }) => url)).toEqual(['/dot']);
+    expect(incomplete).toBe(true);
     expect(reportError).toHaveBeenCalledWith(new Error('500'));
   });
 

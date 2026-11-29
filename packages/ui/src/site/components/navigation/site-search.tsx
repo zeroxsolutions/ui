@@ -31,9 +31,14 @@ function SiteSearch({ docs, onSearch, ...props }: SiteSearchProps): ReactNode {
   return (
     <DocsSearch
       data-slot="site-search"
-      onSearch={async (query) =>
-        (await onSearch(query)).map((result) => ({ ...result, url: nav.withEngine(result.url, engine) }))
-      }
+      onSearch={async (query) => {
+        const answer = await onSearch(query);
+        const found = 'results' in answer ? answer : { results: answer };
+        return {
+          ...found,
+          results: found.results.map((result) => ({ ...result, url: nav.withEngine(result.url, engine) })),
+        };
+      }}
       {...props}
     >
       <DocsSearchTrigger>
