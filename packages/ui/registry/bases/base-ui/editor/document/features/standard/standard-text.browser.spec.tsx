@@ -5,6 +5,7 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 import '../../../../../../../test/nova-style.css';
 import '../../../styles.css';
 import { DocumentEditor } from '../../react/document-editor';
+import { DocumentViewer } from '../../react/document-viewer';
 import { standardKit } from './standard-kit';
 
 const line = (text: string, attrs?: Record<string, unknown>) => ({
@@ -79,5 +80,25 @@ describe('paragraph styles in Turn into', () => {
     await vi.waitFor(() =>
       expect(first(editor)).toMatchObject({ type: 'paragraph', attrs: { size: 'lead' }, content: [{ text: 'Tides' }] }),
     );
+  });
+});
+
+describe('a task in the Document Editor and the Viewer', () => {
+  const tasks: DocJSON = {
+    type: 'doc',
+    content: [
+      { type: 'taskList', content: [{ type: 'taskItem', attrs: { checked: false }, content: [line('Pack')] }] },
+    ],
+  };
+
+  it('is ticked by the checkbox its label names', async () => {
+    const editor = await mount(tasks);
+    await userEvent.click(page.getByRole('checkbox', { name: 'Done' }));
+    await vi.waitFor(() => expect(editor.getJSON().content?.[0]?.content?.[0]?.attrs?.checked).toBe(true));
+  });
+
+  it('names its checkbox in the Viewer too', async () => {
+    await render(<DocumentViewer doc={tasks} features={[standardKit()]} />);
+    await expect.element(page.getByRole('checkbox', { name: 'Done' })).toBeInTheDocument();
   });
 });

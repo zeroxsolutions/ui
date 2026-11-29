@@ -23,6 +23,11 @@ describe('an empty embed in the Document Editor', () => {
     await vi.waitFor(() => expect(urlOf(editor)).toBe('https://example.com/v'));
   });
 
+  it("is found by its field's label", async () => {
+    await mountDocumentEditor(features, empty);
+    await expect.element(page.getByLabelText('Address to embed')).toBeVisible();
+  });
+
   it('takes the address on Enter, and nothing for a blank one', async () => {
     const editor = await mountDocumentEditor(features, empty);
     await userEvent.fill(addressField(), '   ');

@@ -193,9 +193,10 @@ const taskItem: ReactNodeCodec = {
     `<li data-checked="${Boolean(node.attrs?.checked)}">${blocks(node, (p) => p.join(''), ctx.serializeNode)}</li>`,
   // The editor's own item, `TaskListItem`, read-only: the style's checkbox beside the item's blocks.
   toReact: (node, ctx) => (
-    <li data-checked={Boolean(node.attrs?.checked)}>
+    <li data-slot="task-list-item" data-checked={Boolean(node.attrs?.checked)}>
       <label>
         <Checkbox checked={Boolean(node.attrs?.checked)} disabled />
+        <span className="sr-only">Done</span>
       </label>
       <div>{ctx.renderChildren(node)}</div>
     </li>
