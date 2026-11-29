@@ -14,6 +14,9 @@ interface RegistryItem {
 /** Every base style zui publishes under, as the design names them. */
 const BASE_STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'];
 
+/** Every item of a style at once is more connections than the local worker takes: some end in `write EPIPE`. */
+const READS_AT_ONCE = 16;
+
 test('the registry serves every item it lists under each base style, each file with its content', async ({
   request,
 }) => {
@@ -28,12 +31,14 @@ test('the registry serves every item it lists under each base style, each file w
     expect(registry.name).toBe('zui');
     expect(registry.items.length).toBeGreaterThan(0);
 
-    await Promise.all(
-      registry.items.map(async ({ name }) => {
+    // Every read takes its items from one queue, so each item is checked once.
+    const queue = registry.items.map(({ name }) => name);
+    const checkRest = async (): Promise<void> => {
+      for (let name = queue.pop(); name !== undefined; name = queue.pop()) {
         const response = await request.get(`${root}/${name}.json`);
         if (response.status() !== 200) {
           problems.push(`${style}/${name}: ${response.status()}`);
-          return;
+          continue;
         }
         const item = (await response.json()) as RegistryItem;
         if (!item.files?.length) problems.push(`${style}/${name}: no files`);
@@ -43,8 +48,9 @@ test('the registry serves every item it lists under each base style, each file w
           const slot = /\bcn-[a-z0-9-]+/.exec(file.content ?? '');
           if (slot) problems.push(`${style}/${name}: ${file.path} holds ${slot[0]}`);
         }
-      }),
-    );
+      }
+    };
+    await Promise.all(Array.from({ length: READS_AT_ONCE }, checkRest));
   }
   expect(problems).toEqual([]);
 });
