@@ -73,9 +73,14 @@ import {
 ```
 
 ```tsx
-<div className="lg:hidden">
-  <MobileNav items={sections} />
-</div>
+<SidebarProvider>
+  <div className="flex w-full flex-col">
+    <header className="lg:hidden">
+      <MobileNav items={sections} />
+    </header>
+    <main>{page}</main>
+  </div>
+</SidebarProvider>
 ```
 
 Following a link in the sheet closes it; a link opened in another tab leaves it open. Compose the content to list
@@ -94,7 +99,8 @@ more than the sections:
 </MobileNav>
 ```
 
-The links and the path are the host's, so render it under a `HostProvider`.
+The links and the path are the host's, so render it under a [`HostProvider`](/docs/host-provider). It needs shadcn's `SidebarProvider` above it
+too, one around the whole page.
 
 ## API reference
 
@@ -115,7 +121,7 @@ sets `data-slot="mobile-nav-trigger"`.
 
 ### MobileNavContent
 
-Renders shadcn's `SheetContent`, from the left, around a `SidebarProvider`, and takes every prop `SheetContent`
+Renders shadcn's `SheetContent`, from the left, and takes every prop `SheetContent`
 takes. It sets `data-slot="mobile-nav-content"`.
 
 ### MobileNavHeader
@@ -130,7 +136,7 @@ Renders shadcn's `SheetTitle`, which names the sheet, and takes every prop it ta
 ### MobileNavList
 
 Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it, and with no
-children it draws a `MobileNavItem` per section. It sets `data-slot="mobile-nav-list"`.
+children it draws a `MobileNavItem` per section, or nothing where there is none. It sets `data-slot="mobile-nav-list"`.
 
 ### MobileNavItem
 

@@ -11,13 +11,7 @@ import { useHost, type Host } from '@/registry/bases/base-ui/lib/host-provider';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/registry/bases/base-ui/ui/sheet';
-import {
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-} from '@/registry/bases/base-ui/ui/sidebar';
+import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/registry/bases/base-ui/ui/sidebar';
 
 /** A section of the site. */
 interface MobileNavSection {
@@ -41,7 +35,8 @@ interface MobileNavProps extends ComponentProps<'div'> {
 /**
  * The site's nav for a screen too narrow for a row of links: a button that opens a sheet from the left, which
  * following a link in it closes. Given no children it draws the trigger and a sheet listing the sections; a host that
- * lists more, such as a `DocsSidebar`, composes the content. Which widths show it is the host's wrapper's.
+ * lists more, such as a `DocsSidebar`, composes the content. It renders in the page's
+ * `SidebarProvider`, as every sidebar does. Which widths show it is the host's wrapper's.
  */
 function MobileNav({ items, children, ...props }: MobileNavProps): ReactNode {
   const [open, setOpen] = useState(false);
@@ -99,14 +94,14 @@ function MobileNavContent({ children, ...props }: ComponentProps<typeof SheetCon
   const { close } = useMobileNav('MobileNavContent');
   return (
     <SheetContent data-slot="mobile-nav-content" side="left" {...props}>
-      <SidebarProvider
-        className="min-h-0 flex-1 flex-col"
+      <div
+        className="flex min-h-0 w-full flex-1 flex-col"
         onClick={(event) => {
           if (followsLink(event)) close();
         }}
       >
         {children}
-      </SidebarProvider>
+      </div>
     </SheetContent>
   );
 }
@@ -121,9 +116,10 @@ function MobileNavTitle(props: ComponentProps<typeof SheetTitle>): ReactNode {
   return <SheetTitle data-slot="mobile-nav-title" {...props} />;
 }
 
-/** The site's sections, a `nav` named `Main` unless `aria-label` names it. Given no children it draws an item per section. */
+/** The site's sections, a `nav` named `Main` unless `aria-label` names it. Given no children it draws an item per section, and nothing for a site with none. */
 function MobileNavList({ children, className, ...props }: ComponentProps<'nav'>): ReactNode {
   const { items } = useMobileNav('MobileNavList');
+  if (items.length === 0 && children === undefined) return null;
   return (
     <nav data-slot="mobile-nav-list" aria-label="Main" className={cn('w-full', className)} {...props}>
       <SidebarGroup>
@@ -151,7 +147,8 @@ function MobileNavItem({ className, children, ...props }: ComponentProps<Host['L
         className={className}
         render={<Link data-slot="mobile-nav-item" aria-current={active ? 'page' : undefined} {...props} />}
       >
-        {children}
+        {/* The recipe cuts the text of its last span; a host's own elements stay as they are composed. */}
+        {typeof children === 'string' ? <span>{children}</span> : children}
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

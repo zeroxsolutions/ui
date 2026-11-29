@@ -71,8 +71,8 @@ import {
 ```
 
 A node with `children` is a folder: it draws a group under its name, with its own page first when it has a `url`, and
-each folder inside it draws a group after it. The sidebar needs shadcn's `SidebarProvider` above it, which
-`DocsLayout` and `MobileNavContent` render, and a `HostProvider` for its links.
+each folder inside it draws a group after it. The sidebar needs shadcn's `SidebarProvider` above it, one
+around the whole page, and a [`HostProvider`](/docs/host-provider) for its links.
 
 To list groups of your own beside the tree's, compose them around `DocsSidebarTree`:
 

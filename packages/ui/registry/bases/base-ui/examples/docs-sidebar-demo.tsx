@@ -24,7 +24,7 @@ function DocsSidebarDemo(): ReactNode {
   const [host] = useState(() => createMemoryHost({ href: '/guide/install' }));
   return (
     <HostProvider host={host}>
-      <SidebarProvider className="min-h-0 justify-center" style={{ '--sidebar-width': '14rem' } as CSSProperties}>
+      <SidebarProvider style={{ '--sidebar-width': '14rem' } as CSSProperties}>
         <div className="h-64">
           <DocsSidebar tree={DOCS_SIDEBAR_DEMO_TREE} />
         </div>

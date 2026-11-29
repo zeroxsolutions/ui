@@ -23,13 +23,14 @@ interface MainNavProps extends ComponentProps<'nav'> {
 
 /**
  * The site's sections in a row of links, a `nav` named `Main` unless `aria-label` names it. Given no children it
- * draws an item per section.
+ * draws an item per section, and nothing for a site with none.
  */
 function MainNav({ items, className, children, ...props }: MainNavProps): ReactNode {
   const current = currentSection(
     items.map((item) => item.url),
     useHost().usePathname(),
   );
+  if (items.length === 0 && children === undefined) return null;
   return (
     <MainNavProvider value={{ current }}>
       <nav data-slot="main-nav" aria-label="Main" className={cn('flex items-center', className)} {...props}>

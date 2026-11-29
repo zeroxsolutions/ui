@@ -58,11 +58,12 @@ interface DocsSidebarProps extends ComponentProps<typeof Sidebar> {
 
 /**
  * The docs' page list, a `nav` named `Docs` unless `aria-label` names it, with the page being read marked. Given no
- * children it draws a `DocsSidebarTree`; a host that adds groups of its own composes them around one. Its list
- * scrolls on its own and ends any scroll chain. It renders in a `SidebarProvider`, as every sidebar does, which
- * `DocsLayout` and `MobileNavContent` are; where it sits and how tall it is are the host's.
+ * children it draws a `DocsSidebarTree`, and nothing for a tree with no page; a host that adds groups of its own
+ * composes them around one. Its list scrolls on its own and ends any scroll chain. It renders in the page's
+ * `SidebarProvider`, as every sidebar does; where it sits and how tall it is are the host's.
  */
 function DocsSidebar({ tree, children, ...props }: DocsSidebarProps): ReactNode {
+  if (children === undefined && docsSidebarRuns(tree).length === 0) return null;
   return (
     <DocsSidebarProvider value={tree}>
       <Sidebar data-slot="docs-sidebar" role="navigation" aria-label="Docs" collapsible="none" {...props}>
@@ -123,7 +124,8 @@ function DocsSidebarItem({ className, children, ...props }: ComponentProps<Host[
         className={className}
         render={<Link data-slot="docs-sidebar-item" aria-current={current ? 'page' : undefined} {...props} />}
       >
-        {children}
+        {/* The recipe cuts the text of its last span; a host's own elements stay as they are composed. */}
+        {typeof children === 'string' ? <span>{children}</span> : children}
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

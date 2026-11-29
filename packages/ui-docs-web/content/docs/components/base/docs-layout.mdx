@@ -29,7 +29,7 @@ pnpm dlx shadcn@latest add @zui/docs-layout
 <Step>Add the items it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add sidebar utils
+pnpm dlx shadcn@latest add utils
 ```
 
 <Step>Copy the component into `components/layout/docs-layout.tsx`.</Step>
@@ -51,21 +51,23 @@ import { DocsLayout, DocsLayoutSidebar, DocsLayoutMain, DocsLayoutAside } from '
 ```
 
 ```tsx
-<DocsLayout>
-  <DocsLayoutSidebar>
-    <div className="sticky top-(--header-height) h-[calc(100svh-var(--header-height))]">
-      <DocsSidebar tree={tree} />
-    </div>
-  </DocsLayoutSidebar>
-  <DocsLayoutMain>
-    <DocsArticle>{page}</DocsArticle>
-  </DocsLayoutMain>
-  <DocsLayoutAside>
-    <div className="sticky top-(--header-height)">
-      <DocsToc items={headings} />
-    </div>
-  </DocsLayoutAside>
-</DocsLayout>
+<SidebarProvider>
+  <DocsLayout>
+    <DocsLayoutSidebar>
+      <div className="sticky top-(--header-height) h-[calc(100svh-var(--header-height))]">
+        <DocsSidebar tree={tree} />
+      </div>
+    </DocsLayoutSidebar>
+    <DocsLayoutMain>
+      <DocsArticle>{page}</DocsArticle>
+    </DocsLayoutMain>
+    <DocsLayoutAside>
+      <div className="sticky top-(--header-height)">
+        <DocsToc items={headings} />
+      </div>
+    </DocsLayoutAside>
+  </DocsLayout>
+</SidebarProvider>
 ```
 
 The columns are as tall as the page, so a `sticky` element inside one stays as the page scrolls. The sidebar shows
@@ -76,7 +78,8 @@ from the `lg` breakpoint and the aside from `xl`. A column you leave out takes n
 
 ### DocsLayout
 
-Renders shadcn's `SidebarProvider` and takes every prop it takes. It sets `data-slot="docs-layout"`.
+Renders a `div` and takes every prop a `div` takes. Wrap the page, its header included, in shadcn's `SidebarProvider`
+for the sidebar it holds; the sidebar's links need a [`HostProvider`](/docs/host-provider). It sets `data-slot="docs-layout"`.
 
 ### DocsLayoutSidebar
 

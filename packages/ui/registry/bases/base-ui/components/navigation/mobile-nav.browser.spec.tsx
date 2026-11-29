@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+
+import { SidebarProvider } from '@/registry/bases/base-ui/ui/sidebar';
 
 import '../../../../../test/nova-style.css';
 import { TestHost } from '../../../../../src/test/test-host';
@@ -35,29 +38,48 @@ afterEach(() => {
 function composed(onClick = vi.fn()) {
   return (
     <TestHost pathname="/guide/install">
-      <MobileNav items={items}>
-        <MobileNavTrigger>Menu</MobileNavTrigger>
-        <MobileNavContent>
-          <MobileNavHeader>
-            <MobileNavTitle>Browse</MobileNavTitle>
-          </MobileNavHeader>
-          <MobileNavList aria-label="Sections">
-            <MobileNavItem href="/guide" onClick={onClick}>
-              The guide
-            </MobileNavItem>
-          </MobileNavList>
-          <DocsSidebar tree={[{ name: 'Install', url: '/guide/install' }]} />
-        </MobileNavContent>
-      </MobileNav>
+      <SidebarProvider>
+        <MobileNav items={items}>
+          <MobileNavTrigger>Menu</MobileNavTrigger>
+          <MobileNavContent>
+            <MobileNavHeader>
+              <MobileNavTitle>Browse</MobileNavTitle>
+            </MobileNavHeader>
+            <MobileNavList aria-label="Sections">
+              <MobileNavItem href="/guide" onClick={onClick}>
+                The guide
+              </MobileNavItem>
+            </MobileNavList>
+            <DocsSidebar tree={[{ name: 'Install', url: '/guide/install' }]} />
+          </MobileNavContent>
+        </MobileNav>
+      </SidebarProvider>
     </TestHost>
   );
 }
 
 describe('MobileNav', () => {
+  it("draws its sheet in the page's own sidebar provider, and adds none", async () => {
+    await render(
+      <TestHost>
+        <SidebarProvider>
+          <MobileNav items={items} />
+        </SidebarProvider>
+      </TestHost>,
+    );
+
+    await userEvent.click(trigger());
+
+    await expect.element(sheet()).toBeVisible();
+    expect(document.querySelectorAll('[data-slot=sidebar-wrapper]')).toHaveLength(1);
+  });
+
   it('opens from its trigger on the sections, the one the page is in marked', async () => {
     await render(
       <TestHost pathname="/guide/install">
-        <MobileNav items={items} />
+        <SidebarProvider>
+          <MobileNav items={items} />
+        </SidebarProvider>
       </TestHost>,
     );
     await expect.element(sheet()).not.toBeInTheDocument();
@@ -73,7 +95,9 @@ describe('MobileNav', () => {
   it('closes when a link in it is followed', async () => {
     await render(
       <TestHost>
-        <MobileNav items={items} />
+        <SidebarProvider>
+          <MobileNav items={items} />
+        </SidebarProvider>
       </TestHost>,
     );
     await userEvent.click(trigger());
@@ -86,7 +110,9 @@ describe('MobileNav', () => {
   it('stays open for a link opened in another tab, and for what is no link', async () => {
     await render(
       <TestHost>
-        <MobileNav items={items} />
+        <SidebarProvider>
+          <MobileNav items={items} />
+        </SidebarProvider>
       </TestHost>,
     );
     await userEvent.click(trigger());
@@ -96,6 +122,84 @@ describe('MobileNav', () => {
     await userEvent.click(page.getByText('Menu', { exact: true }).last());
 
     await expect.element(sheet()).toHaveAttribute('data-open');
+  });
+
+  it('closes on Escape, and hands the focus back to its trigger', async () => {
+    await render(
+      <TestHost>
+        <SidebarProvider>
+          <MobileNav items={items} />
+        </SidebarProvider>
+      </TestHost>,
+    );
+    await userEvent.click(trigger());
+    await expect.element(sheet()).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(sheet()).not.toBeInTheDocument();
+    await expect.element(trigger()).toHaveFocus();
+  });
+
+  it('hands the focus back to its trigger after a link is followed', async () => {
+    await render(
+      <TestHost>
+        <SidebarProvider>
+          <MobileNav items={items} />
+        </SidebarProvider>
+      </TestHost>,
+    );
+    await userEvent.click(trigger());
+
+    await userEvent.click(page.getByRole('link', { name: 'Blog' }));
+
+    await expect.element(trigger()).toHaveFocus();
+  });
+
+  it('cuts a name longer than the sheet, and names the link by all of it', async () => {
+    const name = 'A page whose title is far longer than the list that holds it is wide, by a whole sentence';
+    await render(
+      <TestHost>
+        <SidebarProvider>
+          <MobileNav items={[{ name, url: '/long' }]} />
+        </SidebarProvider>
+      </TestHost>,
+    );
+    await userEvent.click(trigger());
+
+    const link = page.getByRole('link', { name });
+    const text = link.getByText(name, { exact: true }).element();
+
+    expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+    await expect.element(link).toHaveAccessibleName(name);
+  });
+
+  it('lists no section, and no landmark, for a site with none', async () => {
+    await render(
+      <TestHost>
+        <SidebarProvider>
+          <MobileNav items={[]} />
+        </SidebarProvider>
+      </TestHost>,
+    );
+
+    await userEvent.click(trigger());
+
+    await expect.element(sheet()).toBeVisible();
+    await expect.element(page.getByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('refuses a part outside it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const alone: [string, ReactNode][] = [
+      ['MobileNavContent', <MobileNavContent>Sections</MobileNavContent>],
+      ['MobileNavList', <MobileNavList />],
+      ['MobileNavItem', <MobileNavItem href="/blog">Blog</MobileNavItem>],
+    ];
+
+    for (const [name, part] of alone) {
+      await expect(render(<TestHost>{part}</TestHost>)).rejects.toThrow(`${name} must be inside MobileNav`);
+    }
   });
 
   it("holds a sidebar and items of the host's, and closes on a link of either", async () => {

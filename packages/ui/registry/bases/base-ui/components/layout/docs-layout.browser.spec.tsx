@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { page } from 'vitest/browser';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+
+import { SidebarProvider, SidebarTrigger } from '@/registry/bases/base-ui/ui/sidebar';
 
 import { DocsLayout, DocsLayoutAside, DocsLayoutMain, DocsLayoutSidebar } from './docs-layout';
 
@@ -25,5 +27,23 @@ describe('DocsLayout', () => {
 
     for (const column of shown) await expect.element(page.getByText(column, { exact: true })).toBeVisible();
     for (const column of hidden) await expect.element(page.getByText(column, { exact: true })).not.toBeVisible();
+  });
+
+  it("leaves the sidebar to the page's own provider", async () => {
+    await page.viewport(1100, 800);
+    const onOpenChange = vi.fn();
+    await render(
+      <SidebarProvider onOpenChange={onOpenChange}>
+        <DocsLayout>
+          <DocsLayoutMain>
+            <SidebarTrigger />
+          </DocsLayoutMain>
+        </DocsLayout>
+      </SidebarProvider>,
+    );
+
+    await userEvent.click(page.getByRole('button', { name: 'Toggle Sidebar' }));
+
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
   });
 });

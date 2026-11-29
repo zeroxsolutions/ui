@@ -28,6 +28,28 @@ describe('MainNav', () => {
     await expect.element(link('Guide')).not.toHaveAttribute('aria-current');
   });
 
+  it('draws nothing for a site with no section', async () => {
+    await render(
+      <TestHost>
+        <MainNav items={[]} />
+      </TestHost>,
+    );
+
+    await expect.element(page.getByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('refuses an item outside it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(
+      render(
+        <TestHost>
+          <MainNavItem href="/blog">Blog</MainNavItem>
+        </TestHost>,
+      ),
+    ).rejects.toThrow('MainNavItem must be inside MainNav');
+  });
+
   it("draws the host's own items, marked as its own are, and runs their handlers", async () => {
     const onClick = vi.fn();
     await render(

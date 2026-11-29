@@ -87,6 +87,34 @@ describe('DocsSidebar', () => {
     await expect.element(page.getByText('Empty')).not.toBeInTheDocument();
   });
 
+  it('cuts a title longer than the list, and names the link by all of it', async () => {
+    const name = 'A page whose title is far longer than the list that holds it is wide, by a whole sentence';
+    await at('/', <DocsSidebar tree={[{ name, url: '/long' }]} />);
+
+    const text = link(name).getByText(name, { exact: true }).element();
+
+    expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+    await expect.element(link(name)).toHaveAccessibleName(name);
+  });
+
+  it("marks a folder's own page while it is read", async () => {
+    await at('/guide/server', <DocsSidebar tree={tree} />);
+
+    await expect.element(link('Server')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('draws nothing for a tree with no page', async () => {
+    await at('/', <DocsSidebar tree={[{ name: 'Empty', children: [] }]} />);
+
+    await expect.element(page.getByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('refuses a tree outside it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(at('/', <DocsSidebarTree />)).rejects.toThrow('DocsSidebarTree must be inside DocsSidebar');
+  });
+
   it("draws the groups a host composes beside the tree's own, and runs their handlers", async () => {
     const onClick = vi.fn();
     await at(

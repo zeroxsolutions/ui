@@ -1143,7 +1143,7 @@
       "title": "Docs Layout",
       "description": "The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.",
       "categories": ["layout"],
-      "registryDependencies": ["@shadcn/sidebar", "@shadcn/utils"],
+      "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
           "path": "registry/bases/base-ui/components/layout/docs-layout.tsx",
@@ -5360,6 +5360,7 @@
       "description": "A guide's page between its page list and its headings.",
       "categories": ["examples"],
       "registryDependencies": [
+        "@shadcn/sidebar",
         "@zui/docs-article",
         "@zui/docs-layout",
         "@zui/docs-sidebar",
@@ -5461,7 +5462,7 @@
       "title": "Mobile Nav Demo",
       "description": "A button that opens a site's sections in a sheet.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/host-provider", "@zui/mobile-nav"],
+      "registryDependencies": ["@shadcn/sidebar", "@zui/host-provider", "@zui/mobile-nav"],
       "files": [
         {
           "path": "registry/bases/base-ui/examples/mobile-nav-demo.tsx",
