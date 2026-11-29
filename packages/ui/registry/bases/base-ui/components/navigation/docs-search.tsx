@@ -1,7 +1,17 @@
 'use client';
 
 import { defaultFilter, useCommandState } from 'cmdk';
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import { useAnimatedIcon } from '@/registry/bases/base-ui/hooks/use-animated-icon';
 import { useCommandShortcut } from '@/registry/bases/base-ui/hooks/use-command-shortcut';
@@ -64,6 +74,8 @@ type DocsSearchState =
   | { status: 'searching' }
   | { status: 'found'; results: readonly DocsSearchResult[] }
   | { status: 'failed' };
+
+type CommandFilter = NonNullable<ComponentProps<typeof Command>['filter']>;
 
 interface DocsSearchContextValue {
   messages: DocsSearchMessages;
@@ -204,31 +216,88 @@ function DocsSearchTrigger({ className, children, ...props }: ComponentProps<'di
   );
 }
 
-/** Opens the value of each option the host answered, which the query never filters or ranks. */
-const FOUND = 'docs-search-result ';
+/** Matches a host's item against the query, as cmdk's `filter` does; none where the host turned filtering off. */
+const [DocsSearchFilterProvider, useDocsSearchFilter] = createFamilyContext<CommandFilter | undefined>(
+  'DocsSearchContent',
+);
+
+/** The keys cmdk moves the mark with, `n`, `j`, `p` and `k` while Ctrl is held. */
+function movesMark(event: KeyboardEvent): boolean {
+  return (
+    ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key) ||
+    (event.ctrlKey && ['n', 'j', 'p', 'k'].includes(event.key))
+  );
+}
 
 /**
- * The dialog the search opens in: its field, then its children, such as a `CommandGroup` of `DocsSearchItem`s the
- * query filters and the `DocsSearchResults`, which it draws alone when it has no children. They keep the order they
- * are composed in, and Enter opens the first of them. A status says what the search is doing.
+ * The dialog the search opens in: its field, then its children, such as a `DocsSearchGroup` of `DocsSearchItem`s the
+ * query filters and the `DocsSearchResults`, which it draws alone when it has no children. They stay in the order they
+ * are composed in, and Enter opens the first listed until the reader moves the mark. A status says what the search is
+ * doing.
  */
-function DocsSearchContent({ children, filter = defaultFilter, ...props }: ComponentProps<typeof Command>): ReactNode {
+function DocsSearchContent({
+  children,
+  filter = defaultFilter,
+  shouldFilter = true,
+  onKeyDown,
+  onPointerMove,
+  ...props
+}: ComponentProps<typeof Command>): ReactNode {
   const { messages, open, onOpenChange, query, setQuery } = useDocsSearch('DocsSearchContent');
+  const [marked, setMarked] = useState('');
+  const moved = useRef(false);
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title={messages.title} description={messages.description}>
-      <Command
-        data-slot="docs-search-content"
-        label={messages.title}
-        // Every match scores the same, so cmdk, which sorts by score, moves none.
-        filter={(value, search, keywords) => (value.startsWith(FOUND) || filter(value, search, keywords) > 0 ? 1 : 0)}
-        {...props}
-      >
-        <CommandInput placeholder={messages.placeholder} value={query} onValueChange={setQuery} />
-        <DocsSearchStatus />
-        <CommandList>{children ?? <DocsSearchResults />}</CommandList>
-      </Command>
-    </CommandDialog>
+    <DocsSearchFilterProvider value={shouldFilter ? filter : undefined}>
+      <CommandDialog open={open} onOpenChange={onOpenChange} title={messages.title} description={messages.description}>
+        <Command
+          data-slot="docs-search-content"
+          label={messages.title}
+          value={marked}
+          onValueChange={setMarked}
+          {...props}
+          // cmdk's own filter also sorts, which moves an item outside a group below every group.
+          shouldFilter={false}
+          onKeyDown={(event) => {
+            if (movesMark(event)) moved.current = true;
+            onKeyDown?.(event);
+          }}
+          onPointerMove={(event) => {
+            if (event.target instanceof Element && event.target.closest('[role=option]')) moved.current = true;
+            onPointerMove?.(event);
+          }}
+        >
+          <CommandInput
+            placeholder={messages.placeholder}
+            value={query}
+            onValueChange={(next) => {
+              moved.current = false;
+              setQuery(next);
+            }}
+          />
+          <DocsSearchStatus />
+          <CommandList>{children ?? <DocsSearchResults />}</CommandList>
+          <DocsSearchMark moved={moved} onMark={setMarked} />
+        </Command>
+      </CommandDialog>
+    </DocsSearchFilterProvider>
   );
+}
+
+/**
+ * Marks the first option each time the search lands, unless the reader has moved the mark: cmdk marks one only where
+ * none is marked, so an option listed above the marked one later is passed over. It draws an element no one sees, from
+ * which the list is found.
+ */
+function DocsSearchMark({ moved, onMark }: { moved: RefObject<boolean>; onMark: (value: string) => void }): ReactNode {
+  const { search } = useDocsSearch('DocsSearchMark');
+  const listed = useCommandState((state) => state.filtered.count);
+  const at = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (moved.current) return;
+    const first = at.current?.parentElement?.querySelector('[role=option]:not([aria-disabled=true])');
+    onMark(first?.getAttribute('data-value') ?? '');
+  }, [search.status, listed, moved, onMark]);
+  return <span ref={at} data-slot="docs-search-mark" hidden />;
 }
 
 /** What the search is doing, a live region that stays mounted; how many options it lists is spoken and not drawn. */
@@ -258,14 +327,14 @@ function DocsSearchResults(
   return (
     <CommandGroup data-slot="docs-search-results" heading={messages.results} {...props}>
       {search.results.map((result, index) => (
-        <DocsSearchItem key={`${index} ${result.url}`} href={result.url} value={`${FOUND}${index} ${result.url}`}>
+        <DocsSearchOption key={`${index} ${result.url}`} href={result.url} value={`result ${index} ${result.url}`}>
           <span className="flex min-w-0 flex-col">
             <span className="truncate">{result.title}</span>
             {result.excerpt === undefined ? null : (
               <span className="text-muted-foreground truncate text-xs">{result.excerpt}</span>
             )}
           </span>
-        </DocsSearchItem>
+        </DocsSearchOption>
       ))}
     </CommandGroup>
   );
@@ -276,10 +345,41 @@ interface DocsSearchItemProps extends ComponentProps<typeof CommandItem> {
   href: string;
 }
 
-/** A place to go: picked, it closes the search and opens `href`. Its `onSelect` runs first. */
-function DocsSearchItem({ href, onSelect, ...props }: DocsSearchItemProps): ReactNode {
+/** A group of `DocsSearchItem`s under its `heading`, hidden while the query matches none of them. */
+function DocsSearchGroup({ className, ...props }: ComponentProps<typeof CommandGroup>): ReactNode {
+  return (
+    <CommandGroup
+      data-slot="docs-search-group"
+      className={cn('not-has-[[role=option]]:hidden', className)}
+      {...props}
+    />
+  );
+}
+
+/** The words `node` is written with; those a component draws for itself are not among them. */
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return '';
+}
+
+/**
+ * A place to go, listed while the query matches its `value`, or the words among its children, or its `keywords`.
+ * Picked, it runs its `onSelect`, closes the search and opens `href`.
+ */
+function DocsSearchItem(props: DocsSearchItemProps): ReactNode {
+  const { query } = useDocsSearch('DocsSearchItem');
+  const filter = useDocsSearchFilter('DocsSearchItem');
+  const term = query.trim();
+  const { value = textOf(props.children), keywords = [] } = props;
+  if (filter && term !== '' && filter(value, term, keywords) <= 0) return null;
+  return <DocsSearchOption data-slot="docs-search-item" {...props} />;
+}
+
+function DocsSearchOption({ href, onSelect, ...props }: DocsSearchItemProps): ReactNode {
   const { push } = useHost();
-  const { onOpenChange } = useDocsSearch('DocsSearchItem');
+  const { onOpenChange } = useDocsSearch('DocsSearchOption');
   return (
     <CommandItem
       data-slot="docs-search-item"
@@ -293,5 +393,5 @@ function DocsSearchItem({ href, onSelect, ...props }: DocsSearchItemProps): Reac
   );
 }
 
-export { DocsSearch, DocsSearchTrigger, DocsSearchContent, DocsSearchResults, DocsSearchItem };
+export { DocsSearch, DocsSearchTrigger, DocsSearchContent, DocsSearchResults, DocsSearchGroup, DocsSearchItem };
 export type { DocsSearchResult, DocsSearchMessages, DocsSearchProps, DocsSearchItemProps };

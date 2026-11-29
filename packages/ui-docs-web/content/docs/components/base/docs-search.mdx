@@ -72,6 +72,7 @@ import {
   DocsSearchTrigger,
   DocsSearchContent,
   DocsSearchResults,
+  DocsSearchGroup,
   DocsSearchItem,
 } from '@/components/navigation/docs-search';
 ```
@@ -86,23 +87,24 @@ import {
 ```
 
 The search fetches nothing. It calls `onSearch` with the trimmed query once typing pauses for 100ms and lists the last
-query's answer in the order it came. Enter opens the first option, through the host's `push`, so render it under a
-[`HostProvider`](/docs/host-provider). While a query is searched, no earlier answer is listed or opened. An `onSearch` that
-throws or rejects is passed to `reportError` and shows the `failed` message. Ctrl+K, Cmd+K and `/` outside a field open
-the dialog.
+query's answer in the order it came. Enter opens the first row listed, or the one the reader moved the mark to,
+through the host's `push`, so render it under a [`HostProvider`](/docs/host-provider). While a query is searched, no
+earlier answer is listed or opened. An `onSearch` that throws or rejects is passed to `reportError` and shows the
+`failed` message. Ctrl+K, Cmd+K and `/` outside a field open the dialog.
 
 It fills its slot, so give it a width, such as `<div className="w-10 md:w-64">`. In a slot under 160px wide its
 trigger is an icon button.
 
-To list pages the query filters above the results, compose the dialog's content:
+To list pages of your own above the results, compose the dialog's content. Groups, items and results stay in the order
+you compose them in, and the query hides an item it does not match:
 
 ```tsx
 <DocsSearch onSearch={onSearch}>
   <DocsSearchTrigger />
   <DocsSearchContent>
-    <CommandGroup heading="Pages">
+    <DocsSearchGroup heading="Pages">
       <DocsSearchItem href="/guide">Guide</DocsSearchItem>
-    </CommandGroup>
+    </DocsSearchGroup>
     <DocsSearchResults />
   </DocsSearchContent>
 </DocsSearch>
@@ -139,6 +141,11 @@ Renders the dialog and takes every prop shadcn's `Command` takes. Its children f
 Renders shadcn's `CommandGroup` around what the search found, and nothing while it has found nothing. It takes every
 prop `CommandGroup` takes but `heading`, `forceMount` and `children`. It sets `data-slot="docs-search-results"`.
 
+### DocsSearchGroup
+
+Renders shadcn's `CommandGroup` and takes every prop it takes. It is hidden while the query matches none of its
+`DocsSearchItem`s. It sets `data-slot="docs-search-group"`.
+
 ### DocsSearchItem
 
 Renders shadcn's `CommandItem` and takes every prop it takes.
@@ -147,4 +154,6 @@ Renders shadcn's `CommandItem` and takes every prop it takes.
 | ------ | -------- | ------- |
 | `href` | `string` |         |
 
+The query is matched against its `value`, or the words among its children, and its `keywords`, by the content's
+`filter`. Give a `value` to an item whose words a component of yours draws. An item it does not match is not rendered.
 Picking it runs its `onSelect`, closes the search and opens `href`. It sets `data-slot="docs-search-item"`.

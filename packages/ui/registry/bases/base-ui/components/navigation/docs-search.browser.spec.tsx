@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import { TestHost } from '../../../../../src/test/test-host';
 import {
   DocsSearch,
   DocsSearchContent,
+  DocsSearchGroup,
   DocsSearchItem,
   DocsSearchResults,
   DocsSearchTrigger,
@@ -108,6 +109,154 @@ describe('DocsSearch', () => {
         .elements()
         .map((element) => element.textContent),
     ).toEqual(['Buckets', 'Storage']);
+  });
+
+  describe("with a host's own items beside the results", () => {
+    const listed = () =>
+      page
+        .getByRole('option')
+        .elements()
+        .map((element) => element.textContent);
+    const hosts = <DocsSearchItem href="/client">Client notes</DocsSearchItem>;
+    const before = (
+      <DocsSearchContent>
+        {hosts}
+        <DocsSearchResults />
+      </DocsSearchContent>
+    );
+    const after = (
+      <DocsSearchContent>
+        <DocsSearchResults />
+        <CommandGroup heading="Notes">{hosts}</CommandGroup>
+      </DocsSearchContent>
+    );
+
+    it.each([
+      { where: 'before', children: before, order: ['Client notes', 'Install the client'], first: '/client' },
+      { where: 'after', children: after, order: ['Install the client', 'Client notes'], first: '/guide/install' },
+    ])('keeps those composed $where them there, and opens the first on Enter', async ({ children, order, first }) => {
+      onSearch.mockResolvedValue([{ title: 'Install the client', url: '/guide/install' }]);
+      await search({ children });
+      await toggle();
+      await userEvent.fill(field(), 'client');
+      await expect.element(option('Client notes')).toBeVisible();
+      await expect.element(option('Install the client')).toBeVisible();
+      await expect.element(status()).toHaveTextContent('2 results');
+
+      expect(listed()).toEqual(order);
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => push.mock.calls).toEqual([[first]]);
+    });
+
+    const notes = (props: ComponentProps<typeof DocsSearchContent> = {}): ReactNode => (
+      <DocsSearchContent {...props}>
+        <DocsSearchGroup heading="Notes">
+          <DocsSearchItem href="/client">
+            <span>Client</span> notes
+          </DocsSearchItem>
+          <DocsSearchItem href="/logo" value="badge" keywords={['brand']}>
+            <svg aria-label="Mark" />
+          </DocsSearchItem>
+        </DocsSearchGroup>
+      </DocsSearchContent>
+    );
+
+    it.each([
+      { query: 'client', names: ['Client notes'] },
+      { query: 'badge', names: ['Mark'] },
+      { query: 'brand', names: ['Mark'] },
+    ])('lists for "$query" what its words, its value or its keywords match', async ({ query, names }) => {
+      await search({ children: notes() });
+      await toggle();
+      await expect.poll(() => page.getByRole('option').all()).toHaveLength(2);
+
+      await userEvent.fill(field(), query);
+
+      await expect.poll(() => page.getByRole('option').all()).toHaveLength(names.length);
+      for (const name of names) await expect.element(option(name)).toBeVisible();
+    });
+
+    it('hides a group the query matches nothing of', async () => {
+      await search({ children: notes() });
+      await toggle();
+      await expect.element(page.getByText('Notes', { exact: true })).toBeVisible();
+
+      await userEvent.fill(field(), 'zebra');
+
+      await expect.element(page.getByText('Notes', { exact: true })).not.toBeVisible();
+      await expect.element(status()).toHaveTextContent('No results found.');
+    });
+
+    it("filters by the host's own filter, or by none where it turns filtering off", async () => {
+      const filter = (value: string): number => (value === 'badge' ? 1 : 0);
+      const { rerender } = await search({ children: notes({ filter }) });
+      await toggle();
+      await userEvent.fill(field(), 'client');
+      await expect.poll(() => page.getByRole('option').all()).toHaveLength(1);
+      await expect.element(option('Mark')).toBeVisible();
+
+      await rerender(
+        <TestHost push={push}>
+          <label>
+            Other field <input />
+          </label>
+          <DocsSearch onSearch={onSearch}>{notes({ shouldFilter: false })}</DocsSearch>
+        </TestHost>,
+      );
+
+      await expect.element(option('Client notes')).toBeVisible();
+      await expect.element(option('Mark')).toBeVisible();
+    });
+
+    describe('and the mark moved', () => {
+      let land: (results: DocsSearchResult[]) => void = () => undefined;
+      const twoNotes = (
+        <DocsSearchContent>
+          <DocsSearchResults />
+          <CommandGroup heading="Notes">
+            {hosts}
+            <DocsSearchItem href="/clients">Client list</DocsSearchItem>
+          </CommandGroup>
+        </DocsSearchContent>
+      );
+      beforeEach(async () => {
+        onSearch.mockImplementation(
+          () =>
+            new Promise((resolve) => {
+              land = resolve;
+            }),
+        );
+        await search({ children: twoNotes });
+        await toggle();
+        await userEvent.fill(field(), 'client');
+        await expect.poll(() => onSearch.mock.calls.length).toBe(1);
+      });
+
+      it.each([
+        { by: 'a key', move: () => userEvent.keyboard('{ArrowDown}') },
+        { by: 'the pointer', move: () => userEvent.hover(option('Client list')) },
+      ])('opens on Enter, after the results land, the row it was moved to by $by', async ({ move }) => {
+        await move();
+
+        land(PAGES);
+        await expect.element(option('Install the client')).toBeVisible();
+        await userEvent.keyboard('{Enter}');
+
+        await expect.poll(() => push.mock.calls).toEqual([['/clients']]);
+      });
+
+      it('opens the first row again once another query is typed', async () => {
+        await userEvent.keyboard('{ArrowDown}');
+        await userEvent.fill(field(), 'clien');
+        await expect.poll(() => onSearch.mock.calls.length).toBe(2);
+
+        land([{ title: 'Found', url: '/found' }]);
+        await expect.element(option('Found')).toBeVisible();
+        await userEvent.keyboard('{Enter}');
+
+        await expect.poll(() => push.mock.calls).toEqual([['/found']]);
+      });
+    });
   });
 
   it('names its dialog', async () => {
