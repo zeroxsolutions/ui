@@ -1,0 +1,138 @@
+---
+title: Mobile Nav
+description: 'The nav of a site on a narrow screen: a button that opens a sheet of its sections, which following a link closes.'
+---
+
+<ComponentPreview name="mobile-nav-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/mobile-nav
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button sheet sidebar utils @zui/family-context @zui/host-provider @zui/lucide-menu-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="mobile-nav" title="components/navigation/mobile-nav.tsx" />
+
+<ComponentSource
+  name="mobile-nav"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<ComponentSource name="mobile-nav" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  MobileNav,
+  MobileNavTrigger,
+  MobileNavContent,
+  MobileNavHeader,
+  MobileNavTitle,
+  MobileNavList,
+  MobileNavItem,
+} from '@/components/navigation/mobile-nav';
+```
+
+```tsx
+<div className="lg:hidden">
+  <MobileNav items={sections} />
+</div>
+```
+
+Following a link in the sheet closes it; a link opened in another tab leaves it open. Compose the content to list
+more than the sections:
+
+```tsx
+<MobileNav items={sections}>
+  <MobileNavTrigger>Menu</MobileNavTrigger>
+  <MobileNavContent>
+    <MobileNavHeader>
+      <MobileNavTitle>Menu</MobileNavTitle>
+    </MobileNavHeader>
+    <MobileNavList />
+    <DocsSidebar tree={tree} />
+  </MobileNavContent>
+</MobileNav>
+```
+
+The links and the path are the host's, so render it under a `HostProvider`.
+
+## API reference
+
+### MobileNav
+
+Renders a `div` inside shadcn's `Sheet` and takes every prop a `div` takes.
+
+| Prop    | Type                              | Default |
+| ------- | --------------------------------- | ------- |
+| `items` | `{ name: string; url: string }[]` |         |
+
+The section marked is the deepest whose URL holds the page. It sets `data-slot="mobile-nav"`.
+
+### MobileNavTrigger
+
+Renders shadcn's `SheetTrigger` as a ghost button and takes every prop it takes. Its children default to "Menu". It
+sets `data-slot="mobile-nav-trigger"`.
+
+### MobileNavContent
+
+Renders shadcn's `SheetContent`, from the left, around a `SidebarProvider`, and takes every prop `SheetContent`
+takes. It sets `data-slot="mobile-nav-content"`.
+
+### MobileNavHeader
+
+Renders shadcn's `SheetHeader` and takes every prop it takes. It sets `data-slot="mobile-nav-header"`.
+
+### MobileNavTitle
+
+Renders shadcn's `SheetTitle`, which names the sheet, and takes every prop it takes. It sets
+`data-slot="mobile-nav-title"`.
+
+### MobileNavList
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it, and with no
+children it draws a `MobileNavItem` per section. It sets `data-slot="mobile-nav-list"`.
+
+### MobileNavItem
+
+Renders the host's link in a list item and takes every prop an `a` takes. It carries `aria-current="page"` while its
+`href` is the current section's `url`. It sets `data-slot="mobile-nav-item"`.

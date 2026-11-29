@@ -64,6 +64,7 @@
     "docs-toc",
     "editor-tab",
     "main-nav",
+    "mobile-nav",
     "tab-bar"
   ]
 }

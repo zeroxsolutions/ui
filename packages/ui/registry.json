@@ -1228,6 +1228,40 @@
       ]
     },
     {
+      "name": "mobile-nav",
+      "type": "registry:component",
+      "title": "Mobile Nav",
+      "description": "The nav of a site on a narrow screen: a button that opens a sheet of its sections, which following a link closes.",
+      "categories": ["navigation"],
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/sheet",
+        "@shadcn/sidebar",
+        "@shadcn/utils",
+        "@zui/family-context",
+        "@zui/host-provider",
+        "@zui/lucide-menu-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/mobile-nav.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/mobile-nav.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/current-page.ts",
+          "type": "registry:lib",
+          "target": "@lib/current-page.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5332,6 +5366,26 @@
           "path": "registry/bases/base-ui/examples/site-footer-demo.tsx",
           "type": "registry:example",
           "target": "@components/site-footer-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mobile-nav-demo",
+      "type": "registry:example",
+      "title": "Mobile Nav Demo",
+      "description": "A button that opens a site's sections in a sheet.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/host-provider", "@zui/mobile-nav"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/mobile-nav-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/mobile-nav-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
         }
       ]
     },
