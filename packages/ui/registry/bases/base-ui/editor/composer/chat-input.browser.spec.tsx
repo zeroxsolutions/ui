@@ -1,9 +1,10 @@
 import { renderToString } from 'react-dom/server';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ChatCommand, ChatMessagePayload, ChatPerson } from '@zeroxsolutions/editor-core/composer/index';
+import { commitComposition, compose, pressEnter } from '../../../../../test/composition';
 import { commandTrigger, mentionTrigger } from './composer-triggers';
 import { ChatInput, ChatInputActions, ChatInputContent, ChatInputSend } from './chat-input';
 
@@ -13,6 +14,19 @@ const commands: ChatCommand[] = [
 ];
 const people = [{ id: 'u1', label: 'Ada' }];
 const menu = page.getByTestId('trigger-menu');
+
+/** What the host's own listener for `type` on the window is handed until the case ends, kept from the runner. */
+function hostErrors(type: 'error' | 'unhandledrejection'): unknown[] {
+  const seen: unknown[] = [];
+  const listener = (event: Event): void => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    seen.push(event instanceof PromiseRejectionEvent ? event.reason : (event as ErrorEvent).error);
+  };
+  window.addEventListener(type, listener, true);
+  onTestFinished(() => window.removeEventListener(type, listener, true));
+  return seen;
+}
 
 /** Draws the chat input on the shipped triggers and puts the caret in it. */
 async function mount(): Promise<{ submitted: ChatMessagePayload[] }> {
@@ -152,6 +166,61 @@ describe('ChatInput, Enter while a trigger menu loads its options', () => {
     await expect.element(line).toHaveTextContent('hi @zx');
   });
 
+  it('picks none of the earlier options', async () => {
+    const { submitted, lookup, editor } = await mountLookups();
+    await listAda(lookup);
+    await userEvent.keyboard('z');
+    await vi.waitFor(() => expect(editor().getText()).toBe('hi @z'));
+    await expect.element(menu.getByText('Ada')).toBeVisible();
+
+    await userEvent.keyboard('{Enter}x');
+
+    await expect.element(line).toHaveTextContent(/x$/);
+    expect(editor().getText()).toBe('hi @zx');
+    expect(submitted).toEqual([]);
+  });
+
+  it('lets the host see a lookup that fails after the menu closed', async () => {
+    const { lookup } = await mountLookups();
+    await userEvent.keyboard('hi @');
+    await expect.element(menu).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(menu).not.toBeInTheDocument();
+    const seen = hostErrors('unhandledrejection');
+    const down = new Error('the directory is down');
+
+    lookup('').reject(down);
+
+    await vi.waitFor(() => expect(seen).toEqual([down]));
+  });
+
+  it('sends once the source throws, which the host sees', async () => {
+    const down = new Error('the directory is down');
+    const submitted: ChatMessagePayload[] = [];
+    const onQuery = (query: string): ChatPerson[] => {
+      if (query === 'z') throw down;
+      return people;
+    };
+    await render(
+      <ChatInput
+        label="Message"
+        triggers={[mentionTrigger({ onQuery })]}
+        onSubmit={(payload) => submitted.push(payload)}
+      />,
+    );
+    await userEvent.click(line);
+    await userEvent.keyboard('hi @');
+    await expect.element(menu.getByText('Ada')).toBeVisible();
+    const seen = hostErrors('error');
+    await userEvent.keyboard('z');
+    await vi.waitFor(() => expect(seen).toContain(down));
+    await expect.element(menu.getByText('Ada')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(texts(submitted)).toEqual(['hi @z']));
+  });
+
   it('keeps Shift+Enter a new line', async () => {
     const { submitted, editor } = await mountLookups();
     await userEvent.keyboard('hi @z');
@@ -185,20 +254,27 @@ describe('ChatInput, Enter while a trigger menu loads its options', () => {
     const { submitted, lookup } = await mountLookups();
     await listAda(lookup);
     await userEvent.keyboard('z');
-    lookup('z').reject(new Error('the directory is down'));
+    const seen = hostErrors('unhandledrejection');
+    const down = new Error('the directory is down');
+    lookup('z').reject(down);
     await expect.element(menu.getByText('Ada')).not.toBeInTheDocument();
 
     await userEvent.keyboard('{Enter}');
 
     await vi.waitFor(() => expect(texts(submitted)).toEqual(['hi @z']));
+    await vi.waitFor(() => expect(seen).toEqual([down]));
   });
 
-  it('sends when the query was answered while an earlier one still waits', async () => {
+  it('sends when the query was answered before an earlier one, whose options stay out', async () => {
     const { submitted, lookup } = await mountLookups();
     await listAda(lookup);
     await userEvent.keyboard('zy');
     lookup('zy').resolve([]);
     await expect.element(menu.getByText('Ada')).not.toBeInTheDocument();
+    lookup('z').resolve([{ id: 'u2', label: 'Zoe' }]);
+    await lookup('z').found;
+    await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+    await expect.element(menu.getByText('Zoe')).not.toBeInTheDocument();
 
     await userEvent.keyboard('{Enter}');
 
@@ -227,5 +303,91 @@ describe('ChatInput, Enter while a trigger menu loads its options', () => {
     await userEvent.keyboard('{Enter}');
 
     await vi.waitFor(() => expect(texts(submitted).map((text) => text.trim())).toEqual(['hi']));
+  });
+});
+
+describe('ChatInput, the Enter that is not a send', () => {
+  const line = page.getByRole('textbox', { name: 'Message' });
+
+  /** Draws the chat input on an `@` trigger that answers at once, with the caret in it. */
+  async function mountMentions(): Promise<{ submitted: ChatMessagePayload[]; editor(): IEditor }> {
+    const submitted: ChatMessagePayload[] = [];
+    let ready: IEditor | null = null;
+    await render(
+      <ChatInput
+        label="Message"
+        triggers={[mentionTrigger({ people })]}
+        onSubmit={(payload) => submitted.push(payload)}
+        onReady={(editor) => (ready = editor)}
+      />,
+    );
+    await userEvent.click(line);
+    return { submitted, editor: () => ready as unknown as IEditor };
+  }
+
+  const types = (editor: IEditor) => editor.getJSON().content?.[0]?.content?.map((node) => node.type);
+
+  it('breaks the line on Shift+Enter while a menu lists an option', async () => {
+    const { submitted, editor } = await mountMentions();
+    await userEvent.keyboard('hi @');
+    await expect.element(menu.getByText('Ada')).toBeVisible();
+
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+
+    await expect.element(menu).not.toBeInTheDocument();
+    expect(types(editor())).toEqual(['text', 'hardBreak']);
+    expect(submitted).toEqual([]);
+  });
+
+  it('sends nothing on the Enter that ends a composition', async () => {
+    const { submitted } = await mountMentions();
+    await userEvent.keyboard('xin ');
+    await compose('cha\u0300o');
+    expect(await pressEnter(13)).toEqual({ isComposing: true, keyCode: 13 });
+    await commitComposition('ch\u00e0o');
+
+    await expect.element(line).toHaveTextContent('xin ch\u00e0o');
+    expect(submitted).toEqual([]);
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(submitted.map((payload) => payload.text)).toEqual(['xin ch\u00e0o']));
+  });
+
+  it('picks nothing on the Enter that ends a composition while a menu lists an option', async () => {
+    const { submitted, editor } = await mountMentions();
+    await userEvent.keyboard('hi @');
+    await compose('Ad');
+    await expect.element(menu.getByText('Ada')).toBeVisible();
+    expect(await pressEnter(13)).toEqual({ isComposing: true, keyCode: 13 });
+    await commitComposition('Ad');
+
+    await vi.waitFor(() => expect(types(editor())).toEqual(['text']));
+    await expect.element(line).toHaveTextContent('hi @Ad');
+    expect(submitted).toEqual([]);
+  });
+
+  it('sends nothing on an Enter the input method took, after the composition ended', async () => {
+    const { submitted } = await mountMentions();
+    await userEvent.keyboard('hi');
+    expect(await pressEnter(229)).toEqual({ isComposing: false, keyCode: 229 });
+
+    await userEvent.keyboard('x');
+
+    await expect.element(line).toHaveTextContent(/x$/);
+    expect(submitted).toEqual([]);
+  });
+
+  it('picks nothing on an Enter the input method took, while a menu lists an option', async () => {
+    const { submitted, editor } = await mountMentions();
+    await userEvent.keyboard('hi @A');
+    await expect.element(menu.getByText('Ada')).toBeVisible();
+    expect(await pressEnter(229)).toEqual({ isComposing: false, keyCode: 229 });
+
+    await userEvent.keyboard('x');
+
+    await expect.element(line).toHaveTextContent(/x$/);
+    expect(editor().getText()).toBe('hi @Ax');
+    expect(submitted).toEqual([]);
   });
 });

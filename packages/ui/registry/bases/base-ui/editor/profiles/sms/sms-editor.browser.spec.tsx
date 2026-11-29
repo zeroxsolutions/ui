@@ -271,6 +271,17 @@ describe('SmsEditor', () => {
     await vi.waitFor(() => expect(last(probe.reported)).toBe('Hello\nthere'));
   });
 
+  it('makes a line break on Shift+Enter while the {{ menu lists a variable', async () => {
+    const probe = await mount('Hello');
+    await caretAtEnd();
+    await userEvent.keyboard(' {{{{co');
+    await expect.element(page.getByTestId('trigger-menu').getByText('Code')).toBeVisible();
+
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}there');
+
+    await vi.waitFor(() => expect(last(probe.reported)).toBe('Hello {{co\nthere'));
+  });
+
   it('loads a value the host changes, and does not reload the one it reported', async () => {
     const probe = await mount('Hello');
     await caretAtEnd();

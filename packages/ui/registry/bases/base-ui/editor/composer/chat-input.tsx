@@ -12,7 +12,7 @@ import type { ChatMessagePayload } from '@zeroxsolutions/editor-core/composer/in
 import { docToPayload } from '@zeroxsolutions/editor-core/composer/index';
 import { createNodeViewRenderer } from '../document/node-view-adapter';
 import { ChromeControl } from '../document/ui/chrome-control';
-import { COMPOSER_TOP_CONTENT, composerKit } from './composer-kit';
+import { COMPOSER_TOP_CONTENT, composerKit, inputMethodTook } from './composer-kit';
 import { defaultComposerTriggers, type ComposerTrigger } from './composer-triggers';
 import { TriggerLayer } from './triggers/trigger-layer';
 
@@ -54,8 +54,8 @@ const EMPTY_DOC = { type: 'doc' as const, content: [{ type: 'paragraph' }] };
 
 /**
  * The chat composer: one editable line that turns every registered trigger (an `@mention`, a leading `/command`,
- * any trigger the host adds) into a pill, and hands the host the message as a payload on Enter or Send. Shift+Enter
- * starts a new line. Each pill lives in the document, so `ChatMessageContent` draws a sent message through the same
+ * any trigger the host adds) into a pill, and hands the host the message as a payload on Enter, where no trigger menu
+ * takes it, or Send. Shift+Enter starts a new line. Each pill lives in the document, so `ChatMessageContent` draws a sent message through the same
  * codecs. The trigger menus open over the page wherever the parts are placed.
  */
 function ChatInput({
@@ -144,9 +144,9 @@ function ChatInput({
 type ChatInputContentProps = Omit<ComponentProps<'div'>, 'children'>;
 
 /**
- * The editable line, wherever the host places it. Enter sends from here, and Shift+Enter is the engine's new line.
- * A trigger's open menu takes Enter first while it lists an option, and drops it while its options load; once they
- * have loaded and none matches, or their source has failed, Enter sends.
+ * The editable line, wherever the host places it. Enter sends from here, the one that ends an input method's
+ * composition aside, and Shift+Enter is the engine's new line. A trigger's open menu drops Enter while its options
+ * load and picks one with it once they have; where none matches, or their source failed, Enter sends.
  */
 function ChatInputContent({ className, ref, ...props }: ChatInputContentProps): ReactNode {
   const { label, labelId, engine, submit } = useChatInput('ChatInputContent');
@@ -164,7 +164,7 @@ function ChatInputContent({ className, ref, ...props }: ChatInputContentProps): 
   useEffect(() => {
     if (!line) return;
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Enter' || event.shiftKey) return;
+      if (event.key !== 'Enter' || event.shiftKey || inputMethodTook(event)) return;
       event.preventDefault();
       event.stopPropagation();
       submit();

@@ -14,7 +14,7 @@ import {
 } from '@zeroxsolutions/editor-core/document/advanced';
 import { createDocumentEditor, defineFeature, type IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { fromSmsText, toSmsText, type VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
-import { COMPOSER_TOP_CONTENT, composerKit } from '../../composer/composer-kit';
+import { COMPOSER_TOP_CONTENT, composerKit, inputMethodTook } from '../../composer/composer-kit';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { createNodeViewRenderer } from '../../document/node-view-adapter';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
@@ -25,7 +25,7 @@ interface VariableTextFieldProps {
   value: string;
   /** The text after each edit, its chips as `{{name}}` tokens. */
   onValueChange(value: string): void;
-  /** Enter, while the `{{` menu is closed: the text is done, as a popover's Apply. */
+  /** Enter, where the `{{` menu lists no variable to pick: the text is done, as a popover's Apply. */
   onCommit?(value: string): void;
   /** The declarations the chips and the `{{` menu read; a chip naming none is marked. */
   declarations: () => readonly VariableDeclaration[];
@@ -235,9 +235,10 @@ function VariableTextField({
     view?.dispatch(view.state.tr.setMeta(fieldKey, true));
   }, [engine, disabled, readOnly, invalid, describedBy]);
 
-  // Enter is the field's in the capture phase, before the engine's own keys; an open `{{` menu stops it first.
+  // Enter is the field's in the capture phase, before the engine's own keys; a `{{` menu listing
+  // a variable stops it first.
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || inputMethodTook(event.nativeEvent)) return;
     event.preventDefault();
     event.stopPropagation();
     if (!event.shiftKey && field) live.current.onCommit?.(toSmsText(field.editor.getJSON()));

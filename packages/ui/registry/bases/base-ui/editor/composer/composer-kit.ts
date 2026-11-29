@@ -28,6 +28,14 @@ export interface ComposerKitOptions {
   labelledBy?: string;
 }
 
+/**
+ * Whether an input method took the key: the one that ends a composition is its own, not the field's. WebKit sends
+ * that key after the composition ended, told only by its `keyCode`.
+ */
+export function inputMethodTook(event: Pick<KeyboardEvent, 'isComposing' | 'keyCode'>): boolean {
+  return event.isComposing || event.keyCode === 229;
+}
+
 export function composerKit(options: ComposerKitOptions = {}): EditorFeature {
   const { placeholder = 'Message…', labelledBy } = options;
   return defineFeature({

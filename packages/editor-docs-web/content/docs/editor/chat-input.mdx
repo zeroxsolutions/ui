@@ -151,7 +151,7 @@ function Composer({ send }: { send: (payload: ChatMessagePayload) => void }) {
 }
 ```
 
-Enter sends and clears the input, and Shift+Enter starts a new line. While a trigger's menu lists an option, Enter picks it instead, and while the menu loads its options, Enter does nothing. A menu with no match, or whose source failed, lets Enter send. The payload carries the flattened `text`, the committed `tokens` grouped by kind, and the one-block `doc` that `ChatMessageContent` draws, in `chat-message-content.tsx`.
+Enter sends and clears the input, and Shift+Enter starts a new line. While a trigger's menu is open, Enter picks the highlighted option instead, and does nothing while the options load, even with earlier ones still listed. A menu with no match, or whose source failed, lets Enter send; the source's error still reaches your page's `error` or `unhandledrejection` listeners. An Enter that ends an input method's composition neither sends nor picks. The payload carries the flattened `text`, the committed `tokens` grouped by kind, and the one-block `doc` that `ChatMessageContent` draws, in `chat-message-content.tsx`.
 
 ### Parts
 

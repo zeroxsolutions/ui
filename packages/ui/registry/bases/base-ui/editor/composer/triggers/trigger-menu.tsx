@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ItemDescription, ItemTitle } from '@/registry/bases/base-ui/ui/item';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
 import type { CaretRect, IEditor, TriggerQuery } from '@zeroxsolutions/editor-core/document/core/index';
+import { inputMethodTook } from '../composer-kit';
 import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from '../../document/ui/editor-menu';
 import { RectPopover } from '../../document/ui/rect-popover';
 import { pinHorizontal } from '../../document/ui/selection-rect';
@@ -139,8 +140,9 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
   // Query the source as the typed query changes. A sync array populates
   // immediately (no microtask defer, so the list is present on first paint); a
   // promise resolves later and ignores a stale in-flight result on cancel. A
-  // source that fails answers with no options.
-  useEffect(() => {
+  // source that fails answers with no options, and the host still sees its
+  // error. Before paint, so no key lands between a query and a sync answer.
+  useLayoutEffect(() => {
     if (!active) return;
     let cancelled = false;
     const answer = (options: TriggerOption[]): void => {
@@ -148,12 +150,22 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
       setResults(options);
       setAnswered(active);
     };
-    const out = token.source(active.query);
+    let out: ReturnType<TriggerToken['source']>;
+    try {
+      out = token.source(active.query);
+    } catch (error) {
+      answer([]);
+      reportError(error);
+      return;
+    }
     if (!(out instanceof Promise)) {
       answer(out);
       return;
     }
-    out.then(answer, () => answer([]));
+    void out.then(answer, (error: unknown) => {
+      answer([]);
+      throw error;
+    });
     return () => {
       cancelled = true;
     };
@@ -207,10 +219,10 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
   }, []);
 
   // Own the keys while the menu is open (the editor keeps focus): arrows move the
-  // highlight; Enter/Tab commit; Esc dismisses; and - when the token opts in -
+  // highlight; Enter/Tab commit, Enter nothing while the options load; Esc dismisses; and - when the token opts in -
   // Space commits when the typed query is the exact query-text/label of an
   // option (Discord-style auto-detect), otherwise Space falls through literally.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const list = orderedRef.current;
@@ -233,14 +245,14 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
         return;
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
-        if (!list.length) {
-          // Enter waits for the options, so it acts on none of them and sends nothing; Shift+Enter breaks the line.
-          if (event.key === 'Enter' && !event.shiftKey && loadingRef.current) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
+        // Shift+Enter is the editor's line break, and an input method's Enter its own.
+        if (event.key === 'Enter' && (event.shiftKey || inputMethodTook(event))) return;
+        if (event.key === 'Enter' && loadingRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
           return;
         }
+        if (!list.length) return;
         event.preventDefault();
         event.stopPropagation();
         select(list[indexRef.current] ?? list[0]);

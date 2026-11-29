@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
+import { commitComposition, compose, pressEnter } from '../../../../../../test/composition';
 import { VariableTextField } from './variable-text-field';
 
 const declared: VariableDeclaration[] = [
@@ -103,6 +104,30 @@ describe('VariableTextField', () => {
     await vi.waitFor(() => expect(probe.commits).toEqual(['Go']));
     expect(probe.values).toEqual([]);
     expect(field().element().querySelectorAll('p')).toHaveLength(1);
+  });
+
+  it('commits, picks and breaks nothing on Shift+Enter while the {{ menu lists a variable', async () => {
+    const probe = await mount('Go');
+    await userEvent.click(field());
+    await userEvent.keyboard('{End} {{{{tr');
+    await expect.element(menu()).toHaveTextContent('Trip');
+
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}x');
+
+    await vi.waitFor(() => expect(last(probe.values)).toBe('Go {{trx'));
+    expect(probe.commits).toEqual([]);
+  });
+
+  it('commits nothing on the Enter that ends a composition', async () => {
+    const probe = await mount('Go');
+    await userEvent.click(field());
+    await userEvent.keyboard('{End} ');
+    await compose('ti');
+    expect(await pressEnter(13)).toEqual({ isComposing: true, keyCode: 13 });
+    await commitComposition('ti');
+
+    await vi.waitFor(() => expect(last(probe.values)).toBe('Go ti'));
+    expect(probe.commits).toEqual([]);
   });
 
   it('lands pasted lines as one line, their tokens as chips', async () => {
