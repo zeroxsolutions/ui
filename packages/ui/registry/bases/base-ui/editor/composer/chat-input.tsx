@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { EditorContent } from '@tiptap/react';
 import { ArrowUpIcon } from '@/registry/bases/base-ui/icons/lucide/arrow-up-icon';
 import { InputGroup, InputGroupAddon, InputGroupButton } from '@/registry/bases/base-ui/ui/input-group';
@@ -17,7 +17,7 @@ import { defaultComposerTriggers, type ComposerTrigger } from './composer-trigge
 import { TriggerLayer } from './triggers/trigger-layer';
 
 interface ChatInputProps extends Omit<ComponentProps<typeof InputGroup>, 'onSubmit'> {
-  /** The editable line's accessible name. Read once, when the input mounts. */
+  /** The editable line's name, in a label hidden from sight and tied to the line. */
   label: string;
   /**
    * The trigger registry; defaults to the shipped `@mention` and `/command`. Adding a trigger is adding a
@@ -39,6 +39,9 @@ interface ChatInputProps extends Omit<ComponentProps<typeof InputGroup>, 'onSubm
 
 /** What the root hands the parts drawn inside it. */
 interface ChatInputState {
+  /** The line's name, and the id of the label that draws it. */
+  label: string;
+  labelId: string;
   /** The engine `EditorContent` mounts, null until the editor is built. */
   engine: unknown;
   /** Sends the message the input holds, then clears it. */
@@ -65,6 +68,7 @@ function ChatInput({
   children,
   ...props
 }: ChatInputProps): ReactNode {
+  const labelId = useId();
   const resolvedTriggers = useMemo(() => triggers ?? defaultComposerTriggers(), [triggers]);
   const tokens = useMemo(() => resolvedTriggers.map((trigger) => trigger.token), [resolvedTriggers]);
 
@@ -77,13 +81,13 @@ function ChatInput({
   callbacks.current = { onSubmit, onReady };
   const tokensRef = useRef(tokens);
   tokensRef.current = tokens;
-  const buildRef = useRef({ label, placeholder, triggers: resolvedTriggers });
-  buildRef.current = { label, placeholder, triggers: resolvedTriggers };
+  const buildRef = useRef({ placeholder, triggers: resolvedTriggers });
+  buildRef.current = { placeholder, triggers: resolvedTriggers };
 
   useEffect(() => {
     const built = createDocumentEditor({
       features: [
-        composerKit({ placeholder: buildRef.current.placeholder, label: buildRef.current.label }),
+        composerKit({ placeholder: buildRef.current.placeholder, labelledBy: labelId }),
         ...buildRef.current.triggers.map((trigger) => trigger.feature),
       ],
       topContent: COMPOSER_TOP_CONTENT,
@@ -101,7 +105,7 @@ function ChatInput({
       setEditor(null);
       setEngine(null);
     };
-  }, []);
+  }, [labelId]);
 
   const submit = useCallback(() => {
     const current = editorRef.current;
@@ -114,9 +118,13 @@ function ChatInput({
     current.focus();
   }, []);
 
-  const state = useMemo<ChatInputState>(() => ({ engine, submit }), [engine, submit]);
+  const state = useMemo<ChatInputState>(() => ({ label, labelId, engine, submit }), [label, labelId, engine, submit]);
   return (
-    <InputGroup data-slot="chat-input" className={cn('cn-editor-composer items-center', className)} {...props}>
+    <InputGroup
+      data-slot="chat-input"
+      className={cn('cn-editor-composer items-center *:data-[slot=chat-input-content]:flex-1', className)}
+      {...props}
+    >
       <ChatInputProvider value={state}>
         {children ?? (
           <>
@@ -136,11 +144,12 @@ function ChatInput({
 type ChatInputContentProps = Omit<ComponentProps<'div'>, 'children'>;
 
 /**
- * The editable line, wherever the host places it. Enter sends from here; while a trigger's menu is open, the menu
- * takes Enter first, and Shift+Enter is the engine's new line.
+ * The editable line, wherever the host places it. Enter sends from here, and Shift+Enter is the engine's new line.
+ * A trigger's menu takes Enter first while it lists an option; while it is open and lists none, as when nothing
+ * matches or its options are still loading, Enter sends.
  */
 function ChatInputContent({ className, ref, ...props }: ChatInputContentProps): ReactNode {
-  const { engine, submit } = useChatInput('ChatInputContent');
+  const { label, labelId, engine, submit } = useChatInput('ChatInputContent');
   const [line, setLine] = useState<HTMLDivElement | null>(null);
   const setRefs = useCallback(
     (element: HTMLDivElement | null) => {
@@ -167,12 +176,15 @@ function ChatInputContent({ className, ref, ...props }: ChatInputContentProps): 
     <div
       data-slot="chat-input-content"
       className={cn(
-        'cn-editor-content chat-composer [&_.ProseMirror]:text-foreground min-w-0 flex-1 [&_.ProseMirror]:min-h-6 [&_.ProseMirror]:py-1 [&_.ProseMirror]:text-sm',
+        'cn-editor-content chat-composer [&_.ProseMirror]:text-foreground min-w-0 [&_.ProseMirror]:min-h-6 [&_.ProseMirror]:py-1 [&_.ProseMirror]:text-sm',
         className,
       )}
       {...props}
       ref={setRefs}
     >
+      <label id={labelId} className="sr-only">
+        {label}
+      </label>
       <EditorContent editor={engine as never} />
     </div>
   );
@@ -211,7 +223,7 @@ function ChatInputSend({
           data-slot="chat-input-send"
           size="icon-sm"
           aria-label="Send"
-          className={cn('ml-auto', className)}
+          className={className}
           {...props}
           onClick={(event) => {
             onClick?.(event);

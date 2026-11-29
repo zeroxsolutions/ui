@@ -82,6 +82,15 @@ describe('ChatInput', () => {
     await expect.element(page.getByRole('button', { name: 'Attach' })).toBeVisible();
   });
 
+  it('names the line by the label the host gives now', async () => {
+    const view = await render(<ChatInput label="Message" onSubmit={() => {}} />);
+    await expect.element(page.getByLabelText('Message')).toHaveRole('textbox');
+
+    await view.rerender(<ChatInput label="Reply" onSubmit={() => {}} />);
+
+    await expect.element(page.getByLabelText('Reply')).toHaveRole('textbox');
+  });
+
   it('refuses a Send drawn outside a chat input', () => {
     expect(() => renderToString(<ChatInputSend />)).toThrow('ChatInputSend must be inside ChatInput');
   });

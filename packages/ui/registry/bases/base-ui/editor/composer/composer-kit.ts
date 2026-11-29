@@ -24,16 +24,17 @@ export const COMPOSER_TOP_CONTENT = 'paragraph';
 export interface ComposerKitOptions {
   /** Placeholder shown when the composer is empty. */
   placeholder?: string;
-  /** The editable line's accessible name; given none, it has only what assistive tech reads from its text. */
-  label?: string;
+  /** The id of the element naming the editable line; none when absent. */
+  labelledBy?: string;
 }
 
 export function composerKit(options: ComposerKitOptions = {}): EditorFeature {
-  const { placeholder = 'Message…', label } = options;
+  const { placeholder = 'Message…', labelledBy } = options;
   return defineFeature({
     id: 'composer',
     advanced: {
-      prosePlugins: label === undefined ? [] : [new Plugin({ props: { attributes: { 'aria-label': label } } })],
+      prosePlugins:
+        labelledBy === undefined ? [] : [new Plugin({ props: { attributes: { 'aria-labelledby': labelledBy } } })],
       engineExtensions: [
         // Keep only `hardBreak` (Shift+Enter newline), `undoRedo`, and the
         // cursors; disable every block node and every mark — a chat line is

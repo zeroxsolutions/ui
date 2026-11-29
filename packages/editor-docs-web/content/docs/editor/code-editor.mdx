@@ -74,7 +74,7 @@ function Project({ files }: { files: RoutedFile[] }) {
 }
 ```
 
-`CodeEditor` holds the open files and the active path and draws one `div`, which takes every other prop; lay out a tree, a menu and `CodeEditorContent` inside it, and read the selection with `useCodeEditor`. `CodeEditorContent` draws the active file, or its children while there is none. `CodeEditorEmpty` is what to say then, and draws nothing once a file is active. Given no children, the editor draws `CodeEditorContent` alone. A part drawn outside `CodeEditor` throws. It keeps no text of its own, so the host stores each file and reacts to `onFileTextChange`. A file's `view` says how it is shown: `code`, `markdown`, `image`, `font` or `binary`, and `fileView` classifies a path by its extension.
+`CodeEditor` holds the open files and the active path and draws one `div`, which takes every other prop; lay out a tree, a menu and `CodeEditorContent` inside it, and read the selection with `useCodeEditor`. `CodeEditorContent` draws the active file, or its children while there is none. `CodeEditorEmpty` is what to say then, and draws nothing once a file is active. Given no children, the editor draws `CodeEditorContent` alone. It keeps no text of its own, so the host stores each file and reacts to `onFileTextChange`. A file's `view` says how it is shown: `code`, `markdown`, `image`, `font` or `binary`, and `fileView` classifies a path by its extension.
 
 ## API reference
 
