@@ -30,7 +30,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 ```
 
 ```tsx
-<ModelList>
+<ModelList className="flex-1">
   <ModelListHeader>
     <ModelListTitle>Model list</ModelListTitle>
     <ModelListAction>{search}</ModelListAction>
@@ -51,10 +51,10 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 </ModelList>
 ```
 
-It owns no list state: it does not filter, group, sort or paginate. Place it in a parent of bounded height so the
-content scrolls. Show a `ModelListSkeleton` in the content while the list loads.
+It owns no list state: it does not filter, group, sort or paginate. Give it a height, such as `flex-1` in a column
+of one, so the content scrolls. Show a `ModelListSkeleton` in the content while the list loads.
 
-Two things the web's frame does from its own classes, the caller writes on the element itself here:
+Two things the caller writes on the element itself:
 
 - an unavailable model's `Item` takes `opacity-50`, as above;
 - a `TabsList` in the header takes `basis-full`, so it has a line of its own:
@@ -84,8 +84,7 @@ ModelList
 
 ### ModelList
 
-Takes every prop of a `View`. A column filling its parent, which must have a bounded height for the content to
-scroll.
+Takes every prop of a `View`. A column, whose own height its content scrolls in.
 
 ### ModelListHeader
 
@@ -123,8 +122,5 @@ Placeholder items in the shape of a model item: a media placeholder, two text li
 
 ## Differences from the web
 
-- The web dims an `Item` marked `data-unavailable` and stretches a `TabsList` across the header through selectors
-  that reach into its children, which React Native has no counterpart of; write `opacity-50` and `basis-full` on
-  those elements, as above.
 - `onPress` stands in for the web's `onClick`.
 - The web's `data-slot` attributes are not set; a View takes no data attributes.

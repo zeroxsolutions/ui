@@ -837,7 +837,7 @@
       "name": "model-list",
       "type": "registry:component",
       "title": "Model List",
-      "description": "The frame for a model list section: a header over a scrolling content area that dims any item marked unavailable.",
+      "description": "The frame for a model list section: a header over a scrolling content area.",
       "categories": ["layout"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [

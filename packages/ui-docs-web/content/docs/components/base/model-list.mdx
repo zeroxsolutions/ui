@@ -1,6 +1,6 @@
 ---
 title: Model List
-description: 'The frame for a model list section: a header over a scrolling content area that dims any item marked unavailable.'
+description: 'The frame for a model list section: a header over a scrolling content area.'
 ---
 
 <ComponentPreview name="model-list-demo" />
@@ -72,7 +72,7 @@ import {
 ```
 
 ```tsx
-<ModelList>
+<ModelList className="flex-1">
   <ModelListHeader>
     <ModelListTitle>Model list</ModelListTitle>
     <ModelListAction>
@@ -81,7 +81,7 @@ import {
   </ModelListHeader>
   <ModelListContent>
     <ItemGroup>
-      <Item size="sm" data-unavailable={unavailable}>
+      <Item size="sm" className={unavailable ? 'opacity-50' : undefined}>
         <ItemMedia>
           <AiProviderIcon provider="openai" />
         </ItemMedia>
@@ -99,8 +99,8 @@ import {
 </ModelList>
 ```
 
-It owns no list state: filtering, grouping, sorting and pagination are the caller's. Place it in a
-height-constrained flex parent so `ModelListContent` scrolls, and swap in `ModelListSkeleton` for the item
+It owns no list state: filtering, grouping, sorting and pagination are the caller's. Give it a height,
+such as `flex-1` in a column of one, so `ModelListContent` scrolls, and swap in `ModelListSkeleton` for the item
 group while the list loads.
 
 ## Composition
@@ -128,7 +128,7 @@ ModelList
 
 Renders a `div` and takes every prop a `div` takes. The frame for a model list section: a `ModelListHeader`
 over a scrolling `ModelListContent`. It owns no list state, so it does not filter, group, sort or paginate;
-place it in a height-constrained flex parent so the content scrolls. It sets `data-slot="model-list"`.
+give it a height, such as `flex-1` in a column of one, so the content scrolls. It sets `data-slot="model-list"`.
 
 ### ModelListAction
 
@@ -139,13 +139,12 @@ sets `data-slot="model-list-action"`.
 
 Renders shadcn's [`ScrollArea`](https://ui.shadcn.com/docs/components/base/scroll-area) and takes every prop
 it takes. The scrolling region filling the rest of the frame: item groups, an empty state or a
-`ModelListSkeleton`, stacked. An `Item` inside it with `data-unavailable={true}` is dimmed from here, because
-upstream `Item` has no disabled variant to carry it. It sets `data-slot="model-list-content"`.
+`ModelListSkeleton`, stacked. An unavailable model's `Item` takes `opacity-50` itself. It sets `data-slot="model-list-content"`.
 
 ### ModelListHeader
 
 Renders a `div` and takes every prop a `div` takes. The row above the list: a title and trailing controls; a
-`TabsList` placed in it takes a line of its own. It sets `data-slot="model-list-header"`.
+`TabsList` given `basis-full` takes a line of its own. It sets `data-slot="model-list-header"`.
 
 ### ModelListRemoveButton
 

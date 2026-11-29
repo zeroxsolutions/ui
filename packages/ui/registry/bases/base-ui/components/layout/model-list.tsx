@@ -14,8 +14,8 @@ import { Skeleton } from '@/registry/bases/base-ui/ui/skeleton';
 /**
  * The frame for a model list section: a `ModelListHeader` over a scrolling
  * `ModelListContent`. It owns no list state - it does not filter, group, sort
- * or paginate. Place it in a height-constrained flex parent so the content
- * scrolls.
+ * or paginate. Give it a height, such as `flex-1` in a column of one, so the
+ * content scrolls.
  * @example
  * <ModelList>
  *   <ModelListHeader>
@@ -24,7 +24,7 @@ import { Skeleton } from '@/registry/bases/base-ui/ui/skeleton';
  *   </ModelListHeader>
  *   <ModelListContent>
  *     <ItemGroup>
- *       <Item size="sm" data-unavailable={unavailable}>
+ *       <Item size="sm" className={unavailable ? 'opacity-50' : undefined}>
  *         <ItemMedia><AiProviderIcon provider="openai" /></ItemMedia>
  *         <ItemContent><ItemTitle>GPT-4o</ItemTitle><ItemDescription>gpt-4o</ItemDescription></ItemContent>
  *         <ItemActions>
@@ -37,15 +37,24 @@ import { Skeleton } from '@/registry/bases/base-ui/ui/skeleton';
  * </ModelList>
  */
 function ModelList({ className, ...props }: React.ComponentProps<'div'>): React.ReactNode {
-  return <div data-slot="model-list" className={cn('flex min-h-0 flex-1 flex-col', className)} {...props} />;
+  return (
+    <div
+      data-slot="model-list"
+      className={cn(
+        'flex min-h-0 flex-col *:data-[slot=model-list-content]:min-h-0 *:data-[slot=model-list-content]:flex-1',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
-/** The row above the list: a title and trailing controls. A `TabsList` placed in it takes a line of its own. */
+/** The row above the list: a title and trailing controls. A `TabsList` given `basis-full` takes a line of its own. */
 function ModelListHeader({ className, ...props }: React.ComponentProps<'div'>): React.ReactNode {
   return (
     <div
       data-slot="model-list-header"
-      className={cn('flex flex-wrap items-center gap-2 px-3 pt-3 *:data-[slot=tabs-list]:basis-full', className)}
+      className={cn('flex flex-wrap items-center gap-2 px-3 pt-3 *:data-[slot=model-list-title]:flex-1', className)}
       {...props}
     />
   );
@@ -53,7 +62,7 @@ function ModelListHeader({ className, ...props }: React.ComponentProps<'div'>): 
 
 /** The section's heading, growing to push the header's controls to its end. */
 function ModelListTitle({ className, ...props }: React.ComponentProps<'h3'>): React.ReactNode {
-  return <h3 data-slot="model-list-title" className={cn('cn-model-list-title flex-1', className)} {...props} />;
+  return <h3 data-slot="model-list-title" className={cn('cn-model-list-title', className)} {...props} />;
 }
 
 /** Trailing header controls - search, refresh and the like. */
@@ -63,17 +72,12 @@ function ModelListAction({ className, ...props }: React.ComponentProps<'div'>): 
 
 /**
  * The scrolling region, a `ScrollArea` filling the rest of the frame: item
- * groups, an empty state or a `ModelListSkeleton`, stacked. An `Item` inside it
- * with `data-unavailable={true}` is dimmed from here, because upstream `Item` has no
- * disabled variant to carry it.
+ * groups, an empty state or a `ModelListSkeleton`, stacked. An unavailable
+ * model's `Item` takes `opacity-50` itself.
  */
-function ModelListContent({ className, children, ...props }: React.ComponentProps<typeof ScrollArea>): React.ReactNode {
+function ModelListContent({ children, ...props }: React.ComponentProps<typeof ScrollArea>): React.ReactNode {
   return (
-    <ScrollArea
-      data-slot="model-list-content"
-      className={cn('min-h-0 flex-1 **:data-[slot=item]:data-[unavailable=true]:opacity-50', className)}
-      {...props}
-    >
+    <ScrollArea data-slot="model-list-content" {...props}>
       <div className="flex flex-col gap-4 py-3">{children}</div>
     </ScrollArea>
   );

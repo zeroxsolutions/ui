@@ -43,7 +43,7 @@ function ModelListDemo(): ReactNode {
 
   return (
     <Card className="h-72 w-full">
-      <ModelList>
+      <ModelList className="flex-1">
         <ModelListHeader>
           <ModelListTitle>Model list</ModelListTitle>
           <ModelListAction>
@@ -53,7 +53,7 @@ function ModelListDemo(): ReactNode {
         <ModelListContent>
           <ItemGroup>
             {models.map((model) => (
-              <Item key={model.id} size="sm" data-unavailable={!model.enabled}>
+              <Item key={model.id} size="sm" className={model.enabled ? undefined : 'opacity-50'}>
                 <ItemMedia>
                   <AiProviderIcon provider={model.provider} type="avatar" size={24} />
                 </ItemMedia>

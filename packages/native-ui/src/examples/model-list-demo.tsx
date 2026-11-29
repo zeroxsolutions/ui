@@ -34,7 +34,7 @@ function ModelListDemo(): ReactNode {
 
   return (
     <Card className="h-72 w-full">
-      <ModelList>
+      <ModelList className="flex-1">
         <ModelListHeader>
           <ModelListTitle>Model list</ModelListTitle>
           <ModelListAction>

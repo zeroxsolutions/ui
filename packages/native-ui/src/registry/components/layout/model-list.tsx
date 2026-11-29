@@ -12,8 +12,8 @@ import { Text } from '../../ui/text';
 
 /**
  * The frame for a model list section: a `ModelListHeader` over a scrolling `ModelListContent`. It owns no list
- * state; it does not filter, group, sort or paginate. Place it in a parent of bounded height so the content
- * scrolls.
+ * state; it does not filter, group, sort or paginate. Give it a height, such as `flex-1` in a column of one, so the
+ * content scrolls.
  *
  *   <ModelList>
  *     <ModelListHeader>
@@ -31,7 +31,7 @@ import { Text } from '../../ui/text';
  *   </ModelList>
  */
 function ModelList({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('min-h-0 flex-1 flex-col', className)} {...props} />;
+  return <View className={cn('min-h-0 flex-col', className)} {...props} />;
 }
 
 /**
