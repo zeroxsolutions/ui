@@ -112,7 +112,18 @@ that takes focus a `scroll-margin` of the same amount so the browser scrolls it 
 
 On a phone with a home indicator or a notch, add the device's inset to the bar's padding on that edge, so the
 indicator does not cover the items while the surface still runs under it: for an attached bar at the bottom,
-`className="pb-[calc(--spacing(2)+env(safe-area-inset-bottom))]"` on `TabBar`. The browser reports those insets as zero unless the page's viewport meta tag includes `viewport-fit=cover`:
+`className="pb-[calc(--spacing(2)+env(safe-area-inset-bottom))]"` on `TabBar`. A floating bar
+stands clear of the indicator instead, so its inset goes in the wrapper's offset:
+
+```tsx
+<div className="fixed inset-x-4 bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-50">
+  <TabBar aria-label="Main" shape="floating">
+    {items}
+  </TabBar>
+</div>
+```
+
+A bar at the top takes the same classes with `pt`, `top` and `safe-area-inset-top`. The browser reports those insets as zero unless the page's viewport meta tag includes `viewport-fit=cover`:
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

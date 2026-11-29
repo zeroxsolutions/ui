@@ -58,7 +58,18 @@ The bar stands where you put it. Inside a parent that fills the screen, wrap it 
 </View>
 ```
 
-`orientation="vertical"` lays the items in a column, for a bar on the left or right. A floating bar there is centred
+`orientation="vertical"` lays the items in a column, for a bar on the left or right. An attached one fills its
+edge in a row as tall as the screen:
+
+```tsx
+<View className="absolute inset-y-0 left-0 z-50 flex-row">
+  <TabBar accessibilityLabel="Main" orientation="vertical">
+    {items}
+  </TabBar>
+</View>
+```
+
+A floating bar there is centred
 between the top and bottom edges by `absolute inset-y-0 left-4 z-50 justify-center` on the `View`, with
 `pointerEvents="box-none"` so a press beside the bar reaches what is under it. The bar does not handle safe areas:
 your app pads it for the home indicator. It draws no blur, so `translucent` is a 70% background. Each item calls

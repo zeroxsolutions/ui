@@ -115,23 +115,25 @@ interface TabBarItemProps extends useRender.ComponentProps<'a'> {
 function TabBarItem({ active = false, className, render, ...props }: TabBarItemProps): React.ReactNode {
   const badgeId = React.useId();
   const context = React.useMemo(() => ({ badgeId }), [badgeId]);
-  const slotted: React.ComponentProps<'a'> & { 'data-slot'?: string } = { 'data-slot': 'tab-bar-item', ...props };
   const element = useRender({
     defaultTagName: 'a',
     render,
-    props: mergeProps<'a'>(
-      {
-        'aria-current': active ? 'page' : undefined,
-        className: cn(
-          'group/tab-bar-item relative flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 p-1 text-muted-foreground cn-tab-bar-item cn-tab-bar-item-focus-ring outline-none select-none has-data-[slot=tab-bar-indicator]:focus-visible:ring-0 data-active:text-primary',
-          className,
-        ),
-      },
-      slotted,
-      // An id that names no element adds nothing to the description, so an item without a badge is not
-      // described.
-      { 'aria-describedby': [props['aria-describedby'], badgeId].filter(Boolean).join(' ') },
-    ),
+    props: {
+      'data-slot': 'tab-bar-item',
+      ...mergeProps<'a'>(
+        {
+          'aria-current': active ? 'page' : undefined,
+          className: cn(
+            'group/tab-bar-item relative flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 p-1 text-muted-foreground cn-tab-bar-item cn-tab-bar-item-focus-ring outline-none select-none has-data-[slot=tab-bar-indicator]:focus-visible:ring-0 data-active:text-primary',
+            className,
+          ),
+        },
+        props,
+        // An id that names no element adds nothing to the description, so an item without a badge is not
+        // described.
+        { 'aria-describedby': [props['aria-describedby'], badgeId].filter(Boolean).join(' ') },
+      ),
+    },
     state: { active },
     stateAttributesMapping: { active: (value) => (value ? { 'data-active': '' } : null) },
   });
