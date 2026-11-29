@@ -22,6 +22,7 @@ import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerEmpty,
+  EmojiPickerFrequent,
   EmojiPickerNav,
   EmojiPickerSearch,
 } from '@/components/data-entry/emoji-picker';
@@ -29,6 +30,7 @@ import {
 
 ```tsx
 <EmojiPicker onSelect={setEmoji}>
+  <EmojiPickerFrequent emojis={recent}>Frequently used</EmojiPickerFrequent>
   <EmojiPickerSearch />
   <EmojiPickerContent>
     <EmojiPickerEmpty>
@@ -43,7 +45,7 @@ import {
 </EmojiPicker>
 ```
 
-The root owns the query, the active category and the rows, and draws nothing of its own. The list mounts only the
+The root owns the query, the active category and the rows, and stacks its parts in a column. The list mounts only the
 rows near the screen, so opening the catalog of about 1900 emoji draws one screenful and fetches only the artwork
 in view. Use it to pick an emoji glyph; for the Fluent artwork style itself, use
 [Emoji appearance toggle group](/native/components/nativewind/emoji-appearance-toggle-group).
@@ -52,6 +54,7 @@ in view. Use it to pick an emoji glyph; for the Fluent artwork style itself, use
 
 ```text
 EmojiPicker
+|-- EmojiPickerFrequent
 |-- EmojiPickerSearch
 |-- EmojiPickerContent
 |   `-- EmojiPickerEmpty
@@ -62,23 +65,30 @@ EmojiPicker
 
 ### EmojiPicker
 
-Holds the query, the active category and the rows, and draws nothing of its own:
+Takes every prop of a View, and holds the query, the active category and the rows:
 
 | Prop       | Type                                  | Default        |
 | ---------- | ------------------------------------- | -------------- |
 | `onSelect` | `(emoji: string) => void`             | required       |
-| `frequent` | `EmojiPickerFrequent`                 | -              |
 | `surface`  | `'background' \| 'card' \| 'popover'` | `'background'` |
-| `children` | `ReactNode`                           | required       |
-
-`frequent` is `{ name: string; emojis: string[] }`: the recently used row's heading and nav item name, and its
-glyphs, most recent first. The picker stores nothing; the caller keeps the list. An empty list keeps the nav item,
-disabled, and drops the section; an omitted `frequent` has neither.
 
 `surface` names what the picker sits on, the page, a [Card](/native/components/nativewind/card) or a
 [Popover](/native/components/nativewind/popover), and the headings are drawn in its colour so the rows scrolling under
 them stay hidden. It stands in for the web's `--emoji-picker-surface` variable;
 [Avatar picker](/native/components/nativewind/avatar-picker) sets it to `popover`.
+
+### EmojiPickerFrequent
+
+Adds the frequent row, which the list draws first and the nav gives an item of its own. It draws no view itself, so it
+can be placed anywhere in the picker.
+
+| Prop       | Type                | Default  |
+| ---------- | ------------------- | -------- |
+| `emojis`   | `readonly string[]` | required |
+| `children` | `string`            | required |
+
+`children` are the row's heading and its nav item's name. `emojis` are glyphs, most recent first. The picker stores
+nothing; the caller keeps the list. An empty list keeps the nav item, disabled, and drops the section.
 
 ### EmojiPickerSearch
 
@@ -124,6 +134,8 @@ list draws for each category; a string child is drawn in a Text.
 - The list is a FlatList, whose own windowing and sticky headers replace the web's.
 - The headings take the colour `surface` names; the web's take the colour of the card or popover they sit in, or the
   `--emoji-picker-surface` variable, neither of which a View can read.
+- `EmojiPickerSearch` is named by its `aria-label`, where the web's takes a label, which React Native lacks.
+- `EmojiPickerFrequent` takes a string, which names its nav item.
 - The search and category icons are static; the web's play while hovered or focused. A cell has no tooltip.
 - `EmojiPickerNav` takes no `multiple`, since it is single-choice, and its items are radios, where the web's are
   pressed buttons.

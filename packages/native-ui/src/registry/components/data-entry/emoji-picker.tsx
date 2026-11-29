@@ -1,10 +1,12 @@
 import { EMOJI_CATEGORIES, type EmojiDatum } from '@zeroxsolutions/fluent-emoji/catalog';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { Search } from 'lucide-react-native';
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -58,23 +60,25 @@ const CATEGORY_ICONS: Record<string, ComponentType<AnimatedIconProps>> = {
 const CELL_ROW_PX = 34;
 const HEADER_PX = 28;
 
-const HEIGHT_CLASSES = { sm: 'h-40', md: 'h-60', lg: 'h-80' } as const;
+const emojiPickerContentVariants = cva('', {
+  variants: { size: { sm: 'h-40', md: 'h-60', lg: 'h-80' } },
+});
 
-const SURFACE_CLASSES = { background: 'bg-background', card: 'bg-card', popover: 'bg-popover' } as const;
+const emojiPickerGroupLabelVariants = cva('', {
+  variants: { surface: { background: 'bg-background', card: 'bg-card', popover: 'bg-popover' } },
+});
 
 /** The colour of the surface the picker sits on, which its headings are drawn in. */
-type EmojiPickerSurface = keyof typeof SURFACE_CLASSES;
+type EmojiPickerSurface = NonNullable<VariantProps<typeof emojiPickerGroupLabelVariants>['surface']>;
 
 interface EmojiPickerScroller {
   scrollToIndex: (index: number) => void;
 }
 
-/** The consumer's recently used emoji and the name its heading and nav item carry. */
-interface EmojiPickerFrequent {
-  /** The section heading and the nav item's accessible name, e.g. `Frequently used`. */
+/** The frequent row an `EmojiPickerFrequent` hands the root. */
+interface EmojiPickerFrequentRow {
   name: string;
-  /** Emoji glyphs, most recent first. An empty list keeps the nav item, disabled, and drops the section. */
-  emojis: string[];
+  emojis: readonly string[];
 }
 
 interface EmojiPickerContextValue {
@@ -88,6 +92,8 @@ interface EmojiPickerContextValue {
   scrollToCategory: (id: string) => void;
   rows: EmojiPickerRow[];
   headerIndices: number[];
+  /** Set by a mounted EmojiPickerFrequent, and undefined without one. */
+  setFrequent: (frequent: EmojiPickerFrequentRow | undefined) => void;
   /** Set by EmojiPickerContent while it is mounted, so the nav in a sibling subtree can scroll its list. */
   scrollerRef: RefObject<EmojiPickerScroller | null>;
   surface: EmojiPickerSurface;
@@ -101,32 +107,26 @@ function useEmojiPicker(): EmojiPickerContextValue {
   return context;
 }
 
-interface EmojiPickerProps {
+type EmojiPickerProps = ComponentProps<typeof View> & {
   /** Called with the chosen emoji glyph. */
   onSelect: (emoji: string) => void;
-  /**
-   * The frequent row, shown first and given its own nav item. The consumer owns the list and its persistence;
-   * the picker stores nothing. Omitted, the picker has no frequent section and no nav item for one.
-   */
-  frequent?: EmojiPickerFrequent;
   /**
    * The surface the picker sits on, `background` (default), `card` or `popover`, whose colour the headings are
    * drawn in so the rows scrolling under them stay hidden.
    */
   surface?: EmojiPickerSurface;
-  /** The parts: `EmojiPickerSearch`, `EmojiPickerContent` (holding `EmojiPickerEmpty`) and `EmojiPickerNav`. */
-  children: ReactNode;
-}
+};
 
 /**
  * A searchable, categorized emoji list with an optional frequent row and a category nav, over the catalog of
  * `@zeroxsolutions/fluent-emoji` drawn in its Fluent 3D artwork. The list mounts only the rows near the screen,
  * so opening the catalog of about 1900 emoji draws one screenful and fetches only the artwork in view.
  *
- * The root owns the query, the active category and the rows, and draws nothing of its own; the consumer
- * composes the parts:
+ * The root owns the query, the active category and the rows, and stacks the parts the consumer composes in a
+ * column:
  *
  *   <EmojiPicker onSelect={setEmoji}>
+ *     <EmojiPickerFrequent emojis={recent}>Frequently used</EmojiPickerFrequent>
  *     <EmojiPickerSearch />
  *     <EmojiPickerContent>
  *       <EmojiPickerEmpty>
@@ -136,7 +136,8 @@ interface EmojiPickerProps {
  *     <EmojiPickerNav aria-label="Categories" />
  *   </EmojiPicker>
  */
-function EmojiPicker({ onSelect, frequent, surface = 'background', children }: EmojiPickerProps): ReactNode {
+function EmojiPicker({ onSelect, surface = 'background', className, ...props }: EmojiPickerProps): ReactNode {
+  const [frequent, setFrequent] = useState<EmojiPickerFrequentRow>();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('smileys_people');
 
@@ -185,13 +186,40 @@ function EmojiPicker({ onSelect, frequent, surface = 'background', children }: E
       scrollToCategory,
       rows,
       headerIndices,
+      setFrequent,
       scrollerRef,
       surface,
     }),
     [query, onSelect, results, navCategories, active, scrollToCategory, rows, headerIndices, surface],
   );
 
-  return <EmojiPickerContext.Provider value={context}>{children}</EmojiPickerContext.Provider>;
+  return (
+    <EmojiPickerContext.Provider value={context}>
+      <View className={cn('gap-2', className)} {...props} />
+    </EmojiPickerContext.Provider>
+  );
+}
+
+interface EmojiPickerFrequentProps {
+  /** Emoji glyphs, most recent first. An empty list keeps the nav item, disabled, and drops the section. */
+  emojis: readonly string[];
+  /** The section's heading. A string, because a screen reader reads it as the nav item's name. */
+  children: string;
+}
+
+/**
+ * The frequent row, which the list draws first and the nav gives an item of its own, wherever in the picker it is
+ * placed. The consumer owns the list and its persistence; the picker stores nothing. It draws no view itself, and
+ * without it the picker has no frequent section and no nav item for one.
+ */
+function EmojiPickerFrequent({ emojis, children }: EmojiPickerFrequentProps): ReactNode {
+  const { setFrequent } = useEmojiPicker();
+  // A layout effect, so the list never paints without the row first.
+  useLayoutEffect(() => {
+    setFrequent({ name: children, emojis });
+    return () => setFrequent(undefined);
+  }, [children, emojis, setFrequent]);
+  return null;
 }
 
 type EmojiPickerSearchProps = Omit<InputGroupInputProps, 'value' | 'defaultValue' | 'onChange' | 'onChangeText'>;
@@ -238,7 +266,10 @@ function EmojiPickerGroupLabel({ className, children, ...props }: ComponentProps
     <TextClassContext.Provider value="cn-combobox-label/text">
       {/* The row's height is fixed by the list's item layout, so the label centres itself in place of the style's
           vertical padding. */}
-      <View className={cn('cn-combobox-label justify-center py-0', SURFACE_CLASSES[surface], className)} {...props}>
+      <View
+        className={cn('cn-combobox-label justify-center py-0', emojiPickerGroupLabelVariants({ surface }), className)}
+        {...props}
+      >
         {asText(children)}
       </View>
     </TextClassContext.Provider>
@@ -247,7 +278,7 @@ function EmojiPickerGroupLabel({ className, children, ...props }: ComponentProps
 
 type EmojiPickerContentProps = Omit<ComponentProps<typeof View>, 'style'> & {
   /** The list's height: `sm`, `md` (default) or `lg`. */
-  size?: keyof typeof HEIGHT_CLASSES;
+  size?: VariantProps<typeof emojiPickerContentVariants>['size'];
 };
 
 /**
@@ -283,7 +314,7 @@ function EmojiPickerContent({ className, children, size = 'md', ...props }: Emoj
   }, [results]);
 
   return (
-    <View className={cn(HEIGHT_CLASSES[size], className)} {...props}>
+    <View className={cn(emojiPickerContentVariants({ size }), className)} {...props}>
       <FlatList
         ref={listRef}
         data={rows}
@@ -382,10 +413,18 @@ function EmojiPickerCell({ emoji }: { emoji: EmojiDatum }): ReactNode {
   );
 }
 
-export { EmojiPicker, EmojiPickerContent, EmojiPickerEmpty, EmojiPickerGroupLabel, EmojiPickerNav, EmojiPickerSearch };
+export {
+  EmojiPicker,
+  EmojiPickerContent,
+  EmojiPickerEmpty,
+  EmojiPickerFrequent,
+  EmojiPickerGroupLabel,
+  EmojiPickerNav,
+  EmojiPickerSearch,
+};
 export type {
   EmojiPickerContentProps,
-  EmojiPickerFrequent,
+  EmojiPickerFrequentProps,
   EmojiPickerProps,
   EmojiPickerSearchProps,
   EmojiPickerSurface,

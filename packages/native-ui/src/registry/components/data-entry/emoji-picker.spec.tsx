@@ -4,6 +4,7 @@ import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerEmpty,
+  EmojiPickerFrequent,
   EmojiPickerNav,
   EmojiPickerSearch,
   type EmojiPickerProps,
@@ -13,10 +14,11 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-/** The picker as its demo composes it: search, the list with an empty state, and the category nav. */
-function Picker(props: Omit<EmojiPickerProps, 'children'>) {
+/** The picker as its demo composes it: `children`, search, the list with an empty state, and the category nav. */
+function Picker({ children, ...props }: EmojiPickerProps) {
   return (
     <EmojiPicker {...props}>
+      {children}
       <EmojiPickerSearch />
       <EmojiPickerContent>
         <EmojiPickerEmpty>
@@ -45,7 +47,11 @@ describe('EmojiPicker', () => {
   it('heads the frequent row with its name, names its nav item after it, and selects from it', async () => {
     const user = userEvent.setup();
     const onSelect = jest.fn();
-    await render(<Picker onSelect={onSelect} frequent={{ name: 'Hay dung', emojis: ['\u{1F355}'] }} />);
+    await render(
+      <Picker onSelect={onSelect}>
+        <EmojiPickerFrequent emojis={['\u{1F355}']}>Hay dung</EmojiPickerFrequent>
+      </Picker>,
+    );
 
     expect(screen.getByText('Hay dung')).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: 'Hay dung' })).toBeEnabled();
@@ -57,9 +63,16 @@ describe('EmojiPicker', () => {
     await render(<Picker onSelect={jest.fn()} />);
     expect(screen.queryByRole('radio', { name: 'Frequently used' })).toBeNull();
 
-    await screen.rerender(<Picker onSelect={jest.fn()} frequent={{ name: 'Frequently used', emojis: [] }} />);
+    await screen.rerender(
+      <Picker onSelect={jest.fn()}>
+        <EmojiPickerFrequent emojis={[]}>Frequently used</EmojiPickerFrequent>
+      </Picker>,
+    );
     expect(screen.getByRole('radio', { name: 'Frequently used' })).toBeDisabled();
     expect(screen.queryByText('Frequently used')).toBeNull();
+
+    await screen.rerender(<Picker onSelect={jest.fn()} />);
+    expect(screen.queryByRole('radio', { name: 'Frequently used' })).toBeNull();
   });
 
   it('checks the category the nav moves to, and keeps it checked when pressed again', async () => {

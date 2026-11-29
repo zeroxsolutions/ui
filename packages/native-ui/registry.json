@@ -9585,7 +9585,7 @@
       "title": "Emoji picker",
       "description": "A searchable, categorized emoji list with an optional frequent row and a category nav, mounting only the rows near the screen under a heading per category that sticks to the top, so opening the catalog fetches only the artwork in view.",
       "categories": ["data-entry"],
-      "dependencies": ["@zeroxsolutions/fluent-emoji", "lucide-react-native"],
+      "dependencies": ["class-variance-authority", "@zeroxsolutions/fluent-emoji", "lucide-react-native"],
       "registryDependencies": [
         "@zui/button",
         "@zui/emoji-picker-rows",

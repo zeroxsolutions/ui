@@ -5,10 +5,13 @@ import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerEmpty,
+  EmojiPickerFrequent,
   EmojiPickerNav,
   EmojiPickerSearch,
 } from '@/registry/bases/base-ui/components/data-entry/emoji-picker';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/registry/bases/base-ui/ui/empty';
+
+const EMOJI_PICKER_DEMO_FREQUENT = ['🍕', '🎉'];
 
 /** The picker composed from its parts over a small frequent row, with an empty state for a search that matches nothing. */
 function EmojiPickerDemo(): ReactNode {
@@ -17,7 +20,8 @@ function EmojiPickerDemo(): ReactNode {
   return (
     <div className="flex w-full max-w-72 flex-col gap-2">
       <p className="text-sm">Picked: {picked}</p>
-      <EmojiPicker onSelect={setPicked} frequent={{ name: 'Frequently used', emojis: ['🍕', '🎉'] }}>
+      <EmojiPicker onSelect={setPicked}>
+        <EmojiPickerFrequent emojis={EMOJI_PICKER_DEMO_FREQUENT}>Frequently used</EmojiPickerFrequent>
         <EmojiPickerSearch />
         <EmojiPickerContent>
           <EmojiPickerEmpty>

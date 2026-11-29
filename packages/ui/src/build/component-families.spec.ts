@@ -69,7 +69,6 @@ const OPEN: readonly string[] = [
   'no-data-slot registry/bases/base-ui/components/data-display/data-table.tsx DataTablePaginationStep',
   'no-data-slot registry/bases/base-ui/components/data-display/markdown-view.tsx MarkdownViewTaskCheckbox',
   'no-data-slot registry/bases/base-ui/components/data-entry/avatar-picker.tsx AvatarPickerSwatchCheck',
-  'no-data-slot registry/bases/base-ui/components/data-entry/emoji-picker.tsx EmojiPicker',
   'no-data-slot src/site/components/data-display/block-frame.tsx BlockFrame',
   'no-data-slot src/site/components/data-display/block-frame.tsx BlockFrameInStyle',
   'no-data-slot src/site/components/data-display/component-source.tsx ComponentSource',

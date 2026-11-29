@@ -1,3 +1,4 @@
+import type { ComponentProps, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -10,15 +11,16 @@ import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerEmpty,
+  EmojiPickerFrequent,
   EmojiPickerNav,
   EmojiPickerSearch,
-  type EmojiPickerProps,
 } from './emoji-picker';
 
-/** The picker as its demo composes it: search, the grid with an empty state, and the category nav. */
-function Picker(props: Omit<EmojiPickerProps, 'children'>) {
+/** The picker as its demo composes it: `children`, search, the grid with an empty state, and the category nav. */
+function Picker({ children, ...props }: ComponentProps<typeof EmojiPicker>): ReactNode {
   return (
     <EmojiPicker {...props}>
+      {children}
       <EmojiPickerSearch />
       <EmojiPickerContent>
         <EmojiPickerEmpty>
@@ -39,6 +41,49 @@ const navItem = (name: string) =>
 
 const grinning = () => page.getByRole('button', { name: 'grinning face', exact: true });
 
+describe('EmojiPickerFrequent', () => {
+  it('follows the list the host hands it, and takes its row and nav item away with it', async () => {
+    const picker = (emojis: string[] | null): ReactNode => (
+      <Picker onSelect={vi.fn()}>
+        {emojis && <EmojiPickerFrequent emojis={emojis}>Hay dung</EmojiPickerFrequent>}
+      </Picker>
+    );
+    const screen = await render(picker(['\u{1F355}']));
+    await expect.element(page.getByRole('button', { name: '\u{1F355}' })).toBeVisible();
+
+    await screen.rerender(picker(['\u{1F389}']));
+    await expect.element(page.getByRole('button', { name: '\u{1F389}' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: '\u{1F355}' })).not.toBeInTheDocument();
+
+    await screen.rerender(picker(null));
+    await expect.element(page.getByText('Hay dung')).not.toBeInTheDocument();
+  });
+});
+
+describe('EmojiPickerSearch', () => {
+  it("is found by its label, in the host's words", async () => {
+    await render(
+      <EmojiPicker onSelect={vi.fn()}>
+        <EmojiPickerSearch>Tim emoji</EmojiPickerSearch>
+      </EmojiPicker>,
+    );
+
+    await userEvent.fill(page.getByLabelText('Tim emoji'), 'pizza');
+
+    await expect.element(page.getByRole('searchbox', { name: 'Tim emoji' })).toHaveValue('pizza');
+  });
+
+  it('keeps the id the host gives it tied to its label', async () => {
+    await render(
+      <EmojiPicker onSelect={vi.fn()}>
+        <EmojiPickerSearch id="emoji-search" />
+      </EmojiPicker>,
+    );
+
+    await expect.element(page.getByLabelText('Search emoji')).toHaveAttribute('id', 'emoji-search');
+  });
+});
+
 describe('EmojiPicker', () => {
   it('calls onSelect with the chosen emoji', async () => {
     const onSelect = vi.fn();
@@ -50,9 +95,15 @@ describe('EmojiPicker', () => {
   });
 
   it('heads the consumer-supplied frequent row with its name and names its nav item after it', async () => {
-    await render(<Picker onSelect={vi.fn()} frequent={{ name: 'Hay dung', emojis: ['\u{1F355}'] }} />);
+    await render(
+      <Picker onSelect={vi.fn()}>
+        <EmojiPickerFrequent emojis={['\u{1F355}']}>Hay dung</EmojiPickerFrequent>
+      </Picker>,
+    );
 
-    await expect.element(page.getByText('Hay dung', { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByTestId('emoji-picker-group-label').getByText('Hay dung', { exact: true }))
+      .toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Hay dung' })).toBeVisible();
   });
 
@@ -64,7 +115,11 @@ describe('EmojiPicker', () => {
   });
 
   it('offers a disabled frequent nav item for an empty row', async () => {
-    await render(<Picker onSelect={vi.fn()} frequent={{ name: 'Frequently used', emojis: [] }} />);
+    await render(
+      <Picker onSelect={vi.fn()}>
+        <EmojiPickerFrequent emojis={[]}>Frequently used</EmojiPickerFrequent>
+      </Picker>,
+    );
 
     await expect.element(page.getByRole('button', { name: 'Frequently used' })).toBeDisabled();
   });

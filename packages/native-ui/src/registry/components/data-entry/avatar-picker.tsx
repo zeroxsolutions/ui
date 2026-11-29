@@ -209,12 +209,12 @@ function AvatarPickerRemoveButton({
 /**
  * Emoji pane (tab value `emoji`): an `EmojiPicker` on the popover's colour whose pick sets the emoji and clears
  * any image. `children` are the picker's parts, composed by the consumer (`EmojiPickerSearch`,
- * `EmojiPickerContent`, `EmojiPickerNav`), stacked in a column with a gap.
+ * `EmojiPickerContent`, `EmojiPickerNav`), stacked in a column with the picker's gap.
  */
-function AvatarPickerEmojiContent({ className, children, ...props }: Omit<TabsContentProps, 'value'>): ReactNode {
+function AvatarPickerEmojiContent({ children, ...props }: Omit<TabsContentProps, 'value'>): ReactNode {
   const { setEmoji } = useAvatarPicker();
   return (
-    <TabsContent value="emoji" className={cn('gap-2', className)} {...props}>
+    <TabsContent value="emoji" {...props}>
       <EmojiPicker onSelect={setEmoji} surface="popover">
         {children}
       </EmojiPicker>
