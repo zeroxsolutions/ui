@@ -14,7 +14,11 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit()];
 const contributions = collectUiContributions(features);
 
-const text = (value: string, marks?: NodeJSON['marks']): NodeJSON => ({ type: 'text', text: value, marks });
+const documentEditorTextStylingDemoText = (value: string, marks?: NodeJSON['marks']): NodeJSON => ({
+  type: 'text',
+  text: value,
+  marks,
+});
 
 const content: DocJSON = {
   type: 'doc',
@@ -22,30 +26,30 @@ const content: DocJSON = {
     {
       type: 'heading',
       attrs: { level: 2, textAlign: 'center' },
-      content: [text('A centred heading')],
+      content: [documentEditorTextStylingDemoText('A centred heading')],
     },
     {
       type: 'paragraph',
       attrs: { size: 'lead', textAlign: 'center' },
-      content: [text('A lead paragraph, larger than the text around it.')],
+      content: [documentEditorTextStylingDemoText('A lead paragraph, larger than the text around it.')],
     },
     {
       type: 'paragraph',
       content: [
-        text('Select words to colour them: '),
-        text('red', [{ type: 'textColor', attrs: { token: 'red' } }]),
-        text(', '),
-        text('teal', [{ type: 'textColor', attrs: { token: 'teal' } }]),
-        text(' or '),
-        text('on amber', [{ type: 'textBackground', attrs: { token: 'amber' } }]),
-        text('. Each colour follows light and dark mode.'),
+        documentEditorTextStylingDemoText('Select words to colour them: '),
+        documentEditorTextStylingDemoText('red', [{ type: 'textColor', attrs: { token: 'red' } }]),
+        documentEditorTextStylingDemoText(', '),
+        documentEditorTextStylingDemoText('teal', [{ type: 'textColor', attrs: { token: 'teal' } }]),
+        documentEditorTextStylingDemoText(' or '),
+        documentEditorTextStylingDemoText('on amber', [{ type: 'textBackground', attrs: { token: 'amber' } }]),
+        documentEditorTextStylingDemoText('. Each colour follows light and dark mode.'),
       ],
     },
     {
       type: 'paragraph',
       attrs: { textAlign: 'justify' },
       content: [
-        text(
+        documentEditorTextStylingDemoText(
           'A justified paragraph spreads its words to both edges of the line. The bubble aligns the paragraphs of a selection, and the block menu turns one into Lead or Small.',
         ),
       ],
@@ -53,7 +57,7 @@ const content: DocJSON = {
     {
       type: 'paragraph',
       attrs: { size: 'small', textAlign: 'end' },
-      content: [text('A small line, at the end of the line.')],
+      content: [documentEditorTextStylingDemoText('A small line, at the end of the line.')],
     },
   ],
 };

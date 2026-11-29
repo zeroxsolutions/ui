@@ -16,14 +16,14 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), columns(), section()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorSectionDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Click inside the section to set its background, padding and width.'),
+    editorSectionDemoParagraph('Click inside the section to set its background, padding and width.'),
     {
       type: 'section',
       attrs: { background: 'teal', padding: 'large' },
@@ -33,13 +33,13 @@ const content: DocJSON = {
           type: 'columns',
           attrs: { ratio: [1, 1] },
           content: [
-            { type: 'column', content: [paragraph('It holds any block but another section.')] },
-            { type: 'column', content: [paragraph('Columns inside it stack on a narrow screen.')] },
+            { type: 'column', content: [editorSectionDemoParagraph('It holds any block but another section.')] },
+            { type: 'column', content: [editorSectionDemoParagraph('Columns inside it stack on a narrow screen.')] },
           ],
         },
       ],
     },
-    paragraph('Type / and pick Section to add one.'),
+    editorSectionDemoParagraph('Type / and pick Section to add one.'),
   ],
 };
 

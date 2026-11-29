@@ -14,7 +14,7 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), callout(), toggle()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorFeaturesDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
@@ -24,9 +24,9 @@ const content: DocJSON = {
     {
       type: 'callout',
       attrs: { variant: 'info' },
-      content: [paragraph('Every feature comes from the same barrel as the standard kit.')],
+      content: [editorFeaturesDemoParagraph('Every feature comes from the same barrel as the standard kit.')],
     },
-    paragraph('Type / on an empty line to add a callout or a toggle.'),
+    editorFeaturesDemoParagraph('Type / on an empty line to add a callout or a toggle.'),
   ],
 };
 

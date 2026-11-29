@@ -13,7 +13,7 @@ const DOCS_SEARCH_DEMO_PAGES: DocsSearchResult[] = [
 ];
 
 /** Answers from a list in memory; an app asks its search index here. */
-async function searchPages(query: string): Promise<DocsSearchResult[]> {
+async function docsSearchDemoSearchPages(query: string): Promise<DocsSearchResult[]> {
   const term = query.toLowerCase();
   return DOCS_SEARCH_DEMO_PAGES.filter(({ title, excerpt }) => `${title} ${excerpt}`.toLowerCase().includes(term));
 }
@@ -29,7 +29,7 @@ function DocsSearchDemo(): ReactNode {
   return (
     <HostProvider host={host}>
       <div className="flex w-64 max-w-full flex-col gap-2">
-        <DocsSearch onSearch={searchPages} />
+        <DocsSearch onSearch={docsSearchDemoSearchPages} />
         <DocsSearchDemoAddress />
       </div>
     </HostProvider>

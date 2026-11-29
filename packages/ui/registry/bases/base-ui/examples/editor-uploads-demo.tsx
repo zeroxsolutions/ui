@@ -25,21 +25,23 @@ const SAMPLE = {
   file: 'https://ui.zeroxsolutions.com/r/styles/base-nova/document-editor.json',
 };
 
-function sampleOf(picked: File): string {
+function editorUploadsDemoSampleOf(picked: File): string {
   const [group] = picked.type.split('/');
   return group === 'image' || group === 'video' || group === 'audio' ? SAMPLE[group] : SAMPLE.file;
 }
 
-function paragraph(text: string): NodeJSON {
+function editorUploadsDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Paste or drop an image, a video, a sound or any other file here. Each becomes its block and uploads.'),
+    editorUploadsDemoParagraph(
+      'Paste or drop an image, a video, a sound or any other file here. Each becomes its block and uploads.',
+    ),
     { type: 'image', attrs: { src: SAMPLE.image, alt: 'The Document Editor share card', title: '', width: 320 } },
-    paragraph('Or open the image with Edit and pick a file on its Upload tab.'),
+    editorUploadsDemoParagraph('Or open the image with Edit and pick a file on its Upload tab.'),
   ],
 };
 
@@ -51,7 +53,7 @@ function EditorUploadsDemo(): ReactNode {
   const fails = useRef(failing);
   fails.current = failing;
   const features = useMemo(() => {
-    const upload = simulatedUpload({ address: sampleOf, fails: () => fails.current });
+    const upload = simulatedUpload({ address: editorUploadsDemoSampleOf, fails: () => fails.current });
     return [
       standardKit(),
       image({ upload }),

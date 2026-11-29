@@ -54,7 +54,7 @@ const previewInput: EmailEditorPreviewInput = {
   layoutProps: { logo: { url: logo, alt: 'ZUI', width: 120 }, footer: ['ZUI'] },
 };
 
-const text = (id: string, content: string): EditorEmailBlock => ({
+const emailEditorStickyToolbarDemoText = (id: string, content: string): EditorEmailBlock => ({
   id,
   key: id,
   type: 'paragraph',
@@ -63,12 +63,27 @@ const text = (id: string, content: string): EditorEmailBlock => ({
 });
 
 const initial: EditorEmailBlock[] = [
-  text('greeting', 'Hi {{first_name}}, here is your week.'),
-  text('one', '**Documents.** Three new pages were shared with your team, and two are waiting for your review.'),
-  text('two', '**Members.** Minh joined the design group, and the support group now has a shared inbox.'),
-  text('three', '**Billing.** Your next invoice is sent on the first day of next month, at the same price.'),
-  text('four', '**Security.** Two people turned on passkeys. Ask the rest of your team to do the same.'),
-  text('five', '**Next week.** The editor gets presets you can share across your workspace.'),
+  emailEditorStickyToolbarDemoText('greeting', 'Hi {{first_name}}, here is your week.'),
+  emailEditorStickyToolbarDemoText(
+    'one',
+    '**Documents.** Three new pages were shared with your team, and two are waiting for your review.',
+  ),
+  emailEditorStickyToolbarDemoText(
+    'two',
+    '**Members.** Minh joined the design group, and the support group now has a shared inbox.',
+  ),
+  emailEditorStickyToolbarDemoText(
+    'three',
+    '**Billing.** Your next invoice is sent on the first day of next month, at the same price.',
+  ),
+  emailEditorStickyToolbarDemoText(
+    'four',
+    '**Security.** Two people turned on passkeys. Ask the rest of your team to do the same.',
+  ),
+  emailEditorStickyToolbarDemoText(
+    'five',
+    '**Next week.** The editor gets presets you can share across your workspace.',
+  ),
   {
     id: 'open',
     key: 'open',
@@ -76,7 +91,7 @@ const initial: EditorEmailBlock[] = [
     attributes: { align: 'center' },
     content: { label: 'Open your account', href: '{{account_url}}' },
   },
-  text('end', 'Reply to this email if anything looks wrong.'),
+  emailEditorStickyToolbarDemoText('end', 'Reply to this email if anything looks wrong.'),
 ];
 
 /**

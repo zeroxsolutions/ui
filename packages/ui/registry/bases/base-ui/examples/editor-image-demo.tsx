@@ -21,7 +21,7 @@ const upload = simulatedUpload({
 const features = [standardKit(), image({ upload })];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorImageDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
@@ -34,7 +34,9 @@ const lantern =
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Select the image to align or resize it, or open Edit to change its alt text or upload another.'),
+    editorImageDemoParagraph(
+      'Select the image to align or resize it, or open Edit to change its alt text or upload another.',
+    ),
     { type: 'image', attrs: { src: lantern, alt: 'A red paper lantern on an amber wall', title: '', width: null } },
   ],
 };

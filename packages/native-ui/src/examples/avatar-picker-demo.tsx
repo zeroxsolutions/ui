@@ -32,7 +32,7 @@ import { Text } from '@/components/ui/text';
 import { FluentEmoji } from '@/lib/fluent-emoji';
 
 /** The upload pane's copy, which swaps its icon and its words while an upload runs and once the avatar is an image. */
-function UploadPaneCopy({ hasImage }: { hasImage: boolean }): ReactNode {
+function AvatarPickerDemoUpload({ hasImage }: { hasImage: boolean }): ReactNode {
   const { uploading } = useAvatarPickerUpload();
   return (
     <>
@@ -100,7 +100,7 @@ function AvatarPickerDemo(): ReactNode {
             <EmojiPickerNav aria-label="Emoji categories" />
           </AvatarPickerEmojiContent>
           <AvatarPickerUploadContent>
-            <UploadPaneCopy hasImage={Boolean(avatar.imageUrl)} />
+            <AvatarPickerDemoUpload hasImage={Boolean(avatar.imageUrl)} />
           </AvatarPickerUploadContent>
           <AvatarPickerColorContent>
             <AvatarPickerColorGroup aria-label="Colors" />

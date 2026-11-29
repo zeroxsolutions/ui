@@ -46,7 +46,11 @@ const previewInput: EmailEditorPreviewInput = {
   layoutProps: { logo: { url: logo, alt: 'ZUI', width: 120 }, footer: ['ZUI'] },
 };
 
-const paragraph = (id: string, text: string, attributes: EditorEmailBlock['attributes'] = {}): EditorEmailBlock => ({
+const editorLayoutEmailDemoParagraph = (
+  id: string,
+  text: string,
+  attributes: EditorEmailBlock['attributes'] = {},
+): EditorEmailBlock => ({
   id,
   key: id,
   type: 'paragraph',
@@ -58,7 +62,10 @@ const paragraph = (id: string, text: string, attributes: EditorEmailBlock['attri
 const SHARE = 'https://ui.zeroxsolutions.com/og/docs/editor';
 
 const initial: EditorEmailBlock[] = [
-  paragraph('intro', 'Select the image to align it or drag its sides; it never grows past the card.'),
+  editorLayoutEmailDemoParagraph(
+    'intro',
+    'Select the image to align it or drag its sides; it never grows past the card.',
+  ),
   {
     id: 'picture',
     key: 'picture',
@@ -73,8 +80,8 @@ const initial: EditorEmailBlock[] = [
     attributes: { ratio: [8, 4], valign: 'center' },
     content: {},
     lanes: [
-      [paragraph('wide', '**Two thirds**: drag the line between the columns to weigh them.')],
-      [paragraph('narrow', 'One third.')],
+      [editorLayoutEmailDemoParagraph('wide', '**Two thirds**: drag the line between the columns to weigh them.')],
+      [editorLayoutEmailDemoParagraph('narrow', 'One third.')],
     ],
   },
   {
@@ -86,7 +93,10 @@ const initial: EditorEmailBlock[] = [
     lanes: [
       [
         { id: 'title', key: 'title', type: 'heading', attributes: { level: 2 }, content: { text: 'A wide section' } },
-        paragraph('inside', "It reaches the card's inner edges, and holds the blocks set on its background."),
+        editorLayoutEmailDemoParagraph(
+          'inside',
+          "It reaches the card's inner edges, and holds the blocks set on its background.",
+        ),
         {
           id: 'inset',
           key: 'inset',

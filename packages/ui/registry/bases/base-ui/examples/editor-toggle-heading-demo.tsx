@@ -15,7 +15,7 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), toggleHeading()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorToggleHeadingDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
@@ -27,7 +27,7 @@ const content: DocJSON = {
       attrs: { open: true },
       content: [
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Install' }] },
-        paragraph('Add the editor and the features you want.'),
+        editorToggleHeadingDemoParagraph('Add the editor and the features you want.'),
       ],
     },
     {
@@ -35,7 +35,7 @@ const content: DocJSON = {
       attrs: { open: false },
       content: [
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Styles' }] },
-        paragraph('The folded heading keeps this paragraph until you open it.'),
+        editorToggleHeadingDemoParagraph('The folded heading keeps this paragraph until you open it.'),
       ],
     },
   ],

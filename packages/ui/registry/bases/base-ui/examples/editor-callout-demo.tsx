@@ -15,20 +15,20 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), callout()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorCalloutDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
-function calloutNode(variant: string, text: string): NodeJSON {
-  return { type: 'callout', attrs: { variant }, content: [paragraph(text)] };
+function editorCalloutDemoNode(variant: string, text: string): NodeJSON {
+  return { type: 'callout', attrs: { variant }, content: [editorCalloutDemoParagraph(text)] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Type / and pick Callout to add another.'),
-    calloutNode('warning', 'Carry cash: many stalls in the old town take no cards.'),
-    calloutNode('success', 'The night market opens at six and runs until late.'),
+    editorCalloutDemoParagraph('Type / and pick Callout to add another.'),
+    editorCalloutDemoNode('warning', 'Carry cash: many stalls in the old town take no cards.'),
+    editorCalloutDemoNode('success', 'The night market opens at six and runs until late.'),
   ],
 };
 

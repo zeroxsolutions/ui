@@ -15,14 +15,14 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), button()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorButtonDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Click the button to change its label, or open its link from the block menu.'),
+    editorButtonDemoParagraph('Click the button to change its label, or open its link from the block menu.'),
     {
       type: 'button',
       attrs: {

@@ -14,7 +14,7 @@ import { Button } from '@/registry/bases/base-ui/ui/button';
 const REASONING_TEXT = "Checking the last deploy's logs for the timeout, then narrowing it to the retry policy.";
 
 /** The trigger's label, worded from the live reasoning state. */
-function ReasoningLabel(): ReactNode {
+function ReasoningCollapsibleDemoLabel(): ReactNode {
   const { streaming, duration } = useReasoningCollapsible();
   return streaming ? 'Thinking...' : `Thought for ${duration ?? 'a few'} seconds`;
 }
@@ -30,7 +30,7 @@ function ReasoningCollapsibleDemo(): ReactNode {
       </Button>
       <ReasoningCollapsible streaming={streaming}>
         <ReasoningCollapsibleTrigger>
-          <ReasoningLabel />
+          <ReasoningCollapsibleDemoLabel />
         </ReasoningCollapsibleTrigger>
         <ReasoningCollapsibleContent>
           <MarkdownView>{REASONING_TEXT}</MarkdownView>

@@ -46,7 +46,11 @@ const previewInput: EmailEditorPreviewInput = {
   layoutProps: { logo: { url: logo, alt: 'ZUI', width: 120 }, footer: ['ZUI'] },
 };
 
-const paragraph = (id: string, text: string, attributes: EditorEmailBlock['attributes'] = {}): EditorEmailBlock => ({
+const emailEditorTextStylingDemoParagraph = (
+  id: string,
+  text: string,
+  attributes: EditorEmailBlock['attributes'] = {},
+): EditorEmailBlock => ({
   id,
   key: id,
   type: 'paragraph',
@@ -62,12 +66,18 @@ const initial: EditorEmailBlock[] = [
     attributes: { level: 2, align: 'center' },
     content: { text: 'A centred heading' },
   },
-  paragraph('lead', 'A lead paragraph, larger than the text around it.', { align: 'center', size: 'lead' }),
-  paragraph(
+  emailEditorTextStylingDemoParagraph('lead', 'A lead paragraph, larger than the text around it.', {
+    align: 'center',
+    size: 'lead',
+  }),
+  emailEditorTextStylingDemoParagraph(
     'colours',
     'Select words to colour them: {color=red}red{/color}, {color=teal}teal{/color} or {bg=amber}on amber{/bg}. Each takes its light and dark value from the theme.',
   ),
-  paragraph('small', 'A small line, at the end of the line.', { align: 'right', size: 'small' }),
+  emailEditorTextStylingDemoParagraph('small', 'A small line, at the end of the line.', {
+    align: 'right',
+    size: 'small',
+  }),
 ];
 
 /** Text in the email editor: aligned lines, lead and small paragraphs, and text and background colours. */

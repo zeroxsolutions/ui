@@ -12,10 +12,10 @@ import { BubbleMenu } from '@/registry/bases/base-ui/editor/document/ui/bubble-m
 import { EditorToolbar } from '@/registry/bases/base-ui/editor/document/ui/editor-toolbar';
 import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-menu';
 
-const features = [standardKit(), bookmark({ readLink })];
+const features = [standardKit(), bookmark({ readLink: editorBookmarkDemoReadLink })];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorBookmarkDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
@@ -28,14 +28,14 @@ const previews: Record<string, LinkPreview> = {
   },
 };
 
-async function readLink(url: string): Promise<LinkPreview> {
+async function editorBookmarkDemoReadLink(url: string): Promise<LinkPreview> {
   return previews[url] ?? {};
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Type / and pick Bookmark, then paste a link to the Document Editor docs.'),
+    editorBookmarkDemoParagraph('Type / and pick Bookmark, then paste a link to the Document Editor docs.'),
     {
       type: 'bookmark',
       attrs: {

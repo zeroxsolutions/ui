@@ -22,14 +22,14 @@ const upload = simulatedUpload({
 const features = [standardKit(), card(cardBlock, { upload })];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorCardDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Write in the card to change its title, text and button.'),
+    editorCardDemoParagraph('Write in the card to change its title, text and button.'),
     {
       type: 'card',
       attrs: {

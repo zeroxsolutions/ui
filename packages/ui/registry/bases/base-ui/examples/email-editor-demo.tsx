@@ -120,7 +120,7 @@ const previewInput: EmailEditorPreviewInput = {
   },
 };
 
-const text = (id: string, content: string): EditorEmailBlock => ({
+const emailEditorDemoText = (id: string, content: string): EditorEmailBlock => ({
   id,
   key: id,
   type: 'paragraph',
@@ -148,7 +148,7 @@ const initial: EditorEmailBlock[] = [
       buttonHref: '',
     },
   },
-  text('greeting', 'Hi {{first_name}}, your **{{plan}}** plan is ready.'),
+  emailEditorDemoText('greeting', 'Hi {{first_name}}, your **{{plan}}** plan is ready.'),
   {
     id: 'open',
     key: 'open',
@@ -177,8 +177,8 @@ const initial: EditorEmailBlock[] = [
     attributes: { ratio: [1, 1] },
     content: {},
     lanes: [
-      [text('invite', '**Invite your team**: add people from the members page.')],
-      [text('help', '**Need help?** Read the [getting started guide]({{guide_url}}).')],
+      [emailEditorDemoText('invite', '**Invite your team**: add people from the members page.')],
+      [emailEditorDemoText('help', '**Need help?** Read the [getting started guide]({{guide_url}}).')],
     ],
   },
   {

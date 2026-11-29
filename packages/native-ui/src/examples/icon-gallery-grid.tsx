@@ -36,7 +36,7 @@ const ICONS: IconGalleryGridIcon[] = lucideIconModules
 const TILE_SIZE = 96;
 
 /** `glyph`'s export name, as the icon's file declares it: `arrow-up` gives `ArrowUpIcon`. */
-function iconExportName(glyph: string): string {
+function iconGalleryGridExportName(glyph: string): string {
   return `${glyph
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -47,9 +47,9 @@ function iconExportName(glyph: string): string {
  * The component the module of `icon` exports, asked for as its tile first draws, so a module is evaluated only for
  * an icon the grid shows.
  */
-function iconComponentOf(icon: IconGalleryGridIcon): ComponentType<AnimatedIconProps> | undefined {
+function iconGalleryGridComponentOf(icon: IconGalleryGridIcon): ComponentType<AnimatedIconProps> | undefined {
   const exports = lucideIconModules(icon.module) as Record<string, ComponentType<AnimatedIconProps> | undefined>;
-  return exports[iconExportName(icon.glyph)];
+  return exports[iconGalleryGridExportName(icon.glyph)];
 }
 
 interface IconGalleryGridTileProps {
@@ -62,7 +62,7 @@ interface IconGalleryGridTileProps {
 function IconGalleryGridTile({ icon, picked, onPick }: IconGalleryGridTileProps): ReactNode {
   const handle = useRef<IconHandle>(null);
   const focus = useFocusVisible();
-  const Glyph = iconComponentOf(icon);
+  const Glyph = iconGalleryGridComponentOf(icon);
   return (
     <Item
       asChild

@@ -22,7 +22,7 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 
 const features = [
   standardKit(),
-  bookmark({ readLink }),
+  bookmark({ readLink: blockLibraryDemoReadLink }),
   button(),
   card(cardBlock),
   columns(),
@@ -33,7 +33,7 @@ const features = [
 ];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function blockLibraryDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
@@ -46,14 +46,14 @@ const previews: Record<string, LinkPreview> = {
   },
 };
 
-async function readLink(url: string): Promise<LinkPreview> {
+async function blockLibraryDemoReadLink(url: string): Promise<LinkPreview> {
   return previews[url] ?? {};
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Type / to add any block of the library.'),
+    blockLibraryDemoParagraph('Type / to add any block of the library.'),
     { type: 'tableOfContents' },
     { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Links and files' }] },
     {
@@ -99,8 +99,8 @@ const content: DocJSON = {
       type: 'columns',
       attrs: { ratio: [1, 1] },
       content: [
-        { type: 'column', content: [paragraph('Write the document in the editor.')] },
-        { type: 'column', content: [paragraph('Read it back in the Viewer, drawn the same way.')] },
+        { type: 'column', content: [blockLibraryDemoParagraph('Write the document in the editor.')] },
+        { type: 'column', content: [blockLibraryDemoParagraph('Read it back in the Viewer, drawn the same way.')] },
       ],
     },
     { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Media' }] },
@@ -118,7 +118,7 @@ const content: DocJSON = {
       attrs: { open: false },
       content: [
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Folded' }] },
-        paragraph('A toggle heading folds the blocks under it.'),
+        blockLibraryDemoParagraph('A toggle heading folds the blocks under it.'),
       ],
     },
   ],

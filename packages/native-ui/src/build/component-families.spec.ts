@@ -35,7 +35,7 @@ const KEPT: Record<string, string> = {
   'name-off-root src/registry/lib/charts.tsx AreaChart': "a twin of Recharts, whose exported names are the library's",
   'name-off-root src/registry/lib/charts.tsx BarChart': "a twin of Recharts, whose exported names are the library's",
   'name-off-root src/registry/lib/charts.tsx CartesianChart':
-    "a twin of Recharts, whose exported names are the library's",
+    "a twin of Recharts' own component of that name, which its charts are drawn by",
   'name-off-root src/registry/lib/charts.tsx DefaultLegendContent':
     "a twin of Recharts, whose exported names are the library's",
   'name-off-root src/registry/lib/charts.tsx DefaultTooltipContent':
@@ -50,48 +50,13 @@ const KEPT: Record<string, string> = {
   'name-off-root src/registry/lib/charts.tsx Text': "a twin of Recharts, whose exported names are the library's",
 };
 
-/**
- * Where a family still departs from the house rules, each `<rule> <path under the package> <name>`. A task that
- * brings a file to the rules deletes its entries.
- */
-const OPEN: readonly string[] = [
-  'name-off-root src/examples/avatar-picker-demo.tsx UploadPaneCopy',
-  'name-off-root src/examples/chart-demo.tsx ChartAreaExample',
-  'name-off-root src/examples/chart-demo.tsx ChartBarExample',
-  'name-off-root src/examples/chart-demo.tsx ChartFirstExample',
-  'name-off-root src/examples/chart-demo.tsx ChartInteractiveExample',
-  'name-off-root src/examples/chart-demo.tsx ChartLineExample',
-  'name-off-root src/examples/chart-demo.tsx ChartPieExample',
-  'name-off-root src/examples/chart-demo.tsx ChartRadarExample',
-  'name-off-root src/examples/chart-demo.tsx ChartRadialExample',
-  'name-off-root src/examples/chart-demo.tsx ChartRtlExample',
-  'name-off-root src/examples/message-demo.tsx MeAvatar',
-  'name-off-root src/examples/message-demo.tsx RabbitAvatar',
-  'name-off-root src/examples/navigation-menu-demo.tsx ListItem',
-  'name-off-root src/examples/sidebar-demo.tsx Header',
-  'name-off-root src/examples/sidebar-demo.tsx NavMain',
-  'name-off-root src/examples/sidebar-demo.tsx NavMainItem',
-  'name-off-root src/examples/sidebar-demo.tsx NavProjects',
-  'name-off-root src/examples/sidebar-demo.tsx NavUser',
-  'name-off-root src/examples/sidebar-demo.tsx TeamSwitcher',
-  'name-off-root src/examples/sidebar-demo.tsx UserAvatar',
-  'name-off-root src/examples/trace-demo.tsx SourcesRow',
-  'name-off-root src/examples/trace-demo.tsx ThinkingRow',
-  'name-off-root src/examples/trace-demo.tsx ToolRow',
-  'name-off-root src/preview/preview.tsx DemoList',
-];
-
 describe('the component families', () => {
   const found = FAMILIES.flatMap(sources)
     .flatMap((file) => familyFindings([file]))
     .map(({ rule, file, name }) => `${rule} ${relative(PROJECT, file)} ${name}`);
 
-  it('finds no component off the house rules beyond the open list', () => {
-    expect(found.filter((entry) => !(entry in KEPT) && !OPEN.includes(entry))).toEqual([]);
-  });
-
-  it('keeps no open entry that no longer occurs', () => {
-    expect(OPEN.filter((entry) => !found.includes(entry))).toEqual([]);
+  it('finds no component off the house rules beyond the kept ones', () => {
+    expect(found.filter((entry) => !(entry in KEPT))).toEqual([]);
   });
 
   it('keeps no entry that no longer occurs', () => {

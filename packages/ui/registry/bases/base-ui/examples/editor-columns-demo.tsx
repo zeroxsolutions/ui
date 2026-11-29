@@ -15,20 +15,20 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), columns()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorColumnsDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Narrow the window and the columns stack.'),
+    editorColumnsDemoParagraph('Narrow the window and the columns stack.'),
     {
       type: 'columns',
       attrs: { ratio: [1, 1] },
       content: [
-        { type: 'column', content: [paragraph('Write the document in the editor.')] },
-        { type: 'column', content: [paragraph('Read it back in the Viewer, drawn the same way.')] },
+        { type: 'column', content: [editorColumnsDemoParagraph('Write the document in the editor.')] },
+        { type: 'column', content: [editorColumnsDemoParagraph('Read it back in the Viewer, drawn the same way.')] },
       ],
     },
   ],

@@ -15,12 +15,12 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), table()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorTableDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
-function row(type: 'tableHeader' | 'tableCell', cells: string[]): NodeJSON {
-  return { type: 'tableRow', content: cells.map((text) => ({ type, content: [paragraph(text)] })) };
+function editorTableDemoRow(type: 'tableHeader' | 'tableCell', cells: string[]): NodeJSON {
+  return { type: 'tableRow', content: cells.map((text) => ({ type, content: [editorTableDemoParagraph(text)] })) };
 }
 
 const content: DocJSON = {
@@ -29,9 +29,9 @@ const content: DocJSON = {
     {
       type: 'table',
       content: [
-        row('tableHeader', ['Stop', 'Days', 'Stay']),
-        row('tableCell', ['Hue', '2', 'Riverside hotel']),
-        row('tableCell', ['Hoi An', '3', 'Homestay']),
+        editorTableDemoRow('tableHeader', ['Stop', 'Days', 'Stay']),
+        editorTableDemoRow('tableCell', ['Hue', '2', 'Riverside hotel']),
+        editorTableDemoRow('tableCell', ['Hoi An', '3', 'Homestay']),
       ],
     },
   ],

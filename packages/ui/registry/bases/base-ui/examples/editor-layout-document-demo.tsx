@@ -20,18 +20,21 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), image(), columns(), table(), card(cardBlock), section()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorLayoutDocumentDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const SHARE = 'https://ui.zeroxsolutions.com/og/docs/editor';
 
-const cell = (type: 'tableHeader' | 'tableCell', text: string): NodeJSON => ({ type, content: [paragraph(text)] });
+const editorLayoutDocumentDemoCell = (type: 'tableHeader' | 'tableCell', text: string): NodeJSON => ({
+  type,
+  content: [editorLayoutDocumentDemoParagraph(text)],
+});
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Select the image to align it, drag its sides or make it full width.'),
+    editorLayoutDocumentDemoParagraph('Select the image to align it, drag its sides or make it full width.'),
     {
       type: 'image',
       attrs: {
@@ -41,21 +44,38 @@ const content: DocJSON = {
         width: 0.5,
       },
     },
-    paragraph('Drag the line between the two columns, or add one from their toolbar.'),
+    editorLayoutDocumentDemoParagraph('Drag the line between the two columns, or add one from their toolbar.'),
     {
       type: 'columns',
       attrs: { ratio: [8, 4], valign: 'center' },
       content: [
-        { type: 'column', content: [paragraph('Two thirds of the line, held in the middle of the taller lane.')] },
-        { type: 'column', content: [paragraph('One third.')] },
+        {
+          type: 'column',
+          content: [
+            editorLayoutDocumentDemoParagraph('Two thirds of the line, held in the middle of the taller lane.'),
+          ],
+        },
+        { type: 'column', content: [editorLayoutDocumentDemoParagraph('One third.')] },
       ],
     },
     {
       type: 'table',
       attrs: { columnWidths: [0.3, 0.7] },
       content: [
-        { type: 'tableRow', content: [cell('tableHeader', 'Block'), cell('tableHeader', 'Its layout')] },
-        { type: 'tableRow', content: [cell('tableCell', 'Table'), cell('tableCell', 'Column widths and full width')] },
+        {
+          type: 'tableRow',
+          content: [
+            editorLayoutDocumentDemoCell('tableHeader', 'Block'),
+            editorLayoutDocumentDemoCell('tableHeader', 'Its layout'),
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            editorLayoutDocumentDemoCell('tableCell', 'Table'),
+            editorLayoutDocumentDemoCell('tableCell', 'Column widths and full width'),
+          ],
+        },
       ],
     },
     {

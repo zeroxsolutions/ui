@@ -15,14 +15,14 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), mermaid()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorMermaidDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Switch to the source tab to edit the diagram.'),
+    editorMermaidDemoParagraph('Switch to the source tab to edit the diagram.'),
     {
       type: 'mermaid',
       attrs: { source: 'flowchart LR\n  A[Hanoi] --> B[Hue]\n  B --> C[Hoi An]\n  C --> D[Saigon]' },

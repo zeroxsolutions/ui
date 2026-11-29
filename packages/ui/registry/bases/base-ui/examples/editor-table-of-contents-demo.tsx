@@ -15,21 +15,21 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), tableOfContents()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorTableOfContentsDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Rename a heading and the list follows.'),
+    editorTableOfContentsDemoParagraph('Rename a heading and the list follows.'),
     { type: 'tableOfContents' },
     { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Install' }] },
-    paragraph('Add the editor and the features you want.'),
+    editorTableOfContentsDemoParagraph('Add the editor and the features you want.'),
     { type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: 'Styles' }] },
-    paragraph('Copy the styles into your global CSS.'),
+    editorTableOfContentsDemoParagraph('Copy the styles into your global CSS.'),
     { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Use' }] },
-    paragraph('Each entry scrolls to its heading.'),
+    editorTableOfContentsDemoParagraph('Each entry scrolls to its heading.'),
   ],
 };
 

@@ -103,7 +103,13 @@ const TOASTERS = {
 /** The demo a link names until the app has read the link, on native, where reading it is async. */
 const LINK_UNREAD = Symbol('link unread');
 
-function DemoList({ missing, onOpen }: { missing: string | undefined; onOpen: (name: string) => void }): ReactNode {
+function PreviewDemoList({
+  missing,
+  onOpen,
+}: {
+  missing: string | undefined;
+  onOpen: (name: string) => void;
+}): ReactNode {
   return (
     <View className="gap-2">
       {missing !== undefined && (
@@ -239,7 +245,7 @@ function PreviewScreen({ bundledStyle, applyColorScheme }: PreviewProps): ReactN
           <Demo />
         </DemoBoundary>
       ) : (
-        <DemoList missing={name} onOpen={open} />
+        <PreviewDemoList missing={name} onOpen={open} />
       )}
     </View>
   );

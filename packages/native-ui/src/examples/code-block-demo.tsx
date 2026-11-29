@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 }`;
 
 /** Saves `value` as `filename` on the web, and offers it to the share sheet on a device, which has no downloads. */
-function download(value: string, filename: string): void {
+function codeBlockDemoDownload(value: string, filename: string): void {
   if (Platform.OS !== 'web') {
     void Share.share({ title: filename, message: value });
     return;
@@ -66,7 +66,12 @@ function CodeBlockDemo(): ReactNode {
             >
               <Icon as={TextWrap} className={wrap ? 'text-foreground' : undefined} />
             </Button>
-            <Button variant="ghost" size="icon-xs" aria-label="Download" onPress={() => download(code, 'route.ts')}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Download"
+              onPress={() => codeBlockDemoDownload(code, 'route.ts')}
+            >
               <Icon as={Download} />
             </Button>
             <CodeBlockCopyButton value={code} />

@@ -15,11 +15,11 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), math()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorMathDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
-function formula(type: 'mathInline' | 'mathBlock', latex: string): NodeJSON {
+function editorMathDemoFormula(type: 'mathInline' | 'mathBlock', latex: string): NodeJSON {
   return { type, attrs: { latex } };
 }
 
@@ -30,11 +30,11 @@ const content: DocJSON = {
       type: 'paragraph',
       content: [
         { type: 'text', text: 'A bus at constant speed covers ' },
-        formula('mathInline', 'd = vt'),
+        editorMathDemoFormula('mathInline', 'd = vt'),
         { type: 'text', text: ' in time t.' },
       ],
     },
-    formula('mathBlock', '\\int_0^1 x^2 \\, dx = \\frac{1}{3}'),
+    editorMathDemoFormula('mathBlock', '\\int_0^1 x^2 \\, dx = \\frac{1}{3}'),
   ],
 };
 

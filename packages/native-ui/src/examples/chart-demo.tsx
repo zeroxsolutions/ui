@@ -84,7 +84,7 @@ const interactiveChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartInteractiveExample(): ReactNode {
+function ChartDemoInteractive(): ReactNode {
   const [activeChart, setActiveChart] = useState<'desktop' | 'mobile'>('desktop');
 
   const total = useMemo(
@@ -189,7 +189,7 @@ const firstChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartFirstExample(): ReactNode {
+function ChartDemoFirst(): ReactNode {
   return (
     <ChartContainer config={firstChartConfig} className="h-[200px] w-full">
       <BarChart accessibilityLayer data={chartData}>
@@ -226,7 +226,7 @@ const areaChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartAreaExample(): ReactNode {
+function ChartDemoArea(): ReactNode {
   return (
     <Card className="w-full">
       <CardHeader>
@@ -286,7 +286,7 @@ const barChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartBarExample(): ReactNode {
+function ChartDemoBar(): ReactNode {
   return (
     <Card className="w-full">
       <CardHeader>
@@ -332,7 +332,7 @@ const lineChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartLineExample(): ReactNode {
+function ChartDemoLine(): ReactNode {
   return (
     <Card className="w-full">
       <CardHeader>
@@ -412,7 +412,7 @@ const pieChartConfig = {
 
 const totalVisitors = pieChartData.reduce((acc, curr) => acc + curr.visitors, 0);
 
-function ChartPieExample(): ReactNode {
+function ChartDemoPie(): ReactNode {
   return (
     <Card className="w-full">
       <CardHeader className="items-center pb-0">
@@ -478,7 +478,7 @@ const radialChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartRadialExample(): ReactNode {
+function ChartDemoRadial(): ReactNode {
   return (
     <Card className="w-full">
       <CardHeader>
@@ -559,7 +559,7 @@ const radarChartConfig = {
   },
 } satisfies ChartConfig;
 
-function ChartRadarExample(): ReactNode {
+function ChartDemoRadar(): ReactNode {
   return (
     <Card className="w-full">
       <CardHeader className="items-center pb-4">
@@ -608,7 +608,7 @@ const rtlChartData = [
   { month: 'june', desktop: 214, mobile: 140 },
 ];
 
-function ChartRtlExample(): ReactNode {
+function ChartDemoRtl(): ReactNode {
   const t = rtlTranslations;
   const dir = 'rtl';
 
@@ -652,15 +652,15 @@ function ChartRtlExample(): ReactNode {
 function ChartDemo(): ReactNode {
   return (
     <View className="w-full gap-6">
-      <ChartInteractiveExample />
-      <ChartFirstExample />
-      <ChartAreaExample />
-      <ChartBarExample />
-      <ChartLineExample />
-      <ChartPieExample />
-      <ChartRadialExample />
-      <ChartRadarExample />
-      <ChartRtlExample />
+      <ChartDemoInteractive />
+      <ChartDemoFirst />
+      <ChartDemoArea />
+      <ChartDemoBar />
+      <ChartDemoLine />
+      <ChartDemoPie />
+      <ChartDemoRadial />
+      <ChartDemoRadar />
+      <ChartDemoRtl />
     </View>
   );
 }

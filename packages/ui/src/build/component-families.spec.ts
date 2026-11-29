@@ -126,9 +126,9 @@ const KEPT: Record<string, string> = {
   'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsJson':
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../../apps/registry-ui/src/providers/next-host.tsx NextHostLink':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
+    'draws the anchor of the part it stands in for, whose data-slot arrives in its props',
   'no-data-slot ../../apps/registry-editor-docs-zone/src/providers/next-host.tsx NextHostLink':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
+    'draws the anchor of the part it stands in for, whose data-slot arrives in its props',
   'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExample':
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../ui-docs-web/src/pages/docs-layout-page.tsx DocsLayoutPage':
@@ -141,23 +141,13 @@ const KEPT: Record<string, string> = {
     'draws the script that sets the style on <html>, and no element of the page',
 };
 
-/**
- * Where a family still departs from the house rules, each `<rule> <path under the package> <name>`. A task that
- * brings a file to the rules deletes its entries.
- */
-const OPEN: readonly string[] = [];
-
 describe('the component families', () => {
   const found = FAMILIES.flatMap(sources)
     .flatMap((file) => familyFindings([file]))
     .map(({ rule, file, name }) => `${rule} ${relative(ROOT, file)} ${name}`);
 
-  it('finds no component off the house rules beyond the open list', () => {
-    expect(found.filter((entry) => !(entry in KEPT) && !OPEN.includes(entry))).toEqual([]);
-  });
-
-  it('keeps no open entry that no longer occurs', () => {
-    expect(OPEN.filter((entry) => !found.includes(entry))).toEqual([]);
+  it('finds no component off the house rules beyond the kept ones', () => {
+    expect(found.filter((entry) => !(entry in KEPT))).toEqual([]);
   });
 
   it('keeps no entry that no longer occurs', () => {

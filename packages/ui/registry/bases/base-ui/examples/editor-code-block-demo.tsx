@@ -15,14 +15,14 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), codeBlock()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorCodeBlockDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('Pick a language in the block header, then edit the code.'),
+    editorCodeBlockDemoParagraph('Pick a language in the block header, then edit the code.'),
     {
       type: 'codeBlock',
       attrs: {

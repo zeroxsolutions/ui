@@ -21,14 +21,14 @@ const upload = simulatedUpload({
 const features = [standardKit(), file({ upload })];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorFileDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('The registry item the Document Editor installs from:'),
+    editorFileDemoParagraph('The registry item the Document Editor installs from:'),
     {
       type: 'file',
       attrs: {
@@ -37,7 +37,7 @@ const content: DocJSON = {
         size: 89702,
       },
     },
-    paragraph('Paste or drop a file here to attach it, or type / and pick File to upload one.'),
+    editorFileDemoParagraph('Paste or drop a file here to attach it, or type / and pick File to upload one.'),
   ],
 };
 

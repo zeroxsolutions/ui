@@ -15,7 +15,7 @@ import { SlashMenu } from '@/registry/bases/base-ui/editor/document/ui/slash-men
 const features = [standardKit(), embed()];
 const contributions = collectUiContributions(features);
 
-function paragraph(text: string): NodeJSON {
+function editorEmbedDemoParagraph(text: string): NodeJSON {
   return { type: 'paragraph', content: [{ type: 'text', text }] };
 }
 
@@ -29,7 +29,7 @@ const EMBEDDED_PAGE = `data:text/html;charset=utf-8,${encodeURIComponent(
 const content: DocJSON = {
   type: 'doc',
   content: [
-    paragraph('An empty embed asks for a URL; this one already has one.'),
+    editorEmbedDemoParagraph('An empty embed asks for a URL; this one already has one.'),
     {
       type: 'embed',
       attrs: {
