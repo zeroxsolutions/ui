@@ -143,7 +143,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
       </section>
 
       <section aria-labelledby="home-featured" className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id="home-featured" className="text-2xl font-semibold tracking-tight">
             {featured.title}
           </h2>

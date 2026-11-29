@@ -10,6 +10,7 @@ import {
 } from '../../../../registry/bases/base-ui/components/layout/site-header';
 import { Separator } from '../../../../registry/bases/base-ui/ui/separator';
 import { useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
+import { SiteLabel } from '../general/site-label';
 import { SiteLogo } from '../general/site-logo';
 import { PlatformSwitch } from '../navigation/platform-switch';
 import { SiteHomeLink } from '../navigation/site-home-link';
@@ -30,11 +31,13 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
   const { platform } = useSiteSections();
   return (
     <SiteHeader data-slot="zui-header" {...props}>
-      <SiteHomeLink>
+      {/* On a phone the menu's word gives way first, then the name's, then the platforms' padding. The factors are so
+          far apart because a word gives way whole at the first fraction of a pixel it lacks. */}
+      <SiteHomeLink className="max-sm:min-w-9 max-sm:shrink-9">
         <SiteLogo />
-        ZUI
+        <SiteLabel>ZUI</SiteLabel>
       </SiteHomeLink>
-      <div className="lg:hidden">
+      <div className="max-sm:min-w-13 max-sm:shrink-99999 lg:hidden">
         <SiteMobileNav docs={docs} />
       </div>
       <div className="hidden lg:block">
@@ -43,7 +46,7 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
         </SiteHeaderNav>
       </div>
       <SiteHeaderActions>
-        <PlatformSwitch />
+        <PlatformSwitch className="max-sm:min-w-0 max-sm:*:data-[slot=link-tabs-list]:min-w-0" />
         <div className="hidden md:block">
           <StylePicker platform={platform} />
         </div>

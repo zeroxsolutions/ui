@@ -17,6 +17,8 @@ import {
 } from '../../../../registry/bases/base-ui/components/navigation/mobile-nav';
 import { useSitePages, useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
 
+import { SiteLabel } from '../general/site-label';
+
 import { SiteSidebar } from './site-sidebar';
 import { StylePicker } from './style-picker';
 
@@ -36,7 +38,9 @@ function SiteMobileNav({ docs, ...props }: SiteMobileNavProps): ReactNode {
 
   return (
     <MobileNav data-slot="site-mobile-nav" items={sections} current={current} {...props}>
-      <MobileNavTrigger />
+      <MobileNavTrigger className="max-w-full">
+        <SiteLabel>Menu</SiteLabel>
+      </MobileNavTrigger>
       <MobileNavContent>
         <MobileNavHeader>
           <MobileNavTitle>Menu</MobileNavTitle>

@@ -27,6 +27,7 @@ function PlatformSwitch(props: Omit<ComponentProps<typeof LinkTabs>, 'aria-label
             href={current ? pathname : counterpart}
             current={current}
             reloadDocument={!current}
+            className="max-sm:min-w-0"
           >
             {platform === 'web' ? 'Web' : 'Native'}
           </LinkTabsItem>

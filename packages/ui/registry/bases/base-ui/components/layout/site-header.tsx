@@ -13,7 +13,7 @@ import { buttonVariants } from '@/registry/bases/base-ui/ui/button';
 function SiteHeader({ className, children, ...props }: ComponentProps<'header'>): ReactNode {
   return (
     <header data-slot="site-header" className={cn('bg-background w-full', className)} {...props}>
-      <div className="flex h-[var(--header-height,calc(var(--spacing)*14))] w-full items-center gap-2 px-6 *:data-[slot=site-header-actions]:ml-auto">
+      <div className="flex h-[var(--header-height,calc(var(--spacing)*14))] w-full items-center gap-1 px-4 *:data-[slot=site-header-actions]:ml-auto sm:gap-2 sm:px-6">
         {children}
       </div>
     </header>
@@ -40,7 +40,11 @@ function SiteHeaderNav({ className, ...props }: ComponentProps<'div'>): ReactNod
 /** The controls at the bar's end, such as a `DocsSearch` and a `ModeSwitcher`. */
 function SiteHeaderActions({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
-    <div data-slot="site-header-actions" className={cn('flex min-w-0 items-center gap-2', className)} {...props} />
+    <div
+      data-slot="site-header-actions"
+      className={cn('flex min-w-0 items-center gap-1 sm:gap-2', className)}
+      {...props}
+    />
   );
 }
 
