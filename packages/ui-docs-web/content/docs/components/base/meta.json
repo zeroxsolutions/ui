@@ -61,6 +61,7 @@
     "docs-sidebar",
     "docs-toc",
     "editor-tab",
+    "main-nav",
     "tab-bar"
   ]
 }

@@ -1178,6 +1178,26 @@
       ]
     },
     {
+      "name": "main-nav",
+      "type": "registry:component",
+      "title": "Main Nav",
+      "description": "The sections of a site in a row of links, with the one the page is in marked.",
+      "categories": ["navigation"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/main-nav.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/main-nav.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/current-page.ts",
+          "type": "registry:lib",
+          "target": "@lib/current-page.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5221,6 +5241,26 @@
           "path": "registry/bases/base-ui/examples/mode-switcher-demo.tsx",
           "type": "registry:example",
           "target": "@components/mode-switcher-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "main-nav-demo",
+      "type": "registry:example",
+      "title": "Main Nav Demo",
+      "description": "A site's sections, on a page under the API's.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/host-provider", "@zui/main-nav"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/main-nav-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/main-nav-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",

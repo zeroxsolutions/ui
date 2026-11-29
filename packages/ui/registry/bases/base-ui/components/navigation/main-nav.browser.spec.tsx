@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+
+import { TestHost } from '../../../../../src/test/test-host';
+
+import { MainNav, MainNavItem } from './main-nav';
+
+const items = [
+  { name: 'Guide', url: '/guide' },
+  { name: 'API', url: '/guide/api' },
+  { name: 'Blog', url: '/blog' },
+];
+
+const link = (name: string) => page.getByRole('link', { name });
+
+describe('MainNav', () => {
+  it('links each section, and marks the deepest the page is in', async () => {
+    await render(
+      <TestHost pathname="/guide/api/client">
+        <MainNav items={items} />
+      </TestHost>,
+    );
+
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect.element(nav.getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog');
+    await expect.element(link('API')).toHaveAttribute('aria-current', 'page');
+    await expect.element(link('Guide')).not.toHaveAttribute('aria-current');
+  });
+
+  it("draws the host's own items, marked as its own are, and runs their handlers", async () => {
+    const onClick = vi.fn();
+    await render(
+      <TestHost pathname="/blog/post">
+        <MainNav items={items} aria-label="Sections">
+          <MainNavItem href="/blog" onClick={onClick}>
+            News <span>new</span>
+          </MainNavItem>
+        </MainNav>
+      </TestHost>,
+    );
+
+    await userEvent.click(page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'News new' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await expect.element(link('News new')).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => page.getByRole('link').all()).toHaveLength(1);
+  });
+});

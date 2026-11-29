@@ -1,0 +1,82 @@
+---
+title: Main Nav
+description: The sections of a site in a row of links, with the one the page is in marked.
+---
+
+<ComponentPreview name="main-nav-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/main-nav
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/family-context @zui/host-provider
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="main-nav" title="components/navigation/main-nav.tsx" />
+
+<ComponentSource name="main-nav" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { MainNav, MainNavItem } from '@/components/navigation/main-nav';
+```
+
+```tsx
+<MainNav
+  items={[
+    { name: 'Guide', url: '/guide' },
+    { name: 'API', url: '/guide/api' },
+  ]}
+/>
+```
+
+The section marked is the deepest whose URL holds the page: on `/guide/api/client` it is API. A section at `/` is
+marked on the home page alone. The links and the path are the host's, so render it under a `HostProvider`.
+
+## API reference
+
+### MainNav
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it.
+
+| Prop    | Type                              | Default |
+| ------- | --------------------------------- | ------- |
+| `items` | `{ name: string; url: string }[]` |         |
+
+With no children it draws a `MainNavItem` per section. It sets `data-slot="main-nav"`.
+
+### MainNavItem
+
+Renders the host's link and takes every prop an `a` takes. It carries `aria-current="page"` while its `href` is the
+current section's `url`. It sets `data-slot="main-nav-item"`.
