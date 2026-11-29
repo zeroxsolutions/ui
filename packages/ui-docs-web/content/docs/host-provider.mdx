@@ -43,24 +43,31 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-function push(href: string): void {
+// `pushState` neither scrolls nor tells the page its fragment changed, so the page is drawn first, then taken there.
+function go(href: string, entry: 'push' | 'replace'): void {
   const url = new URL(href, window.location.href);
   if (url.origin !== window.location.origin) {
-    window.location.assign(url);
+    if (entry === 'push') window.location.assign(url);
+    else window.location.replace(url);
     return;
   }
-  window.history.pushState(null, '', url);
+  const { href: target, hash } = url;
+  url.hash = '';
+  if (entry === 'push') window.history.pushState(null, '', url);
+  else window.history.replaceState(null, '', url);
   emit();
+  requestAnimationFrame(() => {
+    if (hash === '') window.scrollTo(0, 0);
+    else window.location.replace(target);
+  });
+}
+
+function push(href: string): void {
+  go(href, 'push');
 }
 
 function replace(href: string): void {
-  const url = new URL(href, window.location.href);
-  if (url.origin !== window.location.origin) {
-    window.location.replace(url);
-    return;
-  }
-  window.history.replaceState(null, '', url);
-  emit();
+  go(href, 'replace');
 }
 
 // A click the browser handles better is left to it: another tab, another site, a download, a place in this page.
@@ -88,7 +95,6 @@ function Link({ href, onClick, ...props }: ComponentProps<'a'> & { href: string 
         if (leavesToBrowser(event)) return;
         event.preventDefault();
         push(href);
-        window.scrollTo(0, 0);
       }}
     />
   );
@@ -137,13 +143,32 @@ const host: Host = {
 function AppHost({ children }: { children: ReactNode }): ReactNode {
   const { theme } = useTheme();
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    // The pass that hydrates knows no theme, and the script in the head has already drawn the right one.
+    if (theme !== undefined) document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
   return <HostProvider host={host}>{children}</HostProvider>;
 }
 
 export { AppHost };
 ```
+
+An effect runs after the page is painted, so a dark reader would see it light first. Put this script in the page's
+`<head>`, above the app's own, to draw the theme before the first paint. It reads the key `readTheme` reads:
+
+```html
+<script>
+  (() => {
+    const stored = localStorage.getItem('theme');
+    const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const theme = stored === 'light' || stored === 'dark' ? stored : system;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  })();
+</script>
+```
+
+A page rendered on a server needs `suppressHydrationWarning` on its `<html>`, whose class the script changes. A page
+whose body is drawn later than the next frame, such as one that loads its content, scrolls to the URL's heading itself
+once it has it.
 
 `usePathname` re-renders the component that calls it, so a page picks what to draw from
 `host.usePathname()`, or from `useHost().usePathname()` under the provider.
@@ -200,7 +225,7 @@ Returns the nearest provider's host, and throws outside one.
 | `Link`            | `ComponentType<ComponentProps<'a'> & { href: string }>` | Renders an anchor to `href`, which navigates without loading the document where the app can. Passes on every prop, `ref` included. |
 | `usePathname`     | `() => string`                                          | A hook: the current path, without the query or the fragment.                                                                       |
 | `useSearchParams` | `() => URLSearchParams`                                 | A hook: the current query, which a block only reads.                                                                               |
-| `push`            | `(href: string) => void`                                | Navigates to `href`, adding a history entry. A block may pass another site's URL.                                                  |
+| `push`            | `(href: string) => void`                                | Navigates to `href`, adding a history entry, and scrolls to its heading or to the top. A block may pass another site's URL.        |
 | `replace`         | `(href: string) => void`                                | Navigates to `href` in place of the current history entry.                                                                         |
 | `useTheme`        | `() => HostTheme`                                       | A hook: the page's theme.                                                                                                          |
 
