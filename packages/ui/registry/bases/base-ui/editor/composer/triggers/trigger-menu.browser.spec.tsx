@@ -206,4 +206,55 @@ describe('TriggerMenu with more options than it holds', () => {
 
     expect(menu.element().getBoundingClientRect().left).toBe(opened);
   });
+
+  it('picks the row the keys scrolled to on Enter, its lookup asked once', async () => {
+    const asked: string[] = [];
+    let ready: IEditor | null = null;
+    // A lookup that answers the first asking only: one asked again for the scroll would hold Enter for good.
+    const onQuery = (query: string): Promise<ChatPerson[]> => {
+      asked.push(query);
+      return asked.length === 1 ? Promise.resolve(crowd) : new Promise<ChatPerson[]>(() => {});
+    };
+    await render(
+      <div className="style-nova p-8">
+        <ChatInput
+          label="Message"
+          triggers={[mentionTrigger({ onQuery })]}
+          onSubmit={() => {}}
+          onReady={(editor) => (ready = editor)}
+        />
+      </div>,
+    );
+    await userEvent.click(page.getByRole('textbox', { name: 'Message' }));
+    await userEvent.keyboard('hi @');
+    await expect.element(menu.getByText('Person 0', { exact: true })).toBeVisible();
+    const viewport = menu.getByTestId('scroll-area-viewport').element();
+    const ended = new Promise((done) => viewport.addEventListener('scrollend', done, { once: true }));
+
+    await userEvent.keyboard('{ArrowUp}');
+    await ended;
+    await expect.element(menu.getByRole('option', { name: 'Person 15', selected: true })).toBeVisible();
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(tokens(ready as unknown as IEditor, 'mention').map((node) => node.attrs?.label)).toEqual(['Person 15']),
+    );
+    expect(asked).toEqual(['']);
+  });
+
+  it('asks the lookup of a token that replaced the one its menu was open on', async () => {
+    const editor = mentionEditor({ top: 10, bottom: 30, left: 20, right: 80 });
+    const other = referenceToken('mention', '@', {
+      nodeName: 'mention',
+      source: () => [{ id: 'zoe', label: 'Zoe' }],
+      insert: () => {},
+      readRef: (attrs) => ({ id: String(attrs.id ?? '') }),
+    });
+    const drawn = await render(<TriggerMenu editor={editor} token={mention} />);
+    await expect.element(menu.getByText('Person 0', { exact: true })).toBeVisible();
+
+    await drawn.rerender(<TriggerMenu editor={editor} token={other} />);
+
+    await expect.element(menu.getByText('Zoe')).toBeVisible();
+  });
 });

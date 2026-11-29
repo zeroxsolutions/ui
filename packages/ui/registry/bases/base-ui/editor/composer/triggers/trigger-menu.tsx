@@ -117,7 +117,10 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
         setActive(null);
         return;
       }
-      setActive(query);
+      // A scroll or a resize reads the same query again; kept, it asks the source nothing and leaves Enter its row.
+      setActive((open) =>
+        open && open.query === query.query && open.from === query.from && open.to === query.to ? open : query,
+      );
       const caret = editor.caretRect();
       // Read before the update: React may run the updater after the ref below has moved on.
       const sameTrigger = openedFrom.current === query.from;
