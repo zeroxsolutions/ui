@@ -185,6 +185,12 @@ export function createDocumentEditor(config: DocumentEditorConfig): IEditor {
         ? new RegExp(`${escaped}((?:(?!${escaped})\\S)*)$`).exec(textBefore)
         : new RegExp(`(?:^|\\s)${escaped}(\\S*)$`).exec(textBefore);
     if (!match) return null;
+    // A line break is one of those chars too, and a query is on one line.
+    let broken = false;
+    $from.parent.nodesBetween(caret - parentStart - match[1].length, caret - parentStart, (node) => {
+      if (node.type.name === 'hardBreak') broken = true;
+    });
+    if (broken) return null;
     const query = match[1];
     return {
       query,

@@ -90,7 +90,7 @@ export interface IEditor {
    *  caret sits in a textblock right after `char` followed by a run of non-space
    *  query chars - and `char` began the block or followed whitespace, or followed
    *  anything under `boundary: 'any'` - returns that query and the `char...caret`
-   *  document range. Null otherwise. Drives the Notion-style inline slash menu
+   *  document range. Null otherwise, as past a line break. Drives the Notion-style inline slash menu
    *  (the `/` stays typed in the document). */
   triggerQuery(char: string, options?: { boundary?: TriggerBoundary }): TriggerQuery | null;
   /** Paint (or clear) the slash menu's inline decoration — all engine-side, so
