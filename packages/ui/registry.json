@@ -1262,6 +1262,31 @@
       ]
     },
     {
+      "name": "link-tabs",
+      "type": "registry:component",
+      "title": "Link Tabs",
+      "description": "Links to one page in each of its variants, drawn as the style's tabs, with the variant being read marked.",
+      "categories": ["navigation"],
+      "registryDependencies": ["@shadcn/tabs", "@shadcn/utils", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/link-tabs.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/link-tabs.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-hydrated.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/current-page.ts",
+          "type": "registry:lib",
+          "target": "@lib/current-page.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5381,6 +5406,26 @@
           "path": "registry/bases/base-ui/examples/mobile-nav-demo.tsx",
           "type": "registry:example",
           "target": "@components/mobile-nav-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "link-tabs-demo",
+      "type": "registry:example",
+      "title": "Link Tabs Demo",
+      "description": "A page under each of its platforms, and underlined under each of its versions.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/host-provider", "@zui/link-tabs"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/link-tabs-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/link-tabs-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",

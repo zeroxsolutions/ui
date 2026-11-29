@@ -35,6 +35,10 @@ const KEPT: Record<string, string> = {
   'editor/document/react/document-editor.tsx: <Button> size-6': 'the gutter geometry placed by script around it',
   // A link drawn as a tab takes the tabs trigger's own classes, whose state colours tint the border the style
   // draws transparent, as `TabsTrigger` itself does.
+  'components/navigation/link-tabs.tsx: <Anchor cn-tabs-trigger> focus-visible:border-ring':
+    "the tabs trigger's own focus border",
+  'components/navigation/link-tabs.tsx: <Anchor cn-tabs-trigger> dark:data-active:border-input':
+    "the tabs trigger's own active border in the dark theme",
   '../../../src/site/components/navigation/link-switch.tsx: <Anchor cn-tabs-trigger> focus-visible:border-ring':
     "the tabs trigger's own focus border",
   '../../../src/site/components/navigation/link-switch.tsx: <Anchor cn-tabs-trigger> dark:data-active:border-input':
