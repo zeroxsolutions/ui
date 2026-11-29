@@ -72,18 +72,8 @@ import { ModeSwitcher } from '@/components/general/mode-switcher';
 <ModeSwitcher />
 ```
 
-The theme is the host's. Give it a `useTheme` from the library the app keeps its theme in:
-
-```tsx
-import { useTheme } from 'next-themes';
-
-function useHostTheme(): HostTheme {
-  const { resolvedTheme, setTheme } = useTheme();
-  return { theme: resolvedTheme === 'light' || resolvedTheme === 'dark' ? resolvedTheme : undefined, setTheme };
-}
-
-const host: Host = { Link, usePathname, useSearchParams, push, replace, useTheme: useHostTheme };
-```
+The theme is the host's, so render it under a [`HostProvider`](/docs/host-provider), whose page writes a host for
+a plain React app and one for next-themes.
 
 The button is disabled in the server's markup and until the page has hydrated, because the theme it switches from is
 known only in the browser.
