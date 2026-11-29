@@ -1,0 +1,141 @@
+---
+title: Docs Search
+description: A search of a docs site in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.
+---
+
+<ComponentPreview name="docs-search-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/docs-search
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button command kbd utils @zui/family-context @zui/host-provider @zui/lucide-search-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="docs-search" title="components/navigation/docs-search.tsx" />
+
+<ComponentSource
+  name="docs-search"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<ComponentSource
+  name="docs-search"
+  file="registry/bases/base-ui/hooks/use-command-shortcut.ts"
+  title="hooks/use-command-shortcut.ts"
+/>
+
+<ComponentSource name="docs-search" file="registry/bases/base-ui/hooks/use-hydrated.ts" title="hooks/use-hydrated.ts" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  DocsSearch,
+  DocsSearchTrigger,
+  DocsSearchContent,
+  DocsSearchResults,
+  DocsSearchItem,
+} from '@/components/navigation/docs-search';
+```
+
+```tsx
+<DocsSearch
+  onSearch={async (query) => {
+    const pages = await index.search(query);
+    return pages.map(({ title, path, text }) => ({ title, url: path, excerpt: text }));
+  }}
+/>
+```
+
+The search fetches nothing. It calls `onSearch` with the trimmed query once typing pauses for 100ms, shows the last
+query's answer, and opens a picked result through the host's `push`. Ctrl+K, Cmd+K and `/` outside a field open it.
+
+It fills its slot, so give it a width, such as `<div className="w-10 md:w-64">`. In a slot under 160px wide its
+trigger is an icon button.
+
+To list pages the query filters above the results, compose the dialog's content:
+
+```tsx
+<DocsSearch onSearch={onSearch}>
+  <DocsSearchTrigger />
+  <DocsSearchContent>
+    <CommandGroup heading="Pages">
+      <DocsSearchItem href="/guide">Guide</DocsSearchItem>
+    </CommandGroup>
+    <DocsSearchResults />
+  </DocsSearchContent>
+</DocsSearch>
+```
+
+## API reference
+
+### DocsSearch
+
+Renders a `div` and takes every prop a `div` takes.
+
+| Prop       | Type                                             | Default |
+| ---------- | ------------------------------------------------ | ------- |
+| `onSearch` | `(query: string) => Promise<DocsSearchResult[]>` |         |
+| `messages` | `Partial<DocsSearchMessages>`                    | English |
+
+A `DocsSearchResult` is `{ title: string; url: string; excerpt?: string }`. `messages` holds the words it speaks:
+`title`, `description`, `placeholder`, `prompt`, `searching`, `empty`, `failed` and `results`. A promise that rejects
+shows `failed`. It sets `data-slot="docs-search"`.
+
+### DocsSearchTrigger
+
+Renders the button that opens the search, in a `div`, and takes every prop a `div` takes. Its children are the
+button's words, the `title` message by default. The shortcut's hint reads Ctrl until the page has hydrated on macOS.
+It sets `data-slot="docs-search-trigger"`.
+
+### DocsSearchContent
+
+Renders the dialog and takes every prop shadcn's `Command` takes. Its children follow the field; with none it draws
+`DocsSearchResults`. It sets `data-slot="docs-search-content"`.
+
+### DocsSearchResults
+
+Renders shadcn's `CommandGroup` around what the search found, and nothing while it has found nothing. It takes every
+prop `CommandGroup` takes but `heading`, `forceMount` and `children`. It sets `data-slot="docs-search-results"`.
+
+### DocsSearchItem
+
+Renders shadcn's `CommandItem` and takes every prop it takes.
+
+| Prop   | Type     | Default |
+| ------ | -------- | ------- |
+| `href` | `string` |         |
+
+Picking it runs its `onSelect`, closes the search and opens `href`. It sets `data-slot="docs-search-item"`.

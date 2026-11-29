@@ -1099,6 +1099,44 @@
       ]
     },
     {
+      "name": "docs-search",
+      "type": "registry:component",
+      "title": "Docs Search",
+      "description": "A search of a docs site in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.",
+      "categories": ["navigation"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/command",
+        "@shadcn/kbd",
+        "@shadcn/utils",
+        "@zui/family-context",
+        "@zui/host-provider",
+        "@zui/lucide-search-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/docs-search.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/docs-search.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-command-shortcut.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-command-shortcut.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-hydrated.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5076,6 +5114,26 @@
           "path": "registry/bases/base-ui/examples/docs-sidebar-demo.tsx",
           "type": "registry:example",
           "target": "@components/docs-sidebar-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "docs-search-demo",
+      "type": "registry:example",
+      "title": "Docs Search Demo",
+      "description": "A guide's search over three pages, whose address the demo keeps.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/docs-search", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/docs-search-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/docs-search-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
