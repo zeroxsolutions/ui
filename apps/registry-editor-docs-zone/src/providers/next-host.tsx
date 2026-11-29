@@ -17,10 +17,11 @@ function ZoneLink({ href, ...props }: ComponentProps<'a'> & { href: string }): R
   return inZone(href) ? <Link href={href} {...props} /> : <a href={href} {...props} />;
 }
 
-/** The theme `next-themes` draws the page in, which any name but its two resolves to none of. */
+/** The theme `next-themes` draws the page in, one the page forces included; any name but its two is none. */
 function useNextTheme(): HostTheme {
-  const { resolvedTheme, setTheme } = useTheme();
-  return { theme: resolvedTheme === 'light' || resolvedTheme === 'dark' ? resolvedTheme : undefined, setTheme };
+  const { forcedTheme, resolvedTheme, setTheme } = useTheme();
+  const theme = forcedTheme ?? resolvedTheme;
+  return { theme: theme === 'light' || theme === 'dark' ? theme : undefined, setTheme };
 }
 
 /**
