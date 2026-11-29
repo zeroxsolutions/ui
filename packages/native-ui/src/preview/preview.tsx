@@ -133,7 +133,7 @@ function PreviewDemoList({
  * @returns the name, `undefined` for none, or {@link LINK_UNREAD} until native has read the link; and a
  * setter that opens another demo
  */
-function useDemoName(): [string | undefined | typeof LINK_UNREAD, (name: string) => void] {
+function usePreviewDemoName(): [string | undefined | typeof LINK_UNREAD, (name: string) => void] {
   const [name, setName] = useState<string | undefined | typeof LINK_UNREAD>(() =>
     location ? demoNameFromSearch(location.search) : LINK_UNREAD,
   );
@@ -163,7 +163,7 @@ function useDemoName(): [string | undefined | typeof LINK_UNREAD, (name: string)
  * Whether the web page shows an overlay, such as an open dialog, kept up to date as overlays open and close;
  * always false on native, which posts no height.
  */
-function useOverlayShown(): boolean {
+function usePreviewOverlayShown(): boolean {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -199,10 +199,10 @@ function previewStyleOf(bundledStyle: string | undefined): PreviewStyle {
 function PreviewScreen({ bundledStyle, applyColorScheme }: PreviewProps): ReactNode {
   const style = previewStyleOf(bundledStyle);
   const [loaded, error] = useFonts(zuiFonts);
-  const [name, open] = useDemoName();
+  const [name, open] = usePreviewDemoName();
   const insets = useSafeAreaInsets();
   const [contentHeight, setContentHeight] = useState<number>();
-  const overlayShown = useOverlayShown();
+  const overlayShown = usePreviewOverlayShown();
   // A toast draws over the page like an overlay, at the frame's bottom edge, so the frame grows for it too.
   // The style is fixed for the app's life, so the same hook runs on every render.
   const sonnerToasts = TOASTERS[style].useSonner().toasts;
