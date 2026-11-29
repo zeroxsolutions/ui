@@ -17,7 +17,7 @@ import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
-import { TooltipProvider } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltipProvider } from '../../document/ui/editor-tooltip';
 import {
   Decoration,
   DecorationSet,
@@ -749,7 +749,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       )}
       {menus && <EmailEditorBubbleMenu editor={editor} items={items.bubble} container={root} />}
       {menus && <EmailLinkPopover editor={editor} messages={text} />}
-      <TooltipProvider>
+      <EditorTooltipProvider>
         {rows.map((row) =>
           createPortal(
             <>
@@ -766,7 +766,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
             row.key,
           ),
         )}
-      </TooltipProvider>
+      </EditorTooltipProvider>
     </div>
   );
 }

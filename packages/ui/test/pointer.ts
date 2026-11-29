@@ -21,18 +21,45 @@ function onPage({ x, y }: Point): Point {
 
 /**
  * A mouse's press, move or release at `point`, carried out by the browser's own input, as a person's is; unlike
- * `userEvent.dragAndDrop`, a spec can press a key between the press and the release.
+ * `userEvent.dragAndDrop`, a spec can press a key between the press and the release. `hover` moves it with no button
+ * held. `clickCount` is 2 for a double click's second press and release.
  */
-export async function mouse(type: 'press' | 'move' | 'release', point: Point): Promise<void> {
+export async function mouse(
+  type: 'press' | 'move' | 'release' | 'hover',
+  point: Point,
+  clickCount: 1 | 2 = 1,
+): Promise<void> {
   const at = onPage(point);
+  const moves = type === 'move' || type === 'hover';
   await cdp().send('Input.dispatchMouseEvent', {
-    type: type === 'press' ? 'mousePressed' : type === 'move' ? 'mouseMoved' : 'mouseReleased',
+    type: type === 'press' ? 'mousePressed' : moves ? 'mouseMoved' : 'mouseReleased',
     x: at.x,
     y: at.y,
-    button: 'left',
-    buttons: type === 'release' ? 0 : 1,
-    clickCount: type === 'move' ? 0 : 1,
+    button: type === 'hover' ? 'none' : 'left',
+    buttons: type === 'release' || type === 'hover' ? 0 : 1,
+    clickCount: moves ? 0 : clickCount,
   });
+}
+
+/** How many moves carry the pointer between two points, so it never skips what is between them, as a hand's does not. */
+const STEPS = 10;
+
+/** Moves the mouse from `from` to `to` in small moves with no button held, resting nowhere on the way. */
+export async function glide(from: Point, to: Point, steps = STEPS): Promise<void> {
+  for (let step = 1; step <= steps; step += 1) {
+    await mouse('hover', {
+      x: from.x + ((to.x - from.x) * step) / steps,
+      y: from.y + ((to.y - from.y) * step) / steps,
+    });
+  }
+}
+
+/** A single or a double click at `point`, where the mouse already is. */
+export async function pressAt(point: Point, count: 1 | 2 = 1): Promise<void> {
+  for (let click = 1; click <= count; click += 1) {
+    await mouse('press', point, click as 1 | 2);
+    await mouse('release', point, click as 1 | 2);
+  }
 }
 
 /**

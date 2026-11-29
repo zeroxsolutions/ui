@@ -9,7 +9,8 @@ import { PlusIcon } from '@/registry/bases/base-ui/icons/lucide/plus-icon';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
 import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent } from '../../ui/editor-tooltip';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { VALIGNS, type VAlign } from '@zeroxsolutions/editor-core/template/layout/index';
 import { BlockToolbar } from '../../layout/block-toolbar';
@@ -60,7 +61,7 @@ function ColumnsToolbarButton({
       icon={icon}
       iconSized="toolbar"
       render={(control) => (
-        <Tooltip>
+        <EditorTooltip>
           <TooltipTrigger
             render={
               <Button
@@ -74,8 +75,8 @@ function ColumnsToolbarButton({
               />
             }
           />
-          <TooltipContent>{label}</TooltipContent>
-        </Tooltip>
+          <EditorTooltipContent>{label}</EditorTooltipContent>
+        </EditorTooltip>
       )}
     />
   );
@@ -129,12 +130,12 @@ function ColumnsToolbar({
               icon={VALIGN_ICONS[value]}
               iconSized="toolbar"
               render={(control) => (
-                <Tooltip>
+                <EditorTooltip>
                   <TooltipTrigger
                     render={<ToggleGroupItem value={value} aria-label={words.valigns[value]} {...control} />}
                   />
-                  <TooltipContent>{words.valigns[value]}</TooltipContent>
-                </Tooltip>
+                  <EditorTooltipContent>{words.valigns[value]}</EditorTooltipContent>
+                </EditorTooltip>
               )}
             />
           ))}

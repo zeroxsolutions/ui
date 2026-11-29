@@ -11,7 +11,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/registry/bases/base-ui/ui/popover';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent } from '../ui/editor-tooltip';
 import { TrashIcon } from '@/registry/bases/base-ui/icons/lucide/trash-icon';
 import { DEFAULT_UPLOAD_MESSAGES } from '../uploads/upload';
 import { UploadTabs } from '../uploads/upload-tabs';
@@ -107,10 +108,10 @@ function BlockAddressPopover({
   };
 
   const opener = tooltip ? (
-    <Tooltip>
+    <EditorTooltip>
       <TooltipTrigger render={<PopoverTrigger render={trigger} />} />
-      <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
+      <EditorTooltipContent>{tooltip}</EditorTooltipContent>
+    </EditorTooltip>
   ) : (
     <PopoverTrigger render={trigger} />
   );
@@ -178,7 +179,7 @@ function BlockAddressPopover({
         {children}
         <div className="flex items-center justify-end gap-2">
           {onRemove && removeLabel && (
-            <Tooltip>
+            <EditorTooltip>
               <TooltipTrigger
                 render={
                   <Button
@@ -198,8 +199,8 @@ function BlockAddressPopover({
               >
                 <TrashIcon size={16} aria-hidden />
               </TooltipTrigger>
-              <TooltipContent>{removeLabel}</TooltipContent>
-            </Tooltip>
+              <EditorTooltipContent>{removeLabel}</EditorTooltipContent>
+            </EditorTooltip>
           )}
           <Button
             type="button"

@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
-import { TooltipProvider } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltipProvider } from '../../document/ui/editor-tooltip';
 import {
   DecorationSet,
   Extension,
@@ -457,15 +457,22 @@ function SmsEditorFooter({ className, children, ...props }: ComponentProps<'div'
       className={cn('flex flex-col gap-1 text-sm', !readOnly && 'editor-gutter', className)}
       {...props}
     >
-      <TooltipProvider>
+      <EditorTooltipProvider>
         {problems.marks.length > 0 && (
           <div data-slot="sms-editor-problem-markers" className="flex flex-wrap items-center gap-1">
             {problems.marks.map((mark) => (
-              <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
+              <ProblemMarker
+                key={mark.id}
+                id={mark.id}
+                messages={mark.messages}
+                label={text.problemMarker}
+                // The footer sits under the text.
+                side="bottom"
+              />
             ))}
           </div>
         )}
-      </TooltipProvider>
+      </EditorTooltipProvider>
       {children}
       {problems.unplaced.length > 0 && (
         <ul data-slot="sms-editor-problems" className="text-destructive flex flex-col gap-1">

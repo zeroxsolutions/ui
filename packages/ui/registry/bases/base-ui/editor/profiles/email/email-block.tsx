@@ -14,7 +14,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/registry/bases/base-ui/ui/popover';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent } from '../../document/ui/editor-tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import {
   defineFeature,
@@ -397,7 +398,7 @@ function EmailBlockContent({
           })}
           {numbers.length > 0 && (
             <Popover>
-              <Tooltip>
+              <EditorTooltip>
                 <TooltipTrigger
                   render={
                     <PopoverTrigger
@@ -415,8 +416,8 @@ function EmailBlockContent({
                 >
                   <SettingsIcon size={14} aria-hidden />
                 </TooltipTrigger>
-                <TooltipContent>{messages.blockSettings}</TooltipContent>
-              </Tooltip>
+                <EditorTooltipContent>{messages.blockSettings}</EditorTooltipContent>
+              </EditorTooltip>
               <PopoverContent align="end" className="w-64" aria-label={messages.blockSettings}>
                 <PopoverHeader>
                   <PopoverTitle>{words.title}</PopoverTitle>

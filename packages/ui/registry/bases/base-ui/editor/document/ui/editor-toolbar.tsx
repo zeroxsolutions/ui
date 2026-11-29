@@ -4,14 +4,14 @@ import { useCallback, useRef, type ComponentProps, type ReactNode } from 'react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
 import { Toggle, toggleVariants } from '@/registry/bases/base-ui/ui/toggle';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from './editor-tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 import type { IEditor, ToolbarItem } from '@zeroxsolutions/editor-core/document/core/index';
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import type { AnimatedIconComponent } from './chrome-icon';
 import { ChromeControl } from './chrome-control';
-import { keepFocusFromTooltip } from './tooltip-press';
 import { useEditorChanges } from './use-editor-changes';
 
 /** Every string the toolbar draws. */
@@ -64,7 +64,6 @@ function EditorToolbar({
   children,
   ref,
   onFocus,
-  onMouseDown,
   onKeyDown,
   ...props
 }: EditorToolbarProps): ReactNode {
@@ -95,17 +94,13 @@ function EditorToolbar({
         onFocus?.(event);
         handlers.onFocus(event);
       }}
-      onMouseDown={(event) => {
-        onMouseDown?.(event);
-        keepFocusFromTooltip(event);
-      }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         handlers.onKeyDown(event);
       }}
     >
       <EditorToolbarProvider value={{ editor, disabled }}>
-        <TooltipProvider>
+        <EditorTooltipProvider>
           {children ?? (
             <>
               {items.map((item, index) => (
@@ -115,7 +110,7 @@ function EditorToolbar({
               {end}
             </>
           )}
-        </TooltipProvider>
+        </EditorTooltipProvider>
       </EditorToolbarProvider>
     </div>
   );
@@ -145,7 +140,7 @@ function EditorToolbarItem({
         fallback={item.title}
         iconSized="toolbar"
         render={(control) => (
-          <Tooltip>
+          <EditorTooltip>
             <TooltipTrigger
               render={
                 <Toggle
@@ -158,8 +153,8 @@ function EditorToolbarItem({
                 />
               }
             />
-            <TooltipContent>{item.title}</TooltipContent>
-          </Tooltip>
+            <EditorTooltipContent>{item.title}</EditorTooltipContent>
+          </EditorTooltip>
         )}
       />
     </span>
@@ -208,7 +203,7 @@ function EditorToolbarTrigger({ icon, label, className, ...props }: EditorToolba
       icon={icon}
       iconSized="toolbar"
       render={({ children, ...control }) => (
-        <Tooltip>
+        <EditorTooltip>
           <TooltipTrigger
             render={
               <ComboboxPrimitive.Trigger
@@ -224,8 +219,8 @@ function EditorToolbarTrigger({ icon, label, className, ...props }: EditorToolba
           >
             {children}
           </TooltipTrigger>
-          <TooltipContent>{label}</TooltipContent>
-        </Tooltip>
+          <EditorTooltipContent>{label}</EditorTooltipContent>
+        </EditorTooltip>
       )}
     />
   );

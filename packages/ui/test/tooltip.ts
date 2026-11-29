@@ -1,27 +1,44 @@
-import { expect, vi } from 'vitest';
+import { expect } from 'vitest';
 import { page, userEvent, type Locator } from 'vitest/browser';
-import { centreOf, mouse } from './pointer';
+import { centreOf, glide, pressAt, type Point } from './pointer';
 
-/** How many moves carry the pointer from a control onto its tooltip, so it never leaves both, as a hand's does not. */
-const STEPS = 10;
+/** The tooltip drawn on the page, whichever control it names. */
+export const tooltip = (): Locator => page.getByTestId('tooltip-content');
+
+/** Hovers `control` and waits for the tooltip named `name`; answers where the pointer then is. */
+export async function openTooltipOf(control: Locator, name?: string): Promise<Point> {
+  await userEvent.hover(control);
+  if (name === undefined) await expect.element(tooltip()).toBeVisible();
+  else await expect.element(tooltip()).toHaveTextContent(name);
+  return centreOf(control.element());
+}
+
+/** Resolves once the tooltip is drawn where it stays: two frames in a row find it in the same place. */
+async function placed(): Promise<void> {
+  let last = '';
+  await expect
+    .poll(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const seen = JSON.stringify(tooltip().element().getBoundingClientRect());
+      const still = seen === last;
+      last = seen;
+      return still;
+    })
+    .toBe(true);
+}
+
+/** Hovers `control` and moves the pointer onto the tooltip this opens, across the gap; answers the tooltip's centre. */
+export async function moveOntoTooltipOf(control: Locator, name?: string): Promise<Point> {
+  const from = await openTooltipOf(control, name);
+  await placed();
+  const to = centreOf(tooltip().element());
+  await glide(from, to);
+  return to;
+}
 
 /** Hovers `control`, moves the pointer onto the tooltip this opens, and clicks it there. */
 export async function clickTooltipOf(control: Locator): Promise<void> {
-  await userEvent.hover(control);
-  const tooltip = page.getByTestId('tooltip-content');
-  await expect.element(tooltip).toBeVisible();
-  const from = centreOf(control.element());
-  const to = centreOf(tooltip.element());
-  for (let step = 1; step <= STEPS; step += 1) {
-    await mouse('move', {
-      x: from.x + ((to.x - from.x) * step) / STEPS,
-      y: from.y + ((to.y - from.y) * step) / STEPS,
-    });
-  }
-  await vi.waitFor(() => {
-    const hit = document.elementFromPoint(to.x, to.y);
-    if (!hit || !tooltip.element().contains(hit)) throw new Error('the tooltip is not under the pointer');
-  });
-  await mouse('press', to);
-  await mouse('release', to);
+  const to = await moveOntoTooltipOf(control);
+  await expect.element(tooltip()).toBeVisible();
+  await pressAt(to);
 }

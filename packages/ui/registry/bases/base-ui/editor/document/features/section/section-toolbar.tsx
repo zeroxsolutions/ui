@@ -15,7 +15,8 @@ import {
 import { FieldLegend, FieldSet } from '@/registry/bases/base-ui/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/registry/bases/base-ui/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent } from '../../ui/editor-tooltip';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
   SECTION_BACKGROUNDS,
@@ -111,7 +112,7 @@ function SectionToolbarBackground({
   return (
     <Popover {...menu.root}>
       {/* The swatch alone, named in its tooltip, so the toolbar fits a phone's content column. */}
-      <Tooltip>
+      <EditorTooltip>
         <TooltipTrigger
           render={
             <PopoverTrigger
@@ -123,8 +124,8 @@ function SectionToolbarBackground({
             />
           }
         />
-        <TooltipContent>{words.sectionBackground}</TooltipContent>
-      </Tooltip>
+        <EditorTooltipContent>{words.sectionBackground}</EditorTooltipContent>
+      </EditorTooltip>
       <PopoverContent
         data-slot="section-toolbar-background"
         aria-label={words.sectionBackground}

@@ -9,7 +9,8 @@ import { TextAlignStartIcon } from '@/registry/bases/base-ui/icons/lucide/text-a
 import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from './editor-tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import type { BubbleItem, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { TEXT_ALIGNS, type TextAlign } from '@zeroxsolutions/editor-core/template/layout/index';
@@ -18,7 +19,6 @@ import { selectionRect, selectionWithin, type Point } from './selection-rect';
 import { RectPopover } from './rect-popover';
 import { ChromeControl } from './chrome-control';
 import { ColorMenu } from './color-menu';
-import { keepFocusFromTooltip } from './tooltip-press';
 import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 
 /**
@@ -77,7 +77,7 @@ function BubbleMenuTextAlign({ editor, words }: { editor: IEditor; words: Layout
           icon={TEXT_ALIGN_ICONS[align]}
           iconSized="toolbar"
           render={(control) => (
-            <Tooltip>
+            <EditorTooltip>
               <TooltipTrigger
                 render={
                   <ToggleGroupItem
@@ -89,8 +89,8 @@ function BubbleMenuTextAlign({ editor, words }: { editor: IEditor; words: Layout
                   />
                 }
               />
-              <TooltipContent>{words.textAligns[align]}</TooltipContent>
-            </Tooltip>
+              <EditorTooltipContent>{words.textAligns[align]}</EditorTooltipContent>
+            </EditorTooltip>
           )}
         />
       ))}
@@ -135,7 +135,6 @@ function BubbleMenu({
   className,
   ref,
   onFocus,
-  onMouseDown,
   onClickCapture,
   onKeyDown,
   onKeyDownCapture,
@@ -316,10 +315,6 @@ function BubbleMenu({
           onFocus?.(event);
           handlers.onFocus(event);
         }}
-        onMouseDown={(event) => {
-          onMouseDown?.(event);
-          keepFocusFromTooltip(event);
-        }}
         onClickCapture={(event) => {
           onClickCapture?.(event);
           const { activeElement } = document;
@@ -335,7 +330,7 @@ function BubbleMenu({
           handlers.onKeyDown(event);
         }}
       >
-        <TooltipProvider>
+        <EditorTooltipProvider>
           {items.map((item) => {
             if (item.command === 'setTextAlign') {
               return <BubbleMenuTextAlign key={item.id} editor={editor} words={wordsOf(item)} />;
@@ -362,7 +357,7 @@ function BubbleMenu({
                 fallback={item.title}
                 iconSized="toolbar"
                 render={(control) => (
-                  <Tooltip>
+                  <EditorTooltip>
                     <TooltipTrigger
                       render={
                         <Toggle
@@ -376,13 +371,13 @@ function BubbleMenu({
                         />
                       }
                     />
-                    <TooltipContent>{item.title}</TooltipContent>
-                  </Tooltip>
+                    <EditorTooltipContent>{item.title}</EditorTooltipContent>
+                  </EditorTooltip>
                 )}
               />
             );
           })}
-        </TooltipProvider>
+        </EditorTooltipProvider>
       </RectPopover>
     </Popover>
   );

@@ -7,7 +7,8 @@ import { FieldGroup, FieldLegend, FieldSet } from '@/registry/bases/base-ui/ui/f
 import { Popover, PopoverContent, PopoverTrigger } from '@/registry/bases/base-ui/ui/popover';
 import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent } from './editor-tooltip';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { COLOR_TOKENS, type ColorToken } from '@zeroxsolutions/editor-core/template/layout/index';
 import type { LayoutWords } from '../layout/layout-words';
@@ -97,7 +98,7 @@ export interface ColorMenuProps {
  * The selection's text and background colour from the theme's tokens: a toggle that opens a popover of two
  * palettes, each swatch named from `words`. Picking a swatch colours the selection and leaves the menu open, so
  * both can be set; closing it gives the focus back to the editor, the selection as it was. Drawn inside a
- * `TooltipProvider`, as the bubble draws its controls.
+ * `EditorTooltipProvider`, as the bubble draws its controls.
  */
 function ColorMenu({ editor, words, onOpenChange }: ColorMenuProps): ReactNode {
   const [open, setOpen] = useState(false);
@@ -120,7 +121,7 @@ function ColorMenu({ editor, words, onOpenChange }: ColorMenuProps): ReactNode {
         icon={PaletteIcon}
         iconSized="toolbar"
         render={(control) => (
-          <Tooltip>
+          <EditorTooltip>
             <TooltipTrigger
               render={
                 <PopoverTrigger
@@ -138,8 +139,8 @@ function ColorMenu({ editor, words, onOpenChange }: ColorMenuProps): ReactNode {
                 />
               }
             />
-            <TooltipContent>{words.textColor}</TooltipContent>
-          </Tooltip>
+            <EditorTooltipContent>{words.textColor}</EditorTooltipContent>
+          </EditorTooltip>
         )}
       />
       <PopoverContent

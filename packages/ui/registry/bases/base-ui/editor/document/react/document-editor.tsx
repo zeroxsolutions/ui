@@ -22,7 +22,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/registry/bases/base-ui/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from '../ui/editor-tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { createDocumentEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type {
@@ -376,14 +377,17 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
 
   return (
     <>
-      <EditorContent
-        editor={engine as never}
-        data-editor="document"
-        data-slot="document-editor-content"
-        className={cn(documentContentVariants({ live: true }), className)}
-        {...props}
-        ref={attach}
-      />
+      {/* Around the blocks' own controls, which the editor draws as its content's children. */}
+      <EditorTooltipProvider>
+        <EditorContent
+          editor={engine as never}
+          data-editor="document"
+          data-slot="document-editor-content"
+          className={cn(documentContentVariants({ live: true }), className)}
+          {...props}
+          ref={attach}
+        />
+      </EditorTooltipProvider>
       {gripHost &&
         createPortal(
           <span className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex size-full items-center justify-center">
@@ -504,12 +508,12 @@ function DocumentEditorBlockMenuReason({
 }): ReactNode {
   if (reason === null) return children;
   return (
-    <Tooltip>
+    <EditorTooltip>
       <TooltipTrigger render={<span data-slot="document-editor-block-menu-reason" className="block" />}>
         {children}
       </TooltipTrigger>
-      <TooltipContent side="left">{reason}</TooltipContent>
-    </Tooltip>
+      <EditorTooltipContent side="left">{reason}</EditorTooltipContent>
+    </EditorTooltip>
   );
 }
 
@@ -652,7 +656,7 @@ function DocumentEditorBlockMenu({ items: given, className, ...props }: Document
     .filter((item) => item.visible?.(editor) ?? true);
 
   return (
-    <TooltipProvider>
+    <EditorTooltipProvider>
       <DropdownMenu
         open={anchor !== null}
         onOpenChange={(open) => {
@@ -734,7 +738,7 @@ function DocumentEditorBlockMenu({ items: given, className, ...props }: Document
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-    </TooltipProvider>
+    </EditorTooltipProvider>
   );
 }
 

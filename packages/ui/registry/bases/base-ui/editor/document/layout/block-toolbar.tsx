@@ -17,7 +17,8 @@ import { Maximize2Icon } from '@/registry/bases/base-ui/icons/lucide/maximize-2-
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
 import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/registry/bases/base-ui/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from '../ui/editor-tooltip';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { ALIGNS, type LayoutAlign } from '@zeroxsolutions/editor-core/template/layout/index';
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
@@ -347,7 +348,7 @@ function BlockToolbar({ editor, pos, anchor, label, children }: BlockToolbarProp
         }}
       >
         <BlockToolbarProvider value={{ hold }}>
-          <TooltipProvider>{children}</TooltipProvider>
+          <EditorTooltipProvider>{children}</EditorTooltipProvider>
         </BlockToolbarProvider>
       </RectPopover>
     </Popover>
@@ -394,12 +395,12 @@ function BlockToolbarAlign({ value, onChange, words, ...props }: BlockToolbarAli
           icon={BLOCK_TOOLBAR_ALIGN_ICONS[align]}
           iconSized="toolbar"
           render={(control) => (
-            <Tooltip>
+            <EditorTooltip>
               <TooltipTrigger
                 render={<ToggleGroupItem value={align} aria-label={words.aligns[align]} {...control} />}
               />
-              <TooltipContent>{words.aligns[align]}</TooltipContent>
-            </Tooltip>
+              <EditorTooltipContent>{words.aligns[align]}</EditorTooltipContent>
+            </EditorTooltip>
           )}
         />
       ))}
@@ -429,7 +430,7 @@ function BlockToolbarWidth({ full, onChange, words, ...props }: BlockToolbarWidt
       icon={Maximize2Icon}
       iconSized="toolbar"
       render={(control) => (
-        <Tooltip>
+        <EditorTooltip>
           <TooltipTrigger
             render={
               <Toggle
@@ -443,8 +444,8 @@ function BlockToolbarWidth({ full, onChange, words, ...props }: BlockToolbarWidt
               />
             }
           />
-          <TooltipContent>{words.fullWidth}</TooltipContent>
-        </Tooltip>
+          <EditorTooltipContent>{words.fullWidth}</EditorTooltipContent>
+        </EditorTooltip>
       )}
     />
   );

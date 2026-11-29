@@ -1067,6 +1067,9 @@ describe('the email kit', () => {
     await userEvent.hover(refused, { force: true });
     await expect.element(page.getByText('This block is required')).toBeVisible();
     await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByText('This block is required')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('menu')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
 
     await openBlockMenu('Drop me');
     await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));

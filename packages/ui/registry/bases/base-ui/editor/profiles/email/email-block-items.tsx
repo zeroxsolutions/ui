@@ -13,7 +13,8 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/registry/bases/base-ui/ui/popover';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent } from '../../document/ui/editor-tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { BlockEditorField, BlockEditorItems } from '@zeroxsolutions/editor-core/template/email/index';
@@ -376,7 +377,7 @@ function EmailBlockItems({
               setOpenAt(next ? index : null);
             }}
           >
-            <Tooltip>
+            <EditorTooltip>
               <TooltipTrigger
                 render={
                   <PopoverTrigger
@@ -393,8 +394,8 @@ function EmailBlockItems({
               >
                 <EmailBlockItemsMedia place={place} items={items} index={index} entry={entry} size={size} />
               </TooltipTrigger>
-              <TooltipContent>{nameOf(entry, index)}</TooltipContent>
-            </Tooltip>
+              <EditorTooltipContent>{nameOf(entry, index)}</EditorTooltipContent>
+            </EditorTooltip>
             <PopoverContent
               align="start"
               className="w-80"
@@ -425,7 +426,7 @@ function EmailBlockItems({
                 />
               ))}
               <div className="flex justify-start">
-                <Tooltip>
+                <EditorTooltip>
                   <TooltipTrigger
                     render={
                       <Button
@@ -444,15 +445,15 @@ function EmailBlockItems({
                   >
                     <TrashIcon size={16} aria-hidden />
                   </TooltipTrigger>
-                  <TooltipContent>{messages.removeItem}</TooltipContent>
-                </Tooltip>
+                  <EditorTooltipContent>{messages.removeItem}</EditorTooltipContent>
+                </EditorTooltip>
               </div>
             </PopoverContent>
           </Popover>
         ),
       )}
       {editor !== null && !readOnly && (
-        <Tooltip>
+        <EditorTooltip>
           <TooltipTrigger
             render={
               <Button
@@ -473,8 +474,8 @@ function EmailBlockItems({
           >
             <PlusIcon size={16} aria-hidden />
           </TooltipTrigger>
-          <TooltipContent>{messages.addItemTo(label)}</TooltipContent>
-        </Tooltip>
+          <EditorTooltipContent>{messages.addItemTo(label)}</EditorTooltipContent>
+        </EditorTooltip>
       )}
     </div>
   );
