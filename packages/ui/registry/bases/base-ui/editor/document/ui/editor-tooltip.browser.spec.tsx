@@ -6,12 +6,14 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
-import { centreOf, glide, mouse, pressAt, touch, type Point } from '../../../../../../test/pointer';
+import { centreOf, glide, mouse, pageScale, pressAt, touch, type Point } from '../../../../../../test/pointer';
 import { moveOntoTooltipOf, openTooltipOf, tooltip } from '../../../../../../test/tooltip';
 import { Dialog, DialogContent, DialogTitle } from '../../../ui/dialog';
+import { TooltipTrigger } from '../../../ui/tooltip';
 import { standardKit } from '../features/index';
 import { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar } from '../react/document-editor';
 import { BubbleMenu } from './bubble-menu';
+import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from './editor-tooltip';
 
 const WORDS = 'harbor lantern tide anchor compass mooring '.repeat(8).trim();
 const content: DocJSON = {
@@ -264,6 +266,34 @@ describe("a toolbar's tooltip over the text", () => {
     expect(pressed).not.toHaveBeenCalled();
     expect(editor.isFocused()).toBe(false);
   });
+});
+
+describe("a toolbar's tooltip on a page pinched to twice its size", () => {
+  it.each(['stays open under the pointer, and closes away from both', 'lets one press through to the text under it'])(
+    '%s',
+    async (what) => {
+      const editor = await mount();
+      await pageScale(2);
+      onTestFinished(() => pageScale(1));
+      expect(window.top?.visualViewport?.scale).toBe(2);
+      const from = centreOf(italic().element());
+      await glide({ x: from.x - 4, y: from.y }, from);
+      await expect.element(tooltip()).toHaveTextContent('Italic');
+      const on = centreOf(tooltip().element());
+      await glide(from, on);
+      await expect.element(tooltip()).toBeVisible();
+      expect(inText(on)).toBe(true);
+
+      if (what.startsWith('stays')) {
+        await glide(on, { x: on.x, y: on.y + 120 });
+        await expect.element(tooltip()).not.toBeInTheDocument();
+        return;
+      }
+      await pressAt(on);
+      await vi.waitFor(() => expect(editor.isFocused()).toBe(true));
+      expect(editor.getSelection().empty).toBe(true);
+    },
+  );
 });
 
 describe("Escape with a toolbar's tooltip open", () => {
@@ -519,6 +549,45 @@ describe("Escape with a tooltip the keyboard's focus opened", () => {
 
     await userEvent.keyboard('{Escape}');
     await expect.element(dialog).not.toBeInTheDocument();
+  });
+});
+
+describe("a toolbar's tooltip over another control of its bar", () => {
+  it('keeps the control from opening its own as the pointer goes from text onto it, the tooltip between', async () => {
+    await render(
+      <EditorTooltipProvider>
+        <EditorTooltip>
+          <TooltipTrigger style={{ position: 'fixed', top: 10, left: 100, width: 200, height: 24 }}>
+            Alpha
+          </TooltipTrigger>
+          <EditorTooltipContent side="bottom">{'Alpha '.repeat(6)}</EditorTooltipContent>
+        </EditorTooltip>
+        <p
+          contentEditable
+          suppressContentEditableWarning
+          style={{ position: 'fixed', top: 30, left: 0, width: 414, height: 200 }}
+        >
+          {WORDS}
+        </p>
+        <EditorTooltip>
+          <TooltipTrigger style={{ position: 'fixed', top: 34, left: 200, width: 200, height: 80 }}>
+            Beta
+          </TooltipTrigger>
+          <EditorTooltipContent>Second</EditorTooltipContent>
+        </EditorTooltip>
+      </EditorTooltipProvider>,
+    );
+    const alpha = page.getByRole('button', { name: 'Alpha' });
+    await openTooltipOf(alpha);
+    const box = tooltip().element().getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    await glide({ x: 180, y: 22 }, { x: 180, y });
+    expect(document.elementFromPoint(180, y)?.tagName).toBe('P');
+
+    await mouse('hover', { x: 220, y });
+
+    await expect.element(tooltip().filter({ hasText: 'Alpha' })).toBeVisible();
+    expect(tooltip().filter({ hasText: 'Second' }).query()).toBeNull();
   });
 });
 

@@ -73,3 +73,8 @@ export async function touch(type: 'start' | 'move' | 'end', point: Point): Promi
     touchPoints: type === 'end' ? [] : [{ x: at.x, y: at.y }],
   });
 }
+
+/** Scales the page the spec's frame is in, as a pinch does; a spec that sets it sets it back to 1. */
+export async function pageScale(factor: number): Promise<void> {
+  await cdp().send('Emulation.setPageScaleFactor', { pageScaleFactor: factor });
+}
