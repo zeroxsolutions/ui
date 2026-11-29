@@ -8717,7 +8717,7 @@
       "title": "Status indicator",
       "description": "A small decorative dot colored by a semantic status tone (online, offline, busy or idle), hidden from screen readers, which can pulse for a state still in progress unless the system asks for reduced motion.",
       "categories": ["feedback"],
-      "dependencies": ["react-native-reanimated"],
+      "dependencies": ["class-variance-authority", "react-native-reanimated"],
       "registryDependencies": ["@zui/motion", "@zui/utils"],
       "files": [
         {
@@ -9522,7 +9522,7 @@
       "title": "Markdown view",
       "description": "A GitHub-Flavored Markdown string drawn in native parts styled to the design tokens, with tables as the registry's Table, task items as read-only checkboxes and fenced code as a Code card; raw HTML is dropped and a link opens only on a safe URL.",
       "categories": ["data-display"],
-      "dependencies": ["expo-image", "remark-gfm", "remark-parse", "unified"],
+      "dependencies": ["class-variance-authority", "expo-image", "remark-gfm", "remark-parse", "unified"],
       "registryDependencies": [
         "@zui/checkbox",
         "@zui/code-card",

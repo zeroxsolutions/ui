@@ -1,7 +1,7 @@
 // Adapted from Magic UI (https://github.com/magicuidesign/magicui), MIT License, Copyright (c) 2023 Magic UI.
 
-import type { LucideIcon, LucideProps } from 'lucide-react-native';
-import { forwardRef, useCallback, useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react';
+import type { LucideProps } from 'lucide-react-native';
+import { useCallback, useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -28,12 +28,9 @@ const STAGGER = 100;
  * as `currentColor`; on the web the class reaches the svg itself. Its `size` is ignored, and `size-full`
  * stretches it through its style.
  */
-const GridCanvas: LucideIcon = forwardRef<Svg, LucideProps>(function GridCanvas(
-  { color = 'currentColor', size: _size, ...props },
-  ref,
-) {
-  return <Svg ref={ref} width="100%" height="100%" color={color} {...props} />;
-});
+function AnimatedGridPatternCanvas({ color = 'currentColor', size: _size, ...props }: LucideProps): ReactNode {
+  return <Svg width="100%" height="100%" color={color} {...props} />;
+}
 
 /** One lit cell: which it is, the column and row it lights, and how many times it has moved. */
 interface Square {
@@ -53,7 +50,7 @@ interface CellProps {
  * A cell that waits `delay`, fades in to `maxOpacity` over `duration`, stays lit for `repeatDelay`, fades out
  * again, and then calls `onFaded` with its `squareId`, all in ms.
  */
-function FadingCell({
+function AnimatedGridPatternCell({
   squareId,
   delay,
   duration,
@@ -172,7 +169,7 @@ function AnimatedGridPattern({
 
   return (
     <View aria-hidden pointerEvents="none" className={cn('absolute inset-0', className)} onLayout={measure} {...props}>
-      <Icon as={GridCanvas} className="text-muted-foreground size-full">
+      <Icon as={AnimatedGridPatternCanvas} className="text-muted-foreground size-full">
         <Defs>
           <Pattern id={id} width={width} height={height} patternUnits="userSpaceOnUse" x={x} y={y}>
             <Path
@@ -191,7 +188,7 @@ function AnimatedGridPattern({
             return reduced ? (
               <Rect key={squareId} testID="grid-square" fill="currentColor" opacity={maxOpacity} {...cell} />
             ) : (
-              <FadingCell
+              <AnimatedGridPatternCell
                 key={`${squareId}-${iteration}`}
                 delay={index * STAGGER}
                 duration={duration * 1000}

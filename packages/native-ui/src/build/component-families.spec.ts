@@ -54,10 +54,6 @@ const KEPT: Record<string, string> = {
  * brings a file to the rules deletes its entries.
  */
 const OPEN: readonly string[] = [
-  'arrow-component src/registry/components/data-display/image-preview.tsx Checkerboard',
-  'arrow-component src/registry/components/general/animated-grid-pattern.tsx GridCanvas',
-  'arrow-component src/registry/components/general/meteors.tsx MeteorStreak',
-  'class-const src/registry/components/data-display/markdown-view.tsx ROOT_TEXT',
   'name-off-root src/examples/avatar-picker-demo.tsx UploadPaneCopy',
   'name-off-root src/examples/chart-demo.tsx ChartAreaExample',
   'name-off-root src/examples/chart-demo.tsx ChartBarExample',
@@ -82,22 +78,6 @@ const OPEN: readonly string[] = [
   'name-off-root src/examples/trace-demo.tsx ThinkingRow',
   'name-off-root src/examples/trace-demo.tsx ToolRow',
   'name-off-root src/preview/preview.tsx DemoList',
-  'name-off-root src/registry/components/data-display/image-preview.tsx Checkerboard',
-  'name-off-root src/registry/components/data-display/markdown-view.tsx InheritedText',
-  'name-off-root src/registry/components/general/animated-grid-pattern.tsx FadingCell',
-  'name-off-root src/registry/components/general/animated-grid-pattern.tsx GridCanvas',
-  'name-off-root src/registry/components/general/meteors.tsx Meteor',
-  'name-off-root src/registry/components/general/meteors.tsx MeteorStreak',
-  'name-off-root src/registry/lib/charts.tsx ChartSurface',
-  'name-off-root src/registry/lib/charts.tsx DrawnLine',
-  'name-off-root src/registry/lib/charts.tsx GrowingBar',
-  'name-off-root src/registry/lib/charts.tsx GrowingPath',
-  'name-off-root src/registry/lib/charts.tsx LegendBox',
-  'name-off-root src/registry/lib/charts.tsx PolarGridDrawing',
-  'name-off-root src/registry/lib/charts.tsx ShownWhenDrawn',
-  'name-off-root src/registry/lib/charts.tsx SweptSector',
-  'name-off-root src/registry/lib/charts.tsx TooltipBox',
-  'name-off-root src/registry/lib/highlighter.tsx HighlightedTokens',
 ];
 
 describe('the component families', () => {

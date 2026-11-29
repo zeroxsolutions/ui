@@ -257,7 +257,7 @@ type ShapeProps = Omit<ComponentProps<typeof Path>, 'd'> & {
 };
 
 /** A bar that grows up from `base` to its full `height` over the entrance, as Recharts' does. */
-function GrowingBar({
+function ChartsGrowingBar({
   progress,
   still,
   x,
@@ -284,7 +284,7 @@ function GrowingBar({
  * A path whose points move out from `ox`, `oy` to where they belong over the entrance: down the y axis
  * only for an area rising from its baseline, or both ways for a radar growing from its middle.
  */
-function GrowingPath({
+function ChartsGrowingPath({
   progress,
   still,
   segments,
@@ -301,7 +301,7 @@ function GrowingPath({
 }
 
 /** A line drawn from its start over the entrance, as Recharts' is, by its dash's offset. */
-function DrawnLine({
+function ChartsDrawnLine({
   progress,
   still,
   segments,
@@ -325,7 +325,7 @@ function DrawnLine({
  * A slice or a radial bar swept round from `origin` over the entrance: its angles open out from `origin`
  * to `startAngle` and `endAngle`, as Recharts sweeps a pie and a radial bar in.
  */
-function SweptSector({
+function ChartsSweptSector({
   progress,
   still,
   inner,
@@ -345,7 +345,7 @@ function SweptSector({
 }
 
 /** Marks shown once the entrance has finished, as Recharts draws a line's dots. */
-function ShownWhenDrawn({
+function ChartsShownWhenDrawn({
   progress,
   still,
   testID,
@@ -817,7 +817,7 @@ function drawContent<Props extends object>(
 }
 
 /** Draws a chart's legend over the top or the bottom edge of the chart, reporting the height it takes. */
-function LegendBox({
+function ChartsLegendBox({
   legend,
   payload,
   onHeight,
@@ -861,7 +861,7 @@ interface ActivePoint {
 }
 
 /** Places the tooltip `offset` from the active point, on the side where it fits inside the chart. */
-function TooltipBox({
+function ChartsTooltipBox({
   point,
   size,
   offset,
@@ -931,7 +931,7 @@ const NOTHING_ACTIVE = 'None selected';
  * press outside the chart, the pointer leaving it or the focus leaving it.
  * @param reversed - whether the points run right to left, so the right arrow steps back through them
  */
-function ChartSurface({
+function ChartsSurface({
   interaction,
   active,
   onActive,
@@ -1346,7 +1346,7 @@ function CartesianChart({
                   const barHeight = y(0) - y(numberAt(datum, props.dataKey));
                   if (barHeight <= 0 || barWidth === 0) return null;
                   return (
-                    <GrowingBar
+                    <ChartsGrowingBar
                       key={index}
                       testID={`chart-bar-${props.dataKey}-${index}`}
                       progress={progress}
@@ -1376,7 +1376,7 @@ function CartesianChart({
             <G key={key} testID={`chart-series-${props.dataKey}`}>
               {item.kind === 'area' ? (
                 <>
-                  <GrowingPath
+                  <ChartsGrowingPath
                     testID={`chart-area-${props.dataKey}`}
                     progress={progress}
                     still={still}
@@ -1387,7 +1387,7 @@ function CartesianChart({
                     fill={resolve(item.props.fill) ?? color}
                     fillOpacity={item.props.fillOpacity ?? 0.6}
                   />
-                  <GrowingPath
+                  <ChartsGrowingPath
                     testID={`chart-line-${props.dataKey}`}
                     progress={progress}
                     still={still}
@@ -1399,7 +1399,7 @@ function CartesianChart({
                   />
                 </>
               ) : (
-                <DrawnLine
+                <ChartsDrawnLine
                   testID={`chart-line-${props.dataKey}`}
                   progress={progress}
                   still={still}
@@ -1408,7 +1408,7 @@ function CartesianChart({
                 />
               )}
               {dot === false ? null : (
-                <ShownWhenDrawn progress={progress} still={still} testID={`chart-dots-${props.dataKey}`}>
+                <ChartsShownWhenDrawn progress={progress} still={still} testID={`chart-dots-${props.dataKey}`}>
                   {points.map(([px, py], index) => (
                     <Circle
                       key={index}
@@ -1421,7 +1421,7 @@ function CartesianChart({
                       strokeWidth={(typeof dot === 'object' ? dot.strokeWidth : undefined) ?? props.strokeWidth ?? 1}
                     />
                   ))}
-                </ShownWhenDrawn>
+                </ChartsShownWhenDrawn>
               )}
               {props.activeDot === false || activeIndex === undefined || tooltip === undefined ? null : (
                 <Circle
@@ -1440,7 +1440,7 @@ function CartesianChart({
         {parts.other}
       </Svg>
       {tooltip === undefined ? null : (
-        <ChartSurface
+        <ChartsSurface
           interaction={interaction}
           active={shown}
           label={title ?? KIND_NAMES[kind]}
@@ -1452,7 +1452,7 @@ function CartesianChart({
         />
       )}
       {tooltip === undefined || shown === undefined ? null : (
-        <TooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
+        <ChartsTooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
           {drawContent(
             tooltip.content,
             {
@@ -1464,7 +1464,7 @@ function CartesianChart({
             },
             DefaultTooltipContent,
           )}
-        </TooltipBox>
+        </ChartsTooltipBox>
       )}
       {tooltip === undefined ? (
         <View
@@ -1476,7 +1476,7 @@ function CartesianChart({
         />
       ) : null}
       {parts.legend === undefined ? null : (
-        <LegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
+        <ChartsLegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
       )}
     </View>
   );
@@ -1775,7 +1775,7 @@ function PieChart({ margin, title, width, height, children }: PieChartProps): Re
         <G x={cx} y={cy}>
           {slices.map((slice) =>
             slice.value > 0 && slice.endAngle !== slice.startAngle ? (
-              <SweptSector
+              <ChartsSweptSector
                 key={slice.index}
                 testID={`chart-slice-${slice.index}`}
                 progress={progress}
@@ -1804,7 +1804,7 @@ function PieChart({ margin, title, width, height, children }: PieChartProps): Re
           pointerEvents="none"
         />
       ) : (
-        <ChartSurface
+        <ChartsSurface
           interaction={interaction}
           active={shown}
           label={label}
@@ -1815,7 +1815,7 @@ function PieChart({ margin, title, width, height, children }: PieChartProps): Re
         />
       )}
       {tooltip === undefined || shown === undefined ? null : (
-        <TooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
+        <ChartsTooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
           {drawContent(
             tooltip.content,
             {
@@ -1827,10 +1827,10 @@ function PieChart({ margin, title, width, height, children }: PieChartProps): Re
             },
             DefaultTooltipContent,
           )}
-        </TooltipBox>
+        </ChartsTooltipBox>
       )}
       {parts.legend === undefined ? null : (
-        <LegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
+        <ChartsLegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
       )}
     </View>
   );
@@ -1929,7 +1929,7 @@ function classFill(className: string | undefined, place: 'first' | 'last' | ''):
 }
 
 /** The rings of a polar grid, drawn at `radii`, with spokes along `angles`. */
-function PolarGridDrawing({
+function ChartsPolarGridDrawing({
   grid,
   radii,
   angles,
@@ -2194,7 +2194,7 @@ function RadarChart(props: PolarChartProps): ReactNode {
         style={{ overflow: 'visible' }}
       >
         {parts.grid === undefined ? null : (
-          <PolarGridDrawing
+          <ChartsPolarGridDrawing
             grid={parts.grid}
             radii={parts.grid.polarRadius ?? ticks.filter((tick) => tick > 0).map((tick) => radius(tick))}
             angles={angles}
@@ -2270,7 +2270,7 @@ function RadarChart(props: PolarChartProps): ReactNode {
           const still = item.isAnimationActive === false;
           return (
             <G key={`${item.dataKey}-${order}`} testID={`chart-series-${item.dataKey}`}>
-              <GrowingPath
+              <ChartsGrowingPath
                 testID={`chart-radar-${item.dataKey}`}
                 progress={progress}
                 still={still}
@@ -2286,7 +2286,7 @@ function RadarChart(props: PolarChartProps): ReactNode {
                 strokeWidth={item.strokeWidth ?? 1}
               />
               {dot === false ? null : (
-                <ShownWhenDrawn progress={progress} still={still}>
+                <ChartsShownWhenDrawn progress={progress} still={still}>
                   {points.map((point, index) => (
                     <Circle
                       key={index}
@@ -2296,7 +2296,7 @@ function RadarChart(props: PolarChartProps): ReactNode {
                       fill={resolve(typeof dot === 'object' ? dot.fill : undefined) ?? color}
                     />
                   ))}
-                </ShownWhenDrawn>
+                </ChartsShownWhenDrawn>
               )}
             </G>
           );
@@ -2329,7 +2329,7 @@ function RadarChart(props: PolarChartProps): ReactNode {
           pointerEvents="none"
         />
       ) : (
-        <ChartSurface
+        <ChartsSurface
           interaction={interaction}
           active={shown}
           label={label}
@@ -2340,7 +2340,7 @@ function RadarChart(props: PolarChartProps): ReactNode {
         />
       )}
       {tooltip === undefined || shown === undefined ? null : (
-        <TooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
+        <ChartsTooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
           {drawContent(
             tooltip.content,
             {
@@ -2352,10 +2352,10 @@ function RadarChart(props: PolarChartProps): ReactNode {
             },
             DefaultTooltipContent,
           )}
-        </TooltipBox>
+        </ChartsTooltipBox>
       )}
       {parts.legend === undefined ? null : (
-        <LegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
+        <ChartsLegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
       )}
     </View>
   );
@@ -2502,7 +2502,7 @@ function RadialBarChart(props: RadialBarChartProps): ReactNode {
         importantForAccessibility="no-hide-descendants"
       >
         {parts.grid === undefined ? null : (
-          <PolarGridDrawing
+          <ChartsPolarGridDrawing
             grid={parts.grid}
             radii={parts.grid.polarRadius ?? data.map((_, index) => inner + (index + 0.5) * band)}
             angles={[]}
@@ -2536,7 +2536,7 @@ function RadialBarChart(props: RadialBarChartProps): ReactNode {
               const ring = ringOf(index, order);
               const value = numberAt(datum, item.dataKey);
               return value <= 0 ? null : (
-                <SweptSector
+                <ChartsSweptSector
                   key={index}
                   testID={`chart-radial-bar-${item.dataKey}-${index}`}
                   progress={progress}
@@ -2564,7 +2564,7 @@ function RadialBarChart(props: RadialBarChartProps): ReactNode {
           pointerEvents="none"
         />
       ) : (
-        <ChartSurface
+        <ChartsSurface
           interaction={interaction}
           active={shown}
           label={label}
@@ -2575,7 +2575,7 @@ function RadialBarChart(props: RadialBarChartProps): ReactNode {
         />
       )}
       {tooltip === undefined || shown === undefined ? null : (
-        <TooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
+        <ChartsTooltipBox point={shown} size={size} offset={tooltip.offset ?? 10}>
           {drawContent(
             tooltip.content,
             {
@@ -2587,10 +2587,10 @@ function RadialBarChart(props: RadialBarChartProps): ReactNode {
             },
             DefaultTooltipContent,
           )}
-        </TooltipBox>
+        </ChartsTooltipBox>
       )}
       {parts.legend === undefined ? null : (
-        <LegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
+        <ChartsLegendBox legend={parts.legend} payload={legendPayload} onHeight={setLegendHeight} />
       )}
     </View>
   );
