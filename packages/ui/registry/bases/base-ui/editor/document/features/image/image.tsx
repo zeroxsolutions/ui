@@ -81,7 +81,7 @@ function imageWidthOf(width: unknown): LayoutWidth | null {
 }
 
 /** The words the image block draws: its popover's button and fields, and an image with no address. */
-export interface ImageWords {
+interface ImageWords {
   readonly edit: string;
   readonly address: string;
   readonly alt: string;
@@ -91,7 +91,7 @@ export interface ImageWords {
   readonly empty: string;
 }
 
-export const DEFAULT_IMAGE_WORDS: ImageWords = {
+const DEFAULT_IMAGE_WORDS: ImageWords = {
   edit: 'Edit',
   address: 'Image address',
   alt: 'Alt text',
@@ -232,15 +232,16 @@ const NO_UPLOADS: ImageUploads = {
   layoutWords: layoutWordsOf(undefined),
 };
 
-function ImageEditView({
+/** The block in an editor: the image, the popover that edits it and its upload; `uploads` is none by default. */
+function ImageBlock({
   attrs,
   updateAttrs,
   editable,
   selected,
   editor,
   getPos,
-  uploads,
-}: NodeViewProps<ImageAttrs> & { uploads: ImageUploads }): ReactNode {
+  uploads = NO_UPLOADS,
+}: NodeViewProps<ImageAttrs> & { uploads?: ImageUploads }): ReactNode {
   const srcId = useId();
   const altId = useId();
   const captionId = useId();
@@ -290,6 +291,7 @@ function ImageEditView({
         // off + stopping pointer/mouse-down keeps opening it from moving the
         // ProseMirror selection or re-rendering this node view mid-edit.
         <span
+          data-slot="image-edit"
           contentEditable={false}
           onMouseDown={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
@@ -362,11 +364,6 @@ function ImageEditView({
   );
 }
 
-/** The image's node view in an editor whose images take an address only. */
-export function ImageView(props: NodeViewProps<ImageAttrs>): ReactNode {
-  return <ImageEditView {...props} uploads={NO_UPLOADS} />;
-}
-
 const attr = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const imageCodecOf = (wordsOf: () => ImageWords, layoutWords: () => LayoutWords): NodeCodec<ImageAttrs> => ({
@@ -430,7 +427,7 @@ const imageCodecOf = (wordsOf: () => ImageWords, layoutWords: () => LayoutWords)
 /** The address of an image an upload fills. */
 const IMAGE_SLOT = 'src';
 
-export interface ImageOptions extends BlockUploadOptions {
+interface ImageOptions extends BlockUploadOptions {
   /**
    * What is wrong with an address an upload answered, each as a sentence, as a profile checks a typed one; the
    * upload fails with the first and the image keeps the address it had. Any web address is taken when absent.
@@ -456,7 +453,7 @@ export interface ImageOptions extends BlockUploadOptions {
  * The image block. Given `upload`, its popover uploads a file beside taking an address, and an image file pasted
  * or dropped into the editor becomes an image block that uploads it.
  */
-export function image(options: ImageOptions = {}): EditorFeature {
+function image(options: ImageOptions = {}): EditorFeature {
   const requestOf = (): UploadRequest | null =>
     blockUploadRequest(options, {
       accept: 'image/*',
@@ -473,7 +470,7 @@ export function image(options: ImageOptions = {}): EditorFeature {
   const wordsOf = (): ImageWords => imageWordsOf(options.words);
   const layoutWords = (): LayoutWords => layoutWordsOf(options.layoutWords);
   const render = (props: NodeViewProps<ImageAttrs>) => (
-    <ImageEditView
+    <ImageBlock
       {...props}
       uploads={{
         request: requestOf(),
@@ -533,3 +530,6 @@ export function image(options: ImageOptions = {}): EditorFeature {
     ...(options.upload ? { advanced: { engineExtensions: [uploadsExtension('image', taker)] } } : {}),
   });
 }
+
+export { DEFAULT_IMAGE_WORDS, image, ImageBlock };
+export type { ImageOptions, ImageWords };

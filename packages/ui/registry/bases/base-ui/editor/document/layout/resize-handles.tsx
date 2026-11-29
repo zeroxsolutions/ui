@@ -6,9 +6,9 @@ import { passHistoryKey } from './history-keys';
 import type { LayoutWords } from './layout-words';
 
 /** A side of a block a width handle sits on, in the reading direction. */
-export type ResizeSide = 'start' | 'end';
+type ResizeSide = 'start' | 'end';
 
-export interface ResizeOptions {
+interface ResizeOptions {
   /** The block's stored width as a fraction of its container, `1` for a block that sets none; never the preview. */
   value: number;
   /** Each width a drag passes through, snapped; the view draws it, and the document is left as it was. */
@@ -69,7 +69,7 @@ const KEY_STEPS: Readonly<Record<string, (value: number, step: number, min: numb
  * handle; each move previews, the release commits once, and Escape mid-drag cancels. On a focused handle the arrow
  * keys step the width by `step`, Home and End take it to the least and the whole, each committing at once.
  */
-export function useResize({
+function useResize({
   value,
   onPreview,
   onCommit,
@@ -166,7 +166,7 @@ export function useResize({
   };
 }
 
-export interface ResizeHandlesProps extends ResizeOptions {
+interface ResizeHandlesProps extends ResizeOptions {
   words: LayoutWords;
 }
 
@@ -176,7 +176,7 @@ export interface ResizeHandlesProps extends ResizeOptions {
  * `useResize` names. The preview is the view's to draw from `onPreview`, as a `--layout-width`; the document changes
  * once, on `onCommit`.
  */
-export function ResizeHandles({ words, ...options }: ResizeHandlesProps): ReactNode {
+function ResizeHandles({ words, ...options }: ResizeHandlesProps): ReactNode {
   const resize = useResize(options);
   const percent = Math.round(resize.current * 100);
   return (['start', 'end'] as const).map((side) => (
@@ -205,3 +205,6 @@ export function ResizeHandles({ words, ...options }: ResizeHandlesProps): ReactN
     />
   ));
 }
+
+export { ResizeHandles, useResize };
+export type { ResizeHandlesProps, ResizeOptions, ResizeSide };

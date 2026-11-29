@@ -4,7 +4,7 @@ import { useId, useMemo, type ReactNode } from 'react';
 import { Field, FieldLabel } from '@/registry/bases/base-ui/ui/field';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
-  CardView,
+  CardBlock,
   DEFAULT_CARD_WORDS,
   type CardAddressProps,
   type CardFields,
@@ -86,7 +86,7 @@ function emailCardParts(editor: IEditor | null, readOnly: boolean): CardParts {
  * A hero or a card in the email editor, drawn by the Document Editor's card view as the email draws it: the image,
  * the heading, the text and the button written in place, the image and the button's link in a popover.
  */
-export function EmailFeatureView({
+function EmailCard({
   variant,
   block,
   values,
@@ -113,29 +113,33 @@ export function EmailFeatureView({
     buttonHref: emailBlockText(values, 'buttonHref'),
   };
   return (
-    <CardView
-      fields={fields}
-      body={body}
-      editable={live}
-      update={update}
-      imageUpload={imageUpload}
-      parts={parts}
-      variant={variant}
-      align={values.align === 'center' ? 'center' : 'left'}
-      buttonVariant="default"
-      headingAs={variant === 'hero' ? 'h1' : 'h2'}
-      imageStandIn={(address) => emailImageVariable(editor, address)}
-      // The popover writes only an address the email can send, and the email draws the button whenever both are set.
-      drawsButton={() => true}
-      words={{
-        ...DEFAULT_CARD_WORDS,
-        image: label('image'),
-        imagePlaceholder: messages.imagePlaceholder,
-        alt: label('alt'),
-        heading: label('heading'),
-        buttonLabel: messages.buttonPlaceholder,
-        buttonHref: label('buttonHref'),
-      }}
-    />
+    <div data-slot="email-card" data-variant={variant} className="contents">
+      <CardBlock
+        fields={fields}
+        body={body}
+        editable={live}
+        update={update}
+        imageUpload={imageUpload}
+        parts={parts}
+        variant={variant}
+        align={values.align === 'center' ? 'center' : 'left'}
+        buttonVariant="default"
+        headingAs={variant === 'hero' ? 'h1' : 'h2'}
+        imageStandIn={(address) => emailImageVariable(editor, address)}
+        // The popover writes only an address the email can send, and the email draws the button whenever both are set.
+        drawsButton={() => true}
+        words={{
+          ...DEFAULT_CARD_WORDS,
+          image: label('image'),
+          imagePlaceholder: messages.imagePlaceholder,
+          alt: label('alt'),
+          heading: label('heading'),
+          buttonLabel: messages.buttonPlaceholder,
+          buttonHref: label('buttonHref'),
+        }}
+      />
+    </div>
   );
 }
+
+export { EmailCard };

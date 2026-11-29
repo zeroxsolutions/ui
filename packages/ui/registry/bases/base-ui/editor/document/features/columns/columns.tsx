@@ -16,6 +16,7 @@ import type { ReactNodeCodec } from '../../../react-types';
 import { layoutProps } from '../../layout/layout-props';
 import { layoutWordsOf, type LayoutWords } from '../../layout/layout-words';
 import { blockClasses, type BlockStyle } from '../button/block-style';
+import { Column, ColumnContent } from './column';
 import { ColumnsDividers, useColumnsLaneCount } from './columns-divider';
 import { ColumnsToolbar } from './columns-toolbar';
 
@@ -25,7 +26,7 @@ interface ColumnsAttrs extends BlockStyle {
   spaceBefore?: LayoutSpace | null;
 }
 
-export interface ColumnsOptions {
+interface ColumnsOptions {
   /** What a column holds, as a content expression; any block when absent. The email editor's holds no columns. */
   columnContent?: string;
   /** The most lanes the toolbar adds up to, at most 4; 4 when absent. */
@@ -58,7 +59,7 @@ const valignOf = (value: unknown): VAlign | undefined => VALIGNS.find((valign) =
 
 // The columns are the content element's children, so the grid is drawn on it in `styles.css`; an absent ratio
 // leaves them equal.
-function ColumnsShell({
+function Columns({
   attrs,
   active,
   ref,
@@ -69,7 +70,7 @@ function ColumnsShell({
   active?: boolean;
   ref?: Ref<HTMLDivElement>;
   children: ReactNode;
-}) {
+}): ReactNode {
   const ratio = weightsOf(attrs.ratio);
   const style = ratio
     ? ({ '--columns-ratio': ratio.map((share) => `minmax(0, ${share}fr)`).join(' ') } as CSSProperties)
@@ -84,14 +85,6 @@ function ColumnsShell({
       style={style}
       className={`group/columns relative ${blockClasses(attrs)}`}
     >
-      {children}
-    </div>
-  );
-}
-
-function ColumnShell({ children }: { children: ReactNode }) {
-  return (
-    <div data-slot="column" className="cn-editor-lane h-full min-w-0 border border-dashed">
       {children}
     </div>
   );
@@ -119,14 +112,15 @@ function useHoldsCaret(editor: IEditor, root: HTMLElement | null): boolean {
   return holds;
 }
 
-function ColumnsView({
+/** The columns in an editor: their lanes, with the dividers and the toolbar where the author may lay them out. */
+function ColumnsBlock({
   attrs,
   children,
   editor,
   editable,
   getPos,
   options,
-}: NodeViewProps<ColumnsAttrs> & { options: ColumnsOptions }) {
+}: NodeViewProps<ColumnsAttrs> & { options: ColumnsOptions }): ReactNode {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [preview, setPreview] = useState<number[] | null>(null);
   const lanes = useColumnsLaneCount(root);
@@ -139,10 +133,11 @@ function ColumnsView({
   const set = (args: { ratio?: number[]; lanes?: number; valign?: VAlign }) =>
     editor.run('setColumnsLayout', { pos: getPos(), ...args });
   return (
-    <ColumnsShell ref={setRoot} attrs={{ ...attrs, ratio: preview ?? attrs.ratio }} active={active}>
+    <Columns ref={setRoot} attrs={{ ...attrs, ratio: preview ?? attrs.ratio }} active={active}>
       {children as ReactNode}
       {changeable && lanes >= 2 && (
-        <>
+        // Out of the layout, so the dividers are still placed against the block.
+        <div data-slot="columns-controls" className="contents">
           <ColumnsDividers
             root={root}
             weights={preview ?? weights}
@@ -162,20 +157,16 @@ function ColumnsView({
             onLanes={(count) => set({ lanes: count, ratio: Array.from({ length: count }, () => 1) })}
             onValign={(valign) => set({ valign })}
           />
-        </>
+        </div>
       )}
-    </ColumnsShell>
+    </Columns>
   );
 }
 
-function ColumnView({ children }: NodeViewProps) {
-  return <ColumnShell>{children as ReactNode}</ColumnShell>;
-}
-
 /** Children wrapped as the engine wraps a view's content, which the rules in `styles.css` select. */
-function ColumnsContent({ children }: { children: ReactNode }) {
+function ColumnsContent({ children }: { children: ReactNode }): ReactNode {
   return (
-    <div data-node-view-content="">
+    <div data-slot="columns-content" data-node-view-content="">
       <div data-node-view-content-react="">{children}</div>
     </div>
   );
@@ -209,9 +200,9 @@ const columnsCodecs: ReactNodeCodec[] = [
         .filter((markdown) => markdown.trim() !== '')
         .join('\n\n'),
     toReact: (node, ctx) => (
-      <ColumnsShell attrs={(node.attrs ?? {}) as ColumnsAttrs}>
+      <Columns attrs={(node.attrs ?? {}) as ColumnsAttrs}>
         <ColumnsContent>{ctx.renderChildren(node)}</ColumnsContent>
-      </ColumnsShell>
+      </Columns>
     ),
     fromHTML: (element, ctx) => {
       if (!element.hasAttribute('data-columns')) return null;
@@ -239,9 +230,9 @@ const columnsCodecs: ReactNodeCodec[] = [
     toHTML: (node, ctx) => `<div data-column>${ctx.serializeChildren(node)}</div>`,
     toMarkdown: (node, ctx) => ctx.serializeChildren(node),
     toReact: (node, ctx) => (
-      <ColumnShell>
-        <ColumnsContent>{ctx.renderChildren(node)}</ColumnsContent>
-      </ColumnShell>
+      <Column>
+        <ColumnContent>{ctx.renderChildren(node)}</ColumnContent>
+      </Column>
     ),
     fromHTML: (element, ctx) => {
       // Only a columns block holds a column; one anywhere else reads as the blocks it holds.
@@ -282,16 +273,16 @@ function linesOf(nodes: readonly NodeJSON[]): NodeJSON[] {
  * through `setColumnsLayout`. HTML keeps them whole; Markdown, which has no columns, writes each column's blocks in
  * order.
  */
-export function columns(options: ColumnsOptions = {}): EditorFeature {
+function columns(options: ColumnsOptions = {}): EditorFeature {
   const [columnsNode, columnNode] = columnsNodeSpecs(options.columnContent);
   return defineFeature({
     id: 'columns',
     nodes: [
       {
         ...columnsNode,
-        render: (props) => <ColumnsView {...(props as NodeViewProps<ColumnsAttrs>)} options={options} />,
+        render: (props) => <ColumnsBlock {...(props as NodeViewProps<ColumnsAttrs>)} options={options} />,
       },
-      { ...columnNode, render: ColumnView },
+      { ...columnNode, render: ({ children }) => <Column>{children as ReactNode}</Column> },
     ],
     codecs: columnsCodecs as NodeCodec[],
     commands: {
@@ -322,3 +313,6 @@ export function columns(options: ColumnsOptions = {}): EditorFeature {
     ],
   });
 }
+
+export { columns };
+export type { ColumnsOptions };

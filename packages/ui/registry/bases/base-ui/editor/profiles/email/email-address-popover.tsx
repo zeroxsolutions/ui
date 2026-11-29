@@ -21,7 +21,7 @@ const SECURE_IMAGE = /^https:\/\//i;
  * What an author is told about `address`, a link's or an image's: each variable it names that is not declared,
  * then why it cannot open where it opens with neither a scheme the email sends nor a `url` variable.
  */
-export function emailAddressProblems(
+function emailAddressProblems(
   address: string,
   kind: 'link' | 'image',
   secure: boolean,
@@ -56,7 +56,7 @@ export function emailAddressProblems(
  * The name of the variable an image address opens with, which the editor draws in place of an image it cannot
  * load before the email is sent; undefined for any other address.
  */
-export function emailImageVariable(editor: IEditor | null, address: string): string | undefined {
+function emailImageVariable(editor: IEditor | null, address: string): string | undefined {
   const name = leadingToken(address);
   if (name === undefined) return undefined;
   const declaration = (editor && contextOf(editor)?.context.declarations())?.find(
@@ -65,7 +65,7 @@ export function emailImageVariable(editor: IEditor | null, address: string): str
   return declaration ? variableLabel(declaration) : name;
 }
 
-export interface EmailAddressPopoverProps {
+interface EmailAddressPopoverProps {
   /** The email editor the block is in. */
   editor: IEditor;
   kind: 'link' | 'image';
@@ -92,7 +92,7 @@ export interface EmailAddressPopoverProps {
  * hold variables or be a variable alone, and the declared `url` variables as one-click choices. Apply refuses an
  * address the email cannot send, so a block never holds one written here.
  */
-export function EmailAddressPopover({
+function EmailAddressPopover({
   editor,
   kind,
   secure = false,
@@ -172,3 +172,6 @@ export function EmailAddressPopover({
     </BlockAddressPopover>
   );
 }
+
+export { EmailAddressPopover, emailAddressProblems, emailImageVariable };
+export type { EmailAddressPopoverProps };

@@ -68,7 +68,7 @@ function useSectionToolbarMenu(editor: IEditor) {
 /** A dot of a section's background, ringed so a pale one shows; `none` is struck through, `picked` checked. */
 function SectionToolbarSwatch({ background, picked = false }: { background: SectionBackground; picked?: boolean }) {
   return (
-    <span aria-hidden data-slot="section-swatch" data-background={background} className="cn-editor-swatch">
+    <span aria-hidden data-slot="section-toolbar-swatch" data-background={background} className="cn-editor-swatch">
       {picked && <CheckIcon className="cn-editor-icon" />}
     </span>
   );
@@ -81,7 +81,7 @@ function SectionToolbarTrigger({ children, ...props }: ComponentProps<typeof But
       icon={ChevronDownIcon}
       iconSized="menu"
       render={({ children: chevron, ...control }) => (
-        <Button variant="ghost" size="sm" {...control} {...props}>
+        <Button data-slot="section-toolbar-trigger" variant="ghost" size="sm" {...control} {...props}>
           {children}
           {chevron}
         </Button>
@@ -126,6 +126,7 @@ function SectionToolbarBackground({
         <TooltipContent>{words.sectionBackground}</TooltipContent>
       </Tooltip>
       <PopoverContent
+        data-slot="section-toolbar-background"
         aria-label={words.sectionBackground}
         side="bottom"
         align="start"
@@ -183,6 +184,7 @@ function SectionToolbarMenu<T extends string>({
     <DropdownMenu {...menu.root}>
       <DropdownMenuTrigger render={<SectionToolbarTrigger>{label}</SectionToolbarTrigger>} />
       <DropdownMenuContent
+        data-slot="section-toolbar-menu"
         aria-label={label}
         // Under the toolbar, which sits at the section's end.
         align="end"
@@ -203,7 +205,7 @@ function SectionToolbarMenu<T extends string>({
   );
 }
 
-export interface SectionToolbarProps {
+interface SectionToolbarProps {
   editor: IEditor;
   /** Where the section starts, as its view's `getPos()` reads it. */
   pos: number | undefined;
@@ -226,32 +228,35 @@ function SectionToolbar({ editor, pos, anchor, layout, widths, words }: SectionT
   const stored = <T extends string>(value: T, fallback: T) => (value === fallback ? null : value);
   return (
     <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar}>
-      <SectionToolbarBackground
-        editor={editor}
-        value={layout.background ?? SECTION_DEFAULTS.background}
-        words={words}
-        onChange={(background) => set({ background: stored(background, SECTION_DEFAULTS.background) })}
-      />
-      <SectionToolbarMenu<LayoutSpace>
-        editor={editor}
-        label={words.sectionPadding}
-        values={SPACES}
-        value={layout.padding ?? SECTION_DEFAULTS.padding}
-        nameOf={(space) => words.spaces[space]}
-        onChange={(padding) => set({ padding: stored(padding, SECTION_DEFAULTS.padding) })}
-      />
-      {widths.length > 1 && (
-        <SectionToolbarMenu<SectionWidth>
+      <div data-slot="section-toolbar" className="contents">
+        <SectionToolbarBackground
           editor={editor}
-          label={words.sectionWidth}
-          values={widths}
-          value={layout.width ?? SECTION_DEFAULTS.width}
-          nameOf={(width) => words.sectionWidths[width]}
-          onChange={(width) => set({ width: stored(width, SECTION_DEFAULTS.width) })}
+          value={layout.background ?? SECTION_DEFAULTS.background}
+          words={words}
+          onChange={(background) => set({ background: stored(background, SECTION_DEFAULTS.background) })}
         />
-      )}
+        <SectionToolbarMenu<LayoutSpace>
+          editor={editor}
+          label={words.sectionPadding}
+          values={SPACES}
+          value={layout.padding ?? SECTION_DEFAULTS.padding}
+          nameOf={(space) => words.spaces[space]}
+          onChange={(padding) => set({ padding: stored(padding, SECTION_DEFAULTS.padding) })}
+        />
+        {widths.length > 1 && (
+          <SectionToolbarMenu<SectionWidth>
+            editor={editor}
+            label={words.sectionWidth}
+            values={widths}
+            value={layout.width ?? SECTION_DEFAULTS.width}
+            nameOf={(width) => words.sectionWidths[width]}
+            onChange={(width) => set({ width: stored(width, SECTION_DEFAULTS.width) })}
+          />
+        )}
+      </div>
     </BlockToolbar>
   );
 }
 
 export { SectionToolbar };
+export type { SectionToolbarProps };

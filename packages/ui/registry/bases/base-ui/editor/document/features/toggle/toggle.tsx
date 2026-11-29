@@ -22,7 +22,7 @@ const toggleAttrs = z.object({
 });
 type ToggleAttrs = z.infer<typeof toggleAttrs>;
 
-export function ToggleView({ attrs, updateAttrs, children }: NodeViewProps<ToggleAttrs>) {
+function ToggleBlock({ attrs, updateAttrs, children }: NodeViewProps<ToggleAttrs>): ReactNode {
   const marker = useChromeActive();
   return (
     // Notion layout: the ▸ marker sits in the left gutter, inline with the first
@@ -63,7 +63,7 @@ const toggleCodec: ReactNodeCodec<ToggleAttrs> = {
   toHTML: (node, ctx) => detailsHtml(node, ctx),
   toMarkdown: (node, ctx) => detailsHtml(node, ctx),
   toReact: (node, ctx) => (
-    // Notion layout, static twin of `ToggleView`: `display:flex` on the
+    // Notion layout, static twin of `ToggleBlock`: `display:flex` on the
     // `<details>` seats the ▸ marker (the `<summary>`) inline with the first body
     // line. The browser still hides the non-summary flex item when closed, so the
     // native open/close keeps working with zero JS.
@@ -90,7 +90,7 @@ const toggleCodec: ReactNodeCodec<ToggleAttrs> = {
   },
 };
 
-export function toggle(): EditorFeature {
+function toggle(): EditorFeature {
   return defineFeature({
     id: 'toggle',
     nodes: [
@@ -100,7 +100,7 @@ export function toggle(): EditorFeature {
         content: 'block+',
         defining: true,
         attrs: toggleAttrs,
-        render: ToggleView,
+        render: ToggleBlock,
       },
     ],
     codecs: [toggleCodec as NodeCodec],
@@ -129,3 +129,5 @@ export function toggle(): EditorFeature {
     ],
   });
 }
+
+export { ToggleBlock, toggle };

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { EditorContent } from '@tiptap/react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import {
@@ -20,7 +20,7 @@ import { createNodeViewRenderer } from '../../document/node-view-adapter';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 import { variableFeature, type VariableFeature } from './variable';
 
-export interface VariableTextFieldProps {
+interface VariableTextFieldProps {
   /** The text, each `{{name}}` in it drawn as a chip. One that differs from what the field reported loads. */
   value: string;
   /** The text after each edit, its chips as `{{name}}` tokens. */
@@ -63,7 +63,7 @@ const fields = new WeakMap<Element, () => IEditor | null>();
  * menu outside the field reads it off the element that held the focus before the menu took it, so the
  * variable lands in the field rather than in the document around it.
  */
-export function variableTextFieldOf(element: Element | null): IEditor | null {
+function variableTextFieldOf(element: Element | null): IEditor | null {
   const root = element?.closest('[data-slot=variable-text-field]');
   return (root && fields.get(root)?.()) ?? null;
 }
@@ -142,7 +142,7 @@ function fieldLine(read: () => FieldState): Extension {
  * paragraph with the variable feature, no blocks and no marks; Enter and Shift+Enter break no line, a paste
  * lands as one line, and the value is the text with its chips as tokens.
  */
-export function VariableTextField({
+function VariableTextField({
   value,
   onValueChange,
   onCommit,
@@ -157,7 +157,7 @@ export function VariableTextField({
   autoFocus = false,
   messages = DEFAULT_PROFILE_MESSAGES,
   className,
-}: VariableTextFieldProps) {
+}: VariableTextFieldProps): ReactNode {
   const labelId = useId();
   const live = useRef({ onValueChange, onCommit, declarations, labelId, disabled, readOnly, invalid, describedBy });
   live.current = { onValueChange, onCommit, declarations, labelId, disabled, readOnly, invalid, describedBy };
@@ -263,11 +263,14 @@ export function VariableTextField({
       )}
       onKeyDownCapture={keyDown}
     >
-      <span id={labelId} className="sr-only">
+      <label id={labelId} className="sr-only">
         {label}
-      </span>
+      </label>
       <EditorContent editor={engine as never} />
       {field && trigger && editable && <TriggerLayer editor={field.editor} triggers={[trigger]} />}
     </div>
   );
 }
+
+export { VariableTextField, variableTextFieldOf };
+export type { VariableTextFieldProps };

@@ -24,7 +24,7 @@ import {
 } from '../../uploads/index';
 
 /** The fields a card's view reads, each `''` where the card leaves it out; its rich text is the body. */
-export interface CardFields {
+interface CardFields {
   readonly image: string;
   readonly alt: string;
   readonly heading: string;
@@ -32,7 +32,7 @@ export interface CardFields {
   readonly buttonHref: string;
 }
 
-export interface CardOptions extends BlockUploadOptions {
+interface CardOptions extends BlockUploadOptions {
   /** The host's words for what the editor shows on a card. */
   words?: Partial<CardWords>;
   /** The words of its layout toolbar and width handles, over the English; a getter is read each time it draws. */
@@ -40,7 +40,7 @@ export interface CardOptions extends BlockUploadOptions {
 }
 
 /** The words a card's view draws in the editor. */
-export interface CardWords {
+interface CardWords {
   /** The image's popover heading, and the name of the control that opens it. */
   readonly image: string;
   /** What an image-less card shows where its image goes. */
@@ -59,7 +59,7 @@ export interface CardWords {
 }
 
 /** One line of text written in place on a card, drawn borderless in the card's own type. */
-export interface CardTextProps {
+interface CardTextProps {
   readonly label: string;
   readonly value: string;
   /** The faint hint while the line is empty. */
@@ -69,7 +69,7 @@ export interface CardTextProps {
 }
 
 /** The popover that changes one address of a card, opened from `trigger`. */
-export interface CardAddressProps {
+interface CardAddressProps {
   readonly kind: 'image' | 'link';
   readonly label: string;
   readonly value: string;
@@ -83,12 +83,12 @@ export interface CardAddressProps {
 }
 
 /** The controls a card's view writes with; an editor of another profile hands in its own, as the email editor's. */
-export interface CardParts {
+interface CardParts {
   Text(props: CardTextProps): ReactNode;
   Address(props: CardAddressProps): ReactNode;
 }
 
-export interface CardViewProps {
+interface CardBlockProps {
   readonly fields: CardFields;
   /** The text: the editable inline content in the editor, its text in the Viewer; null for none. */
   readonly body: ReactNode;
@@ -118,7 +118,7 @@ export interface CardViewProps {
   readonly imageUpload?: BlockUploadControl | null;
 }
 
-export const DEFAULT_CARD_WORDS: CardWords = {
+const DEFAULT_CARD_WORDS: CardWords = {
   image: 'Image',
   imagePlaceholder: 'Add an image',
   alt: 'Describe the image',
@@ -139,6 +139,7 @@ function CardTextField({ label, value, placeholder, className, onValueChange }: 
       </label>
       <input
         id={id}
+        data-slot="card-text-field"
         value={value}
         placeholder={placeholder}
         onChange={(event) => onValueChange(event.currentTarget.value)}
@@ -149,7 +150,7 @@ function CardTextField({ label, value, placeholder, className, onValueChange }: 
 }
 
 /** The Document Editor's card controls: borderless inputs, and a popover with a plain address field. */
-export function cardParts(words: CardWords): CardParts {
+function cardParts(words: CardWords): CardParts {
   return {
     Text: CardTextField,
     Address: function CardAddressPopover({
@@ -196,7 +197,7 @@ export function cardParts(words: CardWords): CardParts {
  * the type the Viewer draws it in, and the image and the button's link change in a popover opened from them, so
  * no address is ever drawn as text. The email editor draws its card and its hero with it, through its own parts.
  */
-export function CardView({
+function CardBlock({
   fields,
   body,
   editable,
@@ -210,7 +211,7 @@ export function CardView({
   imageStandIn,
   drawsButton = (address) => linkAddress(address) !== undefined,
   imageUpload = null,
-}: CardViewProps): ReactNode {
+}: CardBlockProps): ReactNode {
   const { Text, Address } = parts;
   const image = sourceAddress(fields.image);
   const href = linkAddress(fields.buttonHref);
@@ -418,7 +419,7 @@ export function CardView({
  * The card block of the Document Editor, from the card's shared definition, which the email editor's card
  * comes from too: an image, a title, a text and a link button.
  */
-export function card(definition: Block, options: CardOptions = {}): EditorFeature {
+function card(definition: Block, options: CardOptions = {}): EditorFeature {
   const words: CardWords = { ...DEFAULT_CARD_WORDS, ...options.words };
   const parts = cardParts(words);
   const requestOf = (): UploadRequest | null =>
@@ -427,7 +428,7 @@ export function card(definition: Block, options: CardOptions = {}): EditorFeatur
   function CardFeatureView(props: BlockViewPropsOf<Block>): ReactNode {
     const upload = useBlockUpload(props.place, 'image', requestOf());
     return (
-      <CardView
+      <CardBlock
         {...props}
         fields={props.fields as unknown as CardFields}
         words={words}
@@ -444,3 +445,6 @@ export function card(definition: Block, options: CardOptions = {}): EditorFeatur
   });
   return options.upload ? { ...feature, advanced: { engineExtensions: [uploadsExtension('card', null)] } } : feature;
 }
+
+export { CardBlock, DEFAULT_CARD_WORDS, card, cardParts };
+export type { CardAddressProps, CardBlockProps, CardFields, CardOptions, CardParts, CardTextProps, CardWords };

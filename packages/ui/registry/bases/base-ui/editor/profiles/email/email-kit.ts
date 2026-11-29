@@ -85,10 +85,10 @@ import { heldMarks } from '../held-marks';
 import { codeMirrorVariables } from '../variables/code-mirror-variables';
 import { variableFeature, variableIcon, type VariableFeature } from '../variables/variable';
 import { emailBlockFeature, type EmailBlockViewProps } from './email-block';
-import { EmailFeatureView } from './email-feature-view';
-import { EmailLegalFooterView } from './email-legal-footer-view';
-import { EmailSocialLinksView } from './email-social-links-view';
-import { EmailSpacerView } from './email-spacer-view';
+import { EmailCard } from './email-card';
+import { EmailLegalFooter } from './email-legal-footer';
+import { EmailSocialLinks } from './email-social-links';
+import { EmailSpacer } from './email-spacer';
 import {
   blockAt,
   cellAt,
@@ -286,11 +286,11 @@ const LIBRARY_ICONS: Readonly<Record<LibraryBlockType, unknown>> = {
 
 /** How the editor draws each library block: as the email draws it, each field written in place or in a popover. */
 const LIBRARY_VIEWS: Readonly<Record<LibraryBlockType, (props: EmailBlockViewProps) => ReactNode>> = {
-  spacer: EmailSpacerView,
-  socialLinks: EmailSocialLinksView,
-  hero: (props) => createElement(EmailFeatureView, { ...props, variant: 'hero' }),
-  card: (props) => createElement(EmailFeatureView, { ...props, variant: 'card' }),
-  legalFooter: EmailLegalFooterView,
+  spacer: EmailSpacer,
+  socialLinks: EmailSocialLinks,
+  hero: (props) => createElement(EmailCard, { ...props, variant: 'hero' }),
+  card: (props) => createElement(EmailCard, { ...props, variant: 'card' }),
+  legalFooter: EmailLegalFooter,
 };
 
 /** The item `id` of `items`, which `textStyleBubbleItems` builds in the words it is given. */

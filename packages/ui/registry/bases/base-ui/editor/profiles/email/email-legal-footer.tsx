@@ -12,15 +12,7 @@ import { EmailInlineField } from './email-inline-field';
  * A legal footer in the email editor, as the email draws it: small muted lines on the left or centred, each written
  * in place, and the unsubscribe link drawn as a link with its label, whose address changes in the link popover.
  */
-export function EmailLegalFooterView({
-  block,
-  values,
-  body,
-  editable,
-  editor,
-  words,
-  update,
-}: EmailBlockViewProps): ReactNode {
+function EmailLegalFooter({ block, values, body, editable, editor, words, update }: EmailBlockViewProps): ReactNode {
   const label = (name: string) => words.field(name, block.fields.find((field) => field.name === name)?.label ?? name);
   const line = (name: string) => (
     <EmailInlineField
@@ -41,7 +33,7 @@ export function EmailLegalFooterView({
       // An empty line's hint floats left wherever the line is drawn, so a centred footer lays it across the line.
       className="group/legal-footer text-muted-foreground flex flex-col gap-1 text-xs data-[align=center]:text-center data-[align=center]:[&_.is-empty]:relative data-[align=center]:[&_.is-empty]:before:absolute data-[align=center]:[&_.is-empty]:before:inset-x-0"
     >
-      <div data-slot="email-block-body" className="min-h-4">
+      <div data-slot="email-legal-footer-body" className="min-h-4">
         {body}
       </div>
       <div contentEditable={false} className="flex flex-col gap-1">
@@ -79,3 +71,5 @@ export function EmailLegalFooterView({
     </div>
   );
 }
+
+export { EmailLegalFooter };

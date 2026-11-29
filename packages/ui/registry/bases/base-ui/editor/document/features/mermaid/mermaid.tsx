@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { WorkflowIcon } from '@/registry/bases/base-ui/icons/lucide/workflow-icon';
@@ -61,14 +62,14 @@ type MermaidAttrs = z.infer<typeof mermaidAttrs>;
 // icon, so the two headers read identically (a brand mark, not a lucide glyph).
 const MermaidTypeIcon = codeLanguageIcon('mermaid');
 
-export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>) {
+function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>): ReactNode {
   const type = detectDiagramType(attrs.source);
 
   // Read-only Viewer: the diagram framed by the design-system Card, no header, no
   // edit affordance.
   if (!editable) {
     return (
-      <Card size="sm" className="my-4" data-mermaid contentEditable={false}>
+      <Card data-slot="mermaid-block" size="sm" className="my-4" data-mermaid contentEditable={false}>
         <CardContent>
           <MermaidViewer source={attrs.source} />
         </CardContent>
@@ -95,6 +96,7 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
   // (Base UI just toggles `hidden`) sidesteps that entirely.
   return (
     <CollapsibleCard
+      data-slot="mermaid-block"
       variant="muted"
       data-mermaid
       contentEditable={false}
@@ -150,7 +152,7 @@ function escapeHtml(source: string): string {
   return source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export const mermaidCodec: NodeCodec<MermaidAttrs> = {
+const mermaidCodec: NodeCodec<MermaidAttrs> = {
   node: 'mermaid',
   toMarkdown: (node) => '```mermaid\n' + String(node.attrs?.source ?? '') + '\n```',
   fromMarkdown: (token) =>
@@ -184,7 +186,7 @@ export const mermaidCodec: NodeCodec<MermaidAttrs> = {
   ),
 };
 
-export function mermaid(): EditorFeature {
+function mermaid(): EditorFeature {
   return defineFeature({
     id: 'mermaid',
     nodes: [
@@ -195,7 +197,7 @@ export function mermaid(): EditorFeature {
         selectable: true,
         draggable: true,
         attrs: mermaidAttrs,
-        render: MermaidView,
+        render: MermaidBlock,
       },
     ],
     codecs: [mermaidCodec as NodeCodec],
@@ -226,3 +228,5 @@ export function mermaid(): EditorFeature {
     ],
   });
 }
+
+export { MermaidBlock, mermaid, mermaidCodec };

@@ -76,7 +76,7 @@ const PLAIN_LANGUAGES = new Set(['', 'text', 'plaintext', 'plain', 'txt']);
  * settings menu drives the pane's CodeMirror compartments as local view-state
  * (tab size, tabs/spaces, line numbers, soft wrap) — never written to the document.
  */
-function EditableCodeBlock({
+function CodeBlockEditor({
   attrs,
   updateAttrs,
   languagePicker,
@@ -86,7 +86,7 @@ function EditableCodeBlock({
   updateAttrs: (patch: Partial<CodeBlockAttrs>) => void;
   languagePicker: boolean;
   extensions?: () => PaneExtensions;
-}) {
+}): React.ReactNode {
   const [paneExtensions] = React.useState(() => extensions?.());
   const [settings, setSettings] = React.useState<CodeMirrorSettings>(DEFAULT_CODE_SETTINGS);
   const patchSettings = React.useCallback(
@@ -98,7 +98,7 @@ function EditableCodeBlock({
   const isPlain = PLAIN_LANGUAGES.has(language.toLowerCase());
 
   return (
-    <CollapsibleCard variant="muted" data-language={language} className="group/code">
+    <CollapsibleCard data-slot="code-block-editor" variant="muted" data-language={language} className="group/code">
       <CollapsibleCardHeader>
         <CollapsibleCardTitle>
           {languagePicker ? (
@@ -161,7 +161,7 @@ function EditableCodeBlock({
  * The read-only surface: the registry `CodeCard`, with a language header when
  * the block names a real language and the floating copy when it is plain text.
  */
-function ReadOnlyCodeBlock({
+function CodeBlockViewer({
   code,
   language,
   className,
@@ -171,48 +171,46 @@ function ReadOnlyCodeBlock({
   className?: string;
 }): React.ReactNode {
   return (
-    <CodeCard code={code} language={language} className={className}>
-      {PLAIN_LANGUAGES.has(language.toLowerCase()) ? (
-        <CodeCardActions>
-          <CodeCardCopy variant="secondary" />
-        </CodeCardActions>
-      ) : (
-        <CollapsibleCardHeader>
-          <CollapsibleCardTitle>
-            <CodeCardLanguage />
-          </CollapsibleCardTitle>
-          <CollapsibleCardActions>
-            <CodeCardCopy />
-            <CollapsibleCardTrigger />
-          </CollapsibleCardActions>
-        </CollapsibleCardHeader>
-      )}
-      <CodeCardContent>
-        <CodeCardCode />
-      </CodeCardContent>
-    </CodeCard>
+    // The card keeps its own slot, which the editor's stylesheet reads.
+    <div data-slot="code-block-viewer" className={className}>
+      <CodeCard code={code} language={language}>
+        {PLAIN_LANGUAGES.has(language.toLowerCase()) ? (
+          <CodeCardActions>
+            <CodeCardCopy variant="secondary" />
+          </CodeCardActions>
+        ) : (
+          <CollapsibleCardHeader>
+            <CollapsibleCardTitle>
+              <CodeCardLanguage />
+            </CollapsibleCardTitle>
+            <CollapsibleCardActions>
+              <CodeCardCopy />
+              <CollapsibleCardTrigger />
+            </CollapsibleCardActions>
+          </CollapsibleCardHeader>
+        )}
+        <CodeCardContent>
+          <CodeCardCode />
+        </CodeCardContent>
+      </CodeCard>
+    </div>
   );
 }
 
 /**
- * The node view inside a `contentEditable={false}` boundary that stops
- * pointer/mouse-down from reaching ProseMirror, so editing the code or picking a
- * language never moves the editor selection. `editable` flips between the live
- * `CodeMirrorPane` surface and the read-only `the ui registry` `CodeCard`.
+ * The block: its editor, or its viewer while the document is read-only. A press in it never reaches the engine, so
+ * editing the code or picking a language leaves the document's selection where it was.
  */
-export function CodeBlockNodeView(props: NodeViewProps<CodeBlockAttrs>) {
-  return <CodeBlockView {...props} languagePicker />;
-}
-
-function CodeBlockView({
+function CodeBlock({
   attrs,
   updateAttrs,
   editable,
   languagePicker,
   extensions,
-}: NodeViewProps<CodeBlockAttrs> & { languagePicker: boolean; extensions?: () => PaneExtensions }) {
+}: NodeViewProps<CodeBlockAttrs> & { languagePicker: boolean; extensions?: () => PaneExtensions }): React.ReactNode {
   return (
     <div
+      data-slot="code-block"
       data-code-block
       contentEditable={false}
       className="my-4"
@@ -220,14 +218,14 @@ function CodeBlockView({
       onPointerDown={(event) => event.stopPropagation()}
     >
       {editable ? (
-        <EditableCodeBlock
+        <CodeBlockEditor
           attrs={attrs}
           updateAttrs={updateAttrs}
           languagePicker={languagePicker}
           extensions={extensions}
         />
       ) : (
-        <ReadOnlyCodeBlock code={attrs.code} language={attrs.language} />
+        <CodeBlockViewer code={attrs.code} language={attrs.language} />
       )}
     </div>
   );
@@ -235,7 +233,7 @@ function CodeBlockView({
 
 const escapeHtml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export const codeBlockCodec: NodeCodec<CodeBlockAttrs> = {
+const codeBlockCodec: NodeCodec<CodeBlockAttrs> = {
   node: 'codeBlock',
   toMarkdown: (node) => {
     const { language = 'text', code = '' } = node.attrs ?? {};
@@ -250,7 +248,7 @@ export const codeBlockCodec: NodeCodec<CodeBlockAttrs> = {
   // carries the Shiki highlight + copy control, not a bare `<pre>`.
   toReact: (node) => {
     const { language = 'text', code = '' } = node.attrs ?? {};
-    return <ReadOnlyCodeBlock code={code} language={language} className="my-4" />;
+    return <CodeBlockViewer code={code} language={language} className="my-4" />;
   },
   // Generic: claims every fenced code token. Register language-specialized blocks
   // (e.g. `mermaid`) BEFORE this feature so they can claim their own fences first.
@@ -277,7 +275,7 @@ export const codeBlockCodec: NodeCodec<CodeBlockAttrs> = {
 };
 
 /** What a profile may narrow: whether the editable block offers a language control, and what its pane adds. */
-export interface CodeBlockOptions {
+interface CodeBlockOptions {
   /** Show the language control. When false, a block is plain `text`. Default: true. */
   languagePicker?: boolean;
   /**
@@ -287,13 +285,12 @@ export interface CodeBlockOptions {
   extensions?: () => PaneExtensions;
 }
 
-export function codeBlock(options: CodeBlockOptions = {}): EditorFeature {
+function codeBlock(options: CodeBlockOptions = {}): EditorFeature {
   const languagePicker = options.languagePicker ?? true;
   const { extensions } = options;
-  function NarrowedCodeBlockView(props: NodeViewProps<CodeBlockAttrs>) {
-    return <CodeBlockView {...props} languagePicker={languagePicker} extensions={extensions} />;
-  }
-  const view = languagePicker && !extensions ? CodeBlockNodeView : NarrowedCodeBlockView;
+  const render = (props: NodeViewProps<CodeBlockAttrs>) => (
+    <CodeBlock {...props} languagePicker={languagePicker} extensions={extensions} />
+  );
   return defineFeature({
     id: 'code-block',
     nodes: [
@@ -304,7 +301,7 @@ export function codeBlock(options: CodeBlockOptions = {}): EditorFeature {
         selectable: true,
         draggable: true,
         attrs: codeBlockAttrs,
-        render: view,
+        render,
       },
     ],
     codecs: [codeBlockCodec as NodeCodec],
@@ -341,3 +338,6 @@ export function codeBlock(options: CodeBlockOptions = {}): EditorFeature {
     ],
   });
 }
+
+export { codeBlock, codeBlockCodec };
+export type { CodeBlockOptions };

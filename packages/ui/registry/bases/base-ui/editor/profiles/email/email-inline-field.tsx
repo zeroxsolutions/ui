@@ -7,7 +7,7 @@ import { DEFAULT_PROFILE_MESSAGES } from '../messages';
 import { VariableTextField } from '../variables/variable-text-field';
 import { contextOf, selectBlockOf } from './kit-context';
 
-export interface EmailInlineFieldProps {
+interface EmailInlineFieldProps {
   /** The editor the block is in; null where the block is drawn outside one, as the field's text alone. */
   editor: IEditor | null;
   /** The field's accessible name. */
@@ -25,7 +25,7 @@ export interface EmailInlineFieldProps {
  * only while it is empty, and each `{{name}}` in it a variable chip. Taking the focus selects its block, so the
  * block menu's Mod-/ acts on it.
  */
-export function EmailInlineField({
+function EmailInlineField({
   editor,
   label,
   value,
@@ -63,3 +63,6 @@ export function EmailInlineField({
     </span>
   );
 }
+
+export { EmailInlineField };
+export type { EmailInlineFieldProps };

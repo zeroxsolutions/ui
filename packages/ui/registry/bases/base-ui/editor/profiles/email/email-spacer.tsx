@@ -10,7 +10,7 @@ type SpacerHeight = keyof typeof SPACER_HEIGHTS;
  * A spacer in the email editor: the gap at the height the email draws it, outlined and labelled with its size
  * only while the pointer rests on it or it is selected. Its size is set in the block menu.
  */
-export function EmailSpacerView({ block, values, editor, words, messages }: EmailBlockViewProps): ReactNode {
+function EmailSpacer({ block, values, editor, words, messages }: EmailBlockViewProps): ReactNode {
   const attribute = block.attributes.find((candidate) => candidate.name === 'height');
   const height: SpacerHeight =
     typeof values.height === 'string' && Object.hasOwn(SPACER_HEIGHTS, values.height)
@@ -39,3 +39,5 @@ export function EmailSpacerView({ block, values, editor, words, messages }: Emai
     </div>
   );
 }
+
+export { EmailSpacer };

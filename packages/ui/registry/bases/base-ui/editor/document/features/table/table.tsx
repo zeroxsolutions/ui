@@ -13,7 +13,7 @@ import { SPACES, type Layout } from '@zeroxsolutions/editor-core/template/layout
 import type { ReactNodeCodec } from '../../../react-types';
 import { layoutProps } from '../../layout/layout-props';
 import { layoutWordsOf, type LayoutWords } from '../../layout/layout-words';
-import { TableView } from './table-view';
+import { TableBlock } from './table-block';
 import { columnWidthsOf, sharesOfPixels, storedShares } from './table-widths';
 
 export interface TableOptions {
@@ -30,7 +30,7 @@ export interface TableOptions {
  * Tables. The engine schema (table / row / header / cell) comes from Tiptap's MIT
  * `TableKit` (used **internally**: the feature exposes only an engine-free
  * `EditorFeature`), its pixel column resizing off: column widths are shares of the
- * table, set by dragging a border in `TableView`. This file adds the GFM-table
+ * table, set by dragging a border in `TableBlock`. This file adds the GFM-table
  * Markdown codec, the HTML/React codecs, and the insert command + slash item. Import this feature
  * lazily (`await import('@/registry/bases/base-ui/editor/document/features/table/index')`)
  * to keep it out of the core bundle.
@@ -224,11 +224,11 @@ const tableHeader: ReactNodeCodec = {
 };
 
 /**
- * Tiptap's table node drawn by `TableView`, whose `<table>` holds the rows' `<tbody>`, with the engine's pixel
+ * Tiptap's table node drawn by `TableBlock`, whose `<table>` holds the rows' `<tbody>`, with the engine's pixel
  * column resizing off.
  */
 function tableNode(words: () => LayoutWords, changeable: TableOptions['changeable']) {
-  const View = (props: ReactNodeViewProps) => <TableView {...props} words={words} changeable={changeable} />;
+  const View = (props: ReactNodeViewProps) => <TableBlock {...props} words={words} changeable={changeable} />;
   return Table.extend({
     addNodeView: () => ReactNodeViewRenderer(View, { contentDOMElementTag: 'tbody' }),
   }).configure({ resizable: false });

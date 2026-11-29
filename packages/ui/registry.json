@@ -1216,9 +1216,9 @@
           "target": "@components/editor/document/features/standard/standard-ui.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/document/features/standard/task-item-view.tsx",
+          "path": "registry/bases/base-ui/editor/document/features/standard/task-list-item.tsx",
           "type": "registry:component",
-          "target": "@components/editor/document/features/standard/task-item-view.tsx"
+          "target": "@components/editor/document/features/standard/task-list-item.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/document/node-view-adapter.tsx",
@@ -3217,9 +3217,9 @@
           "target": "@components/editor/document/features/table/table.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/document/features/table/table-view.tsx",
+          "path": "registry/bases/base-ui/editor/document/features/table/table-block.tsx",
           "type": "registry:component",
-          "target": "@components/editor/document/features/table/table-view.tsx"
+          "target": "@components/editor/document/features/table/table-block.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/document/features/table/table-borders.tsx",
@@ -3773,6 +3773,11 @@
           "target": "@components/editor/document/features/columns/index.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/document/features/columns/column.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/document/features/columns/column.tsx"
+        },
+        {
           "path": "registry/bases/base-ui/editor/document/features/columns/columns.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/features/columns/columns.tsx"
@@ -3908,40 +3913,40 @@
         ".document-editor :where( [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :last-child, [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :last-child > [data-node-view-wrapper] > * )": {
           "margin-bottom": "0"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='muted']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='muted']": {
           "--section-surface": "var(--muted)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='primary']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='primary']": {
           "--section-surface": "color-mix(in oklab, var(--primary) 15%, var(--background))"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='accent']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='accent']": {
           "--section-surface": "var(--accent)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='red']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='red']": {
           "--section-surface": "var(--hue-red-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='orange']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='orange']": {
           "--section-surface": "var(--hue-orange-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='amber']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='amber']": {
           "--section-surface": "var(--hue-amber-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='green']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='green']": {
           "--section-surface": "var(--hue-green-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='teal']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='teal']": {
           "--section-surface": "var(--hue-teal-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='blue']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='blue']": {
           "--section-surface": "var(--hue-blue-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='violet']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='violet']": {
           "--section-surface": "var(--hue-violet-surface)"
         },
-        ":is(.document-editor [data-slot='section'], [data-slot='section-swatch'])[data-background='pink']": {
+        ":is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='pink']": {
           "--section-surface": "var(--hue-pink-surface)"
         },
-        "[data-slot='section-swatch']": {
+        "[data-slot='section-toolbar-swatch']": {
           "display": "inline-flex",
           "flex-shrink": "0",
           "align-items": "center",
@@ -3951,7 +3956,7 @@
           "color": "var(--foreground)",
           "background-color": "var(--section-surface, transparent)"
         },
-        "[data-slot='section-swatch'][data-background='none']": {
+        "[data-slot='section-toolbar-swatch'][data-background='none']": {
           "background-image": "linear-gradient( to top right, transparent calc(50% - 0.5px), var(--muted-foreground) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px) )"
         }
       },
@@ -4774,9 +4779,9 @@
           "target": "@components/editor/profiles/email/email-block-items.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/email-feature-view.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/email-card.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/email-feature-view.tsx"
+          "target": "@components/editor/profiles/email/email-card.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/profiles/email/email-inline-field.tsx",
@@ -4784,19 +4789,19 @@
           "target": "@components/editor/profiles/email/email-inline-field.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/email-legal-footer-view.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/email-legal-footer.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/email-legal-footer-view.tsx"
+          "target": "@components/editor/profiles/email/email-legal-footer.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/email-social-links-view.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/email-social-links.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/email-social-links-view.tsx"
+          "target": "@components/editor/profiles/email/email-social-links.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/profiles/email/email-spacer-view.tsx",
+          "path": "registry/bases/base-ui/editor/profiles/email/email-spacer.tsx",
           "type": "registry:component",
-          "target": "@components/editor/profiles/email/email-spacer-view.tsx"
+          "target": "@components/editor/profiles/email/email-spacer.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/profiles/email/email-uploads.ts",

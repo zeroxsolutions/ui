@@ -15,12 +15,12 @@ import type { LayoutWords } from '../layout/layout-words';
 import { ResizeHandles } from '../layout/resize-handles';
 
 /** Where a block is edited: the editor and the block's position in it, as its node view reads them. */
-export interface BlockLayoutPlace {
+interface BlockLayoutPlace {
   readonly editor: IEditor;
   getPos(): number | undefined;
 }
 
-export interface BlockLayoutFrameProps {
+interface BlockLayoutFrameProps {
   /** The block's stored `align` and `width`; a value outside the layout's sets draws as none. */
   readonly align: unknown;
   readonly width: unknown;
@@ -152,14 +152,16 @@ function BlockLayoutFrameControls({
   return (
     <>
       <BlockToolbar editor={editor} pos={pos} anchor={frame} label={words.toolbar}>
-        <BlockToolbarAlign value={align} onChange={(picked) => set({ align: picked })} words={words} />
-        {bleeds && (
-          <BlockToolbarWidth
-            full={width === 'full'}
-            onChange={(full) => set({ width: full ? 'full' : null })}
-            words={words}
-          />
-        )}
+        <div data-slot="block-layout-frame-controls" className="contents">
+          <BlockToolbarAlign value={align} onChange={(picked) => set({ align: picked })} words={words} />
+          {bleeds && (
+            <BlockToolbarWidth
+              full={width === 'full'}
+              onChange={(full) => set({ width: full ? 'full' : null })}
+              words={words}
+            />
+          )}
+        </div>
       </BlockToolbar>
       {resizable && width !== 'full' && (
         <ResizeHandles
@@ -179,3 +181,4 @@ function BlockLayoutFrameControls({
 }
 
 export { BlockLayoutFrame };
+export type { BlockLayoutFrameProps, BlockLayoutPlace };

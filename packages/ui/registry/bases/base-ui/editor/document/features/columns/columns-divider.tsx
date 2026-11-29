@@ -24,7 +24,7 @@ const LANES = ':scope > [data-node-view-content] > [data-node-view-content-react
 const lanesOf = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(LANES)];
 
 /** How many lanes a columns block's element draws, kept as lanes are added and removed. */
-export function useColumnsLaneCount(root: HTMLElement | null): number {
+function useColumnsLaneCount(root: HTMLElement | null): number {
   const [count, setCount] = useState(0);
   useLayoutEffect(() => {
     const grid = root?.querySelector(':scope > [data-node-view-content] > [data-node-view-content-react]');
@@ -113,7 +113,7 @@ interface Drag {
   current: number[];
 }
 
-export interface ColumnsDividersProps {
+interface ColumnsDividersProps {
   /** The columns block's own element: positioned, its content element the grid of lanes. */
   root: HTMLElement | null;
   /** The weights the lanes are drawn at, one per lane. */
@@ -132,7 +132,7 @@ export interface ColumnsDividersProps {
  * focused divider the arrow keys move it to the next quarter, third or half, or by a twelfth where none is left
  * before its neighbour; Home and End take it as far as it goes. No divider is drawn while the lanes stack.
  */
-export function ColumnsDividers({ root, weights, words, onPreview, onCommit }: ColumnsDividersProps): ReactNode {
+function ColumnsDividers({ root, weights, words, onPreview, onCommit }: ColumnsDividersProps): ReactNode {
   const places = useDividerPlaces(root);
   const drag = useRef<Drag | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
@@ -262,3 +262,6 @@ export function ColumnsDividers({ root, weights, words, onPreview, onCommit }: C
     );
   });
 }
+
+export { ColumnsDividers, useColumnsLaneCount };
+export type { ColumnsDividersProps };

@@ -18,7 +18,7 @@ import { UploadTabs } from '../uploads/upload-tabs';
 import type { BlockUploadControl } from '../uploads/use-block-upload';
 
 /** What a popover's address field is drawn from, when the host draws its own field in place of the input. */
-export interface BlockAddressPopoverFieldProps {
+interface BlockAddressPopoverFieldProps {
   value: string;
   onValueChange(value: string): void;
   /** Enter: the address is done, as Apply. */
@@ -30,7 +30,7 @@ export interface BlockAddressPopoverFieldProps {
   describedBy?: string;
 }
 
-export interface BlockAddressPopoverProps {
+interface BlockAddressPopoverProps {
   /** The popover's heading and the field's accessible name. */
   label: string;
   /** The address the block holds, which the field starts from each time the popover opens. */
@@ -67,7 +67,7 @@ export interface BlockAddressPopoverProps {
  * The popover a block's image, link or button opens to change the address behind it, so the block draws what the
  * address leads to and never the address itself. The address field holds a draft; Apply or Enter writes it.
  */
-export function BlockAddressPopover({
+function BlockAddressPopover({
   label,
   value,
   placeholder,
@@ -211,3 +211,6 @@ export function BlockAddressPopover({
     </Popover>
   );
 }
+
+export { BlockAddressPopover };
+export type { BlockAddressPopoverFieldProps, BlockAddressPopoverProps };

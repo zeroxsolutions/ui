@@ -1,13 +1,13 @@
 export {
   card,
   cardParts,
-  CardView,
+  CardBlock,
   DEFAULT_CARD_WORDS,
   type CardAddressProps,
   type CardFields,
   type CardOptions,
   type CardParts,
   type CardTextProps,
-  type CardViewProps,
+  type CardBlockProps,
   type CardWords,
 } from './card';

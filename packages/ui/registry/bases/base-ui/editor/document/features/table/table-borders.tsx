@@ -84,7 +84,7 @@ interface Drag {
   current: number[];
 }
 
-export interface TableBordersProps {
+interface TableBordersProps {
   /** The drawn table, whose width a whole share is. */
   table: HTMLTableElement | null;
   /** The share of the table each column is drawn at, summing to 1. */
@@ -103,7 +103,7 @@ export interface TableBordersProps {
  * each move previews, the release commits once and Escape cancels. On a focused handle the arrow keys move the
  * border by a twentieth, Home and End as far as it goes. Drawn inside the table's positioned box.
  */
-export function TableBorders({ table, shares, words, onPreview, onCommit }: TableBordersProps): ReactNode {
+function TableBorders({ table, shares, words, onPreview, onCommit }: TableBordersProps): ReactNode {
   const drag = useRef<Drag | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
   const floor = useColumnFloor(table);
@@ -224,3 +224,6 @@ export function TableBorders({ table, shares, words, onPreview, onCommit }: Tabl
     );
   });
 }
+
+export { TableBorders };
+export type { TableBordersProps };

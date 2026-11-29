@@ -94,7 +94,7 @@ function useHoldsCaret(editor: IEditor, root: HTMLElement | null): boolean {
  * border between two columns, and a floating toolbar with Full width where the editor draws one (the email's does
  * not). Its layout's `data-*` attributes are the Viewer's.
  */
-export function TableView({
+function TableBlock({
   node,
   editor: engine,
   getPos,
@@ -178,3 +178,5 @@ export function TableView({
     </NodeViewWrapper>
   );
 }
+
+export { TableBlock };

@@ -9,7 +9,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/registry/bases/base-ui/ui/combobox';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { EditorView } from '@codemirror/view';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
@@ -19,7 +19,7 @@ import { insertVariable, matchesVariable, variableIcon, variableLabel } from './
 import { variableTextFieldOf } from './variable-text-field';
 import { insertPaneVariable, variablePaneOf } from './code-mirror-variables';
 
-export interface VariableMenuProps {
+interface VariableMenuProps {
   editor: IEditor;
   declarations: readonly VariableDeclaration[];
   /** Its words; the English when absent. */
@@ -34,13 +34,13 @@ export interface VariableMenuProps {
  * variable text field held the focus as the picker was reached, such as a button's label, the variable goes
  * into that field instead of `editor`.
  */
-export function VariableMenu({
+function VariableMenu({
   editor,
   declarations,
   messages = DEFAULT_PROFILE_MESSAGES,
   disabled,
   className,
-}: VariableMenuProps) {
+}: VariableMenuProps): ReactNode {
   // The field the focus came straight from as the picker took it: a press reads the element it takes the focus
   // from, the keyboard the element it came from. Forgotten after a pick and once the list has closed, so a later
   // pick never lands in a field the author has since left.
@@ -105,3 +105,6 @@ export function VariableMenu({
     </Combobox>
   );
 }
+
+export { VariableMenu };
+export type { VariableMenuProps };

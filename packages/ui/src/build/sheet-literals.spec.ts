@@ -144,7 +144,7 @@ const KEPT: Record<string, string> = {
     'a paragraph size the author picks, relative to the text around it',
   "base-ui/editor/styles.css: .document-editor p[data-size='small'] { font-size }":
     'a paragraph size the author picks, relative to the text around it',
-  "base-ui/editor/styles.css: [data-slot='section-swatch'] { height }":
+  "base-ui/editor/styles.css: [data-slot='section-toolbar-swatch'] { height }":
     "a swatch at the size of the icon beside it in a toolbar's toggle",
   "base-ui/editor/styles.css: [data-slot='color-menu-swatch'] { height }":
     "a swatch at the size of the icon beside it in a toolbar's toggle",

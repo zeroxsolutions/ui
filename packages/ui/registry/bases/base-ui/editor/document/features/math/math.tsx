@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Sigma } from 'lucide-react';
 import { SigmaIcon } from '@/registry/bases/base-ui/icons/lucide/sigma-icon';
 import { CheckIcon } from '@/registry/bases/base-ui/icons/lucide/check-icon';
@@ -74,7 +74,7 @@ type MathAttrs = z.infer<typeof mathAttrs>;
  * Escape cancels. The palette inserts at the input caret (a template lands the
  * caret in its first hole via `caretOffset`).
  */
-function MathInlineForm({
+function MathForm({
   initialLatex,
   onCommit,
   onCancel,
@@ -82,7 +82,8 @@ function MathInlineForm({
   initialLatex: string;
   onCommit: (latex: string) => void;
   onCancel: () => void;
-}) {
+}): ReactNode {
+  const inputId = useId();
   const [draft, setDraft] = useState(initialLatex);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaret = useRef<number | null>(null);
@@ -120,16 +121,19 @@ function MathInlineForm({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div data-slot="math-form" className="flex flex-col gap-2">
       <InputGroup>
+        <label htmlFor={inputId} className="sr-only">
+          Inline LaTeX
+        </label>
         <InputGroupInput
+          id={inputId}
           ref={inputRef}
           autoFocus
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder="LaTeX formula"
-          aria-label="Inline LaTeX"
         />
         <InputGroupAddon align="inline-end">
           <MathPalette
@@ -164,12 +168,12 @@ function MathInlineForm({
  * The inline math node view. Read-only renders the real formula (no edit
  * affordance); editable is click-to-edit into a `Popover` anchored to the formula.
  */
-export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>) {
+function MathInline({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>): ReactNode {
   const [editing, setEditing] = useState(false);
 
   if (!editable) {
     return (
-      <span data-math="inline" className="inline-block align-middle" contentEditable={false}>
+      <span data-slot="math-inline" data-math="inline" className="inline-block align-middle" contentEditable={false}>
         <MathViewer source={attrs.latex} displayMode={false} />
       </span>
     );
@@ -180,6 +184,7 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
       <PopoverTrigger
         render={<span />}
         nativeButton={false}
+        data-slot="math-inline"
         data-math="inline"
         contentEditable={false}
         data-selected={selected ? '' : undefined}
@@ -193,7 +198,7 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
         )}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80">
-        <MathInlineForm
+        <MathForm
           initialLatex={attrs.latex}
           onCommit={(latex) => {
             if (latex !== attrs.latex) updateAttrs({ latex });
@@ -210,11 +215,11 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
  * The block math node view. Read-only is a design-system `Card` holding the real
  * formula; editable composes the shared `CollapsibleCard`/`Tabs` chrome.
  */
-export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>) {
+function MathBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>): ReactNode {
   const insert = useChromeActive();
   if (!editable) {
     return (
-      <Card size="sm" className="my-4" data-math="block" contentEditable={false}>
+      <Card data-slot="math-block" size="sm" className="my-4" data-math="block" contentEditable={false}>
         <CardContent>
           <MathViewer source={attrs.latex} />
         </CardContent>
@@ -228,6 +233,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
 
   return (
     <CollapsibleCard
+      data-slot="math-block"
       variant="muted"
       data-math="block"
       contentEditable={false}
@@ -380,7 +386,7 @@ const mathBlockCodec: NodeCodec<MathAttrs> = {
   fromMarkdown: () => null,
 };
 
-export function math(): EditorFeature {
+function math(): EditorFeature {
   return defineFeature({
     id: 'math',
     nodes: [
@@ -390,7 +396,7 @@ export function math(): EditorFeature {
         atom: true,
         selectable: true,
         attrs: mathAttrs,
-        render: MathInlineView,
+        render: MathInline,
       },
       {
         name: 'mathBlock',
@@ -399,7 +405,7 @@ export function math(): EditorFeature {
         selectable: true,
         draggable: true,
         attrs: mathAttrs,
-        render: MathBlockView,
+        render: MathBlock,
       },
     ],
     codecs: [mathInlineCodec as NodeCodec, mathBlockCodec as NodeCodec],
@@ -447,3 +453,5 @@ export function math(): EditorFeature {
     ],
   });
 }
+
+export { MathBlock, MathInline, math };

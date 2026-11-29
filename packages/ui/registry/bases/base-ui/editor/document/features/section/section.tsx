@@ -25,7 +25,7 @@ import { layoutProps } from '../../layout/layout-props';
 import { layoutWordsOf, type LayoutWords } from '../../layout/layout-words';
 import { SectionToolbar } from './section-toolbar';
 
-export interface SectionOptions {
+interface SectionOptions {
   /** The words its toolbar draws: some over the English, or a getter read on each draw. */
   messages?: Partial<LayoutWords> | (() => LayoutWords);
   /** The widths its toolbar offers, in order; every width when absent. The email editor offers content and wide. */
@@ -67,7 +67,7 @@ function sectionDataAttributes(attrs: Record<string, unknown>): Record<string, s
 }
 
 /** The section's surface, the same in the editor's view and in the Viewer, so both draw one box. */
-function SectionShell({
+function Section({
   attrs,
   children,
   ref,
@@ -84,9 +84,9 @@ function SectionShell({
 }
 
 /** Children wrapped as the engine wraps a view's content, which the rules in `styles.css` select. */
-function SectionContent({ children }: { children: ReactNode }) {
+function SectionContent({ children }: { children: ReactNode }): ReactNode {
   return (
-    <div data-node-view-content="">
+    <div data-slot="section-content" data-node-view-content="">
       <div data-node-view-content-react="">{children}</div>
     </div>
   );
@@ -101,7 +101,7 @@ function sectionView(
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const pos = getPos();
     return (
-      <SectionShell attrs={attrs as Record<string, unknown>} ref={setAnchor}>
+      <Section attrs={attrs as Record<string, unknown>} ref={setAnchor}>
         {children as ReactNode}
         {pos !== undefined && (changeable?.(editor, pos) ?? true) && (
           <SectionToolbar
@@ -117,7 +117,7 @@ function sectionView(
             words={words()}
           />
         )}
-      </SectionShell>
+      </Section>
     );
   };
 }
@@ -196,9 +196,9 @@ const sectionCodec: ReactNodeCodec = {
       .filter((markdown) => markdown.trim() !== '')
       .join('\n\n'),
   toReact: (node, ctx) => (
-    <SectionShell attrs={node.attrs ?? {}}>
+    <Section attrs={node.attrs ?? {}}>
       <SectionContent>{ctx.renderChildren(node)}</SectionContent>
-    </SectionShell>
+    </Section>
   ),
   fromHTML: (element, ctx) => {
     // A section sits only at the top: one inside a block that holds blocks reads as the blocks it holds, as does one a
@@ -221,7 +221,7 @@ const sectionCodec: ReactNodeCodec = {
  * never in a lane, a callout, a quote, a list or a table. Its slash item runs `insertSection` and its floating
  * toolbar `setSectionLayout`, both of which the standard kit's block layout declares. HTML keeps it whole; Markdown, which has no section, writes its blocks in order.
  */
-export function section(options: SectionOptions = {}): EditorFeature {
+function section(options: SectionOptions = {}): EditorFeature {
   const [sectionNode] = sectionNodeSpecs();
   const words = () => layoutWordsOf(options.messages);
   const widths = options.widths ?? SECTION_WIDTHS;
@@ -243,3 +243,6 @@ export function section(options: SectionOptions = {}): EditorFeature {
     ],
   });
 }
+
+export { section };
+export type { SectionOptions };

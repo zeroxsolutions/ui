@@ -25,7 +25,7 @@ const VALIGN_ICONS = {
   bottom: ArrowDownIcon,
 } as const satisfies Record<VAlign, unknown>;
 
-export interface ColumnsToolbarProps {
+interface ColumnsToolbarProps {
   editor: IEditor;
   /** Where the columns block starts, as its view's `getPos()` reads it. */
   pos: number | undefined;
@@ -64,6 +64,7 @@ function ColumnsToolbarButton({
           <TooltipTrigger
             render={
               <Button
+                data-slot="columns-toolbar-button"
                 variant="ghost"
                 size="icon-sm"
                 aria-label={label}
@@ -84,7 +85,7 @@ function ColumnsToolbarButton({
  * A columns block's floating toolbar: add a lane at the end and remove the last one, between two lanes and
  * `maxLanes`, and where the lanes' blocks sit against the tallest.
  */
-export function ColumnsToolbar({
+function ColumnsToolbar({
   editor,
   pos,
   anchor,
@@ -97,46 +98,51 @@ export function ColumnsToolbar({
 }: ColumnsToolbarProps): ReactNode {
   return (
     <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar}>
-      <ColumnsToolbarButton
-        icon={PlusIcon}
-        label={words.addColumn}
-        disabled={lanes >= maxLanes}
-        onClick={() => onLanes(lanes + 1)}
-      />
-      <ColumnsToolbarButton
-        icon={MinusIcon}
-        label={words.removeColumn}
-        disabled={lanes <= LANES_MIN}
-        onClick={() => onLanes(lanes - 1)}
-      />
-      <Separator orientation="vertical" className="cn-editor-toolbar-separator data-vertical:self-center" />
-      <ToggleGroup
-        aria-label={words.verticalAlign}
-        size="sm"
-        value={[valign ?? 'top']}
-        // At the group's edge the arrow keys go on to the toolbar's next control.
-        loopFocus={false}
-        onValueChange={(values) => {
-          const [picked] = values as VAlign[];
-          if (picked !== undefined) onValign(picked);
-        }}
-      >
-        {VALIGNS.map((value) => (
-          <ChromeControl
-            key={value}
-            icon={VALIGN_ICONS[value]}
-            iconSized="toolbar"
-            render={(control) => (
-              <Tooltip>
-                <TooltipTrigger
-                  render={<ToggleGroupItem value={value} aria-label={words.valigns[value]} {...control} />}
-                />
-                <TooltipContent>{words.valigns[value]}</TooltipContent>
-              </Tooltip>
-            )}
-          />
-        ))}
-      </ToggleGroup>
+      <div data-slot="columns-toolbar" className="contents">
+        <ColumnsToolbarButton
+          icon={PlusIcon}
+          label={words.addColumn}
+          disabled={lanes >= maxLanes}
+          onClick={() => onLanes(lanes + 1)}
+        />
+        <ColumnsToolbarButton
+          icon={MinusIcon}
+          label={words.removeColumn}
+          disabled={lanes <= LANES_MIN}
+          onClick={() => onLanes(lanes - 1)}
+        />
+        <Separator orientation="vertical" className="cn-editor-toolbar-separator data-vertical:self-center" />
+        <ToggleGroup
+          aria-label={words.verticalAlign}
+          size="sm"
+          value={[valign ?? 'top']}
+          // At the group's edge the arrow keys go on to the toolbar's next control.
+          loopFocus={false}
+          onValueChange={(values) => {
+            const [picked] = values as VAlign[];
+            if (picked !== undefined) onValign(picked);
+          }}
+        >
+          {VALIGNS.map((value) => (
+            <ChromeControl
+              key={value}
+              icon={VALIGN_ICONS[value]}
+              iconSized="toolbar"
+              render={(control) => (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={<ToggleGroupItem value={value} aria-label={words.valigns[value]} {...control} />}
+                  />
+                  <TooltipContent>{words.valigns[value]}</TooltipContent>
+                </Tooltip>
+              )}
+            />
+          ))}
+        </ToggleGroup>
+      </div>
     </BlockToolbar>
   );
 }
+
+export { ColumnsToolbar };
+export type { ColumnsToolbarProps };

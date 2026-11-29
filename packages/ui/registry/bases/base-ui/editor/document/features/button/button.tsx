@@ -26,14 +26,14 @@ interface ButtonAttrs extends BlockStyle {
 }
 
 /** What a host's own label field is handed: the label, where to send an edit, and whether it may change. */
-export interface ButtonLabelFieldProps {
+interface ButtonLabelFieldProps {
   value: string;
   onValueChange(value: string): void;
   readOnly: boolean;
   editor: IEditor;
 }
 
-export interface ButtonOptions {
+interface ButtonOptions {
   /** The label's field inside the button; a plain text field when absent. The email editor's holds variables. */
   labelField?: (props: ButtonLabelFieldProps) => ReactNode;
   /** Whether the view offers a field for the link. Default true; the email editor sets a link in its own popover. */
@@ -82,11 +82,15 @@ function ButtonShell({ attrs, children }: { attrs: ButtonAttrs; children: ReactN
   );
 }
 
-function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(href: string): void }) {
+function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(href: string): void }): ReactNode {
   const id = useId();
   return (
     // Stopping the pointer keeps opening the popover from moving the editor's selection mid-edit.
-    <span onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
+    <span
+      data-slot="link-button-popover"
+      onMouseDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => event.stopPropagation()}
+    >
       <Popover>
         <PopoverTrigger
           render={
@@ -114,6 +118,7 @@ function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(
 
 function buttonView(options: ButtonOptions) {
   return function ButtonView({ attrs, updateAttrs, editable, editor }: NodeViewProps<ButtonAttrs>) {
+    const labelId = useId();
     const label = labelOf(attrs);
     const onValueChange = (value: string) => updateAttrs({ label: value });
     return (
@@ -126,14 +131,19 @@ function buttonView(options: ButtonOptions) {
           {options.labelField ? (
             options.labelField({ value: label, onValueChange, readOnly: !editable, editor })
           ) : (
-            <input
-              aria-label="Button label"
-              placeholder="Button label"
-              value={label}
-              readOnly={!editable}
-              onChange={(event) => onValueChange(event.target.value)}
-              className="field-sizing-content min-w-16 bg-transparent text-center outline-none placeholder:text-current/60"
-            />
+            <>
+              <label htmlFor={labelId} className="sr-only">
+                Button label
+              </label>
+              <input
+                id={labelId}
+                placeholder="Button label"
+                value={label}
+                readOnly={!editable}
+                onChange={(event) => onValueChange(event.target.value)}
+                className="field-sizing-content min-w-16 bg-transparent text-center outline-none placeholder:text-current/60"
+              />
+            </>
           )}
         </div>
         {editable && options.linkField !== false && (
@@ -210,7 +220,7 @@ const buttonCodec: ReactNodeCodec<ButtonAttrs> = {
  * writes it as a link on its own line, which reads back as a paragraph. A link a browser would not open as a
  * page or a mail, `javascript:` among them, is never written into HTML, Markdown or the Viewer.
  */
-export function button(options: ButtonOptions = {}): EditorFeature {
+function button(options: ButtonOptions = {}): EditorFeature {
   return defineFeature({
     id: 'button',
     nodes: [{ ...buttonNodeSpec, render: buttonView(options) }],
@@ -242,3 +252,6 @@ export function button(options: ButtonOptions = {}): EditorFeature {
     ],
   });
 }
+
+export { button };
+export type { ButtonLabelFieldProps, ButtonOptions };

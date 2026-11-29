@@ -9,7 +9,7 @@ import { EmailBlockItems, emailBlockItemsOf } from './email-block-items';
  * Social links in the email editor, as the email draws them: a row of the icons at their size and alignment. An
  * icon opens a popover of its label, its icon and its link; the plus at the row's end adds one.
  */
-export function EmailSocialLinksView({
+function EmailSocialLinks({
   block,
   values,
   editable,
@@ -23,7 +23,7 @@ export function EmailSocialLinksView({
   if (!items) return null;
   const align = values.align === 'center' || values.align === 'right' ? values.align : 'left';
   return (
-    <div contentEditable={false}>
+    <div data-slot="email-social-links" contentEditable={false}>
       <EmailBlockItems
         editor={editor}
         place={place}
@@ -41,3 +41,5 @@ export function EmailSocialLinksView({
     </div>
   );
 }
+
+export { EmailSocialLinks };

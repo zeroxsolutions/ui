@@ -13,7 +13,7 @@ import { blockLayout, type BlockLayoutOptions } from '@zeroxsolutions/editor-cor
 import { standardMarkCodecs, standardNodeCodecs } from './standard-codecs';
 import { layoutWordsOf, type LayoutWords } from '../../layout/layout-words';
 import { standardBlockMenu, standardSlashItems, standardToolbarItems, textStyleBubbleItems } from './standard-ui';
-import { TaskItemView } from './task-item-view';
+import { TaskListItem } from './task-list-item';
 
 /** The width the drag handle is given. The handle looks this much plus 50px right of the pointer for the node it
  *  drags, and the grip's menu reads it back from the engine to look at the same point. */
@@ -105,10 +105,10 @@ export function standardKit(options: StandardKitOptions = {}): EditorFeature {
         TaskList,
         // A React node view so the checkbox is the house `Checkbox`, not a bare
         // `<input>`. Cast at the seam: the view's props are typed locally to keep
-        // the engine out of its `.d.ts` (see `task-item-view.tsx`).
+        // the engine out of its `.d.ts` (see `task-list-item.tsx`).
         TaskItem.extend({
           addNodeView() {
-            return ReactNodeViewRenderer(TaskItemView as never);
+            return ReactNodeViewRenderer(TaskListItem as never);
           },
         }).configure({ nested: true }),
         Placeholder.configure({

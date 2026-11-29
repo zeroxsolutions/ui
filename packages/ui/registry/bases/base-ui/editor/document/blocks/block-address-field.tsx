@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { Input } from '@/registry/bases/base-ui/ui/input';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
-export interface BlockAddressFieldProps {
+interface BlockAddressFieldProps {
   /** The field's name, read by assistive tech; the placeholder shows it to the eye. */
   label: string;
   placeholder: string;
@@ -15,7 +15,7 @@ export interface BlockAddressFieldProps {
  * The field an empty block takes its address in, in place of what it draws once it has one. It sits outside the
  * editable text, so typing in it never reaches the document.
  */
-export function BlockAddressField({ label, placeholder, className, onCommit }: BlockAddressFieldProps): ReactNode {
+function BlockAddressField({ label, placeholder, className, onCommit }: BlockAddressFieldProps): ReactNode {
   const id = useId();
   const commit = (value: string): void => {
     const address = value.trim();
@@ -41,3 +41,6 @@ export function BlockAddressField({ label, placeholder, className, onCommit }: B
     </div>
   );
 }
+
+export { BlockAddressField };
+export type { BlockAddressFieldProps };

@@ -55,7 +55,7 @@ const ALERT_TO_VARIANT: Record<string, Variant> = {
  * `[data-callout]` (design-system `--info` / `--success` / … tokens that flip
  * with `.dark`), so a callout is themed even in the engine-free Viewer.
  */
-function CalloutShell({ variant, children }: { variant: Variant; children: ReactNode }) {
+function Callout({ variant, children }: { variant: Variant; children: ReactNode }): ReactNode {
   return (
     <div data-slot="callout" data-callout={variant} className={cn('cn-alert cn-editor-callout my-4 flex items-start')}>
       <FluentEmoji
@@ -68,10 +68,6 @@ function CalloutShell({ variant, children }: { variant: Variant; children: React
       <div className="min-w-0 flex-1 [&>:first-child]:mt-0 [&>:last-child]:mb-0">{children}</div>
     </div>
   );
-}
-
-function CalloutView({ attrs, children }: NodeViewProps<CalloutAttrs>) {
-  return <CalloutShell variant={attrs.variant}>{children as ReactNode}</CalloutShell>;
 }
 
 const firstParagraphText = (token: {
@@ -94,7 +90,7 @@ const calloutCodec: ReactNodeCodec<CalloutAttrs> = {
     `<div data-callout="${node.attrs?.variant ?? 'info'}">${ctx.serializeChildren(node as never)}</div>`,
   toReact: (node, ctx) => {
     const v = (node.attrs?.variant ?? 'info') as Variant;
-    return <CalloutShell variant={v}>{ctx.renderChildren(node as never)}</CalloutShell>;
+    return <Callout variant={v}>{ctx.renderChildren(node as never)}</Callout>;
   },
   fromMarkdown: (token, ctx) => {
     if (token.type !== 'blockquote') return null;
@@ -128,12 +124,12 @@ function stripAlertMarker(content: NodeJSON[]): NodeJSON[] {
 }
 
 /** What a profile may narrow: the variants an inserted callout can take. */
-export interface CalloutOptions {
+interface CalloutOptions {
   /** The variants the callout offers; the first is the one inserted when none is named. Default: all. */
   variants?: readonly Variant[];
 }
 
-export function callout(options: CalloutOptions = {}): EditorFeature {
+function callout(options: CalloutOptions = {}): EditorFeature {
   const variants = options.variants?.length ? options.variants : VARIANTS;
   const fallback: Variant = variants.includes('info') ? 'info' : variants[0];
   return defineFeature({
@@ -145,7 +141,9 @@ export function callout(options: CalloutOptions = {}): EditorFeature {
         content: 'block+',
         defining: true,
         attrs: calloutAttrs,
-        render: CalloutView,
+        render: ({ attrs, children }: NodeViewProps<CalloutAttrs>) => (
+          <Callout variant={attrs.variant}>{children as ReactNode}</Callout>
+        ),
       },
     ],
     codecs: [calloutCodec as NodeCodec],
@@ -175,3 +173,6 @@ export function callout(options: CalloutOptions = {}): EditorFeature {
     ],
   });
 }
+
+export { callout };
+export type { CalloutOptions };

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { FrameIcon } from '@/registry/bases/base-ui/icons/lucide/frame-icon';
 import { Input } from '@/registry/bases/base-ui/ui/input';
 import { z } from 'zod';
@@ -38,21 +38,10 @@ const escapeHtml = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Responsive 16:9 iframe frame shared by the editable node view and the static
- * `toReact` codec, so both surfaces render identically. `data-embed` marks the
- * block (the codec reads it on import) and `contentEditable={false}` keeps the
- * frame out of the editable text flow.
+ * The embedded page at 16:9 in its layout, the same in the editor and in the Viewer: placed and sized, with the
+ * layout's controls where `place` is given. `data-embed` marks the block for the codec to read back.
  */
-function EmbedFrame({ url, title }: { url: string; title: string }) {
-  return (
-    <div data-slot="embed" data-embed contentEditable={false} className="cn-editor-block my-4 overflow-hidden border">
-      <iframe src={url} title={title} loading="lazy" className="aspect-video h-full w-full border-0" />
-    </div>
-  );
-}
-
-/** An embed's frame in its layout: placed and sized, with the editor's controls where `place` is given. */
-function EmbedLayout({
+function EmbedFrame({
   attrs,
   place,
   words,
@@ -63,34 +52,47 @@ function EmbedLayout({
 }): ReactNode {
   return (
     <BlockLayoutFrame align={attrs.align} width={attrs.width} resizable fit={false} place={place} words={words}>
-      <EmbedFrame url={attrs.url ?? ''} title={attrs.title ?? ''} />
+      <div data-slot="embed" data-embed contentEditable={false} className="cn-editor-block my-4 overflow-hidden border">
+        <iframe
+          src={attrs.url ?? ''}
+          title={attrs.title ?? ''}
+          loading="lazy"
+          className="aspect-video h-full w-full border-0"
+        />
+      </div>
     </BlockLayoutFrame>
   );
 }
 
-export function EmbedView({
+/** The block: the embedded page, or a field for its address while it has none. */
+function EmbedBlock({
   attrs,
   updateAttrs,
   editable,
   editor,
   getPos,
   words = layoutWordsOf(undefined),
-}: NodeViewProps<EmbedAttrs> & { words?: LayoutWords }) {
+}: NodeViewProps<EmbedAttrs> & { words?: LayoutWords }): ReactNode {
+  const addressId = useId();
   if (attrs.url) {
     // A view drawn without its editor, as a spec draws one, has nothing to lay the embed out in.
-    return <EmbedLayout attrs={attrs} place={editable && editor ? { editor, getPos } : null} words={words} />;
+    return <EmbedFrame attrs={attrs} place={editable && editor ? { editor, getPos } : null} words={words} />;
   }
   if (!editable) {
     // Empty embed in the read-only Viewer: render nothing interactive.
-    return <div contentEditable={false} />;
+    return <div data-slot="embed-empty" contentEditable={false} />;
   }
   const commit = (value: string): void => {
     const url = value.trim();
     if (url) updateAttrs({ url });
   };
   return (
-    <div className="my-4" contentEditable={false}>
+    <div data-slot="embed-address" className="my-4" contentEditable={false}>
+      <label htmlFor={addressId} className="sr-only">
+        Address to embed
+      </label>
       <Input
+        id={addressId}
         type="url"
         placeholder="Paste a URL to embed…"
         onBlur={(event) => commit(event.currentTarget.value)}
@@ -127,7 +129,7 @@ const embedCodecOf = (words: () => LayoutWords): NodeCodec<EmbedAttrs> => ({
   },
   toReact: (node) => {
     // SSR-safe: a plain iframe, no engine and no browser-only APIs.
-    return <EmbedLayout attrs={node.attrs ?? {}} place={null} words={words()} />;
+    return <EmbedFrame attrs={node.attrs ?? {}} place={null} words={words()} />;
   },
   fromHTML: (element) => {
     const isEmbed = element.hasAttribute('data-embed') || element.tagName === 'IFRAME';
@@ -151,14 +153,14 @@ const embedCodecOf = (words: () => LayoutWords): NodeCodec<EmbedAttrs> => ({
   fromMarkdown: () => null,
 });
 
-export interface EmbedOptions {
+interface EmbedOptions {
   /** The words of its layout toolbar and width handles, over the English; a getter is read each time it draws. */
   layoutWords?: Partial<LayoutWords> | (() => LayoutWords);
 }
 
-export function embed(options: EmbedOptions = {}): EditorFeature {
+function embed(options: EmbedOptions = {}): EditorFeature {
   const words = (): LayoutWords => layoutWordsOf(options.layoutWords);
-  const render = (props: NodeViewProps<EmbedAttrs>) => <EmbedView {...props} words={words()} />;
+  const render = (props: NodeViewProps<EmbedAttrs>) => <EmbedBlock {...props} words={words()} />;
   return defineFeature({
     id: 'embed',
     nodes: [
@@ -198,3 +200,6 @@ export function embed(options: EmbedOptions = {}): EditorFeature {
     ],
   });
 }
+
+export { EmbedBlock, embed };
+export type { EmbedOptions };
