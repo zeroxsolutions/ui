@@ -1,0 +1,92 @@
+---
+title: Docs Layout
+description: 'The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.'
+---
+
+<ComponentPreview name="docs-layout-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/docs-layout
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add sidebar utils
+```
+
+<Step>Copy the component into `components/layout/docs-layout.tsx`.</Step>
+
+<ComponentSource name="docs-layout" title="components/layout/docs-layout.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DocsLayout, DocsLayoutSidebar, DocsLayoutMain, DocsLayoutAside } from '@/components/layout/docs-layout';
+```
+
+```tsx
+<DocsLayout>
+  <DocsLayoutSidebar>
+    <div className="sticky top-(--header-height) h-[calc(100svh-var(--header-height))]">
+      <DocsSidebar tree={tree} />
+    </div>
+  </DocsLayoutSidebar>
+  <DocsLayoutMain>
+    <DocsArticle>{page}</DocsArticle>
+  </DocsLayoutMain>
+  <DocsLayoutAside>
+    <div className="sticky top-(--header-height)">
+      <DocsToc items={headings} />
+    </div>
+  </DocsLayoutAside>
+</DocsLayout>
+```
+
+The columns are as tall as the page, so a `sticky` element inside one stays as the page scrolls. The sidebar shows
+from the `lg` breakpoint and the aside from `xl`. A column you leave out takes no width. Set `--sidebar-width` in
+`style` to change the two outer columns' width, which is 288px.
+
+## API reference
+
+### DocsLayout
+
+Renders shadcn's `SidebarProvider` and takes every prop it takes. It sets `data-slot="docs-layout"`.
+
+### DocsLayoutSidebar
+
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="docs-layout-sidebar"`.
+
+### DocsLayoutMain
+
+Renders a `div` and takes every prop a `div` takes. It is no landmark, so wrap the page in the app's own `main`. It
+sets `data-slot="docs-layout-main"`.
+
+### DocsLayoutAside
+
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="docs-layout-aside"`.

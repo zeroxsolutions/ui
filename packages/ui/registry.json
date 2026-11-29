@@ -1137,6 +1137,21 @@
       ]
     },
     {
+      "name": "docs-layout",
+      "type": "registry:component",
+      "title": "Docs Layout",
+      "description": "The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.",
+      "categories": ["layout"],
+      "registryDependencies": ["@shadcn/sidebar", "@shadcn/utils"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/layout/docs-layout.tsx",
+          "type": "registry:component",
+          "target": "@components/layout/docs-layout.tsx"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5134,6 +5149,32 @@
           "path": "registry/bases/base-ui/examples/docs-search-demo.tsx",
           "type": "registry:example",
           "target": "@components/docs-search-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "docs-layout-demo",
+      "type": "registry:example",
+      "title": "Docs Layout Demo",
+      "description": "A guide's page between its page list and its headings.",
+      "categories": ["examples"],
+      "registryDependencies": [
+        "@zui/docs-article",
+        "@zui/docs-layout",
+        "@zui/docs-sidebar",
+        "@zui/docs-toc",
+        "@zui/host-provider"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/docs-layout-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/docs-layout-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
