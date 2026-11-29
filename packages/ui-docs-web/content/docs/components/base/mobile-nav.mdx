@@ -108,11 +108,12 @@ too, one around the whole page.
 
 Renders a `div` inside shadcn's `Sheet` and takes every prop a `div` takes.
 
-| Prop    | Type                              | Default |
-| ------- | --------------------------------- | ------- |
-| `items` | `{ name: string; url: string }[]` |         |
+| Prop      | Type                              | Default            |
+| --------- | --------------------------------- | ------------------ |
+| `items`   | `{ name: string; url: string }[]` |                    |
+| `current` | `string \| null`                  | read from the path |
 
-The section marked is the deepest whose URL holds the page. It sets `data-slot="mobile-nav"`.
+The section marked is the deepest whose URL holds the page, unless `current` names one by its `url`, or `null` for none. It sets `data-slot="mobile-nav"`.
 
 ### MobileNavTrigger
 

@@ -28,6 +28,24 @@ describe('MainNav', () => {
     await expect.element(link('Guide')).not.toHaveAttribute('aria-current');
   });
 
+  it('marks the section the host names in place of the deepest the page is in, and none for null', async () => {
+    const { rerender } = await render(
+      <TestHost pathname="/guide/api/client">
+        <MainNav items={items} current="/blog" />
+      </TestHost>,
+    );
+    await expect.element(link('Blog')).toHaveAttribute('aria-current', 'page');
+    await expect.element(link('API')).not.toHaveAttribute('aria-current');
+
+    await rerender(
+      <TestHost pathname="/guide/api/client">
+        <MainNav items={items} current={null} />
+      </TestHost>,
+    );
+    await expect.element(link('Blog')).not.toHaveAttribute('aria-current');
+    await expect.element(link('API')).not.toHaveAttribute('aria-current');
+  });
+
   it('draws nothing for a site with no section', async () => {
     await render(
       <TestHost>

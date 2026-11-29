@@ -74,6 +74,21 @@ describe('MobileNav', () => {
     expect(document.querySelectorAll('[data-slot=sidebar-wrapper]')).toHaveLength(1);
   });
 
+  it('marks the section the host names in place of the one the page is in', async () => {
+    await render(
+      <TestHost pathname="/guide/install">
+        <SidebarProvider>
+          <MobileNav items={items} current="/blog" />
+        </SidebarProvider>
+      </TestHost>,
+    );
+
+    await userEvent.click(trigger());
+
+    await expect.element(sheet().getByRole('link', { name: 'Blog' })).toHaveAttribute('aria-current', 'page');
+    await expect.element(sheet().getByRole('link', { name: 'Guide' })).not.toHaveAttribute('aria-current');
+  });
+
   it('opens from its trigger on the sections, the one the page is in marked', async () => {
     await render(
       <TestHost pathname="/guide/install">

@@ -123,7 +123,7 @@ Renders a `div` and takes every prop a `div` takes.
 | `onSearch` | `(query: string) => Promise<DocsSearchResult[]>` |         |
 | `messages` | `Partial<DocsSearchMessages>`                    | English |
 
-A `DocsSearchResult` is `{ title: string; url: string; excerpt?: string }`. `messages` holds the words it speaks:
+A `DocsSearchResult` is `{ title: ReactNode; url: string; excerpt?: string }`. `messages` holds the words it speaks:
 `title`, `description`, `placeholder`, `prompt`, `searching`, `empty`, `failed`, `results`, and `found`, a function of
 how many options are listed, which a screen reader hears and the dialog does not draw. It sets `data-slot="docs-search"`.
 

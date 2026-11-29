@@ -22,10 +22,10 @@ import {
 
 const push = vi.fn<(href: string) => void>();
 
-const PAGES: DocsSearchResult[] = [
+const PAGES = [
   { title: 'Install the client', url: '/guide/install', excerpt: 'Add the package to an app.' },
   { title: 'Install the server', url: '/guide/server' },
-];
+] satisfies DocsSearchResult[];
 
 const onSearch = vi.fn<DocsSearchProps['onSearch']>();
 
@@ -66,6 +66,25 @@ describe('DocsSearch', () => {
     expect(onSearch.mock.calls).toEqual([['client']]);
     expect(push.mock.calls).toEqual([['/guide/install']]);
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it("draws a title's own elements, such as the words the query matched", async () => {
+    onSearch.mockResolvedValue([
+      {
+        title: (
+          <>
+            Install the <strong>client</strong>
+          </>
+        ),
+        url: '/guide/install',
+      },
+    ]);
+    await search();
+
+    await toggle();
+    await userEvent.fill(field(), 'client');
+
+    await expect.element(option('Install the client').getByRole('strong')).toHaveTextContent('client');
   });
 
   it('opens the first result on Enter, with no arrow pressed', async () => {

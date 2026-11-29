@@ -70,11 +70,13 @@ marked on the home page alone. The links and the path are the host's, so render 
 
 Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it.
 
-| Prop    | Type                              | Default |
-| ------- | --------------------------------- | ------- |
-| `items` | `{ name: string; url: string }[]` |         |
+| Prop      | Type                              | Default            |
+| --------- | --------------------------------- | ------------------ |
+| `items`   | `{ name: string; url: string }[]` |                    |
+| `current` | `string \| null`                  | read from the path |
 
-With no children it draws a `MainNavItem` per section. It sets `data-slot="main-nav"`.
+`current` is the `url` of the section to mark, or `null` to mark none. With no children it draws a `MainNavItem` per
+section. It sets `data-slot="main-nav"`.
 
 ### MainNavItem
 

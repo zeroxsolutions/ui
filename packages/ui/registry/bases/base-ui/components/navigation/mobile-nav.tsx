@@ -30,6 +30,8 @@ const [MobileNavProvider, useMobileNav] = createFamilyContext<MobileNavContextVa
 interface MobileNavProps extends ComponentProps<'div'> {
   /** The site's sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
   items: readonly MobileNavSection[];
+  /** The url of the section marked current, or `null` to mark none, where a path does not say which holds the page. */
+  current?: string | null;
 }
 
 /**
@@ -38,14 +40,15 @@ interface MobileNavProps extends ComponentProps<'div'> {
  * lists more, such as a `DocsSidebar`, composes the content. It renders in the page's
  * `SidebarProvider`, as every sidebar does. Which widths show it is the host's wrapper's.
  */
-function MobileNav({ items, children, ...props }: MobileNavProps): ReactNode {
+function MobileNav({ items, current, children, ...props }: MobileNavProps): ReactNode {
   const [open, setOpen] = useState(false);
-  const current = currentSection(
+  const holding = currentSection(
     items.map((item) => item.url),
     useHost().usePathname(),
   );
+  const marked = current === undefined ? holding : (current ?? undefined);
   return (
-    <MobileNavProvider value={{ items, current, close: () => setOpen(false) }}>
+    <MobileNavProvider value={{ items, current: marked, close: () => setOpen(false) }}>
       <Sheet open={open} onOpenChange={setOpen}>
         <div data-slot="mobile-nav" {...props}>
           {children ?? (

@@ -34,7 +34,7 @@ import { Kbd, KbdGroup } from '@/registry/bases/base-ui/ui/kbd';
 
 /** One place a search found. */
 interface DocsSearchResult {
-  title: string;
+  title: ReactNode;
   url: string;
   /** The text the query was found in, under the title. */
   excerpt?: string;

@@ -19,20 +19,22 @@ const [MainNavProvider, useMainNav] = createFamilyContext<{ current: string | un
 interface MainNavProps extends ComponentProps<'nav'> {
   /** The site's sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
   items: readonly MainNavSection[];
+  /** The url of the section marked current, or `null` to mark none, where a path does not say which holds the page. */
+  current?: string | null;
 }
 
 /**
  * The site's sections in a row of links, a `nav` named `Main` unless `aria-label` names it. Given no children it
  * draws an item per section, and nothing for a site with none.
  */
-function MainNav({ items, className, children, ...props }: MainNavProps): ReactNode {
-  const current = currentSection(
+function MainNav({ items, current, className, children, ...props }: MainNavProps): ReactNode {
+  const holding = currentSection(
     items.map((item) => item.url),
     useHost().usePathname(),
   );
   if (items.length === 0 && children === undefined) return null;
   return (
-    <MainNavProvider value={{ current }}>
+    <MainNavProvider value={{ current: current === undefined ? holding : (current ?? undefined) }}>
       <nav data-slot="main-nav" aria-label="Main" className={cn('flex items-center', className)} {...props}>
         {children ??
           items.map((item) => (
