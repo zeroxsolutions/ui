@@ -11,6 +11,7 @@ import type { IEditor, ToolbarItem } from '@zeroxsolutions/editor-core/document/
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import type { AnimatedIconComponent } from './chrome-icon';
 import { ChromeControl } from './chrome-control';
+import { keepFocusFromTooltip } from './tooltip-press';
 import { useEditorChanges } from './use-editor-changes';
 
 /** Every string the toolbar draws. */
@@ -63,6 +64,7 @@ function EditorToolbar({
   children,
   ref,
   onFocus,
+  onMouseDown,
   onKeyDown,
   ...props
 }: EditorToolbarProps): ReactNode {
@@ -92,6 +94,10 @@ function EditorToolbar({
       onFocus={(event) => {
         onFocus?.(event);
         handlers.onFocus(event);
+      }}
+      onMouseDown={(event) => {
+        onMouseDown?.(event);
+        keepFocusFromTooltip(event);
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);

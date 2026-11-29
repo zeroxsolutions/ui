@@ -14,6 +14,7 @@ import {
 } from '@zeroxsolutions/editor-core/profiles/index';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
+import { clickTooltipOf } from '../../../../../../test/tooltip';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 import { SmsEditor, SmsEditorContent, SmsEditorFooter, SmsEditorMeter, SmsEditorToolbar } from './sms-editor';
 
@@ -377,6 +378,17 @@ describe('SmsEditor', () => {
     await vi.waitFor(() => expect(document.activeElement?.getAttribute('contenteditable')).toBe('true'));
     await userEvent.keyboard('Z');
     await vi.waitFor(() => expect(last(probe.reported)).toBe('Z{{ one {{nobody}} x'));
+    expect(probe.blurs).toBe(0);
+  });
+
+  it('keeps the caret in the text as the tooltip of its variable trigger is clicked', async () => {
+    const probe = await mount('Hi');
+    await caretAtEnd();
+
+    await clickTooltipOf(page.getByRole('toolbar').getByRole('combobox', { name: 'Variable' }));
+    await userEvent.keyboard(' all');
+
+    await vi.waitFor(() => expect(probe.reported.at(-1)).toBe('Hi all'));
     expect(probe.blurs).toBe(0);
   });
 

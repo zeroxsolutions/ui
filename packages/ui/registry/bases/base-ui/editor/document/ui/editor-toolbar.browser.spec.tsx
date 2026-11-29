@@ -5,8 +5,9 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import type { DocJSON, IEditor, ToolbarItem } from '@zeroxsolutions/editor-core/document/core/index';
 import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import '../../../../../../test/nova-style.css';
+import { clickTooltipOf } from '../../../../../../test/tooltip';
 import { standardKit } from '../features/index';
-import { DocumentEditor } from '../react/document-editor';
+import { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar } from '../react/document-editor';
 import { EditorToolbar, EditorToolbarGroup, EditorToolbarItem, EditorToolbarSeparator } from './editor-toolbar';
 
 /** An editor with nothing active, whose commands do nothing: the toolbar's keys are under test, not its commands. */
@@ -249,4 +250,32 @@ describe('EditorToolbar over the Document Editor', () => {
     await expect.element(bold).toHaveFocus();
     await vi.waitFor(() => expect(icon.drawn()).not.toBe(still));
   });
+});
+
+describe("the editor toolbar and the text's focus", () => {
+  it.each(['Bold', 'Highlight'])(
+    'keeps the focus and the selection in the text as the tooltip of %s is clicked',
+    async (name) => {
+      let ready: IEditor | undefined;
+      await render(
+        <div className="style-nova p-20">
+          <DocumentEditor
+            features={[standardKit()]}
+            content={{ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Harbor' }] }] }}
+            onReady={(editor) => (ready = editor)}
+          >
+            <DocumentEditorToolbar />
+            <DocumentEditorContent />
+          </DocumentEditor>
+        </div>,
+      );
+      await userEvent.tripleClick(page.getByText('Harbor'));
+
+      await clickTooltipOf(page.getByRole('toolbar').getByRole('button', { name, exact: true }));
+      await userEvent.keyboard('Tides');
+
+      await vi.waitFor(() => expect(ready?.getText()).toContain('Tides'));
+      expect(ready?.getText()).not.toContain('Harbor');
+    },
+  );
 });

@@ -8,6 +8,7 @@ import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { findElement } from '../../../../../../src/test/document-editor';
 import { playMotion } from '../../../../../../test/motion';
+import { clickTooltipOf } from '../../../../../../test/tooltip';
 import { heldUpload, pasteImage } from '../../../../../../test/uploads';
 import { image } from '../features/image/image';
 import { standardKit } from '../features/standard/index';
@@ -27,11 +28,13 @@ function Harness({
   features,
   content = notes,
   messages,
+  items,
   onReady,
 }: {
   features: EditorFeature[];
   content?: DocJSON;
   messages?: BubbleMenuProps['messages'];
+  items?: BubbleMenuProps['items'];
   onReady(editor: IEditor): void;
 }): ReactNode {
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -46,18 +49,25 @@ function Harness({
           onReady(ready);
         }}
       />
-      {editor && <BubbleMenu editor={editor} items={bubble} messages={messages} />}
+      {editor && <BubbleMenu editor={editor} items={items ?? bubble} messages={messages} />}
+      <p>Outside the editor</p>
     </div>
   );
 }
 
 async function mount(
   features: EditorFeature[],
-  { content, messages }: { content?: DocJSON; messages?: BubbleMenuProps['messages'] } = {},
+  { content, messages, items }: { content?: DocJSON } & Partial<Pick<BubbleMenuProps, 'messages' | 'items'>> = {},
 ): Promise<IEditor> {
   let ready: IEditor | null = null;
   await render(
-    <Harness features={features} content={content} messages={messages} onReady={(editor) => (ready = editor)} />,
+    <Harness
+      features={features}
+      content={content}
+      messages={messages}
+      items={items}
+      onReady={(editor) => (ready = editor)}
+    />,
   );
   return vi.waitFor(() => {
     if (ready === null || document.querySelector('.ProseMirror') === null) throw new Error('the editor is not mounted');
@@ -145,6 +155,56 @@ describe('the bubble menu as a toolbar', () => {
     await userEvent.tab();
     expect(bubble()?.contains(document.activeElement) ?? false).toBe(false);
   });
+});
+
+describe("the bubble menu and the text's focus", () => {
+  it.each(['Bold', 'Align center', 'Text color'])(
+    'keeps the focus and the selection in the text as the tooltip of %s is clicked',
+    async (name) => {
+      const editor = await mount([standardKit()], { content: plain });
+      await selectNotes();
+
+      await clickTooltipOf(page.getByRole('toolbar').getByRole('button', { name, exact: true }));
+      await expect.element(page.getByRole('toolbar')).toBeVisible();
+      await userEvent.keyboard('Tides');
+
+      await vi.waitFor(() => expect(editor.getText()).toContain('Tides'));
+      expect(editor.getText()).not.toContain('Notes');
+    },
+  );
+
+  it('gives the focus back to the text when a command run from the bar by a key leaves no selection', async () => {
+    const editor = await mount([standardKit()], {
+      content: plain,
+      items: [{ id: 'cut', title: 'Delete', command: 'deleteSelection' }],
+    });
+    await selectNotes();
+
+    await userEvent.keyboard('{Alt>}{F10}{/Alt}');
+    await expect.element(page.getByRole('button', { name: 'Delete' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await vi.waitFor(() => expect(bubble()).toBeNull());
+    await userEvent.keyboard('Tides');
+
+    await vi.waitFor(() => expect(editor.getText()).toContain('Tides'));
+  });
+
+  it.each(['the text', 'the bar'])(
+    'closes on a click outside while the focus is in %s, and leaves the focus out of the text',
+    async (where) => {
+      const editor = await mount([standardKit()], { content: plain });
+      await selectNotes();
+      if (where === 'the bar') {
+        await userEvent.keyboard('{Alt>}{F10}{/Alt}');
+        await expect.element(page.getByRole('button', { name: 'Bold' })).toHaveFocus();
+      }
+
+      await userEvent.click(page.getByText('Outside the editor'));
+
+      await vi.waitFor(() => expect(bubble()).toBeNull());
+      expect(editor.isFocused()).toBe(false);
+    },
+  );
 });
 
 const line = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });

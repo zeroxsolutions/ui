@@ -17,6 +17,7 @@ import { selectionRect, selectionWithin, type Point } from './selection-rect';
 import { RectPopover } from './rect-popover';
 import { ChromeControl } from './chrome-control';
 import { ColorMenu } from './color-menu';
+import { keepFocusFromTooltip } from './tooltip-press';
 import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 
 /**
@@ -132,6 +133,7 @@ function BubbleMenu({
   className,
   ref,
   onFocus,
+  onMouseDown,
   onKeyDown,
   ...props
 }: BubbleMenuProps): ReactNode {
@@ -161,6 +163,9 @@ function BubbleMenu({
   }, [editor, shown, enter]);
   // While the colour menu is open the focus is in it, which would hide the bar it opened from.
   const held = useRef(false);
+  // Whether the focus was in the bar while it was last drawn, which its popup asks for once it is closed.
+  const inside = useRef(false);
+  const drawn = useRef(false);
   const refresh = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -170,6 +175,7 @@ function BubbleMenu({
         setRect((current) => (current ? { ...current } : current));
         return;
       }
+      const within = bubble.current?.contains(document.activeElement) === true;
       const selection = editor.getSelection();
       const active =
         editor.isEditable() &&
@@ -177,14 +183,18 @@ function BubbleMenu({
         // "selected" in the DOM, so without this the bar would linger after an
         // outside click. Formatting buttons `preventDefault` on mousedown, so
         // clicking one keeps focus and the bar stays open.
-        (editor.isFocused() || bubble.current?.contains(document.activeElement) === true) &&
+        (editor.isFocused() || within) &&
         !selection.empty &&
         // Only a text range gets the formatting bar — never a whole-node
         // selection (a block picked up by the drag handle, a selected image),
         // which would otherwise pop the bar open mid-drag.
         !selection.isNode &&
         selectionWithin(container ?? null);
-      setRect(active ? selectionRect() : null);
+      const next = active ? selectionRect() : null;
+      // Closing takes the focus out of the bar, which asks here again and is no answer to where it was.
+      if (drawn.current || next) inside.current = within;
+      drawn.current = next !== null;
+      setRect(next);
     };
     update();
     refresh.current = update;
@@ -196,10 +206,16 @@ function BubbleMenu({
     const offChange = editor.onChange(update);
     // The focus moving between the text and the bar is no selection change.
     document.addEventListener('focusin', update);
+    // Nor is the focus leaving the bar for nothing, as on a click on the page's own text, which fires no `focusin`.
+    const focusOut = (event: FocusEvent) => {
+      if (event.relatedTarget === null) update();
+    };
+    document.addEventListener('focusout', focusOut);
     return () => {
       offSelection();
       offChange();
       document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', focusOut);
     };
   }, [editor, container]);
 
@@ -209,9 +225,10 @@ function BubbleMenu({
         rect={rect}
         side="top"
         align="center"
-        // The editor owns the caret: opening and closing the bar leave the focus where it is.
+        // The editor owns the caret: opening the bar leaves the focus where it is, and closing it returns the focus to
+        // the text only from inside the bar, as when a command run there by a key leaves no selection.
         initialFocus={false}
-        finalFocus={false}
+        finalFocus={() => inside.current}
         role="toolbar"
         aria-label={text.label}
         data-slot="bubble-menu"
@@ -224,6 +241,10 @@ function BubbleMenu({
         onFocus={(event) => {
           onFocus?.(event);
           handlers.onFocus(event);
+        }}
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          keepFocusFromTooltip(event);
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);

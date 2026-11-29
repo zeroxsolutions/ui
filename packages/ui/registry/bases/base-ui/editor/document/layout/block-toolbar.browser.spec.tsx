@@ -12,6 +12,7 @@ import {
 } from '@zeroxsolutions/editor-core/document/core/index';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
+import { clickTooltipOf } from '../../../../../../test/tooltip';
 import { standardKit } from '../features/standard/index';
 import { DocumentEditor } from '../react/document-editor';
 import { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth } from './block-toolbar';
@@ -108,6 +109,18 @@ describe('BlockToolbar', () => {
     await selectBox();
 
     expect(document.activeElement).toBe(text());
+  });
+
+  it('keeps the focus in the text as a tooltip of its is clicked, the block still selected', async () => {
+    const editor = await mount();
+    await selectBox();
+    const selected = editor.getSelection();
+
+    await clickTooltipOf(toolbar().getByRole('button', { name: 'Centrer' }));
+
+    await expect.element(toolbar()).toBeVisible();
+    expect(document.activeElement).toBe(text());
+    expect(editor.getSelection()).toMatchObject({ from: selected.from, to: selected.to, isNode: true });
   });
 
   it('every control is reachable by the keyboard and named from words', async () => {
