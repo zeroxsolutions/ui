@@ -206,6 +206,7 @@ function EditorTooltipContent({
   const state = useEditorTooltip('EditorTooltipContent');
   return (
     <TooltipContent
+      data-slot="editor-tooltip-content"
       {...props}
       ref={state.popup}
       side={side ?? state.side}

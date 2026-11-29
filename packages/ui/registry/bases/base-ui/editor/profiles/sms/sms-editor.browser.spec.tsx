@@ -368,7 +368,7 @@ describe('SmsEditor', () => {
 
     await userEvent.keyboard('{F8}');
     expect(document.activeElement).toBe(markers[0]);
-    await vi.waitFor(() => expect(find('[data-slot=tooltip-content]').textContent).toBeTruthy());
+    await vi.waitFor(() => expect(find('[data-slot=editor-tooltip-content]').textContent).toBeTruthy());
     await userEvent.keyboard('{F8}');
     expect(document.activeElement).toBe(markers[1]);
     await userEvent.keyboard('{Shift>}{F8}{/Shift}');

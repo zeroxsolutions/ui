@@ -3,7 +3,7 @@ import { page, userEvent, type Locator } from 'vitest/browser';
 import { centreOf, glide, pressAt, type Point } from './pointer';
 
 /** The tooltip drawn on the page, whichever control it names. */
-export const tooltip = (): Locator => page.getByTestId('tooltip-content');
+export const tooltip = (): Locator => page.getByTestId('editor-tooltip-content');
 
 /** Hovers `control` and waits for the tooltip named `name`; answers where the pointer then is. */
 export async function openTooltipOf(control: Locator, name?: string): Promise<Point> {

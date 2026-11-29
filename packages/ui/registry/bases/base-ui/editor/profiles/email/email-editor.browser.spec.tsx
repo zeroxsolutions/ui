@@ -358,14 +358,14 @@ describe('EmailEditor', () => {
     expect(document.getElementById(decorated.getAttribute('aria-describedby') ?? '')?.textContent).toBe(message);
 
     await userEvent.hover(marker);
-    await expect.element(page.getByTestId('tooltip-content')).toHaveTextContent(message);
+    await expect.element(page.getByTestId('editor-tooltip-content')).toHaveTextContent(message);
     await userEvent.unhover(marker);
-    await expect.element(page.getByTestId('tooltip-content')).not.toBeInTheDocument();
+    await expect.element(page.getByTestId('editor-tooltip-content')).not.toBeInTheDocument();
 
     await caretAfter('');
     await userEvent.keyboard('{F8}');
     await vi.waitFor(() => expect(document.activeElement).toBe(marker));
-    await expect.element(page.getByTestId('tooltip-content')).toHaveTextContent(message);
+    await expect.element(page.getByTestId('editor-tooltip-content')).toHaveTextContent(message);
     expect(last(probe.validated)).toEqual(validate(last(probe.reported) ?? [], profile));
   });
 
@@ -381,7 +381,7 @@ describe('EmailEditor', () => {
     await userEvent.keyboard('{F8}');
     expect(document.activeElement).toBe(markers[0]);
     const empty = DEFAULT_PROFILE_MESSAGES.problem({ kind: 'text-empty', block: 'p2' });
-    await expect.element(page.getByTestId('tooltip-content')).toHaveTextContent(empty);
+    await expect.element(page.getByTestId('editor-tooltip-content')).toHaveTextContent(empty);
     await userEvent.keyboard('{F8}');
     expect(document.activeElement).toBe(markers[1]);
     await userEvent.keyboard('{Shift>}{F8}{/Shift}');
