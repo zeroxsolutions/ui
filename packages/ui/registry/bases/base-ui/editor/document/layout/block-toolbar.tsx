@@ -337,7 +337,8 @@ function BlockToolbar({ editor, pos, anchor, label, children }: BlockToolbarProp
         role="toolbar"
         aria-label={label}
         data-slot="block-toolbar"
-        className="cn-editor-toolbar w-auto flex-row items-center"
+        size="content"
+        className="cn-editor-toolbar flex-row items-center"
         onKeyDownCapture={escape}
         onKeyDown={keyDown}
         // Pressing a control keeps the text's selection, as the bubble's do.

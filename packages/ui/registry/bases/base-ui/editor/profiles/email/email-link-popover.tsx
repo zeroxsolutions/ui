@@ -151,7 +151,7 @@ function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }: Email
         finalFocus={() => (refocus.current ? (contextOf(editor)?.engine.view.dom ?? false) : false)}
         aria-labelledby={titleId}
         data-slot="email-link-popover"
-        className="w-80"
+        size="lg"
       >
         {target && (
           <>

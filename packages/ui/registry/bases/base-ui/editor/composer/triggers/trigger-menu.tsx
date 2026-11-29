@@ -283,7 +283,8 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
         initialFocus={false}
         data-slot="trigger-menu"
         data-token-kind={token.kind}
-        className="cn-editor-menu w-64"
+        size="sm"
+        className="cn-editor-menu"
       >
         <EditorMenu
           size="sm"

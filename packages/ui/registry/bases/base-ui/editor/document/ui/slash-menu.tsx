@@ -205,7 +205,7 @@ function SlashMenu({
         // The editor owns the caret; the popover must not steal focus on open.
         initialFocus={false}
         data-slot="slash-menu"
-        className={cn('cn-editor-menu w-72', className)}
+        className={cn('cn-editor-menu', className)}
         {...props}
       >
         <EditorMenu

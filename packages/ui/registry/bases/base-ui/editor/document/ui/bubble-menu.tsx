@@ -216,10 +216,8 @@ function BubbleMenu({
         aria-label={text.label}
         data-slot="bubble-menu"
         // A screen narrower than the row wraps it, so every control stays in reach.
-        className={cn(
-          'cn-editor-toolbar flex w-max max-w-(--available-width) flex-row flex-wrap items-center',
-          className,
-        )}
+        size="row"
+        className={cn('cn-editor-toolbar flex flex-row flex-wrap items-center', className)}
         {...props}
         ref={attach}
         // The host's handlers run first; one that calls `preventDefault` keeps the key from the bar.
