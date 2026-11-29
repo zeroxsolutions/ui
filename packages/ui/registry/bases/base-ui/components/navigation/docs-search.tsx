@@ -1,5 +1,6 @@
 'use client';
 
+import { defaultFilter, useCommandState } from 'cmdk';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 import { useAnimatedIcon } from '@/registry/bases/base-ui/hooks/use-animated-icon';
@@ -13,7 +14,6 @@ import { Button } from '@/registry/bases/base-ui/ui/button';
 import {
   Command,
   CommandDialog,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -39,6 +39,8 @@ interface DocsSearchMessages {
   prompt: string;
   searching: string;
   empty: string;
+  /** How many options are listed, spoken and not drawn. */
+  found: (count: number) => string;
   failed: string;
   /** Names the group of what the search found. */
   results: string;
@@ -51,14 +53,15 @@ const DEFAULT_DOCS_SEARCH_MESSAGES: Readonly<DocsSearchMessages> = {
   prompt: 'Type to search.',
   searching: 'Searching...',
   empty: 'No results found.',
+  found: (count) => (count === 1 ? '1 result' : `${count} results`),
   failed: 'The search failed. Try again.',
   results: 'Search results',
 };
 
-/** A search in flight keeps what the last one found, so the list does not empty between two keystrokes. */
+/** Where the search of the query in the field is; what an earlier query found is no part of it. */
 type DocsSearchState =
   | { status: 'idle' }
-  | { status: 'searching'; results: readonly DocsSearchResult[] }
+  | { status: 'searching' }
   | { status: 'found'; results: readonly DocsSearchResult[] }
   | { status: 'failed' };
 
@@ -76,42 +79,47 @@ const [DocsSearchProvider, useDocsSearch] = createFamilyContext<DocsSearchContex
 /** How long the query rests before it is searched, in milliseconds, so a word is one search rather than one per letter. */
 const SEARCH_DELAY_MS = 100;
 
-/** What `onSearch` answers for `query`, the last query's answer alone, whichever order the answers land in. */
+/** How the search of `term` ended. */
+type DocsSearchAnswer = { term: string } & Extract<DocsSearchState, { status: 'found' | 'failed' }>;
+
+/**
+ * What `onSearch` answers for `query`: the answer to another query is none, whichever order they land in. Each
+ * failure is reported, one of a query since typed over too.
+ */
 function useSearch(query: string, onSearch: DocsSearchProps['onSearch']): DocsSearchState {
-  const [search, setSearch] = useState<DocsSearchState>({ status: 'idle' });
+  const term = query.trim();
+  const [answer, setAnswer] = useState<DocsSearchAnswer>();
   const searchFor = useRef(onSearch);
   useEffect(() => {
     searchFor.current = onSearch;
   });
 
   useEffect(() => {
-    const term = query.trim();
-    if (term === '') {
-      setSearch({ status: 'idle' });
-      return undefined;
-    }
+    setAnswer(undefined);
+    if (term === '') return undefined;
     let latest = true;
-    setSearch((last) => ({ status: 'searching', results: 'results' in last ? last.results : [] }));
     const timer = setTimeout(async () => {
-      let next: DocsSearchState;
+      let next: DocsSearchAnswer;
       try {
-        next = { status: 'found', results: await searchFor.current(term) };
-      } catch {
-        next = { status: 'failed' };
+        next = { term, status: 'found', results: await searchFor.current(term) };
+      } catch (error) {
+        reportError(error);
+        next = { term, status: 'failed' };
       }
-      if (latest) setSearch(next);
+      if (latest) setAnswer(next);
     }, SEARCH_DELAY_MS);
     return (): void => {
       latest = false;
       clearTimeout(timer);
     };
-  }, [query]);
+  }, [term]);
 
-  return search;
+  if (term === '') return { status: 'idle' };
+  return answer?.term === term ? answer : { status: 'searching' };
 }
 
 interface DocsSearchProps extends ComponentProps<'div'> {
-  /** Answers what `query`, trimmed and never empty, finds; a rejection shows the `failed` message. */
+  /** Answers what `query`, trimmed and never empty, finds; a rejection or a throw shows the `failed` message and is reported. */
   onSearch: (query: string) => Promise<readonly DocsSearchResult[]>;
   /** The words it speaks, in place of the English ones. */
   messages?: Partial<DocsSearchMessages>;
@@ -181,7 +189,7 @@ function DocsSearchTrigger({ className, children, ...props }: ComponentProps<'di
           <span className="min-w-0 flex-1 truncate text-left">{label}</span>
           <KbdGroup aria-hidden>
             {/* macOS draws its Command key as the place-of-interest sign. */}
-            <Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd>
+            <Kbd>{mac ? '\u2318' : 'Ctrl'}</Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>
         </Button>
@@ -196,43 +204,61 @@ function DocsSearchTrigger({ className, children, ...props }: ComponentProps<'di
   );
 }
 
+/** Opens the value of each option the host answered, which the query never filters or ranks. */
+const FOUND = 'docs-search-result ';
+
 /**
  * The dialog the search opens in: its field, then its children, such as a `CommandGroup` of `DocsSearchItem`s the
- * query filters and the `DocsSearchResults`, which it draws alone when it has no children.
+ * query filters and the `DocsSearchResults`, which it draws alone when it has no children. They keep the order they
+ * are composed in, and Enter opens the first of them. A status says what the search is doing.
  */
-function DocsSearchContent({ children, ...props }: ComponentProps<typeof Command>): ReactNode {
-  const { messages, open, onOpenChange, query, setQuery, search } = useDocsSearch('DocsSearchContent');
-  const { prompt, searching, empty, failed } = messages;
-  const found = 'results' in search && search.results.length > 0;
-  const status = { idle: prompt, searching, found: empty, failed }[search.status];
+function DocsSearchContent({ children, filter = defaultFilter, ...props }: ComponentProps<typeof Command>): ReactNode {
+  const { messages, open, onOpenChange, query, setQuery } = useDocsSearch('DocsSearchContent');
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title={messages.title} description={messages.description}>
-      <Command data-slot="docs-search-content" label={messages.title} {...props}>
+      <Command
+        data-slot="docs-search-content"
+        label={messages.title}
+        // Every match scores the same, so cmdk, which sorts by score, moves none.
+        filter={(value, search, keywords) => (value.startsWith(FOUND) || filter(value, search, keywords) > 0 ? 1 : 0)}
+        {...props}
+      >
         <CommandInput placeholder={messages.placeholder} value={query} onValueChange={setQuery} />
-        <CommandList>
-          {found ? null : <CommandEmpty>{status}</CommandEmpty>}
-          {children ?? <DocsSearchResults />}
-        </CommandList>
+        <DocsSearchStatus />
+        <CommandList>{children ?? <DocsSearchResults />}</CommandList>
       </Command>
     </CommandDialog>
   );
 }
 
-/** What the search found, a group of `DocsSearchItem`s; nothing while it has found nothing. The field's own filter never hides one. */
+/** What the search is doing, a live region that stays mounted; how many options it lists is spoken and not drawn. */
+function DocsSearchStatus(): ReactNode {
+  const { messages, search } = useDocsSearch('DocsSearchStatus');
+  const listed = useCommandState((state) => state.filtered.count);
+  const settled = search.status === 'idle' || search.status === 'found';
+  const idle = search.status === 'idle' ? messages.prompt : messages.empty;
+  const words = settled ? (listed === 0 ? idle : messages.found(listed)) : messages[search.status];
+  return (
+    <div data-slot="docs-search-status" role="status">
+      {settled && listed > 0 ? (
+        <span className="sr-only">{words}</span>
+      ) : (
+        <div className="cn-command-empty">{words}</div>
+      )}
+    </div>
+  );
+}
+
+/** What the search found, a group of `DocsSearchItem`s in the host's order; nothing while it has found nothing. */
 function DocsSearchResults(
   props: Omit<ComponentProps<typeof CommandGroup>, 'heading' | 'forceMount' | 'children'>,
 ): ReactNode {
   const { messages, search } = useDocsSearch('DocsSearchResults');
-  if (!('results' in search) || search.results.length === 0) return null;
+  if (search.status !== 'found' || search.results.length === 0) return null;
   return (
-    <CommandGroup data-slot="docs-search-results" heading={messages.results} forceMount {...props}>
+    <CommandGroup data-slot="docs-search-results" heading={messages.results} {...props}>
       {search.results.map((result, index) => (
-        <DocsSearchItem
-          key={`${index} ${result.url}`}
-          href={result.url}
-          value={`result ${index} ${result.url}`}
-          forceMount
-        >
+        <DocsSearchItem key={`${index} ${result.url}`} href={result.url} value={`${FOUND}${index} ${result.url}`}>
           <span className="flex min-w-0 flex-col">
             <span className="truncate">{result.title}</span>
             {result.excerpt === undefined ? null : (

@@ -1104,6 +1104,7 @@
       "title": "Docs Search",
       "description": "A search of a docs site in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.",
       "categories": ["navigation"],
+      "dependencies": ["cmdk"],
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/command",

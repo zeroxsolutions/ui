@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,12 +41,15 @@ function search(props: Partial<DocsSearchProps> = {}) {
 
 const field = () => page.getByRole('combobox', { name: 'Search documentation' });
 const option = (name: string) => page.getByRole('option', { name });
+/** What the search says it is doing, which a screen reader announces as it changes. */
+const status = () => page.getByRole('dialog').getByRole('status');
 const toggle = () => userEvent.keyboard('{Control>}k{/Control}');
 
 beforeEach(() => {
   onSearch.mockImplementation(async (query) => PAGES.filter(({ title }) => title.includes(query)));
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   push.mockReset();
   onSearch.mockReset();
 });
@@ -63,16 +67,68 @@ describe('DocsSearch', () => {
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens a result picked from the keyboard', async () => {
+  it('opens the first result on Enter, with no arrow pressed', async () => {
     await search();
 
     await toggle();
     await userEvent.fill(field(), 'Install');
     await expect.element(option('Install the client')).toBeVisible();
-    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await userEvent.keyboard('{Enter}');
 
-    await expect.poll(() => push.mock.calls.length).toBe(1);
-    expect(push.mock.calls[0]?.[0]).toMatch(/^\/guide\/(install|server)$/);
+    await expect.poll(() => push.mock.calls).toEqual([['/guide/install']]);
+  });
+
+  it('opens the first result of the query typed last, after another had results of its own', async () => {
+    await search();
+    await toggle();
+    await userEvent.fill(field(), 'client');
+    await expect.element(option('Install the client')).toBeVisible();
+
+    await userEvent.fill(field(), 'server');
+    await expect.element(option('Install the server')).toBeVisible();
+    await userEvent.keyboard('{Enter}');
+
+    await expect.poll(() => push.mock.calls).toEqual([['/guide/server']]);
+  });
+
+  it("lists what the host answered in the host's order, whatever the query matches", async () => {
+    onSearch.mockResolvedValue([
+      { title: 'Buckets', url: '/guide/buckets' },
+      { title: 'Storage', url: '/guide/storage' },
+    ]);
+    await search();
+
+    await toggle();
+    await userEvent.fill(field(), 'storage');
+    await expect.element(option('Storage')).toBeVisible();
+
+    expect(
+      page
+        .getByRole('option')
+        .elements()
+        .map((element) => element.textContent),
+    ).toEqual(['Buckets', 'Storage']);
+  });
+
+  it('names its dialog', async () => {
+    await search({ messages: { title: 'Find a page' } });
+
+    await toggle();
+
+    await expect.element(page.getByRole('dialog', { name: 'Find a page' })).toBeVisible();
+  });
+
+  it('closes on Escape, and hands the focus back', async () => {
+    await search();
+    const other = page.getByRole('textbox', { name: 'Other field' });
+    await userEvent.click(page.getByRole('button', { name: 'Search documentation' }));
+    await expect.element(field()).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Search documentation' })).toHaveFocus();
+    await expect.element(other).not.toHaveFocus();
   });
 
   it('opens on / outside a field, and leaves / to a field that has focus', async () => {
@@ -89,7 +145,28 @@ describe('DocsSearch', () => {
     await expect.element(field()).toBeVisible();
   });
 
-  it('shows what the last query found, whichever answer lands last', async () => {
+  it('opens nothing of the query before, while the one typed last is in flight, and says it is searching', async () => {
+    onSearch.mockImplementation((query) =>
+      query === 'storage'
+        ? Promise.resolve([{ title: 'Storage', url: '/guide/storage' }])
+        : new Promise(() => undefined),
+    );
+    await search();
+    await toggle();
+    await userEvent.fill(field(), 'storage');
+    await expect.element(option('Storage')).toBeVisible();
+
+    await userEvent.fill(field(), 'deploy');
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => onSearch.mock.calls.at(-1)).toEqual(['deploy']);
+    await expect.element(status()).toHaveTextContent('Searching...');
+    await userEvent.keyboard('{Enter}');
+
+    expect(push).not.toHaveBeenCalled();
+    await expect.element(option('Storage')).not.toBeInTheDocument();
+  });
+
+  it('drops the answer of a query typed over, whichever lands last', async () => {
     let answerSlow: (results: DocsSearchResult[]) => void = () => undefined;
     onSearch.mockImplementation((query) =>
       query === 'slow'
@@ -105,17 +182,118 @@ describe('DocsSearch', () => {
     await expect.poll(() => onSearch.mock.calls).toEqual([['slow']]);
     await userEvent.fill(field(), 'fast');
     await expect.element(option('Fast page')).toBeVisible();
-    answerSlow([{ title: 'Slow page', url: '/slow' }]);
-    // A search in flight keeps what the last one found, so a stale answer would still be listed under this one.
-    onSearch.mockImplementation(() => new Promise(() => undefined));
-    await userEvent.fill(field(), 'third');
-    await expect.poll(() => onSearch.mock.calls.at(-1)).toEqual(['third']);
+    answerSlow([
+      { title: 'Slow page', url: '/slow' },
+      { title: 'Slower page', url: '/slower' },
+    ]);
 
+    // Enter goes through the browser, by when a stale answer would have been drawn over this one.
+    await userEvent.keyboard('{Enter}');
+    expect(push.mock.calls).toEqual([['/fast']]);
+  });
+
+  it('announces how many results it lists', async () => {
+    await search();
+
+    await toggle();
+    await expect.element(status()).toHaveTextContent('Type to search.');
+    await userEvent.fill(field(), 'Install');
+    await expect.element(status()).toHaveTextContent('2 results');
+    await userEvent.fill(field(), 'client');
+    await expect.element(status()).toHaveTextContent('1 result');
+    await userEvent.fill(field(), 'nothing');
+
+    await expect.element(status()).toHaveTextContent('No results found.');
+  });
+
+  it("says it is searching, and that it failed, beside a host's own item the query matches", async () => {
+    vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
+    let refuse: (error: Error) => void = () => undefined;
+    onSearch.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          refuse = reject;
+        }),
+    );
+    await search({
+      children: (
+        <DocsSearchContent>
+          <DocsSearchItem href="/client">Client notes</DocsSearchItem>
+          <DocsSearchResults />
+        </DocsSearchContent>
+      ),
+    });
+
+    await toggle();
+    await userEvent.fill(field(), 'client');
+    await expect.element(option('Client notes')).toBeVisible();
+    await expect.element(status()).toHaveTextContent('Searching...');
+    await expect.poll(() => onSearch.mock.calls.length).toBe(1);
+    refuse(new Error('offline'));
+
+    await expect.element(status()).toHaveTextContent('The search failed. Try again.');
+    await expect.element(option('Client notes')).toBeVisible();
+  });
+
+  it.each([
+    { how: 'rejects', fail: () => Promise.reject(new Error('offline')) },
+    {
+      how: 'throws',
+      fail: () => {
+        throw new Error('offline');
+      },
+    },
+  ])('reports an onSearch that $how, once', async ({ fail }) => {
+    const report = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
+    onSearch.mockImplementation(fail);
+    await search();
+
+    await toggle();
+    await userEvent.fill(field(), 'broken');
+
+    await expect.element(status()).toHaveTextContent('The search failed. Try again.');
+    expect(report.mock.calls).toEqual([[new Error('offline')]]);
+  });
+
+  it('reports the failure of a query typed over, and shows the answer of the one typed last', async () => {
+    const report = vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
+    let refuse: (error: Error) => void = () => undefined;
+    onSearch.mockImplementation((query) =>
+      query === 'slow'
+        ? new Promise((_resolve, reject) => {
+            refuse = reject;
+          })
+        : Promise.resolve([{ title: 'Fast page', url: '/fast' }]),
+    );
+    await search();
+    await toggle();
+    await userEvent.fill(field(), 'slow');
+    await expect.poll(() => onSearch.mock.calls).toEqual([['slow']]);
+    await userEvent.fill(field(), 'fast');
     await expect.element(option('Fast page')).toBeVisible();
-    await expect.element(option('Slow page')).not.toBeInTheDocument();
+
+    refuse(new Error('offline'));
+
+    await expect.poll(() => report.mock.calls).toEqual([[new Error('offline')]]);
+    await expect.element(option('Fast page')).toBeVisible();
+  });
+
+  it('refuses a part outside it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const alone: [string, ReactNode][] = [
+      ['DocsSearchTrigger', <DocsSearchTrigger />],
+      ['DocsSearchContent', <DocsSearchContent />],
+      ['DocsSearchResults', <DocsSearchResults />],
+      ['DocsSearchItem', <DocsSearchItem href="/guide">Guide</DocsSearchItem>],
+    ];
+
+    for (const [name, part] of alone) {
+      await expect(render(<TestHost>{part}</TestHost>)).rejects.toThrow(`${name} must be inside DocsSearch`);
+    }
   });
 
   it('says what the search is doing: waiting for a query, finding nothing, or failing', async () => {
+    vi.spyOn(globalThis, 'reportError').mockImplementation(() => undefined);
     onSearch.mockImplementation((query) =>
       query === 'broken' ? Promise.reject(new Error('offline')) : Promise.resolve([]),
     );
@@ -238,7 +416,7 @@ describe('DocsSearchTrigger', () => {
 
     const root = hydrateRoot(container, site, { onRecoverableError });
 
-    await expect.element(trigger()).toHaveTextContent('⌘');
+    await expect.element(trigger()).toHaveTextContent('\u2318');
     expect(onRecoverableError).not.toHaveBeenCalled();
     root.unmount();
     container.remove();

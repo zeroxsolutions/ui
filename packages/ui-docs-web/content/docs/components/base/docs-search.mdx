@@ -26,6 +26,12 @@ pnpm dlx shadcn@latest add @zui/docs-search
 
 <Steps>
 
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add cmdk
+```
+
 <Step>Add the items it is built from.</Step>
 
 ```bash
@@ -79,8 +85,11 @@ import {
 />
 ```
 
-The search fetches nothing. It calls `onSearch` with the trimmed query once typing pauses for 100ms, shows the last
-query's answer, and opens a picked result through the host's `push`. Ctrl+K, Cmd+K and `/` outside a field open it.
+The search fetches nothing. It calls `onSearch` with the trimmed query once typing pauses for 100ms and lists the last
+query's answer in the order it came. Enter opens the first option, through the host's `push`, so render it under a
+[`HostProvider`](/docs/host-provider). While a query is searched, no earlier answer is listed or opened. An `onSearch` that
+throws or rejects is passed to `reportError` and shows the `failed` message. Ctrl+K, Cmd+K and `/` outside a field open
+the dialog.
 
 It fills its slot, so give it a width, such as `<div className="w-10 md:w-64">`. In a slot under 160px wide its
 trigger is an icon button.
@@ -111,8 +120,8 @@ Renders a `div` and takes every prop a `div` takes.
 | `messages` | `Partial<DocsSearchMessages>`                    | English |
 
 A `DocsSearchResult` is `{ title: string; url: string; excerpt?: string }`. `messages` holds the words it speaks:
-`title`, `description`, `placeholder`, `prompt`, `searching`, `empty`, `failed` and `results`. A promise that rejects
-shows `failed`. It sets `data-slot="docs-search"`.
+`title`, `description`, `placeholder`, `prompt`, `searching`, `empty`, `failed`, `results`, and `found`, a function of
+how many options are listed, which a screen reader hears and the dialog does not draw. It sets `data-slot="docs-search"`.
 
 ### DocsSearchTrigger
 
