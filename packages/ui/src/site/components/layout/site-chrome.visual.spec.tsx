@@ -54,7 +54,7 @@ function OnTheDocs({ children }: { children: ReactNode }): ReactNode {
 /** The header as the web docs' layout composes it. */
 const header = (): ReactNode => (
   <OnTheDocs>
-    <SidebarProvider>
+    <SidebarProvider className="min-h-0">
       <SiteHeader className="w-full">
         <SiteHomeLink>
           <SiteLogo />
