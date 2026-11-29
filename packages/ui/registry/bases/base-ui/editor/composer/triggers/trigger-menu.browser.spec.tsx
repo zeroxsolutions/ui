@@ -26,14 +26,14 @@ async function mountComposer(): Promise<IEditor> {
   const triggers = [mentionTrigger({ people }), commandTrigger(commands)];
   await render(
     <div className="style-nova p-8">
-      <ChatInput triggers={triggers} onSubmit={() => {}} onReady={(editor) => (ready = editor)} />
+      <ChatInput label="Message" triggers={triggers} onSubmit={() => {}} onReady={(editor) => (ready = editor)} />
     </div>,
   );
   const editor = await vi.waitFor(() => {
     if (ready === null) throw new Error('the composer is not ready');
     return ready;
   });
-  await userEvent.click(page.getByTestId('input-group-control'));
+  await userEvent.click(page.getByRole('textbox', { name: 'Message' }));
   return editor;
 }
 

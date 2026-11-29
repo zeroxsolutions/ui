@@ -1,23 +1,21 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { TriggerMenu } from './trigger-menu';
 import { validateTriggerRegistry, type TriggerToken } from '@zeroxsolutions/editor-core/composer/index';
 
-/**
- * Mounts one `TriggerMenu` per registered pill-bearing token and validates the
- * registry once (coherent tokens, no char/kind collision) so a misconfigured
- * registry fails loudly rather than silently shadowing a trigger. Insertion
- * tokens (`:emoji:`) carry no pill menu here - their grid menu ships with the
- * emoji follow-up change - so they are skipped.
- */
-export interface TriggerLayerProps {
+interface TriggerLayerProps {
   editor: IEditor;
   triggers: readonly TriggerToken[];
 }
 
-export function TriggerLayer({ editor, triggers }: TriggerLayerProps) {
+/**
+ * One `TriggerMenu` per registered pill-bearing token. It throws on a registry whose tokens collide on a character
+ * or a kind, rather than letting one trigger shadow another. Insertion tokens (`:emoji:`) open no pill menu, so it
+ * mounts none for them.
+ */
+function TriggerLayer({ editor, triggers }: TriggerLayerProps): ReactNode {
   const pillTokens = useMemo(() => {
     validateTriggerRegistry(triggers);
     return triggers.filter((token) => token.archetype !== 'insertion');
@@ -31,3 +29,6 @@ export function TriggerLayer({ editor, triggers }: TriggerLayerProps) {
     </>
   );
 }
+
+export { TriggerLayer };
+export type { TriggerLayerProps };

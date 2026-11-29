@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DocJSON, IEditor, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ChatMessagePayload } from '@zeroxsolutions/editor-core/composer/index';
 import { ChatInput } from './chat-input';
-import { ChatMessageView } from './chat-message-view';
+import { ChatMessageContent } from './chat-message-content';
 
 afterEach(cleanup);
 
@@ -19,11 +19,11 @@ const message = (doc: DocJSON): ChatMessagePayload => ({
   doc,
 });
 
-describe('ChatMessageView', () => {
+describe('ChatMessageContent', () => {
   it('renders the SAME mention pill as ChatInput - one shared render path', async () => {
     // Input side: insert a mention and read the pill the node-view renders.
     let editor!: IEditor;
-    const input = render(<ChatInput onSubmit={vi.fn()} onReady={(e) => (editor = e)} />);
+    const input = render(<ChatInput label="Message" onSubmit={vi.fn()} onReady={(e) => (editor = e)} />);
     await waitFor(() => expect(editor).toBeDefined());
     await waitFor(() => expect(input.container.querySelector('.ProseMirror')).not.toBeNull());
     act(() => {
@@ -38,7 +38,7 @@ describe('ChatMessageView', () => {
 
     // View side: the same mention in a submitted payload's doc.
     const view = render(
-      <ChatMessageView message={message(para({ type: 'mention', attrs: { id: 'u1', label: 'Ada' } }))} />,
+      <ChatMessageContent message={message(para({ type: 'mention', attrs: { id: 'u1', label: 'Ada' } }))} />,
     );
     const viewPill = view.container.querySelector('[data-slot="mention"]');
 
@@ -50,7 +50,7 @@ describe('ChatMessageView', () => {
 
   it('renders the label, never the raw id', () => {
     const { getByText, queryByText } = render(
-      <ChatMessageView message={message(para({ type: 'mention', attrs: { id: 'u1', label: 'Ada' } }))} />,
+      <ChatMessageContent message={message(para({ type: 'mention', attrs: { id: 'u1', label: 'Ada' } }))} />,
     );
     expect(getByText('@Ada')).toBeDefined();
     expect(queryByText('u1')).toBeNull();
@@ -58,7 +58,7 @@ describe('ChatMessageView', () => {
 
   it('renders the leading command as an inline `/name` pill (not a badge)', () => {
     const { container, getByText, queryByText } = render(
-      <ChatMessageView
+      <ChatMessageContent
         message={message(
           para(
             {
@@ -81,7 +81,7 @@ describe('ChatMessageView', () => {
   });
 
   it('renders no command pill when the message carries no command', () => {
-    const { container } = render(<ChatMessageView message={message(para({ type: 'text', text: 'hello' }))} />);
+    const { container } = render(<ChatMessageContent message={message(para({ type: 'text', text: 'hello' }))} />);
     expect(container.textContent).toBe('hello');
     expect(container.querySelector('[data-slot="command"]')).toBeNull();
   });

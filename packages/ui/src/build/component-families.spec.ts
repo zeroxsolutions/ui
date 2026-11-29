@@ -36,6 +36,8 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; the control its render prop draws keeps its own data-slot',
   'no-data-slot registry/bases/base-ui/editor/document/ui/chrome-icon.tsx ChromeIcon':
     'draws the icon component as given, whose own data-slot names it',
+  'no-data-slot registry/bases/base-ui/editor/composer/triggers/trigger-layer.tsx TriggerLayer':
+    'draws no element of its own; each menu it mounts opens over the page with its own data-slot',
   'class-const registry/bases/base-ui/examples/email-editor-demo.tsx css':
     'the stylesheet the email renderer inlines into the mail, which no class recipe can hold',
 };
@@ -48,9 +50,6 @@ const OPEN: readonly string[] = [
   'inline-export registry/bases/base-ui/editor/code/code-editor.tsx CodeEditor',
   'inline-export registry/bases/base-ui/editor/code/code-editor.tsx CodeEditorContent',
   'inline-export registry/bases/base-ui/editor/code/file-content-router.tsx FileContentRouter',
-  'inline-export registry/bases/base-ui/editor/composer/chat-input.tsx ChatInput',
-  'inline-export registry/bases/base-ui/editor/composer/chat-message-view.tsx ChatMessageView',
-  'inline-export registry/bases/base-ui/editor/composer/triggers/trigger-layer.tsx TriggerLayer',
   'inline-export registry/bases/base-ui/editor/document/blocks/block-address-field.tsx BlockAddressField',
   'inline-export registry/bases/base-ui/editor/document/blocks/block-address-popover.tsx BlockAddressPopover',
   'inline-export registry/bases/base-ui/editor/document/features/card/card.tsx CardView',
@@ -96,8 +95,6 @@ const OPEN: readonly string[] = [
   'no-data-slot registry/bases/base-ui/components/navigation/tab-bar.tsx TabBarItem',
   'no-data-slot registry/bases/base-ui/editor/code/code-editor.tsx CodeEditor',
   'no-data-slot registry/bases/base-ui/editor/code/code-editor.tsx CodeEditorContent',
-  'no-data-slot registry/bases/base-ui/editor/composer/chat-message-view.tsx ChatMessageView',
-  'no-data-slot registry/bases/base-ui/editor/composer/triggers/trigger-layer.tsx TriggerLayer',
   'no-data-slot registry/bases/base-ui/editor/document/blocks/block-layout-frame.tsx BlockLayoutFrameControls',
   'no-data-slot registry/bases/base-ui/editor/document/features/button/button.tsx ButtonLinkPopover',
   'no-data-slot registry/bases/base-ui/editor/document/features/callout/callout.tsx CalloutView',

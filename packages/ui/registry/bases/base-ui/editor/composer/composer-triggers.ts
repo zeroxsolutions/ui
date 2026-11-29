@@ -88,7 +88,7 @@ export function mentionTrigger(source: MentionSource = {}): ComposerTrigger<'men
  * proof: a new trigger is this one descriptor, reusing the same generic menu,
  * node/codec factory, and payload mapping - no new component, no hand-written
  * node, no edit to `docToPayload`. Opt-in: register it in `ChatInput`'s
- * `triggers` (and pass the same list to `ChatMessageView` so its codec renders).
+ * `triggers` (and pass the same list to `ChatMessageContent` so its codec renders).
  */
 export function channelTrigger(channels: ChatChannel[] = []): ComposerTrigger<'channel', ChatChannelRef> {
   const node = inlineToken({ kind: 'channel', char: '#', display: 'label' });

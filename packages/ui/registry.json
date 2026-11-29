@@ -4469,7 +4469,8 @@
         "@shadcn/utils",
         "@zui/lucide-arrow-up-icon",
         "@zui/document-editor",
-        "@zui/editor-mention"
+        "@zui/editor-mention",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -4478,9 +4479,9 @@
           "target": "@components/editor/composer/chat-input.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/composer/chat-message-view.tsx",
+          "path": "registry/bases/base-ui/editor/composer/chat-message-content.tsx",
           "type": "registry:component",
-          "target": "@components/editor/composer/chat-message-view.tsx"
+          "target": "@components/editor/composer/chat-message-content.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/composer/composer-kit.ts",

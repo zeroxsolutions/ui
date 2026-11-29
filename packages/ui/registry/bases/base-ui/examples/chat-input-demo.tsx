@@ -12,6 +12,7 @@ function ChatInputDemo(): ReactNode {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <ChatInput
+        label="Message"
         placeholder="Message the group..."
         onSubmit={(payload: ChatMessagePayload) => setSent((current) => [...current, payload.text])}
       />

@@ -1,5 +1,6 @@
 import { Placeholder } from '@tiptap/extension-placeholder';
 import StarterKit from '@tiptap/starter-kit';
+import { Plugin } from '@zeroxsolutions/editor-core/document/advanced';
 import { defineFeature, type EditorFeature } from '@zeroxsolutions/editor-core/document/core/index';
 
 /**
@@ -23,13 +24,16 @@ export const COMPOSER_TOP_CONTENT = 'paragraph';
 export interface ComposerKitOptions {
   /** Placeholder shown when the composer is empty. */
   placeholder?: string;
+  /** The editable line's accessible name; given none, it has only what assistive tech reads from its text. */
+  label?: string;
 }
 
 export function composerKit(options: ComposerKitOptions = {}): EditorFeature {
-  const { placeholder = 'Message…' } = options;
+  const { placeholder = 'Message…', label } = options;
   return defineFeature({
     id: 'composer',
     advanced: {
+      prosePlugins: label === undefined ? [] : [new Plugin({ props: { attributes: { 'aria-label': label } } })],
       engineExtensions: [
         // Keep only `hardBreak` (Shift+Enter newline), `undoRedo`, and the
         // cursors; disable every block node and every mark — a chat line is
