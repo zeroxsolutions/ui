@@ -2,7 +2,13 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { CodeEditor, CodeEditorContent, useCodeEditor, type RoutedFile } from '@/registry/bases/base-ui/editor/code';
+import {
+  CodeEditor,
+  CodeEditorContent,
+  CodeEditorEmpty,
+  useCodeEditor,
+  type RoutedFile,
+} from '@/registry/bases/base-ui/editor/code';
 import { FileTree, FileTreeItem, FileTreeLabel } from '@/registry/bases/base-ui/components/data-display/file-tree';
 
 const initial: RoutedFile[] = [
@@ -15,7 +21,7 @@ const initial: RoutedFile[] = [
   { path: 'README.md', view: 'markdown', text: '# Itinerary\n\nThree stops, ten days.' },
 ];
 
-function Tree(): ReactNode {
+function CodeEditorDemoTree(): ReactNode {
   const { files, activePath, setActivePath } = useCodeEditor();
   return (
     <FileTree aria-label="Files" value={activePath} onValueChange={setActivePath} className="w-40 shrink-0">
@@ -38,12 +44,13 @@ function CodeEditorDemo(): ReactNode {
       onFileTextChange={(path, text) =>
         setFiles((current) => current.map((file) => (file.path === path && 'text' in file ? { ...file, text } : file)))
       }
+      className="flex h-64 w-full max-w-2xl gap-3"
     >
-      <div className="flex h-64 w-full max-w-2xl gap-3">
-        <Tree />
-        <div className="min-w-0 flex-1">
-          <CodeEditorContent>Pick a file.</CodeEditorContent>
-        </div>
+      <CodeEditorDemoTree />
+      <div className="min-w-0 flex-1">
+        <CodeEditorContent>
+          <CodeEditorEmpty>Pick a file.</CodeEditorEmpty>
+        </CodeEditorContent>
       </div>
     </CodeEditor>
   );

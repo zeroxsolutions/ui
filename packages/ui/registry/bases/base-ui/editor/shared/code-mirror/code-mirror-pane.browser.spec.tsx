@@ -16,7 +16,7 @@ describe('CodeMirrorPane in a browser', () => {
   it("keeps a long line's number in view once the caret has carried the line sideways", async () => {
     screen = await render(
       <div style={{ width: 320, height: 160 }}>
-        <CodeMirrorPane value={`${LONG_LINE}\nshort`} language="typescript" />
+        <CodeMirrorPane label="Source" value={`${LONG_LINE}\nshort`} language="typescript" />
       </div>,
     );
     const pane = page.getByTestId('code-mirror-pane').element();
@@ -44,19 +44,34 @@ describe('CodeMirrorPane', () => {
   const text = page.getByRole('textbox');
 
   it('shows the text it is given, and the text the host gives it next', async () => {
-    screen = await render(<CodeMirrorPane value="first" language="typescript" />);
+    screen = await render(<CodeMirrorPane label="Source" value="first" language="typescript" />);
     await expect.element(text).toHaveTextContent('first');
 
-    await screen.rerender(<CodeMirrorPane value="second" language="typescript" />);
+    await screen.rerender(<CodeMirrorPane label="Source" value="second" language="typescript" />);
 
     await expect.element(text).toHaveTextContent('second');
     await expect.element(text).not.toHaveTextContent('first');
   });
 
+  it("is found by its field's label, which follows the host's", async () => {
+    screen = await render(<CodeMirrorPane label="Source" value="first" language="typescript" />);
+    await expect.element(page.getByLabelText('Source')).toHaveTextContent('first');
+
+    await screen.rerender(<CodeMirrorPane label="Query" value="first" language="typescript" />);
+
+    await expect.element(page.getByLabelText('Query')).toHaveTextContent('first');
+  });
+
   it('takes no typing while read-only', async () => {
     const reported: string[] = [];
     screen = await render(
-      <CodeMirrorPane value="x" language="python" readOnly onValueChange={(value) => reported.push(value)} />,
+      <CodeMirrorPane
+        label="Source"
+        value="x"
+        language="python"
+        readOnly
+        onValueChange={(value) => reported.push(value)}
+      />,
     );
     await userEvent.click(text);
 
@@ -68,7 +83,7 @@ describe('CodeMirrorPane', () => {
 
   it('numbers its lines, and stops once the host turns the numbers off', async () => {
     const pane = (showLineNumbers: boolean) => (
-      <CodeMirrorPane value={'a\nb'} language="typescript" showLineNumbers={showLineNumbers} />
+      <CodeMirrorPane label="Source" value={'a\nb'} language="typescript" showLineNumbers={showLineNumbers} />
     );
     screen = await render(pane(true));
     const second = page.getByTestId('code-mirror-pane').getByText('2', { exact: true });
@@ -85,6 +100,7 @@ describe('CodeMirrorPane', () => {
     const reported: string[] = [];
     screen = await render(
       <CodeMirrorPane
+        label="Source"
         value=""
         language="typescript"
         tabSize={8}

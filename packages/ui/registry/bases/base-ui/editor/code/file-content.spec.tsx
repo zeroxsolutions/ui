@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FileContentRouter, fileView } from './file-content-router';
+import { FileContent, fileView } from './file-content';
 
 // The markdown view renders upstream ScrollArea, which measures its viewport
 // in a `queueMicrotask` its layout effect schedules on mount, outside of
@@ -27,16 +27,16 @@ describe('fileView', () => {
   });
 });
 
-describe('FileContentRouter', () => {
+describe('FileContent', () => {
   it('renders Markdown through the prose view', async () => {
-    render(<FileContentRouter file={{ path: 'README.md', view: 'markdown', text: '# Title' }} />);
+    render(<FileContent file={{ path: 'README.md', view: 'markdown', text: '# Title' }} />);
     await settle();
     expect(screen.getByRole('heading', { level: 1, name: 'Title' })).toBeTruthy();
   });
 
   it('renders an image with its alt text', () => {
     render(
-      <FileContentRouter
+      <FileContent
         file={{
           path: 'logo.png',
           view: 'image',
@@ -49,15 +49,15 @@ describe('FileContentRouter', () => {
   });
 
   it('renders the binary fallback card with the file name', () => {
-    render(<FileContentRouter file={{ path: 'data.bin', view: 'binary' }} />);
+    render(<FileContent file={{ path: 'data.bin', view: 'binary' }} />);
     expect(screen.getByText('data.bin')).toBeTruthy();
   });
 
   it('lets children override the binary fallback', () => {
     render(
-      <FileContentRouter file={{ path: 'data.bin', view: 'binary' }}>
+      <FileContent file={{ path: 'data.bin', view: 'binary' }}>
         <p>Custom fallback</p>
-      </FileContentRouter>,
+      </FileContent>,
     );
     expect(screen.getByText('Custom fallback')).toBeTruthy();
   });

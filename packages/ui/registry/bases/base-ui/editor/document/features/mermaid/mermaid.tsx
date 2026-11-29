@@ -131,6 +131,7 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
           </TabsContent>
           <TabsContent value="edit">
             <CodeMirrorPane
+              label="Mermaid source"
               value={attrs.source}
               onValueChange={(source) => updateAttrs({ source })}
               language="mermaid"

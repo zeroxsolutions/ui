@@ -47,9 +47,6 @@ const KEPT: Record<string, string> = {
  * brings a file to the rules deletes its entries.
  */
 const OPEN: readonly string[] = [
-  'inline-export registry/bases/base-ui/editor/code/code-editor.tsx CodeEditor',
-  'inline-export registry/bases/base-ui/editor/code/code-editor.tsx CodeEditorContent',
-  'inline-export registry/bases/base-ui/editor/code/file-content-router.tsx FileContentRouter',
   'inline-export registry/bases/base-ui/editor/document/blocks/block-address-field.tsx BlockAddressField',
   'inline-export registry/bases/base-ui/editor/document/blocks/block-address-popover.tsx BlockAddressPopover',
   'inline-export registry/bases/base-ui/editor/document/features/card/card.tsx CardView',
@@ -75,13 +72,11 @@ const OPEN: readonly string[] = [
   'inline-export registry/bases/base-ui/editor/profiles/email/email-spacer-view.tsx EmailSpacerView',
   'inline-export registry/bases/base-ui/editor/profiles/variables/variable-menu.tsx VariableMenu',
   'inline-export registry/bases/base-ui/editor/profiles/variables/variable-text-field.tsx VariableTextField',
-  'inline-export registry/bases/base-ui/editor/shared/code-mirror/code-mirror-pane.tsx CodeMirrorPane',
   'inline-export registry/bases/base-ui/editor/shared/theme/editor-theme-provider.tsx EditorThemeProvider',
   'name-off-root registry/bases/base-ui/editor/document/features/code-block/code-block.tsx EditableCodeBlock',
   'name-off-root registry/bases/base-ui/editor/document/features/code-block/code-block.tsx ReadOnlyCodeBlock',
   'name-off-root registry/bases/base-ui/editor/document/features/columns/columns.tsx ColumnShell',
   'name-off-root registry/bases/base-ui/editor/document/features/columns/columns.tsx ColumnView',
-  'name-off-root registry/bases/base-ui/examples/code-editor-demo.tsx Tree',
   'name-off-root src/site/components/data-display/mdx-components.tsx HeadingAnchor',
   'name-off-root src/site/components/layout/site-footer.tsx FooterLink',
   'name-off-root src/site/components/navigation/style-picker.tsx StyleRow',
@@ -91,8 +86,6 @@ const OPEN: readonly string[] = [
   'no-data-slot registry/bases/base-ui/components/data-entry/avatar-picker.tsx AvatarPickerSwatchCheck',
   'no-data-slot registry/bases/base-ui/components/data-entry/emoji-picker.tsx EmojiPicker',
   'no-data-slot registry/bases/base-ui/components/navigation/tab-bar.tsx TabBarItem',
-  'no-data-slot registry/bases/base-ui/editor/code/code-editor.tsx CodeEditor',
-  'no-data-slot registry/bases/base-ui/editor/code/code-editor.tsx CodeEditorContent',
   'no-data-slot registry/bases/base-ui/editor/document/blocks/block-layout-frame.tsx BlockLayoutFrameControls',
   'no-data-slot registry/bases/base-ui/editor/document/features/button/button.tsx ButtonLinkPopover',
   'no-data-slot registry/bases/base-ui/editor/document/features/callout/callout.tsx CalloutView',

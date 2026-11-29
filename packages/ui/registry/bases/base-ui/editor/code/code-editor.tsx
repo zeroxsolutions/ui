@@ -1,8 +1,13 @@
+'use client';
+
 import * as React from 'react';
 
-import { FileContentRouter, type FileContentRouterProps, type RoutedFile } from './file-content-router';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
+import { Empty, EmptyHeader, EmptyTitle } from '@/registry/bases/base-ui/ui/empty';
+import { cn } from '@/registry/bases/base-ui/lib/utils';
+import { FileContent, type FileContentProps, type RoutedFile } from './file-content';
 
-interface CodeEditorContextValue {
+interface CodeEditorState {
   files: RoutedFile[];
   activePath: string | undefined;
   setActivePath: (path: string) => void;
@@ -11,20 +16,15 @@ interface CodeEditorContextValue {
   onFileTextChange?: (path: string, text: string) => void;
 }
 
-const CodeEditorContext = React.createContext<CodeEditorContextValue | null>(null);
+const [CodeEditorProvider, useCodeEditorPart] = createFamilyContext<CodeEditorState>('CodeEditor');
 
 /**
- * The editor's shared state — the open files, which one is active, and the edit
- * callback. Throws outside a `<CodeEditor>`. Bind the active path to a
- * `FileTree` (`value`/`onValueChange`), a `CommandMenu`, and the content
- * pane so they all track one selection.
+ * The editor's shared state: the open files, which one is active, and the edit callback. Bind the active path to a
+ * `FileTree` (`value`/`onValueChange`) or a `CommandMenu`, so each tracks the one selection the content pane draws.
+ * @throws {Error} outside a `CodeEditor`
  */
-export function useCodeEditor(): CodeEditorContextValue {
-  const context = React.useContext(CodeEditorContext);
-  if (!context) {
-    throw new Error('useCodeEditor must be used within <CodeEditor>');
-  }
-  return context;
+function useCodeEditor(): CodeEditorState {
+  return useCodeEditorPart('useCodeEditor');
 }
 
 function useControllableState<T>(
@@ -45,7 +45,7 @@ function useControllableState<T>(
   return [value, setValue];
 }
 
-export interface CodeEditorProps {
+interface CodeEditorProps extends Omit<React.ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
   /** The open files, each already classified by `view`. */
   files: RoutedFile[];
   /** Active file path (controlled). */
@@ -58,18 +58,16 @@ export interface CodeEditorProps {
   onFileTextChange?: (path: string, text: string) => void;
   /** Render every file read-only. */
   readOnly?: boolean;
-  /** The assembled layout — tree, content pane, command menu. */
-  children: React.ReactNode;
+  /** The host's layout: a tree, a command menu and `CodeEditorContent`, which is drawn alone given none. */
+  children?: React.ReactNode;
 }
 
 /**
- * Headless root for a multi-file code editor: holds the open files and the
- * active selection in context, leaving the layout to the consumer (assemble a
- * `FileTree`, a `CodeEditorContent`, and a `CommandMenu` against
- * {@link useCodeEditor}). Owns no persistence or dirty state — the consumer owns
- * the files and reacts to `onFileTextChange`.
+ * A multi-file code editor: it holds the open files and the active one, and leaves the layout inside it to the
+ * host, which reads them with {@link useCodeEditor}. It keeps no text and no dirty state; the host owns the files
+ * and reacts to `onFileTextChange`.
  */
-export function CodeEditor({
+function CodeEditor({
   files,
   value,
   defaultValue,
@@ -77,44 +75,60 @@ export function CodeEditor({
   onFileTextChange,
   readOnly = false,
   children,
-}: CodeEditorProps) {
+  ...props
+}: CodeEditorProps): React.ReactNode {
   const [activePath, setActivePath] = useControllableState(value, defaultValue, onValueChange);
   const activeFile = React.useMemo(() => files.find((file) => file.path === activePath), [files, activePath]);
-
-  const context = React.useMemo<CodeEditorContextValue>(
-    () => ({
-      files,
-      activePath,
-      setActivePath,
-      activeFile,
-      readOnly,
-      onFileTextChange,
-    }),
+  const state = React.useMemo<CodeEditorState>(
+    () => ({ files, activePath, setActivePath, activeFile, readOnly, onFileTextChange }),
     [files, activePath, setActivePath, activeFile, readOnly, onFileTextChange],
   );
-
-  return <CodeEditorContext.Provider value={context}>{children}</CodeEditorContext.Provider>;
+  return (
+    <div data-slot="code-editor" {...props}>
+      <CodeEditorProvider value={state}>{children ?? <CodeEditorContent />}</CodeEditorProvider>
+    </div>
+  );
 }
 
-export interface CodeEditorContentProps extends Omit<FileContentRouterProps, 'file' | 'readOnly' | 'onTextChange'> {
-  /** Shown when no file is active (consumer-owned empty state). */
+interface CodeEditorContentProps extends Omit<FileContentProps, 'file' | 'readOnly' | 'onTextChange'> {
+  /** What the pane shows while no file is active, such as a `CodeEditorEmpty`. */
   children?: React.ReactNode;
 }
 
-/**
- * Renders the active file through a `FileContentRouter`, wiring edits back to
- * the editor's `onFileTextChange`. When no file is active it renders `children`
- * as the empty state.
- */
-export function CodeEditorContent({ children, ...props }: CodeEditorContentProps) {
-  const { activeFile, readOnly, onFileTextChange } = useCodeEditor();
-  if (!activeFile) return <>{children}</>;
+/** The active file in the view it is classified for, its edits handed to `onFileTextChange`. */
+function CodeEditorContent({ className, children, ...props }: CodeEditorContentProps): React.ReactNode {
+  const { activeFile, readOnly, onFileTextChange } = useCodeEditorPart('CodeEditorContent');
+  if (!activeFile) {
+    return (
+      <div data-slot="code-editor-content" className={cn('size-full', className)} {...props}>
+        {children}
+      </div>
+    );
+  }
   return (
-    <FileContentRouter
+    <FileContent
+      data-slot="code-editor-content"
+      className={className}
+      {...props}
       file={activeFile}
       readOnly={readOnly}
       onTextChange={(text) => onFileTextChange?.(activeFile.path, text)}
-      {...props}
     />
   );
 }
+
+/** What the editor says while no file is active, in its children; it draws nothing once one is. */
+function CodeEditorEmpty({ children, ...props }: React.ComponentProps<typeof Empty>): React.ReactNode {
+  const { activeFile } = useCodeEditorPart('CodeEditorEmpty');
+  if (activeFile) return null;
+  return (
+    <Empty data-slot="code-editor-empty" {...props}>
+      <EmptyHeader>
+        <EmptyTitle>{children}</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+
+export { CodeEditor, CodeEditorContent, CodeEditorEmpty, useCodeEditor };
+export type { CodeEditorContentProps, CodeEditorProps };

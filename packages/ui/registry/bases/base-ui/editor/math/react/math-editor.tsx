@@ -261,15 +261,21 @@ function MathEditorPalette({ trigger, ...props }: MathEditorPaletteProps): React
 
 type MathEditorSourceProps = Omit<
   CodeMirrorPaneProps,
-  'value' | 'defaultValue' | 'onValueChange' | 'readOnly' | 'language'
->;
+  'label' | 'value' | 'defaultValue' | 'onValueChange' | 'readOnly' | 'language'
+> &
+  Partial<Pick<CodeMirrorPaneProps, 'label'>>;
 
 /** The LaTeX source pane, wherever the host places it, read-only with the editor. */
-function MathEditorSource({ placeholder = 'Write LaTeX source...', ...props }: MathEditorSourceProps): ReactNode {
+function MathEditorSource({
+  label = 'LaTeX source',
+  placeholder = 'Write LaTeX source...',
+  ...props
+}: MathEditorSourceProps): ReactNode {
   const { source, edit, readOnly } = useMathEditor('MathEditorSource');
   return (
     <CodeMirrorPane
       data-slot="math-editor-source"
+      label={label}
       placeholder={placeholder}
       {...props}
       value={source}

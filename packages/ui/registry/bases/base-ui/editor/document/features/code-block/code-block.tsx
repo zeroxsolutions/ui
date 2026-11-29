@@ -140,6 +140,7 @@ function EditableCodeBlock({
       </CollapsibleCardHeader>
       <CollapsibleCardContent>
         <CodeMirrorPane
+          label="Code"
           value={code}
           language={isPlain ? undefined : language}
           onValueChange={(next) => updateAttrs({ code: next })}

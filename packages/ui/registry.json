@@ -4419,7 +4419,8 @@
         "@zui/file-type-icon",
         "@zui/font-preview",
         "@zui/image-preview",
-        "@zui/markdown-view"
+        "@zui/markdown-view",
+        "@zui/family-context"
       ],
       "files": [
         {
@@ -4428,9 +4429,9 @@
           "target": "@components/editor/code/code-editor.tsx"
         },
         {
-          "path": "registry/bases/base-ui/editor/code/file-content-router.tsx",
+          "path": "registry/bases/base-ui/editor/code/file-content.tsx",
           "type": "registry:component",
-          "target": "@components/editor/code/file-content-router.tsx"
+          "target": "@components/editor/code/file-content.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/code/index.ts",

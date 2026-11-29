@@ -1,8 +1,8 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CodeEditor, CodeEditorContent, useCodeEditor } from './code-editor';
-import type { RoutedFile } from './file-content-router';
+import { CodeEditor, CodeEditorContent, CodeEditorEmpty, useCodeEditor } from './code-editor';
+import type { RoutedFile } from './file-content';
 
 // CodeEditorContent's Markdown view renders upstream ScrollArea, which
 // measures its viewport in a `queueMicrotask` its layout effect schedules
@@ -29,7 +29,7 @@ describe('useCodeEditor', () => {
     }
     // React logs the thrown error; the assertion is what matters.
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<Orphan />)).toThrow(/within <CodeEditor>/);
+    expect(() => render(<Orphan />)).toThrow('useCodeEditor must be inside CodeEditor');
     vi.restoreAllMocks();
   });
 });
@@ -56,5 +56,38 @@ describe('CodeEditor', () => {
       </CodeEditor>,
     );
     expect(screen.getByText('nothing open')).toBeTruthy();
+  });
+
+  it('shows the empty part the host placed while no file is active, and nothing of it once one is', async () => {
+    const editor = (value?: string) => (
+      <CodeEditor key={value} files={FILES} value={value}>
+        <CodeEditorContent>
+          <CodeEditorEmpty>Pick a file.</CodeEditorEmpty>
+        </CodeEditorContent>
+        <CodeEditorEmpty>Nothing is open.</CodeEditorEmpty>
+      </CodeEditor>
+    );
+    const { rerender } = render(editor());
+    expect(screen.getByText('Pick a file.')).toBeTruthy();
+    expect(screen.getByText('Nothing is open.')).toBeTruthy();
+
+    rerender(editor('README.md'));
+    await settle();
+    expect(screen.getByRole('heading', { level: 1, name: 'Readme' })).toBeTruthy();
+    expect(screen.queryByText('Nothing is open.')).toBeNull();
+  });
+
+  it('draws the content pane when the host places no part', async () => {
+    render(<CodeEditor files={FILES} value="README.md" />);
+    await settle();
+    expect(screen.getByRole('heading', { level: 1, name: 'Readme' })).toBeTruthy();
+  });
+
+  it('refuses a part drawn outside it', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => render(<CodeEditorEmpty>Pick a file.</CodeEditorEmpty>)).toThrow(
+      'CodeEditorEmpty must be inside CodeEditor',
+    );
+    vi.restoreAllMocks();
   });
 });

@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CodeEditor, CodeEditorContent, useCodeEditor } from './code-editor';
-import type { RoutedFile } from './file-content-router';
+import type { RoutedFile } from './file-content';
 
 const FILES: RoutedFile[] = [
   { path: 'README.md', view: 'markdown', text: '# Readme' },
@@ -44,5 +44,15 @@ describe('CodeEditor', () => {
     await userEvent.click(page.getByRole('button', { name: 'open guide' }));
     expect(onValueChange).toHaveBeenCalledWith('GUIDE.md');
     await expect.element(page.getByRole('heading', { name: 'Readme' })).toBeVisible();
+  });
+
+  it('names the field a code file is edited in by its path', async () => {
+    await render(
+      <CodeEditor
+        files={[{ path: 'main.ts', view: 'code', text: 'let a = 1', language: 'typescript' }]}
+        value="main.ts"
+      />,
+    );
+    await expect.element(page.getByLabelText('main.ts')).toHaveTextContent('let a = 1');
   });
 });

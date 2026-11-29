@@ -339,15 +339,21 @@ function MermaidEditorToolbar({
 
 type MermaidEditorSourceProps = Omit<
   CodeMirrorPaneProps,
-  'value' | 'defaultValue' | 'onValueChange' | 'readOnly' | 'language'
->;
+  'label' | 'value' | 'defaultValue' | 'onValueChange' | 'readOnly' | 'language'
+> &
+  Partial<Pick<CodeMirrorPaneProps, 'label'>>;
 
 /** The Mermaid source pane, wherever the host places it, read-only with the editor. */
-function MermaidEditorSource({ placeholder = 'Write Mermaid source…', ...props }: MermaidEditorSourceProps): ReactNode {
+function MermaidEditorSource({
+  label = 'Mermaid source',
+  placeholder = 'Write Mermaid source…',
+  ...props
+}: MermaidEditorSourceProps): ReactNode {
   const { source, edit, readOnly } = useMermaidEditor('MermaidEditorSource');
   return (
     <CodeMirrorPane
       data-slot="mermaid-editor-source"
+      label={label}
       placeholder={placeholder}
       {...props}
       value={source}

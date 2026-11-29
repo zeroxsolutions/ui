@@ -31,10 +31,12 @@ const codeMirrorPaneVariants = cva(
   },
 );
 
-export interface CodeMirrorPaneProps
+interface CodeMirrorPaneProps
   extends
     Omit<React.ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'>,
     VariantProps<typeof codeMirrorPaneVariants> {
+  /** The field's name, in a label hidden from sight and tied to the text. */
+  label: string;
   /** Document text (controlled). Pair with `onValueChange`. */
   value?: string;
   /** Initial document text (uncontrolled). */
@@ -73,7 +75,8 @@ function indentExtension(tabSize: number, useTabs: boolean): Extension {
  * editor without remounting (each backed by a CodeMirror `Compartment`). The
  * editor fills the height it is given — size the wrapper.
  */
-export function CodeMirrorPane({
+function CodeMirrorPane({
+  label,
   value,
   defaultValue,
   onValueChange,
@@ -89,7 +92,8 @@ export function CodeMirrorPane({
   className,
   ref,
   ...props
-}: CodeMirrorPaneProps) {
+}: CodeMirrorPaneProps): React.ReactNode {
+  const labelId = React.useId();
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const viewRef = React.useRef<EditorView | null>(null);
   const onValueChangeRef = React.useRef(onValueChange);
@@ -133,6 +137,7 @@ export function CodeMirrorPane({
         // managers inject nodes and the browser paints spellcheck underlines into
         // it — none of which belong in code and which corrupt CodeMirror's DOM.
         EditorView.contentAttributes.of({
+          'aria-labelledby': labelId,
           spellcheck: 'false',
           autocorrect: 'off',
           autocapitalize: 'off',
@@ -240,6 +245,13 @@ export function CodeMirrorPane({
       data-readonly={readOnly || undefined}
       className={cn(codeMirrorPaneVariants({ size }), className)}
       {...props}
-    />
+    >
+      <label id={labelId} className="sr-only">
+        {label}
+      </label>
+    </div>
   );
 }
+
+export { CodeMirrorPane };
+export type { CodeMirrorPaneProps };

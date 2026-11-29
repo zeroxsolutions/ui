@@ -14,7 +14,7 @@ import { CodeMirrorPane } from '../shared/code-mirror/index';
  * `view` is decided upstream (a registry, or the {@link fileView} helper) — this
  * component routes, it does not guess.
  */
-export type RoutedFile =
+type RoutedFile =
   | { path: string; view: 'code'; text: string; language?: string }
   | { path: string; view: 'markdown'; text: string }
   | { path: string; view: 'image'; src: string; alt?: string }
@@ -22,7 +22,7 @@ export type RoutedFile =
   | { path: string; view: 'binary' };
 
 /** The view kind a file is routed to. */
-export type FileView = RoutedFile['view'];
+type FileView = RoutedFile['view'];
 
 const EXTENSION_TO_LANGUAGE: Record<string, string> = {
   js: 'javascript',
@@ -73,7 +73,7 @@ function extensionOf(path: string): string {
 }
 
 /** How a file's view kind and (for code) language id are derived. */
-export interface FileViewKind {
+interface FileViewKind {
   view: FileView;
   language?: string;
 }
@@ -85,7 +85,7 @@ export interface FileViewKind {
  * everything else to the binary fallback. Convenience for call-sites that don't
  * already know `view` — pass an explicit {@link RoutedFile} to override.
  */
-export function fileView(path: string): FileViewKind {
+function fileView(path: string): FileViewKind {
   const extension = extensionOf(path);
   if (IMAGE_EXTENSIONS.has(extension)) return { view: 'image' };
   if (FONT_EXTENSIONS.has(extension)) return { view: 'font' };
@@ -98,7 +98,7 @@ export function fileView(path: string): FileViewKind {
   return { view: 'binary' };
 }
 
-export interface FileContentRouterProps extends Omit<React.ComponentProps<'div'>, 'children' | 'onChange'> {
+interface FileContentProps extends Omit<React.ComponentProps<'div'>, 'children' | 'onChange'> {
   /** The file to display, already classified by `view`. */
   file: RoutedFile;
   /** Render an editable file read-only. */
@@ -116,24 +116,24 @@ export interface FileContentRouterProps extends Omit<React.ComponentProps<'div'>
  * knowledge or copy (override the binary fallback via `children`). Fills the
  * space it is given.
  */
-export function FileContentRouter({
+function FileContent({
   file,
   readOnly,
   onTextChange,
   children,
   className,
   ...props
-}: FileContentRouterProps) {
+}: FileContentProps): React.ReactNode {
   let content: React.ReactNode;
   switch (file.view) {
     case 'code':
       content = (
         <CodeMirrorPane
+          label={file.path}
           value={file.text}
           language={file.language}
           readOnly={readOnly}
           onValueChange={onTextChange}
-          className="size-full rounded-none border-0 focus-within:border-0 focus-within:ring-0"
         />
       );
       break;
@@ -177,8 +177,11 @@ export function FileContentRouter({
   }
 
   return (
-    <div data-slot="file-content-router" data-view={file.view} className={cn('size-full', className)} {...props}>
+    <div data-slot="file-content" data-view={file.view} className={cn('size-full', className)} {...props}>
       {content}
     </div>
   );
 }
+
+export { FileContent, fileView };
+export type { FileContentProps, FileView, FileViewKind, RoutedFile };

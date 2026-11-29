@@ -46,6 +46,7 @@ function Pane({
   return (
     <div className="style-nova">
       <CodeMirrorPane
+        label="Code"
         value={value}
         language={language}
         extensions={extensions}

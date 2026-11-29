@@ -279,6 +279,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
               />
             </div>
             <CodeMirrorPane
+              label="LaTeX source"
               value={attrs.latex}
               onValueChange={(latex) => updateAttrs({ latex })}
               language="latex"
