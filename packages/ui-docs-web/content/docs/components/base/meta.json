@@ -55,6 +55,7 @@
     "---Navigation---",
     "command-menu",
     "docs-pager",
+    "docs-toc",
     "editor-tab",
     "tab-bar"
   ]

@@ -1064,6 +1064,21 @@
       ]
     },
     {
+      "name": "docs-toc",
+      "type": "registry:component",
+      "title": "Docs TOC",
+      "description": "The headings of a page as links into it, with the one being read marked, in a landmark named by its title.",
+      "categories": ["navigation"],
+      "registryDependencies": ["@shadcn/utils", "@zui/family-context"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/docs-toc.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/docs-toc.tsx"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5011,6 +5026,21 @@
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
           "type": "registry:lib",
           "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "docs-toc-demo",
+      "type": "registry:example",
+      "title": "Docs TOC Demo",
+      "description": "A page that scrolls in an area of its own, with its headings beside it.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/docs-toc"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/docs-toc-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/docs-toc-demo.tsx"
         }
       ]
     },

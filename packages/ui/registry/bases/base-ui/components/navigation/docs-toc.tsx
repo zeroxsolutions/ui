@@ -1,0 +1,205 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
+
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
+import { cn } from '@/registry/bases/base-ui/lib/utils';
+
+/** One heading of the page. */
+interface DocsTocHeading {
+  title: string;
+  /** Its link in the page, `#` and the heading's id. */
+  url: string;
+  /** Its level: 2 for an `h2`. */
+  depth: number;
+}
+
+interface DocsTocContextValue {
+  /** The url of the heading marked, none until the page has hydrated. */
+  marked: string | undefined;
+  titleId: string;
+}
+
+const [DocsTocProvider, useDocsToc] = createFamilyContext<DocsTocContextValue>('DocsToc');
+
+/** The id a heading's url names, as it was written where its escapes are not a URL's. */
+function headingId(url: string): string {
+  const id = url.slice(url.indexOf('#') + 1);
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id;
+  }
+}
+
+/** Where the area `element` scrolls in ends, from the top of the window. */
+function scrollportBottom(element: Element): number {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(parent).overflowY)) return parent.getBoundingClientRect().bottom;
+  }
+  return window.innerHeight;
+}
+
+/**
+ * The heading being read: the one the URL points at while it is in view, else the first in view, else the last the
+ * reader scrolled past. A link near the page's end cannot bring its heading to the top, so the heading above it is
+ * in view too, and the URL tells the two apart.
+ */
+function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined {
+  const [marked, setMarked] = useState<string>();
+  const urls = items.map((item) => item.url).join('\n');
+
+  useEffect(() => {
+    const headings = urls.split('\n').flatMap((url) => {
+      const element = document.getElementById(headingId(url));
+      return element ? [{ url, element }] : [];
+    });
+    const inView = new Set<Element>();
+    const mark = (): void => {
+      const seen = headings.filter(({ element }) => inView.has(element));
+      const target = headingId(window.location.hash);
+      const past = headings.filter(({ element }) => element.getBoundingClientRect().top < scrollportBottom(element));
+      const heading = seen.find(({ element }) => element.id === target) ?? seen[0] ?? past.at(-1);
+      setMarked(heading?.url);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      }
+      mark();
+    });
+    for (const { element } of headings) observer.observe(element);
+    window.addEventListener('hashchange', mark);
+    return (): void => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', mark);
+    };
+  }, [urls]);
+
+  return marked;
+}
+
+/** The marker's box within the list, in pixels. */
+interface DocsTocMarker {
+  top: number;
+  height: number;
+}
+
+interface DocsTocProps extends ComponentProps<'nav'> {
+  /** The page's headings, in reading order. */
+  items: readonly DocsTocHeading[];
+}
+
+/**
+ * The page's headings as links into it, with the one being read marked: a `nav` named by its `DocsTocTitle`, or by
+ * the `aria-label` a list with no title takes. Given no children it draws `On this page` over an item per heading,
+ * and nothing for a page with no heading. Where it sits, and what scrolls it, is the host's.
+ */
+function DocsToc({ items, className, children, ref, ...props }: DocsTocProps): ReactNode {
+  const marked = useMarkedHeading(items);
+  const titleId = useId();
+  const list = useRef<HTMLElement>(null);
+  const [marker, setMarker] = useState<DocsTocMarker | null>(null);
+  const attach = useCallback(
+    (element: HTMLElement | null) => {
+      list.current = element;
+      if (typeof ref === 'function') return ref(element);
+      if (ref) ref.current = element;
+      return undefined;
+    },
+    [ref],
+  );
+
+  // Measured before the browser paints, so the marker's first frame is already at its link rather than sliding to it.
+  useLayoutEffect(() => {
+    const link = list.current?.querySelector('[aria-current=location]');
+    const top = list.current?.getBoundingClientRect().top ?? 0;
+    const box = link?.getBoundingClientRect();
+    setMarker(box ? { top: box.top - top, height: box.height } : null);
+  }, [marked]);
+
+  if (items.length === 0 && children === undefined) return null;
+  return (
+    <DocsTocProvider value={{ marked, titleId }}>
+      <nav
+        data-slot="docs-toc"
+        aria-labelledby={props['aria-label'] === undefined ? titleId : undefined}
+        className={cn('relative flex flex-col gap-2 px-6 text-sm', className)}
+        {...props}
+        ref={attach}
+      >
+        {children ?? (
+          <>
+            <DocsTocTitle>On this page</DocsTocTitle>
+            {items.map((item) => (
+              <DocsTocItem key={item.url} href={item.url} depth={item.depth}>
+                {item.title}
+              </DocsTocItem>
+            ))}
+          </>
+        )}
+        {marker && (
+          <span
+            aria-hidden
+            data-slot="docs-toc-marker"
+            className="bg-foreground absolute left-3 w-px transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
+            style={marker}
+          />
+        )}
+      </nav>
+    </DocsTocProvider>
+  );
+}
+
+/** The list's title, which names the landmark. */
+function DocsTocTitle({ className, ...props }: Omit<ComponentProps<'p'>, 'id'>): ReactNode {
+  const { titleId } = useDocsToc('DocsTocTitle');
+  return (
+    <p
+      data-slot="docs-toc-title"
+      className={cn('text-muted-foreground text-xs font-medium', className)}
+      {...props}
+      id={titleId}
+    />
+  );
+}
+
+interface DocsTocItemProps extends ComponentProps<'a'> {
+  /** The heading's link in the page, as the root's `items` spell it. */
+  href: string;
+  /** The heading's level, which insets a level below 2; 2 when omitted. */
+  depth?: number;
+}
+
+/** A link to one heading, `aria-current="location"` and `data-active` while the reader is at it. */
+function DocsTocItem({ href, depth = 2, className, ...props }: DocsTocItemProps): ReactNode {
+  const { marked } = useDocsToc('DocsTocItem');
+  const active = marked === href;
+  return (
+    <a
+      data-slot="docs-toc-item"
+      data-active={active ? '' : undefined}
+      data-depth={depth}
+      href={href}
+      aria-current={active ? 'location' : undefined}
+      className={cn(
+        'text-muted-foreground hover:text-foreground data-active:text-foreground data-[depth=3]:pl-4 data-[depth=4]:pl-6',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { DocsToc, DocsTocTitle, DocsTocItem };
+export type { DocsTocHeading, DocsTocProps, DocsTocItemProps };

@@ -1,0 +1,108 @@
+---
+title: Docs TOC
+description: The headings of a page as links into it, with the one being read marked, in a landmark named by its title.
+---
+
+<ComponentPreview name="docs-toc-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/docs-toc
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils @zui/family-context
+```
+
+<Step>Copy the component into `components/navigation/docs-toc.tsx`.</Step>
+
+<ComponentSource name="docs-toc" title="components/navigation/docs-toc.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DocsToc, DocsTocTitle, DocsTocItem } from '@/components/navigation/docs-toc';
+```
+
+```tsx
+<DocsToc
+  items={[
+    { title: 'Create a store', url: '#create-a-store', depth: 2 },
+    { title: 'Name its region', url: '#name-its-region', depth: 3 },
+  ]}
+/>
+```
+
+Each `url` is `#` and the id of a heading on the page. The list marks the heading the URL points at while it is in
+view, else the first heading in view, else the last one scrolled past. No heading is marked in the server's markup.
+
+Wrap the list to place it, such as in a column that is `sticky` and scrolls. To write the title in another language,
+or to add a link of your own, compose the parts:
+
+```tsx
+<DocsToc items={headings}>
+  <DocsTocTitle>Dans cette page</DocsTocTitle>
+  {headings.map((heading) => (
+    <DocsTocItem key={heading.url} href={heading.url} depth={heading.depth}>
+      {heading.title}
+    </DocsTocItem>
+  ))}
+</DocsToc>
+```
+
+## API reference
+
+### DocsToc
+
+Renders a `nav` and takes every prop a `nav` takes. Its `DocsTocTitle` names it. Pass `aria-label` to name a list
+composed without one.
+
+| Prop    | Type               | Default |
+| ------- | ------------------ | ------- |
+| `items` | `DocsTocHeading[]` |         |
+
+A `DocsTocHeading` is `{ title: string; url: string; depth: number }`. With no children it draws the title "On this
+page" and a link per heading, and it draws nothing for an empty list. It sets `data-slot="docs-toc"`.
+
+### DocsTocTitle
+
+Renders a `p` and takes every prop a `p` takes but `id`, which the list sets. It sets
+`data-slot="docs-toc-title"`.
+
+### DocsTocItem
+
+Renders an `a` and takes every prop an `a` takes.
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `href`  | `string` |         |
+| `depth` | `number` | `2`     |
+
+`href` is the heading's `url` in `items`. The link of the heading being read carries `aria-current="location"` and
+`data-active`. It sets `data-slot="docs-toc-item"`.
