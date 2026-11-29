@@ -187,7 +187,7 @@ function EditorTooltip({ children }: { children: ReactNode }): ReactNode {
             return;
           }
           if (next) {
-            control.current = details.trigger ?? control.current;
+            control.current = details.trigger ?? null;
             hovered.current = details.reason === 'trigger-hover' || (open && hovered.current);
             setSide(control.current?.closest('[data-side]')?.getAttribute('data-side') === 'bottom' ? 'bottom' : 'top');
             setOpen(true);
