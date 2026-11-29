@@ -49,6 +49,7 @@ import {
   sameBlockContent,
   type EmailBlockDefinition,
   type RenderedEmail,
+  type DefaultLayoutProps,
   type RenderEmailInput,
 } from '@zeroxsolutions/editor-core/template/email/index';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
@@ -82,17 +83,20 @@ import { problemDecorations, problemMarks, type ProblemMark } from './problem-de
 const SETTLE_MS = 300;
 
 /** What a preview's render takes besides the blocks and the variables, which the editor fills itself. */
-type EmailEditorPreviewInput = Omit<RenderEmailInput<unknown>, 'blocks' | 'variables' | 'variableTypes'>;
+type EmailEditorPreviewInput<LayoutProps = DefaultLayoutProps> = Omit<
+  RenderEmailInput<LayoutProps>,
+  'blocks' | 'variables' | 'variableTypes'
+>;
 
 /** The host's `createEmailRenderer` instance. */
-interface EmailEditorRenderer {
-  render(input: RenderEmailInput<unknown>): RenderedEmail;
+interface EmailEditorRenderer<LayoutProps = DefaultLayoutProps> {
+  render(input: RenderEmailInput<LayoutProps>): RenderedEmail;
 }
 
 /** The preview is drawn only with a renderer, and a renderer needs the subject, locale and layout it renders in. */
-type EmailEditorRendererProps =
+type EmailEditorRendererProps<LayoutProps = DefaultLayoutProps> =
   | { renderer?: undefined; previewInput?: undefined }
-  | { renderer: EmailEditorRenderer; previewInput: EmailEditorPreviewInput };
+  | { renderer: EmailEditorRenderer<LayoutProps>; previewInput: EmailEditorPreviewInput<LayoutProps> };
 
 /**
  * `value` is the document the editor shows. A host hands back what `onChange` gave it, calls `assignBlockIds`
@@ -100,7 +104,7 @@ type EmailEditorRendererProps =
  * `key`. A value whose content differs from the editor's replaces it, so a refetched copy fed back mid-edit
  * drops the edits made since.
  */
-type EmailEditorProps = EmailEditorBaseProps & EmailEditorRendererProps;
+type EmailEditorProps<LayoutProps = DefaultLayoutProps> = EmailEditorBaseProps & EmailEditorRendererProps<LayoutProps>;
 
 interface EmailEditorBaseProps {
   profile: EditorProfile;
@@ -331,7 +335,7 @@ const [EmailEditorProvider, useEmailEditor] = createFamilyContext<EmailEditorSta
  * `value` loads whenever it differs from what the editor last reported, so a host hands back what `onChange`
  * gave it without moving the caret.
  */
-function EmailEditor({
+function EmailEditor<LayoutProps = DefaultLayoutProps>({
   profile,
   value,
   label,
@@ -356,7 +360,7 @@ function EmailEditor({
   chrome = 'web',
   onChromeRequest,
   children,
-}: EmailEditorProps): ReactNode {
+}: EmailEditorProps<LayoutProps>): ReactNode {
   const idBase = useId();
   const text = useMemo(() => profileMessages(messages), [messages]);
   // The profile names the blocks too, so the server's `validate` reads them as the editor does.

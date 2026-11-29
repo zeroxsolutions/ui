@@ -40,11 +40,18 @@ const theme: EmailTheme = {
   font: { family: 'Inter', fallback: 'Arial, Helvetica, sans-serif' },
 };
 
+// Inline, so the preview, a sandboxed frame with no origin, requests nothing.
+const logo =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="48"><rect width="240" height="48" rx="8" fill="#007A55"/><text x="120" y="31" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ECFDF5" text-anchor="middle">ZUI</text></svg>',
+  );
+
 const previewInput: EmailEditorPreviewInput = {
   subject: 'Your week at ZUI',
   preheader: 'What changed, and what comes next.',
   locale: 'en',
-  layoutProps: { footer: ['ZUI'] },
+  layoutProps: { logo: { url: logo, alt: 'ZUI', width: 120 }, footer: ['ZUI'] },
 };
 
 const text = (id: string, content: string): EditorEmailBlock => ({

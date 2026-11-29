@@ -638,7 +638,7 @@ text or lanes fields, or a default outside its attribute's values. Run `checkEma
 | `value`                | `EditorEmailBlock[]`                             | -        | The blocks shown. A value that differs from the last `onChange` loads in its place.                           |
 | `label`                | `string`                                         | -        | The accessible name of the editable area.                                                                     |
 | `renderer`             | `EmailEditorRenderer`                            | -        | A `createEmailRenderer` instance. Without one, the editor draws no preview.                                   |
-| `previewInput`         | `EmailEditorPreviewInput`                        | -        | The subject, preheader, locale and layout props the preview renders with.                                     |
+| `previewInput`         | `EmailEditorPreviewInput`                        | -        | The subject, preheader, locale and the renderer's own layout props, which the preview renders with.           |
 | `sender`               | `string`                                         | -        | The sender's name the preview shows above the subject.                                                        |
 | `messages`             | `Partial<ProfileEditorMessages>`                 | -        | Your words for the strings the editor draws. A key left out stays English.                                    |
 | `readOnly`             | `boolean`                                        | `false`  | Shows the blocks and their problems with no toolbar or menus.                                                 |
