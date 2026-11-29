@@ -11,8 +11,8 @@ interface TestHostProps {
   push?: (href: string) => void;
   /** Called with each `replace`. */
   replace?: (href: string) => void;
-  /** The theme `useTheme` answers; `light` when omitted. */
-  theme?: HostTheme['theme'];
+  /** The theme `useTheme` answers; `light` when omitted, and no theme known for `null`. */
+  theme?: HostTheme['theme'] | null;
   /** Called with each theme a component sets. */
   setTheme?: HostTheme['setTheme'];
   children: ReactNode;
@@ -51,7 +51,7 @@ function TestHost({
     useSearchParams: () => new URLSearchParams(search),
     push,
     replace,
-    useTheme: () => ({ theme, setTheme }),
+    useTheme: () => ({ theme: theme ?? undefined, setTheme }),
   };
   return <HostProvider host={host}>{children}</HostProvider>;
 }

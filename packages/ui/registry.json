@@ -1152,6 +1152,32 @@
       ]
     },
     {
+      "name": "mode-switcher",
+      "type": "registry:component",
+      "title": "Mode Switcher",
+      "description": "A button that switches the page between its light and dark theme, which the host holds.",
+      "categories": ["general"],
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@shadcn/button", "@zui/host-provider", "@zui/lucide-sun-moon-icon"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/general/mode-switcher.tsx",
+          "type": "registry:component",
+          "target": "@components/general/mode-switcher.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-hydrated.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5175,6 +5201,26 @@
           "path": "registry/bases/base-ui/examples/docs-layout-demo.tsx",
           "type": "registry:example",
           "target": "@components/docs-layout-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mode-switcher-demo",
+      "type": "registry:example",
+      "title": "Mode Switcher Demo",
+      "description": "The theme switch over a host of the demo's own.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/host-provider", "@zui/mode-switcher"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/mode-switcher-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/mode-switcher-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
