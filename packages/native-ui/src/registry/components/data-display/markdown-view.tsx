@@ -51,16 +51,19 @@ const markdownViewHeadingTextVariants = cva('', {
   },
 });
 
-/** The space each heading keeps from the blocks around it; the first block of its parent keeps none above. */
-const markdownViewHeadingVariants = cva('', {
+/**
+ * The room MarkdownViewBlocks lays a heading in, by its level; the first block of its parent takes none above. It is
+ * padding, so the heading carries no margin of its own.
+ */
+const markdownViewBlocksVariants = cva('', {
   variants: {
-    depth: { 1: 'mb-3', 2: 'mb-2', 3: 'mb-2', 4: 'mb-1', 5: '', 6: '' },
+    heading: { 1: 'pb-3', 2: 'pb-2', 3: 'pb-2', 4: 'pb-1', 5: '', 6: '' },
     first: { true: '', false: '' },
   },
   compoundVariants: [
-    { depth: [1, 2], first: false, class: 'mt-6' },
-    { depth: 3, first: false, class: 'mt-5' },
-    { depth: 4, first: false, class: 'mt-4' },
+    { heading: [1, 2], first: false, class: 'pt-6' },
+    { heading: 3, first: false, class: 'pt-5' },
+    { heading: 4, first: false, class: 'pt-4' },
   ],
 });
 
@@ -262,15 +265,14 @@ function MarkdownViewParagraph({ node, tight }: { node: NodeOf<'paragraph'>; tig
   );
 }
 
-/** A heading announced at its level, with the web's size, weight and margins for h1 to h4. */
-function MarkdownViewHeading({ node, first }: { node: NodeOf<'heading'>; first: boolean }): ReactNode {
+/** A heading announced at its level, with the web's size and weight for h1 to h4. */
+function MarkdownViewHeading({ node }: { node: NodeOf<'heading'> }): ReactNode {
   const definitions = useContext(DefinitionsContext);
   return (
     <MarkdownViewText
       role="heading"
       aria-level={node.depth}
       inherit={markdownViewHeadingTextVariants({ depth: node.depth })}
-      className={markdownViewHeadingVariants({ depth: node.depth, first })}
     >
       {renderInline(node.children, definitions)}
     </MarkdownViewText>
@@ -436,13 +438,13 @@ function MarkdownViewFootnote({ node }: { node: NodeOf<'footnoteDefinition'> }):
   );
 }
 
-/** One block; `first` says it opens its parent, which a heading's top margin skips. */
-function MarkdownViewBlock({ node, first, tight }: { node: Node; first: boolean; tight: boolean }): ReactNode {
+/** One block. */
+function MarkdownViewBlock({ node, tight }: { node: Node; tight: boolean }): ReactNode {
   switch (node.type) {
     case 'paragraph':
       return <MarkdownViewParagraph node={node} tight={tight} />;
     case 'heading':
-      return <MarkdownViewHeading node={node} first={first} />;
+      return <MarkdownViewHeading node={node} />;
     case 'thematicBreak':
       return <Separator decorative={false} className="my-6" />;
     case 'blockquote':
@@ -465,11 +467,17 @@ function isDrawn(node: Node): boolean {
   return node.type !== 'html' && node.type !== 'definition';
 }
 
-/** Blocks in order; `tight` draws their paragraphs as plain lines, for a tight list's items. */
+/** Blocks in order, with room around each heading; `tight` draws their paragraphs as plain lines, for a tight list's items. */
 function MarkdownViewBlocks({ nodes, tight = false }: { nodes: readonly Node[]; tight?: boolean }): ReactNode {
-  return nodes
-    .filter(isDrawn)
-    .map((node, index) => <MarkdownViewBlock key={index} node={node} first={index === 0} tight={tight} />);
+  return nodes.filter(isDrawn).map((node, index) =>
+    node.type === 'heading' ? (
+      <View key={index} className={markdownViewBlocksVariants({ heading: node.depth, first: index === 0 })}>
+        <MarkdownViewBlock node={node} tight={tight} />
+      </View>
+    ) : (
+      <MarkdownViewBlock key={index} node={node} tight={tight} />
+    ),
+  );
 }
 
 type MarkdownViewProps = Omit<ComponentProps<typeof View>, 'children'> & {
