@@ -61,7 +61,7 @@ function DataTableColumnHeaderDemo(): ReactNode {
           <TableRow>
             <TableHead>
               {name?.getIsVisible() && (
-                <DataTableColumnHeader column={name}>
+                <DataTableColumnHeader column={name} className="-ml-2.5">
                   <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
                   <DataTableColumnHeaderContent>
                     <DataTableColumnHeaderSortAscending />
@@ -79,7 +79,7 @@ function DataTableColumnHeaderDemo(): ReactNode {
             </TableHead>
             <TableHead>
               {size?.getIsVisible() && (
-                <DataTableColumnHeader column={size}>
+                <DataTableColumnHeader column={size} className="-ml-2.5">
                   <DataTableColumnHeaderTrigger>Size</DataTableColumnHeaderTrigger>
                   <DataTableColumnHeaderContent>
                     <DataTableColumnHeaderSortAscending />
