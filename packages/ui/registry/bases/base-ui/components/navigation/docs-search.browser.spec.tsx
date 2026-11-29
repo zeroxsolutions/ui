@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { Component, type ComponentProps, type ReactNode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -206,6 +206,121 @@ describe('DocsSearch', () => {
 
       await expect.element(option('Client notes')).toBeVisible();
       await expect.element(option('Mark')).toBeVisible();
+    });
+
+    it('lists for a query typed without its accents the words that have them', async () => {
+      await search({
+        children: (
+          <DocsSearchContent>
+            <DocsSearchItem href="/sign-in">{'\u0110\u0103ng nh\u1eadp'}</DocsSearchItem>
+          </DocsSearchContent>
+        ),
+      });
+      await toggle();
+
+      await userEvent.fill(field(), 'dang nhap');
+      await userEvent.keyboard('{Enter}');
+
+      await expect.poll(() => push.mock.calls).toEqual([['/sign-in']]);
+    });
+
+    it.each([
+      { by: 'a key', move: () => userEvent.keyboard('{ArrowDown}') },
+      { by: 'the pointer', move: () => userEvent.hover(option('Client list')) },
+    ])('opens the first row again in another opening, after the mark was moved by $by', async ({ move }) => {
+      await search({
+        children: (
+          <DocsSearchContent>
+            <DocsSearchGroup heading="Notes">
+              {hosts}
+              <DocsSearchItem href="/clients">Client list</DocsSearchItem>
+            </DocsSearchGroup>
+          </DocsSearchContent>
+        ),
+      });
+      await toggle();
+      await expect.element(option('Client notes')).toHaveAttribute('aria-selected', 'true');
+      await move();
+      await expect.element(option('Client list')).toHaveAttribute('aria-selected', 'true');
+
+      await userEvent.keyboard('{Escape}');
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+      await toggle();
+      await expect.element(field()).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+
+      await expect.poll(() => push.mock.calls).toEqual([['/client']]);
+    });
+
+    describe('an item a component of the host draws', () => {
+      function Word(): ReactNode {
+        return <span>Drawn</span>;
+      }
+      const alone = (item: ReactNode) => search({ children: <DocsSearchContent>{item}</DocsSearchContent> });
+
+      it('is refused where it has no text, value or keywords for the query to match', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const caught = vi.fn<(message: string) => void>();
+        class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
+          override state = { failed: false };
+          static getDerivedStateFromError(): { failed: boolean } {
+            return { failed: true };
+          }
+          override componentDidCatch(error: Error): void {
+            caught(error.message);
+          }
+          override render(): ReactNode {
+            return this.state.failed ? null : this.props.children;
+          }
+        }
+        await alone(
+          <Catch>
+            <DocsSearchItem href="/drawn">
+              <Word />
+            </DocsSearchItem>
+          </Catch>,
+        );
+
+        await toggle();
+
+        await expect
+          .poll(() => caught.mock.calls)
+          .toEqual([
+            ['DocsSearchItem "/drawn" needs a value or keywords: its children hold no text a query can match'],
+          ]);
+      });
+
+      it.each([
+        { what: 'a value', item: <DocsSearchItem href="/drawn" value="drawn" children={<Word />} /> },
+        { what: 'keywords', item: <DocsSearchItem href="/drawn" keywords={['drawn']} children={<Word />} /> },
+        {
+          what: 'a value, as an icon alone',
+          item: (
+            <DocsSearchItem href="/drawn" value="drawn">
+              <svg aria-label="Drawn" />
+            </DocsSearchItem>
+          ),
+        },
+        {
+          what: 'a value, inside an element of its own',
+          item: (
+            <DocsSearchItem href="/drawn" value="drawn">
+              <p>
+                <Word />
+              </p>
+            </DocsSearchItem>
+          ),
+        },
+      ])('is found by $what', async ({ item }) => {
+        await alone(item);
+        await toggle();
+
+        await userEvent.fill(field(), 'drawn');
+        await expect.element(option('Drawn')).toBeVisible();
+        await userEvent.keyboard('{Enter}');
+
+        await expect.poll(() => push.mock.calls).toEqual([['/drawn']]);
+      });
     });
 
     describe('and the mark moved', () => {

@@ -1134,6 +1134,11 @@
           "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
           "type": "registry:hook",
           "target": "@hooks/use-hydrated.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/folded-filter.ts",
+          "type": "registry:lib",
+          "target": "@lib/folded-filter.ts"
         }
       ]
     },

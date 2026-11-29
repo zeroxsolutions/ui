@@ -56,6 +56,8 @@ pnpm dlx shadcn@latest add button command kbd utils @zui/family-context @zui/hos
 
 <ComponentSource name="docs-search" file="registry/bases/base-ui/hooks/use-hydrated.ts" title="hooks/use-hydrated.ts" />
 
+<ComponentSource name="docs-search" file="registry/bases/base-ui/lib/folded-filter.ts" title="lib/folded-filter.ts" />
+
 <Step>Update the import paths to match your project.</Step>
 
 </Steps>
@@ -155,5 +157,7 @@ Renders shadcn's `CommandItem` and takes every prop it takes.
 | `href` | `string` |         |
 
 The query is matched against its `value`, or the words among its children, and its `keywords`, by the content's
-`filter`. Give a `value` to an item whose words a component of yours draws. An item it does not match is not rendered.
+`filter`, which sets accents aside: `huong dan` finds the Vietnamese for guide. What `onSearch` answers is never
+filtered. An item it does not match is not rendered. Give a `value` to an item whose words a component of yours draws:
+one with no text, `value` or `keywords` throws.
 Picking it runs its `onSelect`, closes the search and opens `href`. It sets `data-slot="docs-search-item"`.

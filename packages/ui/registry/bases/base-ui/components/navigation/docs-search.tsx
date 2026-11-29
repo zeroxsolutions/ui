@@ -1,6 +1,6 @@
 'use client';
 
-import { defaultFilter, useCommandState } from 'cmdk';
+import { useCommandState } from 'cmdk';
 import {
   isValidElement,
   useEffect,
@@ -18,6 +18,7 @@ import { useCommandShortcut } from '@/registry/bases/base-ui/hooks/use-command-s
 import { useHydrated } from '@/registry/bases/base-ui/hooks/use-hydrated';
 import { SearchIcon } from '@/registry/bases/base-ui/icons/lucide/search-icon';
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
+import { foldedFilter } from '@/registry/bases/base-ui/lib/folded-filter';
 import { useHost } from '@/registry/bases/base-ui/lib/host-provider';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Button } from '@/registry/bases/base-ui/ui/button';
@@ -237,7 +238,7 @@ function movesMark(event: KeyboardEvent): boolean {
  */
 function DocsSearchContent({
   children,
-  filter = defaultFilter,
+  filter = foldedFilter,
   shouldFilter = true,
   onKeyDown,
   onPointerMove,
@@ -284,19 +285,23 @@ function DocsSearchContent({
 }
 
 /**
- * Marks the first option each time the search lands, unless the reader has moved the mark: cmdk marks one only where
+ * Marks the first option each time the dialog opens or the search lands, unless the reader has moved the mark: cmdk marks one only where
  * none is marked, so an option listed above the marked one later is passed over. It draws an element no one sees, from
  * which the list is found.
  */
 function DocsSearchMark({ moved, onMark }: { moved: RefObject<boolean>; onMark: (value: string) => void }): ReactNode {
-  const { search } = useDocsSearch('DocsSearchMark');
+  const { open, search } = useDocsSearch('DocsSearchMark');
   const listed = useCommandState((state) => state.filtered.count);
   const at = useRef<HTMLSpanElement>(null);
+  // The mark is kept above the dialog, whose each opening starts with it unmoved.
+  useLayoutEffect(() => {
+    if (open) moved.current = false;
+  }, [open, moved]);
   useLayoutEffect(() => {
     if (moved.current) return;
     const first = at.current?.parentElement?.querySelector('[role=option]:not([aria-disabled=true])');
     onMark(first?.getAttribute('data-value') ?? '');
-  }, [search.status, listed, moved, onMark]);
+  }, [open, search.status, listed, moved, onMark]);
   return <span ref={at} data-slot="docs-search-mark" hidden />;
 }
 
@@ -367,12 +372,19 @@ function textOf(node: ReactNode): string {
 /**
  * A place to go, listed while the query matches its `value`, or the words among its children, or its `keywords`.
  * Picked, it runs its `onSelect`, closes the search and opens `href`.
+ * @throws where the query filters it and it has none of the three, as an item whose words a component draws
  */
 function DocsSearchItem(props: DocsSearchItemProps): ReactNode {
   const { query } = useDocsSearch('DocsSearchItem');
   const filter = useDocsSearchFilter('DocsSearchItem');
   const term = query.trim();
-  const { value = textOf(props.children), keywords = [] } = props;
+  const { keywords = [] } = props;
+  const value = props.value?.trim() || textOf(props.children).trim();
+  if (filter && value === '' && keywords.length === 0) {
+    throw new Error(
+      `DocsSearchItem "${props.href}" needs a value or keywords: its children hold no text a query can match`,
+    );
+  }
   if (filter && term !== '' && filter(value, term, keywords) <= 0) return null;
   return <DocsSearchOption data-slot="docs-search-item" {...props} />;
 }
