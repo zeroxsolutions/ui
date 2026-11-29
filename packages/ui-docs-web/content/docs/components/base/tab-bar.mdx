@@ -1,6 +1,6 @@
 ---
 title: Tab Bar
-description: A bar of top-level destinations fixed to one edge of the viewport, translucent or solid, attached or floating, whose labels can show always, only for the active item, or never.
+description: A bar of top-level destinations in a row or a column, translucent or solid, attached or floating, whose labels can show always, only for the active item, or never.
 ---
 
 <ComponentPreview name="tab-bar-demo" />
@@ -89,10 +89,18 @@ Each item is a link to a route, and the route the app is on sets `active`. Pass 
 `render` so the item navigates on the client; without it the item is a plain `<a>`. Give the bar an
 `aria-label` naming what its destinations are, since a page can hold more than one `nav`.
 
-`side` takes the edges shadcn's Sheet names: `bottom` and `top` lay the items in a row, `left` and `right`
-in a column. `labels="selected"` shows only the active label and `labels="none"` shows none; a hidden label
-is visually hidden, so a screen reader still reads every item's name. Inside an element with `contain: layout` it is fixed to
-that element instead, as in the preview.
+The bar stands where you put it. Wrap it to fix it to an edge of the viewport:
+
+```tsx
+<div className="fixed inset-x-0 bottom-0 z-50">
+  <TabBar aria-label="Main">{items}</TabBar>
+</div>
+```
+
+`orientation="vertical"` lays the items in a column, for a bar on the left or right, whose wrapper is a flex row as
+tall as the viewport, such as `fixed inset-y-0 left-0 z-50 flex`. For a `floating` bar, inset the wrapper, such as
+`fixed inset-x-4 bottom-4 z-50`. `labels="selected"` shows only the active label and `labels="none"` shows none; a hidden label
+is visually hidden, so a screen reader still reads every item's name.
 
 <ComponentPreview name="tab-bar-icons-only" />
 
@@ -102,9 +110,9 @@ A fixed bar sits over the page, so it can cover the last content and a focused c
 it. Pad the page by the bar's height on its side, for example `pb-24` for a bottom bar, and give anything
 that takes focus a `scroll-margin` of the same amount so the browser scrolls it clear of the bar.
 
-On a phone with a home indicator or a notch, the top and bottom bars add `env(safe-area-inset-top)` or
-`env(safe-area-inset-bottom)` to their padding, so the indicator does not cover the items. The browser
-reports those insets as zero unless the page's viewport meta tag includes `viewport-fit=cover`:
+On a phone with a home indicator or a notch, add the device's inset to the bar's padding on that edge, so the
+indicator does not cover the items while the surface still runs under it: for an attached bar at the bottom,
+`className="pb-[calc(--spacing(2)+env(safe-area-inset-bottom))]"` on `TabBar`. The browser reports those insets as zero unless the page's viewport meta tag includes `viewport-fit=cover`:
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -130,17 +138,16 @@ TabBar
 A `nav` that takes every prop a `nav` takes, and requires `aria-label`. It has no border: the surface
 separates by blur and shadow.
 
-| Prop         | Type                                     | Default         |
-| ------------ | ---------------------------------------- | --------------- |
-| `aria-label` | `string`                                 |                 |
-| `side`       | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'`      |
-| `labels`     | `'always' \| 'selected' \| 'none'`       | `'always'`      |
-| `surface`    | `'translucent' \| 'solid'`               | `'translucent'` |
-| `shape`      | `'attached' \| 'floating'`               | `'attached'`    |
+| Prop          | Type                               | Default         |
+| ------------- | ---------------------------------- | --------------- |
+| `aria-label`  | `string`                           |                 |
+| `orientation` | `'horizontal' \| 'vertical'`       | `'horizontal'`  |
+| `labels`      | `'always' \| 'selected' \| 'none'` | `'always'`      |
+| `surface`     | `'translucent' \| 'solid'`         | `'translucent'` |
+| `shape`       | `'attached' \| 'floating'`         | `'attached'`    |
 
-`translucent` is `bg-background/70 backdrop-blur`, and `solid` is `bg-background`. `attached` runs edge to
-edge and casts its shadow away from that edge, and `floating` is a pill 16px in from the edges. It carries `data-side`, `data-orientation`
-(`horizontal` or `vertical`), `data-labels`, `data-surface` and `data-shape`, and sets
+`translucent` is `bg-background/70 backdrop-blur`, and `solid` is `bg-background`. `attached` fills
+its edge, and `floating` is rounded as the style rounds a badge. It carries `data-orientation`, `data-labels`, `data-surface` and `data-shape`, and sets
 `data-slot="tab-bar"`.
 
 ### TabBarItem
@@ -161,7 +168,7 @@ indicator. It carries `data-active` while active and sets `data-slot="tab-bar-it
 ### TabBarIndicator
 
 A `span` that takes every prop a `span` takes: the 56 by 32 pill behind the icon, tinted while its item is
-active, muted while pressed and ringed while the item has keyboard focus. It carries `data-active` and sets
+active, muted while pressed and ringed while the item has keyboard focus. It sets
 `data-slot="tab-bar-indicator"`.
 
 ### TabBarIcon
@@ -185,5 +192,5 @@ count, so a screen reader hears "Inbox, link, 3 new". Pass `countLabel` in the a
 ### TabBarLabel
 
 A `span` that takes every prop a `span` takes, `text-xs font-medium`. Its children are the destination's
-name. Where the bar's `labels` hides it, it is visually hidden and carries `data-hidden`. It sets
+name. Where the bar's `labels` hides it, it is visually hidden. It sets
 `data-slot="tab-bar-label"`.

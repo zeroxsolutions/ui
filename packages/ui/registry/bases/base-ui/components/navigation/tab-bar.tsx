@@ -8,8 +8,8 @@ import * as React from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Badge } from '@/registry/bases/base-ui/ui/badge';
 
-/** The viewport edge the bar is fixed to, as shadcn's Sheet names them. */
-type TabBarSide = 'top' | 'right' | 'bottom' | 'left';
+/** Which way the items run: `horizontal` in a row, `vertical` in a column. */
+type TabBarOrientation = 'horizontal' | 'vertical';
 
 /** Which labels show: every one, only the active item's, or none. A hidden label is still read. */
 type TabBarLabels = 'always' | 'selected' | 'none';
@@ -17,74 +17,31 @@ type TabBarLabels = 'always' | 'selected' | 'none';
 /** `translucent` blurs what scrolls behind it, `solid` covers it. */
 type TabBarSurface = 'translucent' | 'solid';
 
-/** `attached` runs edge to edge, `floating` is inset 16px from the edges and rounded as the style rounds a badge. */
+/** `attached` fills its edge, `floating` is padded alike on every side and rounded as the style rounds a badge. */
 type TabBarShape = 'attached' | 'floating';
 
-const tabBarVariants = cva('group/tab-bar fixed z-50 flex text-foreground', {
+const tabBarVariants = cva('group/tab-bar flex text-foreground', {
   variants: {
-    side: {
-      top: 'flex-row items-center justify-between',
-      bottom: 'flex-row items-center justify-between',
-      left: 'flex-col gap-1',
-      right: 'flex-col gap-1',
+    orientation: {
+      horizontal: 'flex-row items-center justify-between *:data-[slot=tab-bar-item]:flex-1',
+      vertical: 'flex-col gap-1',
     },
     surface: {
       translucent: 'bg-background/70 backdrop-blur',
       solid: 'bg-background',
     },
     shape: {
-      attached: '',
+      attached: 'shadow-md',
       floating: 'cn-tab-bar-floating p-1.5 shadow-lg',
     },
   },
   compoundVariants: [
-    {
-      shape: 'attached',
-      side: 'top',
-      className:
-        'inset-x-0 top-0 p-2 pt-[calc(--spacing(2)+env(safe-area-inset-top))] shadow-[0_2px_12px_rgb(0_0_0/0.08)]',
-    },
-    {
-      shape: 'attached',
-      side: 'bottom',
-      className:
-        'inset-x-0 bottom-0 p-2 pb-[calc(--spacing(2)+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgb(0_0_0/0.08)]',
-    },
-    {
-      shape: 'attached',
-      side: 'left',
-      className: 'inset-y-0 left-0 w-22 px-2 py-3 shadow-[2px_0_12px_rgb(0_0_0/0.08)]',
-    },
-    {
-      shape: 'attached',
-      side: 'right',
-      className: 'inset-y-0 right-0 w-22 px-2 py-3 shadow-[-2px_0_12px_rgb(0_0_0/0.08)]',
-    },
-    { shape: 'floating', side: 'top', className: 'inset-x-4 top-[calc(--spacing(4)+env(safe-area-inset-top))]' },
-    {
-      shape: 'floating',
-      side: 'bottom',
-      className: 'inset-x-4 bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))]',
-    },
-    { shape: 'floating', side: 'left', className: 'inset-y-4 left-4 my-auto h-fit' },
-    { shape: 'floating', side: 'right', className: 'inset-y-4 right-4 my-auto h-fit' },
+    { shape: 'attached', orientation: 'horizontal', className: 'p-2' },
+    { shape: 'attached', orientation: 'vertical', className: 'w-22 px-2 py-3' },
   ],
 });
 
-interface TabBarContextValue {
-  labels: TabBarLabels;
-}
-
-const TabBarContext = React.createContext<TabBarContextValue | null>(null);
-
-function useTabBar(): TabBarContextValue {
-  const context = React.useContext(TabBarContext);
-  if (!context) throw new Error('TabBar parts must be used within <TabBar>');
-  return context;
-}
-
 interface TabBarItemContextValue {
-  active: boolean;
   badgeId: string;
 }
 
@@ -99,8 +56,8 @@ function useTabBarItem(): TabBarItemContextValue {
 interface TabBarProps extends React.ComponentProps<'nav'> {
   /** What the destinations are, such as `Main`; it names the landmark among the page's others. */
   'aria-label': string;
-  /** The edge it is fixed to; `bottom` when omitted. Top and bottom lay the items in a row, left and right in a column. */
-  side?: TabBarSide;
+  /** Which way the items run; `horizontal`, a row, when omitted, or `vertical`, a column. */
+  orientation?: TabBarOrientation;
   /** Which labels show; `always` when omitted. */
   labels?: TabBarLabels;
   /** `translucent` (`bg-background/70 backdrop-blur`) when omitted, or `solid` (`bg-background`). */
@@ -110,9 +67,9 @@ interface TabBarProps extends React.ComponentProps<'nav'> {
 }
 
 /**
- * A bar of top-level destinations fixed to one edge of the viewport, a `nav` landmark named by
- * `aria-label`. It has no border: the surface separates by blur and shadow. Each destination is a
- * `TabBarItem`, and the current one is `active`:
+ * A bar of top-level destinations, a `nav` landmark named by `aria-label`. It has no border: the surface
+ * separates by blur and shadow. The host's wrapper places it, such as `fixed inset-x-0 bottom-0 z-50`. Each
+ * destination is a `TabBarItem`, and the current one is `active`:
  *
  *   <TabBar aria-label="Main" labels="selected">
  *     <TabBarItem render={<Link href="/" />} active>
@@ -121,33 +78,26 @@ interface TabBarProps extends React.ComponentProps<'nav'> {
  *     </TabBarItem>
  *   </TabBar>
  *
- * Fixed to the viewport, it can cover content and take focus from it: pad the page to match. At the top
- * and bottom it adds the device's safe-area inset to its own padding, which needs `viewport-fit=cover`
- * on the page's viewport meta. Carries `data-side`, `data-orientation` (`horizontal` or `vertical`), `data-labels`,
- * `data-surface` and `data-shape`.
+ * Carries `data-orientation`, `data-labels`, `data-surface` and `data-shape`.
  */
 function TabBar({
-  side = 'bottom',
+  orientation = 'horizontal',
   labels = 'always',
   surface = 'translucent',
   shape = 'attached',
   className,
   ...props
 }: TabBarProps): React.ReactNode {
-  const context = React.useMemo(() => ({ labels }), [labels]);
   return (
-    <TabBarContext.Provider value={context}>
-      <nav
-        data-slot="tab-bar"
-        data-side={side}
-        data-orientation={side === 'left' || side === 'right' ? 'vertical' : 'horizontal'}
-        data-labels={labels}
-        data-surface={surface}
-        data-shape={shape}
-        className={cn(tabBarVariants({ side, surface, shape }), className)}
-        {...props}
-      />
-    </TabBarContext.Provider>
+    <nav
+      data-slot="tab-bar"
+      data-orientation={orientation}
+      data-labels={labels}
+      data-surface={surface}
+      data-shape={shape}
+      className={cn(tabBarVariants({ orientation, surface, shape }), className)}
+      {...props}
+    />
   );
 }
 
@@ -164,7 +114,8 @@ interface TabBarItemProps extends useRender.ComponentProps<'a'> {
  */
 function TabBarItem({ active = false, className, render, ...props }: TabBarItemProps): React.ReactNode {
   const badgeId = React.useId();
-  const context = React.useMemo(() => ({ active, badgeId }), [active, badgeId]);
+  const context = React.useMemo(() => ({ badgeId }), [badgeId]);
+  const slotted: React.ComponentProps<'a'> & { 'data-slot'?: string } = { 'data-slot': 'tab-bar-item', ...props };
   const element = useRender({
     defaultTagName: 'a',
     render,
@@ -172,16 +123,16 @@ function TabBarItem({ active = false, className, render, ...props }: TabBarItemP
       {
         'aria-current': active ? 'page' : undefined,
         className: cn(
-          'group/tab-bar-item relative flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 p-1 text-muted-foreground cn-tab-bar-item cn-tab-bar-item-focus-ring outline-none select-none has-data-[slot=tab-bar-indicator]:focus-visible:ring-0 group-data-[orientation=horizontal]/tab-bar:flex-1 data-active:text-primary',
+          'group/tab-bar-item relative flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 p-1 text-muted-foreground cn-tab-bar-item cn-tab-bar-item-focus-ring outline-none select-none has-data-[slot=tab-bar-indicator]:focus-visible:ring-0 data-active:text-primary',
           className,
         ),
       },
-      props,
+      slotted,
       // An id that names no element adds nothing to the description, so an item without a badge is not
       // described.
       { 'aria-describedby': [props['aria-describedby'], badgeId].filter(Boolean).join(' ') },
     ),
-    state: { slot: 'tab-bar-item', active },
+    state: { active },
     stateAttributesMapping: { active: (value) => (value ? { 'data-active': '' } : null) },
   });
   return <TabBarItemContext.Provider value={context}>{element}</TabBarItemContext.Provider>;
@@ -189,16 +140,14 @@ function TabBarItem({ active = false, className, render, ...props }: TabBarItemP
 
 /**
  * The shape behind the icon, rounded as the style rounds a badge: tinted while its item is active, muted while pressed, and ringed while the
- * item has keyboard focus. Holds the `TabBarIcon` and any `TabBarBadge`. Carries `data-active`.
+ * item has keyboard focus. Holds the `TabBarIcon` and any `TabBarBadge`.
  */
 function TabBarIndicator({ className, ...props }: React.ComponentProps<'span'>): React.ReactNode {
-  const { active } = useTabBarItem();
   return (
     <span
       data-slot="tab-bar-indicator"
-      data-active={active ? '' : undefined}
       className={cn(
-        'cn-tab-bar-indicator cn-tab-bar-indicator-focus-ring relative flex h-8 w-14 items-center justify-center transition-colors group-active/tab-bar-item:not-data-active:bg-muted data-active:bg-primary/10',
+        'cn-tab-bar-indicator cn-tab-bar-indicator-focus-ring relative flex h-8 w-14 items-center justify-center transition-colors group-active/tab-bar-item:bg-muted group-data-active/tab-bar-item:bg-primary/10',
         className,
       )}
       {...props}
@@ -249,21 +198,20 @@ function TabBarBadge({ countLabel = 'new', className, children, ...props }: TabB
 
 /**
  * The destination's name, `text-xs font-medium`. Where the bar's `labels` hides it, it is visually
- * hidden and still names the item; it then carries `data-hidden`.
+ * hidden and still names the item.
  */
 function TabBarLabel({ className, ...props }: React.ComponentProps<'span'>): React.ReactNode {
-  const { labels } = useTabBar();
-  const { active } = useTabBarItem();
-  const hidden = labels === 'none' || (labels === 'selected' && !active);
   return (
     <span
       data-slot="tab-bar-label"
-      data-hidden={hidden ? '' : undefined}
-      className={cn('text-xs font-medium data-hidden:sr-only', className)}
+      className={cn(
+        'text-xs font-medium group-data-[labels=none]/tab-bar:sr-only group-data-[labels=selected]/tab-bar:group-not-data-active/tab-bar-item:sr-only',
+        className,
+      )}
       {...props}
     />
   );
 }
 
 export { TabBar, TabBarItem, TabBarIndicator, TabBarIcon, TabBarBadge, TabBarLabel };
-export type { TabBarSide, TabBarLabels, TabBarSurface, TabBarShape };
+export type { TabBarOrientation, TabBarLabels, TabBarSurface, TabBarShape };

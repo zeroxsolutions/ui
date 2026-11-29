@@ -20,16 +20,18 @@ const DESTINATIONS = [
 function TabBarIconsOnlyDemo(): ReactNode {
   return (
     <Card className="relative h-40 w-full max-w-sm contain-layout">
-      <TabBar aria-label="Sections" labels="none">
-        {DESTINATIONS.map((destination, index) => (
-          <TabBarItem key={destination.id} href={`#${destination.id}`} active={index === 0}>
-            <TabBarIndicator>
-              <TabBarIcon>{destination.icon}</TabBarIcon>
-            </TabBarIndicator>
-            <TabBarLabel>{destination.label}</TabBarLabel>
-          </TabBarItem>
-        ))}
-      </TabBar>
+      <div className="fixed inset-x-0 bottom-0 z-50">
+        <TabBar aria-label="Sections" labels="none">
+          {DESTINATIONS.map((destination, index) => (
+            <TabBarItem key={destination.id} href={`#${destination.id}`} active={index === 0}>
+              <TabBarIndicator>
+                <TabBarIcon>{destination.icon}</TabBarIcon>
+              </TabBarIndicator>
+              <TabBarLabel>{destination.label}</TabBarLabel>
+            </TabBarItem>
+          ))}
+        </TabBar>
+      </div>
     </Card>
   );
 }

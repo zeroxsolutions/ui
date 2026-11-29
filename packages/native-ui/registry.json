@@ -8699,8 +8699,9 @@
       "name": "tab-bar",
       "type": "registry:component",
       "title": "Tab bar",
-      "description": "A bar of top-level destinations at one edge of the screen, a tablist of pressable tab items with an indicator, an icon, a label and a count badge.",
+      "description": "A bar of top-level destinations in a row or a column, a tablist of pressable tab items with an indicator, an icon, a label and a count badge.",
       "categories": ["navigation"],
+      "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@zui/badge", "@zui/focus-visible", "@zui/icon", "@zui/text", "@zui/utils"],
       "files": [
         {

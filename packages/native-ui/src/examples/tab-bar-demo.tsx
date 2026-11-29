@@ -17,33 +17,35 @@ function TabBarDemo(): ReactNode {
 
   return (
     <View className="h-40">
-      <TabBar accessibilityLabel="Main" labels="selected">
-        <TabBarItem active={route === 'home'} onPress={() => setRoute('home')}>
-          <TabBarIndicator>
-            <TabBarIcon>
-              <Icon as={House} />
-            </TabBarIcon>
-          </TabBarIndicator>
-          <TabBarLabel>Home</TabBarLabel>
-        </TabBarItem>
-        <TabBarItem active={route === 'inbox'} onPress={() => setRoute('inbox')}>
-          <TabBarIndicator>
-            <TabBarIcon>
-              <Icon as={Inbox} />
-            </TabBarIcon>
-            <TabBarBadge countLabel="unread">3</TabBarBadge>
-          </TabBarIndicator>
-          <TabBarLabel>Inbox</TabBarLabel>
-        </TabBarItem>
-        <TabBarItem active={route === 'settings'} onPress={() => setRoute('settings')}>
-          <TabBarIndicator>
-            <TabBarIcon>
-              <Icon as={Settings} />
-            </TabBarIcon>
-          </TabBarIndicator>
-          <TabBarLabel>Settings</TabBarLabel>
-        </TabBarItem>
-      </TabBar>
+      <View className="absolute inset-x-0 bottom-0 z-50">
+        <TabBar accessibilityLabel="Main" labels="selected">
+          <TabBarItem active={route === 'home'} onPress={() => setRoute('home')}>
+            <TabBarIndicator>
+              <TabBarIcon>
+                <Icon as={House} />
+              </TabBarIcon>
+            </TabBarIndicator>
+            <TabBarLabel>Home</TabBarLabel>
+          </TabBarItem>
+          <TabBarItem active={route === 'inbox'} onPress={() => setRoute('inbox')}>
+            <TabBarIndicator>
+              <TabBarIcon>
+                <Icon as={Inbox} />
+              </TabBarIcon>
+              <TabBarBadge countLabel="unread">3</TabBarBadge>
+            </TabBarIndicator>
+            <TabBarLabel>Inbox</TabBarLabel>
+          </TabBarItem>
+          <TabBarItem active={route === 'settings'} onPress={() => setRoute('settings')}>
+            <TabBarIndicator>
+              <TabBarIcon>
+                <Icon as={Settings} />
+              </TabBarIcon>
+            </TabBarIndicator>
+            <TabBarLabel>Settings</TabBarLabel>
+          </TabBarItem>
+        </TabBar>
+      </View>
     </View>
   );
 }

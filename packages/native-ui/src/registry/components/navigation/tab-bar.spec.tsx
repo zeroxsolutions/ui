@@ -1,6 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { House, Search } from 'lucide-react-native';
-import { Platform } from 'react-native';
+import { useState } from 'react';
+import { Platform, View } from 'react-native';
 import {
   TabBar,
   TabBarBadge,
@@ -9,13 +10,13 @@ import {
   TabBarItem,
   TabBarLabel,
   type TabBarLabels,
+  type TabBarOrientation,
   type TabBarShape,
-  type TabBarSide,
 } from './tab-bar';
 import { Icon } from '../../ui/icon';
 
 type ExampleProps = {
-  side?: TabBarSide;
+  orientation?: TabBarOrientation;
   labels?: TabBarLabels;
   shape?: TabBarShape;
   badge?: string;
@@ -23,9 +24,9 @@ type ExampleProps = {
   onPressInbox?: () => void;
 };
 
-function Example({ side, labels, shape, badge, countLabel, onPressInbox }: ExampleProps) {
+function Example({ orientation, labels, shape, badge, countLabel, onPressInbox }: ExampleProps) {
   return (
-    <TabBar accessibilityLabel="Main" testID="bar" side={side} labels={labels} shape={shape}>
+    <TabBar accessibilityLabel="Main" testID="bar" orientation={orientation} labels={labels} shape={shape}>
       <TabBarItem active>
         <TabBarIndicator>
           <TabBarIcon>
@@ -58,6 +59,38 @@ afterEach(() => {
 });
 
 describe('TabBar', () => {
+  it('draws straight into the box a host places it in, floating in a column too', async () => {
+    await render(
+      <View testID="edge">
+        <Example orientation="vertical" shape="floating" />
+      </View>,
+    );
+
+    expect(screen.getByTestId('edge').children).toEqual([screen.getByTestId('bar')]);
+  });
+
+  it('marks the pressed item current', async () => {
+    function Routed() {
+      const [active, setActive] = useState('Home');
+      return (
+        <TabBar accessibilityLabel="Main">
+          {['Home', 'Inbox'].map((name) => (
+            <TabBarItem key={name} active={name === active} onPress={() => setActive(name)}>
+              <TabBarLabel>{name}</TabBarLabel>
+            </TabBarItem>
+          ))}
+        </TabBar>
+      );
+    }
+    const user = userEvent.setup();
+    await render(<Routed />);
+
+    await user.press(screen.getByRole('tab', { name: 'Inbox' }));
+
+    expect(screen.getByRole('tab', { name: 'Inbox' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Home' })).not.toBeSelected();
+  });
+
   // React Native gives tablist no iOS trait; tabbar is UIAccessibilityTraitTabBar, under which
   // VoiceOver reads each item as a tab. TalkBack reads tablist.
   it.each([

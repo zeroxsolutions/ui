@@ -1,3 +1,4 @@
+import { cva } from 'class-variance-authority';
 import {
   createContext,
   useContext,
@@ -16,8 +17,8 @@ import { IconClassContext } from '../../ui/icon';
 import { Text, TextClassContext } from '../../ui/text';
 import { cn } from '../../lib/utils';
 
-/** The screen edge the bar sits at. */
-type TabBarSide = 'top' | 'right' | 'bottom' | 'left';
+/** Which way the items run: `horizontal` in a row, `vertical` in a column. */
+type TabBarOrientation = 'horizontal' | 'vertical';
 
 /** Which labels show: every one, only the active item's, or none. A hidden label still names its item. */
 type TabBarLabels = 'always' | 'selected' | 'none';
@@ -25,26 +26,33 @@ type TabBarLabels = 'always' | 'selected' | 'none';
 /** `translucent` is `bg-background/70`, `solid` is `bg-background`. */
 type TabBarSurface = 'translucent' | 'solid';
 
-/** `attached` runs edge to edge, `floating` is inset 16px from the edges and rounded as the style rounds a badge. */
+/** `attached` fills its edge, `floating` is padded alike on every side and rounded as the style rounds a badge. */
 type TabBarShape = 'attached' | 'floating';
 
-const ATTACHED_EDGE: Readonly<Record<TabBarSide, string>> = {
-  top: 'inset-x-0 top-0 p-2 shadow-md',
-  bottom: 'inset-x-0 bottom-0 p-2 shadow-md',
-  left: 'inset-y-0 left-0 w-[88px] px-2 py-3 shadow-md',
-  right: 'inset-y-0 right-0 w-[88px] px-2 py-3 shadow-md',
-};
-
-/** Where a floating bar sits. Left and right are the box that centres the bar between the top and bottom edges. */
-const FLOATING_EDGE: Readonly<Record<TabBarSide, string>> = {
-  top: 'inset-x-4 top-4',
-  bottom: 'inset-x-4 bottom-4',
-  left: 'absolute inset-y-0 left-4 z-50 justify-center',
-  right: 'absolute inset-y-0 right-4 z-50 justify-center',
-};
+const tabBarVariants = cva('', {
+  variants: {
+    orientation: {
+      horizontal: 'flex-row items-center justify-between',
+      vertical: 'flex-col gap-1',
+    },
+    surface: {
+      translucent: 'bg-background/70',
+      solid: 'bg-background',
+    },
+    shape: {
+      attached: 'shadow-md',
+      floating: 'cn-tab-bar-floating p-1.5 shadow-lg',
+    },
+  },
+  compoundVariants: [
+    { shape: 'attached', orientation: 'horizontal', className: 'p-2' },
+    // NativeWind's scale, Tailwind 3.4's, has no step between 80px and 96px.
+    { shape: 'attached', orientation: 'vertical', className: 'w-[88px] px-2 py-3' },
+  ],
+});
 
 interface TabBarContextValue {
-  side: TabBarSide;
+  orientation: TabBarOrientation;
   labels: TabBarLabels;
 }
 
@@ -76,21 +84,20 @@ function useTabBarItem(): TabBarItemContextValue {
 type TabBarProps = ComponentProps<typeof View> & {
   /** What the destinations are, such as `Main`. A string, because a screen reader reads it and the app translates it. */
   accessibilityLabel: string;
-  /** The edge it sits at; `bottom` when omitted. Top and bottom lay the items in a row, left and right in a column. */
-  side?: TabBarSide;
+  /** Which way the items run; `horizontal`, a row, when omitted, or `vertical`, a column. */
+  orientation?: TabBarOrientation;
   /** Which labels show; `always` when omitted. */
   labels?: TabBarLabels;
   /** `translucent` when omitted, or `solid`. */
   surface?: TabBarSurface;
-  /** `attached` when omitted, or `floating`, which is rounded as the style rounds a badge. */
+  /** `attached` when omitted, or `floating`. */
   shape?: TabBarShape;
 };
 
 /**
- * A bar of top-level destinations absolutely positioned at one edge of its parent, so render it inside
- * a full-screen parent. The app pads for the home indicator; the bar does not. A screen reader reads
- * it as a tab bar named by `accessibilityLabel`, and each destination is a `TabBarItem`, the current
- * one `active`:
+ * A bar of top-level destinations. The host's view places it, such as `absolute inset-x-0 bottom-0` inside a
+ * parent that fills the screen, and pads for the home indicator; the bar does not. A screen reader reads it as
+ * a tab bar named by `accessibilityLabel`, and each destination is a `TabBarItem`, the current one `active`:
  *
  *   <TabBar accessibilityLabel="Main" labels="selected">
  *     <TabBarItem active onPress={() => go('home')}>
@@ -99,51 +106,26 @@ type TabBarProps = ComponentProps<typeof View> & {
  *     </TabBarItem>
  *   </TabBar>
  *
- * It draws no blur: `translucent` is a 70% background. A `testID` goes to the bar, and `<testID>-wrapper` to
- * the box that centres a floating bar on the left or right.
+ * It draws no blur: `translucent` is a 70% background.
  */
 function TabBar({
-  side = 'bottom',
+  orientation = 'horizontal',
   labels = 'always',
   surface = 'translucent',
   shape = 'attached',
   className,
-  testID,
   ...props
 }: TabBarProps): ReactNode {
-  const context = useMemo(() => ({ side, labels }), [side, labels]);
-  const floating = shape === 'floating';
-  const wrapped = floating && (side === 'left' || side === 'right');
-  const bar = (
-    <View
-      // React Native maps tablist to no iOS trait; tabbar is the TabBar trait, under which VoiceOver
-      // reads each item as a tab.
-      accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
-      className={cn(
-        wrapped ? null : 'absolute z-50',
-        side === 'top' || side === 'bottom' ? 'flex-row items-center justify-between' : 'flex-col gap-1',
-        surface === 'solid' ? 'bg-background' : 'bg-background/70',
-        floating ? 'cn-tab-bar-floating p-1.5 shadow-lg' : null,
-        floating ? (wrapped ? null : FLOATING_EDGE[side]) : ATTACHED_EDGE[side],
-        className,
-      )}
-      testID={testID}
-      {...props}
-    />
-  );
+  const context = useMemo(() => ({ orientation, labels }), [orientation, labels]);
   return (
     <TabBarContext.Provider value={context}>
-      {wrapped ? (
-        <View
-          pointerEvents="box-none"
-          className={FLOATING_EDGE[side]}
-          testID={testID === undefined ? undefined : `${testID}-wrapper`}
-        >
-          {bar}
-        </View>
-      ) : (
-        bar
-      )}
+      <View
+        // React Native maps tablist to no iOS trait; tabbar is the TabBar trait, under which VoiceOver
+        // reads each item as a tab.
+        accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
+        className={cn(tabBarVariants({ orientation, surface, shape }), className)}
+        {...props}
+      />
     </TabBarContext.Provider>
   );
 }
@@ -171,7 +153,7 @@ function TabBarItem({
   children,
   ...props
 }: TabBarItemProps): ReactNode {
-  const { side } = useTabBar();
+  const { orientation } = useTabBar();
   const [description, setDescription] = useState<string>();
   const [pressed, setPressed] = useState(false);
   const [indicated, setIndicated] = useState(false);
@@ -189,7 +171,7 @@ function TabBarItem({
           accessibilityHint={accessibilityHint ?? description}
           className={cn(
             'cn-tab-bar-item min-h-12 min-w-16 items-center justify-center gap-1 p-1',
-            side === 'top' || side === 'bottom' ? 'flex-1' : null,
+            orientation === 'horizontal' && 'flex-1',
             focus.focusVisible && !indicated && 'cn-tab-bar-item-focus-ring@focused',
             className,
           )}
@@ -306,8 +288,8 @@ export type {
   TabBarItemProps,
   TabBarLabels,
   TabBarLabelProps,
+  TabBarOrientation,
   TabBarProps,
   TabBarShape,
-  TabBarSide,
   TabBarSurface,
 };

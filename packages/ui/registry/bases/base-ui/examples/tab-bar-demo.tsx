@@ -25,8 +25,8 @@ const DESTINATIONS = [
 /**
  * A phone-sized screen with its tab bar at the bottom, showing only the active label, over content
  * that scrolls behind the blur. In an app each item renders the router's link to a route, and the
- * route's path sets `active`; here the links are fragments and a click moves `active`. The preview
- * contains the bar, which otherwise is fixed to the viewport's edge.
+ * route's path sets `active`; here the links are fragments and a click moves `active`. The wrapper
+ * fixes the bar to the bottom edge, of the viewport in an app and here of the preview, which contains it.
  */
 function TabBarDemo(): ReactNode {
   const [active, setActive] = useState('home');
@@ -37,22 +37,24 @@ function TabBarDemo(): ReactNode {
           <Skeleton key={index} className="h-16 shrink-0" />
         ))}
       </div>
-      <TabBar aria-label="Main" labels="selected">
-        {DESTINATIONS.map((destination) => (
-          <TabBarItem
-            key={destination.id}
-            href={`#${destination.id}`}
-            active={destination.id === active}
-            onClick={() => setActive(destination.id)}
-          >
-            <TabBarIndicator>
-              <TabBarIcon>{destination.icon}</TabBarIcon>
-              {destination.unread !== undefined && <TabBarBadge>{destination.unread}</TabBarBadge>}
-            </TabBarIndicator>
-            <TabBarLabel>{destination.label}</TabBarLabel>
-          </TabBarItem>
-        ))}
-      </TabBar>
+      <div className="fixed inset-x-0 bottom-0 z-50">
+        <TabBar aria-label="Main" labels="selected">
+          {DESTINATIONS.map((destination) => (
+            <TabBarItem
+              key={destination.id}
+              href={`#${destination.id}`}
+              active={destination.id === active}
+              onClick={() => setActive(destination.id)}
+            >
+              <TabBarIndicator>
+                <TabBarIcon>{destination.icon}</TabBarIcon>
+                {destination.unread !== undefined && <TabBarBadge>{destination.unread}</TabBarBadge>}
+              </TabBarIndicator>
+              <TabBarLabel>{destination.label}</TabBarLabel>
+            </TabBarItem>
+          ))}
+        </TabBar>
+      </div>
     </Card>
   );
 }
