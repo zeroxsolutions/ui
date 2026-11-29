@@ -104,9 +104,15 @@ function MarkdownViewTaskCheckbox({
 }: ComponentProps<'input'> & ExtraProps): ReactNode {
   const labelledBy = useContext(MarkdownViewTaskItemContext);
   return type === 'checkbox' ? (
-    <Checkbox checked={checked === true} readOnly aria-labelledby={labelledBy} className="mt-1" />
+    <Checkbox
+      data-slot="markdown-view-task-checkbox"
+      checked={checked === true}
+      readOnly
+      aria-labelledby={labelledBy}
+      className="mt-1"
+    />
   ) : (
-    <input type={type} {...props} />
+    <input data-slot="markdown-view-task-checkbox" type={type} {...props} />
   );
 }
 

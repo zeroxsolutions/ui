@@ -441,7 +441,7 @@ function AvatarPickerSwatchCheck({ animate }: { animate: boolean }): React.React
   React.useEffect(() => {
     if (playOnMount) ref.current?.startAnimation();
   }, [playOnMount]);
-  return <CheckIcon ref={ref} aria-hidden size={16} />;
+  return <CheckIcon data-slot="avatar-picker-swatch-check" ref={ref} aria-hidden size={16} />;
 }
 
 /** A grid of colour swatches; a click sets the avatar's colour. Name the group with an `aria-label`. */
