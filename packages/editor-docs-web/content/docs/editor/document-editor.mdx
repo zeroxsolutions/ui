@@ -46,7 +46,13 @@ pnpm dlx shadcn@latest add button checkbox dropdown-menu empty field item popove
 
 <Step>Copy the files into your project.</Step>
 
-<ComponentSource name="document-editor" title="components/editor/document/react/editor.tsx" />
+<ComponentSource name="document-editor" title="components/editor/document/react/document-editor.tsx" />
+
+<ComponentSource
+  name="document-editor"
+  file="registry/bases/base-ui/editor/document/react/document-content.ts"
+  title="components/editor/document/react/document-content.ts"
+/>
 
 <ComponentSource
   name="document-editor"
@@ -92,26 +98,14 @@ pnpm dlx shadcn@latest add button checkbox dropdown-menu empty field item popove
 
 <ComponentSource
   name="document-editor"
-  file="registry/bases/base-ui/editor/document/react/viewer-live.tsx"
-  title="components/editor/document/react/viewer-live.tsx"
-/>
-
-<ComponentSource
-  name="document-editor"
-  file="registry/bases/base-ui/editor/document/react/viewer.tsx"
-  title="components/editor/document/react/viewer.tsx"
+  file="registry/bases/base-ui/editor/document/react/document-viewer.tsx"
+  title="components/editor/document/react/document-viewer.tsx"
 />
 
 <ComponentSource
   name="document-editor"
   file="registry/bases/base-ui/editor/document/serialize/render-to-react.tsx"
   title="components/editor/document/serialize/render-to-react.tsx"
-/>
-
-<ComponentSource
-  name="document-editor"
-  file="registry/bases/base-ui/editor/document/react/editor-block-menu.tsx"
-  title="components/editor/document/react/editor-block-menu.tsx"
 />
 
 <ComponentSource
@@ -178,6 +172,24 @@ pnpm dlx shadcn@latest add button checkbox dropdown-menu empty field item popove
   name="document-editor"
   file="registry/bases/base-ui/editor/document/ui/use-editor-changes.ts"
   title="components/editor/document/ui/use-editor-changes.ts"
+/>
+
+<ComponentSource
+  name="document-editor"
+  file="registry/bases/base-ui/editor/native/protocol.ts"
+  title="components/editor/native/protocol.ts"
+/>
+
+<ComponentSource
+  name="document-editor"
+  file="registry/bases/base-ui/editor/native/request-rect.ts"
+  title="components/editor/native/request-rect.ts"
+/>
+
+<ComponentSource
+  name="document-editor"
+  file="registry/bases/base-ui/editor/native/use-slash-requests.ts"
+  title="components/editor/native/use-slash-requests.ts"
 />
 
 <ComponentSource

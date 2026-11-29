@@ -43,7 +43,7 @@ export interface DocumentEditorConfig {
   nodeViewRenderer?: NodeViewRenderer;
   /**
    * Internal seam: receive the raw engine instance (typed `unknown` so no engine
-   * type leaks) so the React `<Editor/>` surface can drive `@tiptap/react`'s
+   * type leaks) so the React `DocumentEditor` can drive `@tiptap/react`'s
    * node-view portal host (`EditorContent`). Not for consumer use.
    */
   onEngine?(engine: unknown): void;

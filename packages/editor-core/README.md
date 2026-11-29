@@ -26,7 +26,7 @@ pnpm add @zeroxsolutions/editor-core
 ```
 
 No `react` peer - the core is **framework-free** (zero `react` runtime, types, and
-peer dep, like Tiptap's `@tiptap/core`). The React chrome - the `<Editor/>`/`<Viewer/>`
+peer dep, like Tiptap's `@tiptap/core`). The React chrome - the `DocumentEditor`/`DocumentViewer`
 surfaces, the node-view renderer, and the `toReact` serialization walker + codec
 typing - is supplied by the ui registry (`@/registry/bases/base-ui/editor/...`).
 
