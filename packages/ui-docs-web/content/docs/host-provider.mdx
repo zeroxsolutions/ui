@@ -102,14 +102,31 @@ function Link({ href, onClick, ...props }: ComponentProps<'a'> & { href: string 
 
 const THEME_KEY = 'theme';
 
+// The choice made in this visit, kept here for a browser that stores none.
+let chosen: 'light' | 'dark' | undefined;
+
+// A browser told to block the site's data throws where `localStorage` is read.
+function storedTheme(): string | null {
+  try {
+    return window.localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function readTheme(): 'light' | 'dark' {
-  const stored = window.localStorage.getItem(THEME_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
+  const theme = chosen ?? storedTheme();
+  if (theme === 'light' || theme === 'dark') return theme;
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function setTheme(theme: 'light' | 'dark'): void {
-  window.localStorage.setItem(THEME_KEY, theme);
+  chosen = theme;
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Blocked or full: the choice lasts for this visit.
+  }
   emit();
 }
 
@@ -158,13 +175,21 @@ An effect runs after the page is painted, so a dark reader would see it light fi
 ```html
 <script>
   (() => {
-    const stored = localStorage.getItem('theme');
+    let stored = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch {
+      // Blocked: the system's theme stands.
+    }
     const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     const theme = stored === 'light' || stored === 'dark' ? stored : system;
     document.documentElement.classList.toggle('dark', theme === 'dark');
   })();
 </script>
 ```
+
+A strict Content-Security-Policy refuses an inline script: give it the response's nonce, or its hash in the policy.
+Refused, the app still draws the theme, after the first paint.
 
 A page rendered on a server needs `suppressHydrationWarning` on its `<html>`, whose class the script changes. A page
 whose body is drawn later than the next frame, such as one that loads its content, scrolls to the URL's heading itself
