@@ -12,7 +12,11 @@ interface DocsLayoutPageProps {
 
 /** The web docs' sidebar beside each page. */
 function DocsLayoutPage({ groups, children }: DocsLayoutPageProps): ReactNode {
-  return <SiteDocs groups={groups}>{children}</SiteDocs>;
+  return (
+    <div data-slot="docs-layout-page" className="grid flex-1 grid-cols-1">
+      <SiteDocs groups={groups}>{children}</SiteDocs>
+    </div>
+  );
 }
 
 export { DocsLayoutPage };

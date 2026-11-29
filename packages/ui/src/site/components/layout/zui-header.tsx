@@ -1,0 +1,61 @@
+'use client';
+
+import type { ComponentProps, ReactNode } from 'react';
+
+import { ModeSwitcher } from '../../../../registry/bases/base-ui/components/general/mode-switcher';
+import {
+  SiteHeader,
+  SiteHeaderActions,
+  SiteHeaderNav,
+} from '../../../../registry/bases/base-ui/components/layout/site-header';
+import { Separator } from '../../../../registry/bases/base-ui/ui/separator';
+import { useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
+import { SiteLogo } from '../general/site-logo';
+import { PlatformSwitch } from '../navigation/platform-switch';
+import { SiteHomeLink } from '../navigation/site-home-link';
+import { SiteMainNav } from '../navigation/site-main-nav';
+import { SiteMobileNav } from '../navigation/site-mobile-nav';
+import { StylePicker } from '../navigation/style-picker';
+
+interface ZuiHeaderProps extends ComponentProps<typeof SiteHeader> {
+  /** The docs the app serves, which the phone's menu lists. */
+  docs: SiteDocsPages;
+}
+
+/**
+ * The header of every zui docs site. Its children are the app's search, drawn in a slot of the header's width. Reads
+ * the host, a `SiteNavProvider` and the page's `SidebarProvider`.
+ */
+function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
+  const { platform } = useSiteSections();
+  return (
+    <SiteHeader data-slot="zui-header" {...props}>
+      <SiteHomeLink>
+        <SiteLogo />
+        ZUI
+      </SiteHomeLink>
+      <div className="lg:hidden">
+        <SiteMobileNav docs={docs} />
+      </div>
+      <div className="hidden lg:block">
+        <SiteHeaderNav>
+          <SiteMainNav />
+        </SiteHeaderNav>
+      </div>
+      <SiteHeaderActions>
+        <PlatformSwitch />
+        <div className="hidden md:block">
+          <StylePicker platform={platform} />
+        </div>
+        {/* It gives up its width before the header overflows, as a style's wider type leaves less of it. */}
+        <div className="w-10 min-w-10 md:w-48 xl:w-64">{children}</div>
+        <div className="hidden self-stretch lg:flex">
+          <Separator orientation="vertical" />
+        </div>
+        <ModeSwitcher />
+      </SiteHeaderActions>
+    </SiteHeader>
+  );
+}
+
+export { ZuiHeader };

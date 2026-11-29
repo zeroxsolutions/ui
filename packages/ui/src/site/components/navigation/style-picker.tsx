@@ -1,5 +1,6 @@
 'use client';
 
+import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { cva } from 'class-variance-authority';
 import { Suspense, useRef, type ReactNode } from 'react';
 
@@ -22,7 +23,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '../../../../registry/bases/base-ui/ui/dropdown-menu';
@@ -142,16 +142,18 @@ function StylePickerItem({ href, selected, onChoose, children }: StylePickerItem
   usePlayWhile(icon, active, { playOnFirstDraw: true });
 
   return (
-    <DropdownMenuItem
-      data-slot="style-picker-item"
+    <MenuPrimitive.LinkItem
+      closeOnClick
       render={<Link href={href} aria-current={selected ? 'page' : undefined} onClick={onChoose} />}
-      className="justify-between"
+      data-slot="style-picker-item"
+      data-variant="default"
+      className="cn-dropdown-menu-item group/dropdown-menu-item relative flex cursor-default items-center justify-between outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
       {...handlers}
     >
       {children}
       {/* The wrapper span holds the size, and `!` holds the svg to it against the item's own svg rule. */}
       {selected ? <CheckIcon ref={icon} aria-hidden className="size-4 [&_svg]:size-4!" /> : null}
-    </DropdownMenuItem>
+    </MenuPrimitive.LinkItem>
   );
 }
 

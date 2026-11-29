@@ -131,12 +131,6 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExample':
     'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../ui-docs-web/src/pages/docs-layout-page.tsx DocsLayoutPage':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../native-ui-docs-web/src/pages/native-components-layout-page.tsx NativeComponentsLayoutPage':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../native-ui-docs-web/src/pages/native-docs-layout-page.tsx NativeDocsLayoutPage':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot src/site/components/general/page-style.tsx PageStyle':
     'draws the script that sets the style on <html>, and no element of the page',
 };

@@ -13,7 +13,6 @@ import {
   DocsPagerPrevious,
 } from '../../../../registry/bases/base-ui/components/navigation/docs-pager';
 import { DocsToc, DocsTocItem, DocsTocTitle } from '../../../../registry/bases/base-ui/components/navigation/docs-toc';
-import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 import { ScrollArea } from '../../../../registry/bases/base-ui/ui/scroll-area';
 import type { DocsPageSteps } from '../../lib/docs-pages';
 import { nodeText } from '../../lib/node-text';
@@ -27,9 +26,9 @@ interface SitePageProps extends ComponentProps<typeof DocsLayout> {
  * One docs page, an article beside its headings. Compose a `DocsArticleHeader` and a `DocsArticleBody`, then a
  * `SitePagePager`. Every docs page renders through it, whichever platform's.
  */
-function SitePage({ toc, className, children, ...props }: SitePageProps): ReactNode {
+function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
   return (
-    <DocsLayout data-slot="site-page" className={cn('group/site-page flex-1', className)} {...props}>
+    <DocsLayout data-slot="site-page" data-site-page="" {...props}>
       <DocsLayoutMain className="flex justify-center">
         {/* `enter`/`exit` are "none" because this name has no partner on a page without a docs column
             (such as home or blocks): unpaired, the browser would otherwise fade the column in or out

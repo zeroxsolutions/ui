@@ -7,19 +7,45 @@ import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
 
 /**
- * A page of the site, as tall as the window: its header, its `main`, then its footer. It holds the one
- * `SidebarProvider` the docs' sidebar and the header's mobile nav read.
+ * A page of the site, as tall as the window, which places its parts: a `SiteLayoutHeader` kept at the top, a
+ * `SiteLayoutMain` that takes the rest, then a `SiteLayoutFooter`. It holds the one `SidebarProvider` the docs'
+ * sidebar and the header's mobile nav read.
  */
 function SiteLayout({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
     <SidebarProvider>
       <div
         data-slot="site-layout"
-        className={cn('bg-background relative z-10 flex min-h-svh w-full min-w-0 flex-col', className)}
+        className={cn(
+          'bg-background relative z-10 flex min-h-svh w-full min-w-0 flex-col *:data-[slot=site-layout-header]:sticky *:data-[slot=site-layout-header]:top-0 *:data-[slot=site-layout-header]:z-50 *:data-[slot=site-layout-main]:flex-1',
+          className,
+        )}
         {...props}
       />
     </SidebarProvider>
   );
 }
 
-export { SiteLayout };
+/**
+ * Where the header stands. Named so its own snapshot always paints over the column's rather than under it, in case
+ * a content difference moves the column's box into the header's screen position.
+ */
+function SiteLayoutHeader({ className, ...props }: ComponentProps<'div'>): ReactNode {
+  return (
+    <div data-slot="site-layout-header" className={cn('[view-transition-name:site-header]', className)} {...props} />
+  );
+}
+
+/** The page's `main`. */
+function SiteLayoutMain({ className, ...props }: ComponentProps<'main'>): ReactNode {
+  return <main data-slot="site-layout-main" className={cn('flex min-h-0 flex-col', className)} {...props} />;
+}
+
+/** Where the footer stands. A docs page shows none, as upstream's shows none. */
+function SiteLayoutFooter({ className, ...props }: ComponentProps<'div'>): ReactNode {
+  return (
+    <div data-slot="site-layout-footer" className={cn('group-has-data-site-page/body:hidden', className)} {...props} />
+  );
+}
+
+export { SiteLayout, SiteLayoutFooter, SiteLayoutHeader, SiteLayoutMain };

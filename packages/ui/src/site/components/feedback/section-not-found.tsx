@@ -21,21 +21,19 @@ function SectionNotFound({ section, className, children, ...props }: SectionNotF
   const headingId = useId();
 
   return (
-    <div
-      data-slot="section-not-found"
-      className={cn('mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-10', className)}
-      {...props}
-    >
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
-        <p className="text-muted-foreground">No page is published at this address.</p>
-      </header>
-      <section aria-labelledby={headingId} className="flex flex-col gap-3">
-        <h2 id={headingId} className="text-xl font-semibold tracking-tight">
-          {section}
-        </h2>
-        <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{children}</ul>
-      </section>
+    <div data-slot="section-not-found" className={cn('grid grid-cols-1 justify-items-center', className)} {...props}>
+      <div className="flex w-full max-w-3xl flex-col gap-8 px-6 py-10">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
+          <p className="text-muted-foreground">No page is published at this address.</p>
+        </header>
+        <section aria-labelledby={headingId} className="flex flex-col gap-3">
+          <h2 id={headingId} className="text-xl font-semibold tracking-tight">
+            {section}
+          </h2>
+          <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{children}</ul>
+        </section>
+      </div>
     </div>
   );
 }

@@ -5,23 +5,15 @@ import { page, userEvent } from 'vitest/browser';
 import { DESKTOP, describeVisual, MOBILE } from '../../../../test/visual';
 import { TestHost } from '../../../test/test-host';
 import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider';
-import { ModeSwitcher } from '../../../../registry/bases/base-ui/components/general/mode-switcher';
-import {
-  SiteHeader,
-  SiteHeaderActions,
-  SiteHeaderNav,
-} from '../../../../registry/bases/base-ui/components/layout/site-header';
 import { LinkTabs, LinkTabsItem } from '../../../../registry/bases/base-ui/components/navigation/link-tabs';
-import { Separator } from '../../../../registry/bases/base-ui/ui/separator';
 import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
 import type { DocsPageGroup } from '../../lib/docs-pages';
-import { SiteLogo } from '../general/site-logo';
 import { PlatformSwitch } from '../navigation/platform-switch';
-import { SiteHomeLink } from '../navigation/site-home-link';
-import { SiteMainNav } from '../navigation/site-main-nav';
-import { SiteMobileNav } from '../navigation/site-mobile-nav';
 import { SiteSearch } from '../navigation/site-search';
-import { StylePicker } from '../navigation/style-picker';
+
+import { SiteLayout, SiteLayoutHeader, SiteLayoutMain } from './site-layout';
+import { ZuiFooter, ZuiFooterLink } from './zui-footer';
+import { ZuiHeader } from './zui-header';
 
 const PATHNAME = '/docs/components/button';
 
@@ -51,36 +43,28 @@ function OnTheDocs({ children }: { children: ReactNode }): ReactNode {
   );
 }
 
-/** The header as the web docs' layout composes it. */
+const siteHeader = (): ReactNode => (
+  <ZuiHeader docs={{ web: groups }}>
+    <SiteSearch docs={{ web: groups }} onSearch={() => Promise.resolve([])} />
+  </ZuiHeader>
+);
+
+/** The header alone, in the provider its menu reads, which is as tall as the window unless told otherwise. */
 const header = (): ReactNode => (
   <OnTheDocs>
     <SidebarProvider className="min-h-0">
-      <SiteHeader className="w-full">
-        <SiteHomeLink>
-          <SiteLogo />
-          ZUI
-        </SiteHomeLink>
-        <div className="lg:hidden">
-          <SiteMobileNav docs={{ web: groups }} />
-        </div>
-        <SiteHeaderNav className="hidden lg:flex">
-          <SiteMainNav />
-        </SiteHeaderNav>
-        <SiteHeaderActions>
-          <PlatformSwitch />
-          <div className="hidden md:block">
-            <StylePicker platform="web" />
-          </div>
-          <div className="w-10 min-w-10 md:w-48 xl:w-64">
-            <SiteSearch docs={{ web: groups }} onSearch={() => Promise.resolve([])} />
-          </div>
-          <div className="hidden self-stretch lg:flex">
-            <Separator orientation="vertical" />
-          </div>
-          <ModeSwitcher />
-        </SiteHeaderActions>
-      </SiteHeader>
+      <div className="w-full">{siteHeader()}</div>
     </SidebarProvider>
+  </OnTheDocs>
+);
+
+/** A page of the site under the header, as every layout composes it. */
+const site = (): ReactNode => (
+  <OnTheDocs>
+    <SiteLayout>
+      <SiteLayoutHeader>{siteHeader()}</SiteLayoutHeader>
+      <SiteLayoutMain />
+    </SiteLayout>
   </OnTheDocs>
 );
 
@@ -89,7 +73,7 @@ describeVisual('the docs chrome', [
   {
     name: 'style-picker-open',
     window: true,
-    render: header,
+    render: site,
     arrange: async () => {
       await userEvent.click(page.getByRole('button', { name: /^Style/ }));
       await expect.element(page.getByRole('menu')).toBeVisible();
@@ -100,12 +84,20 @@ describeVisual('the docs chrome', [
     name: 'mobile-menu-open',
     window: true,
     widths: [MOBILE],
-    render: header,
+    render: site,
     arrange: async () => {
       await userEvent.click(page.getByRole('button', { name: 'Menu' }));
       await expect.element(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
       return undefined;
     },
+  },
+  {
+    name: 'site-footer',
+    render: () => (
+      <ZuiFooter>
+        <ZuiFooterLink href="https://base-ui.com">Base UI</ZuiFooterLink>
+      </ZuiFooter>
+    ),
   },
   {
     name: 'platform-switch',

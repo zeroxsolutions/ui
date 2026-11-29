@@ -24,7 +24,7 @@ interface ExampleViewContextValue {
 
 const [ExampleViewProvider, useExampleView] = createFamilyContext<ExampleViewContextValue>('ExampleView');
 
-interface ExampleViewProps {
+interface ExampleViewProps extends ComponentProps<'div'> {
   /** The demo's or block's name in the examples index. */
   name: string;
   /** This page's own address, which it frames itself at at a tablet's or a phone's width. */
@@ -37,7 +37,7 @@ interface ExampleViewProps {
  * One block or demo alone on the page's background, with no site chrome: what a docs frame shows, and what a
  * preview's full page button opens. `?theme=` draws the page in that theme.
  */
-function ExampleView({ name, href, children }: ExampleViewProps): ReactNode {
+function ExampleView({ name, href, children, ...props }: ExampleViewProps): ReactNode {
   const hydrated = useHydrated();
   const { forcedTheme, resolvedTheme } = useTheme();
   const [device, setDevice] = useState<ExamplePreviewDevice>('desktop');
@@ -45,9 +45,11 @@ function ExampleView({ name, href, children }: ExampleViewProps): ReactNode {
 
   return (
     <ExampleViewProvider value={{ name, href, device, setDevice, theme }}>
-      {/* The script's text is the same on the server and the client, so hydration keeps it as it is. */}
-      <script data-slot="example-view" dangerouslySetInnerHTML={{ __html: viewPageScript() }} />
-      {children}
+      <div data-slot="example-view" {...props}>
+        {/* The script's text is the same on the server and the client, so hydration keeps it as it is. */}
+        <script dangerouslySetInnerHTML={{ __html: viewPageScript() }} />
+        {children}
+      </div>
     </ExampleViewProvider>
   );
 }
