@@ -192,8 +192,9 @@ function BubbleMenu({
       const selection = editor.getSelection();
       if (!focused || selection.from !== left.current?.from || selection.to !== left.current.to) left.current = null;
       // A command redraws the text while the focus is in the bar, and the browser's selection is out of it until the
-      // text next takes the focus; the engine's is kept, so the bar stays where it was.
-      const kept = within || pressed.current?.isConnected === true;
+      // text next takes the focus; the engine's is kept, so the bar stays where it was, though the command took the
+      // control pressed out of it.
+      const kept = within || pressed.current !== null;
       const selected = selectionWithin(container ?? null);
       const active =
         editor.isEditable() &&
@@ -228,11 +229,18 @@ function BubbleMenu({
     // the bar never appeared. `onChange` covers edits that reshape the selection.
     const offSelection = editor.onSelectionUpdate(update);
     const offChange = editor.onChange(update);
+    // The text has the focus, and the engine has yet to write its selection to the browser, which only the page tells.
+    let returning = false;
     // The focus moving between the text and the bar is no selection change.
     const focusIn = (event: FocusEvent) => {
       const control = pressed.current;
       if (control && event.target !== control) {
-        if (event.target !== written.current) pressed.current = null;
+        if (!control.isConnected && event.target === bubble.current) {
+          // The popup takes the focus a control taken out of it held; the bar's own keys start from a control.
+          bubble.current?.querySelector<HTMLElement>('button:enabled')?.focus();
+        } else if (event.target !== written.current) {
+          if (control.isConnected || !inBar()) pressed.current = null;
+        }
         // The engine writes its selection to the browser right after it focuses the text.
         else {
           queueMicrotask(() => {
@@ -241,8 +249,15 @@ function BubbleMenu({
         }
       }
       update();
+      returning = place === null && editor.isFocused() && !editor.getSelection().empty;
     };
     document.addEventListener('focusin', focusIn);
+    const selectionChange = () => {
+      if (!returning || !selectionWithin(container ?? null)) return;
+      returning = false;
+      update();
+    };
+    document.addEventListener('selectionchange', selectionChange);
     // Nor is the focus leaving the bar for nothing, as on a click on the page's own text, which fires no `focusin`.
     const focusOut = (event: FocusEvent) => {
       if (event.relatedTarget === null) update();
@@ -250,7 +265,10 @@ function BubbleMenu({
     document.addEventListener('focusout', focusOut);
     // The writer's next key or press is after the command, so a focus on the text from then on is theirs.
     const release = () => {
+      if (pressed.current === null) return;
       pressed.current = null;
+      // The command may have left the focus in neither the text nor the bar, which no event tells from here on.
+      update();
     };
     document.addEventListener('keydown', release, true);
     document.addEventListener('pointerdown', release, true);
@@ -270,6 +288,7 @@ function BubbleMenu({
       offSelection();
       offChange();
       document.removeEventListener('focusin', focusIn);
+      document.removeEventListener('selectionchange', selectionChange);
       document.removeEventListener('focusout', focusOut);
       document.removeEventListener('keydown', release, true);
       document.removeEventListener('pointerdown', release, true);

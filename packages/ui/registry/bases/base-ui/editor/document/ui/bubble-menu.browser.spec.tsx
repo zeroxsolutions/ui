@@ -26,6 +26,9 @@ const notes: DocJSON = {
   ],
 };
 
+/** A host's command that leaves the editor alone. */
+const IDLE = 'idle';
+
 function Harness({
   features,
   content = notes,
@@ -33,6 +36,7 @@ function Harness({
   items,
   last = false,
   afterRun,
+  dropFirst = false,
   onReady,
 }: {
   features: EditorFeature[];
@@ -43,10 +47,14 @@ function Harness({
   last?: boolean;
   /** What a host's command does once it has run. */
   afterRun?(): void;
+  /** Takes the first item out of the bar once a command has run, as a host whose items depend on it does. */
+  dropFirst?: boolean;
   onReady(editor: IEditor): void;
 }): ReactNode {
   const [bubble] = useState(() => collectUiContributions(features).bubble);
   const [commands, setCommands] = useState<IEditor>();
+  const [ran, setRan] = useState(false);
+  const shown = items ?? bubble;
   return (
     <div className="style-nova" style={{ padding: '80px' }}>
       <button type="button">Before</button>
@@ -55,15 +63,18 @@ function Harness({
         content={content}
         onReady={(ready) => {
           const run: IEditor['run'] = (...command) => {
-            const ran = ready.run(...command);
+            const done = command[0] === IDLE || ready.run(...command);
             afterRun?.();
-            return ran;
+            setRan(true);
+            return done;
           };
-          setCommands(afterRun ? { ...ready, run } : ready);
+          setCommands(afterRun || dropFirst ? { ...ready, run } : ready);
           onReady(ready);
         }}
       />
-      {commands && <BubbleMenu editor={commands} items={items ?? bubble} messages={messages} />}
+      {commands && (
+        <BubbleMenu editor={commands} items={dropFirst && ran ? shown.slice(1) : shown} messages={messages} />
+      )}
       {!last && <input aria-label="Next field" />}
       <p>Outside the editor</p>
     </div>
@@ -587,6 +598,110 @@ describe('the bubble menu colours, as their menu animates', () => {
     await userEvent.keyboard('{Escape}{ControlOrMeta>}z{/ControlOrMeta}');
 
     await vi.waitFor(() => expect(firstMarks(editor)).toEqual([]));
+  });
+});
+
+describe('the bubble menu over a live selection', () => {
+  it('closes on a click outside, and on no Tab into it, after a key-run command dropped the focus', async () => {
+    const editor = await mount([standardKit()], {
+      content: plain,
+      items: [{ id: 'drop', title: 'Drop', command: IDLE }],
+      afterRun: () => (document.activeElement as HTMLElement).blur(),
+    });
+    await selectNotes();
+    await enterBar();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(document.body);
+
+    await userEvent.click(page.getByText('Outside the editor'));
+
+    await expect.element(page.getByTestId('bubble-menu')).not.toBeInTheDocument();
+    expect(editor.isFocused()).toBe(false);
+  });
+
+  it('is not entered by the Tab after a key-run command dropped the focus', async () => {
+    await mount([standardKit()], {
+      content: plain,
+      items: [{ id: 'drop', title: 'Drop', command: IDLE }],
+      afterRun: () => (document.activeElement as HTMLElement).blur(),
+    });
+    await selectNotes();
+    await enterBar();
+    await userEvent.keyboard('{Enter}');
+
+    await userEvent.tab();
+
+    expect(bubble()?.contains(document.activeElement) ?? false).toBe(false);
+    await expect.element(page.getByTestId('bubble-menu')).not.toBeInTheDocument();
+  });
+
+  it.each(['with the text focused', 'with no focus of its own'])(
+    'stays, and is entered again, as a command %s removes the control pressed',
+    async (how) => {
+      const editor = await mount([standardKit()], {
+        content: plain,
+        items: [
+          { id: 'once', title: 'Once', command: how === 'with the text focused' ? 'focus' : IDLE },
+          { id: 'twice', title: 'Twice', command: 'focus' },
+        ],
+        dropFirst: true,
+      });
+      await selectNotes();
+      const before = editor.getSelection();
+      await enterBar();
+
+      await userEvent.keyboard('{Enter}');
+      await expect.element(page.getByRole('button', { name: 'Once' })).not.toBeInTheDocument();
+      await settledFrames();
+
+      await expect.element(page.getByTestId('bubble-menu')).not.toHaveAttribute('data-closed');
+      if (!bubble()?.contains(document.activeElement)) await enterBar();
+      await expect.element(page.getByRole('button', { name: 'Twice' })).toHaveFocus();
+      expect(editor.getSelection()).toMatchObject({ from: before.from, to: before.to });
+    },
+  );
+
+  it.each(['a key', 'the mouse'])('is back after a colour picked with %s, then Escape', async (how) => {
+    const editor = await mount([standardKit()], { content: plain });
+    await selectNotes();
+    const before = editor.getSelection();
+    if (how === 'the mouse') {
+      await openColors();
+      await userEvent.click(swatch('Text color', 'Muted'));
+    } else {
+      await enterBar();
+      await userEvent.keyboard('{End}{Enter}');
+      await expect.element(page.getByRole('dialog', { name: 'Text color' })).toBeVisible();
+      await expect.element(swatch('Text color', 'Default')).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight} ');
+    }
+    await vi.waitFor(() => expect(firstMarks(editor)).toHaveLength(1));
+
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(editor.isFocused()).toBe(true));
+
+    await expect.element(page.getByRole('toolbar')).toBeVisible();
+    await enterBar();
+    expect(editor.getSelection()).toMatchObject({ from: before.from, to: before.to });
+  });
+
+  it('is back on Shift+Tab from the field after the editor', async () => {
+    const editor = await mount([standardKit()], { content: plain });
+    // By the keyboard: soon after a click in the text, the engine takes the caret the browser puts at its start on focus.
+    await userEvent.click(page.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}');
+    await expect.element(page.getByRole('toolbar')).toBeVisible();
+    const before = editor.getSelection();
+    await userEvent.click(next());
+    await expect.element(page.getByTestId('bubble-menu')).not.toBeInTheDocument();
+
+    await userEvent.tab({ shift: true });
+    await vi.waitFor(() => expect(editor.isFocused()).toBe(true));
+
+    await expect.element(page.getByRole('toolbar')).toBeVisible();
+    await enterBar();
+    expect(editor.getSelection()).toMatchObject({ from: before.from, to: before.to });
   });
 });
 
