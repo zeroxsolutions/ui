@@ -24,7 +24,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/registry/bases/base-ui/components/layout/collapsible-card';
+} from '@/registry/bases/base-ui/components/general/collapsible-card';
 import { isPlainLanguage } from '@/registry/bases/base-ui/lib/code-language';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { Checkbox } from '@/registry/bases/base-ui/ui/checkbox';

@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils';
 import { CodeBlockContent, CodeBlockLine } from '../../ui/code-block';
 import { Text, TextClassContext } from '../../ui/text';
 import { CopyButton, type CopyButtonProps } from '../feedback/copy-button';
-import { CollapsibleCard, CollapsibleCardContent } from '../layout/collapsible-card';
+import { CollapsibleCard, CollapsibleCardContent } from '../general/collapsible-card';
 
 /** One run of a line in one colour; `style` is drawn on the run's Text, and a run without one takes the line's. */
 interface HighlightToken {

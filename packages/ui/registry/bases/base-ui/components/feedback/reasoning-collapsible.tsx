@@ -83,7 +83,7 @@ function ReasoningCollapsible({
           setIsOpen(open);
           onOpenChange?.(open, eventDetails);
         }}
-        className={cn('group/reasoning-collapsible', className)}
+        className={cn('group/reasoning-collapsible flex flex-col', className)}
         {...props}
       />
     </ReasoningCollapsibleContext.Provider>
@@ -121,7 +121,7 @@ function ReasoningCollapsibleTrigger({
     <CollapsibleTrigger
       data-slot="reasoning-collapsible-trigger"
       render={<Button variant="ghost" size="sm" />}
-      className={cn('group/reasoning-collapsible-trigger w-full justify-start', className)}
+      className={cn('group/reasoning-collapsible-trigger', className)}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
         play();

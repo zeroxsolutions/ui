@@ -7,7 +7,7 @@ import {
   ReasoningCollapsible,
   ReasoningCollapsibleContent,
   ReasoningCollapsibleTrigger,
-} from '@/registry/bases/base-ui/components/layout/reasoning-collapsible';
+} from '@/registry/bases/base-ui/components/feedback/reasoning-collapsible';
 import { useReasoningCollapsible } from '@/registry/bases/base-ui/hooks/use-reasoning-collapsible';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 

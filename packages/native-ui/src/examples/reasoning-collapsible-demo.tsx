@@ -5,7 +5,7 @@ import {
   ReasoningCollapsible,
   ReasoningCollapsibleContent,
   ReasoningCollapsibleTrigger,
-} from '@/components/layout/reasoning-collapsible';
+} from '@/components/feedback/reasoning-collapsible';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useReasoningCollapsible } from '@/hooks/use-reasoning-collapsible';

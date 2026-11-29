@@ -270,7 +270,7 @@ const PLATFORM_PACKAGES: ReadonlySet<string> = new Set(['react', 'react-native']
 const BARE_WEIGHT = /\bfont-(?:normal|medium|semibold|bold)\b|fontWeight/;
 const IMPORT_SPECIFIER = /from '([^']+)'/g;
 // An item under components/ui, or a composed one under components/<category>, such as a status indicator.
-const ALIASED_ITEM = /^@\/(?:components\/(?!general\/)[\w-]+|lib|hooks)\/(.+)$/;
+const ALIASED_ITEM = /^@\/(?:components\/(?!general\/[\w-]+\/)[\w-]+|lib|hooks)\/(.+)$/;
 // An animated icon under components/general/<set>, published as the item `<set>-<file>`.
 const ALIASED_ICON = /^@\/components\/general\/([\w-]+)\/([\w-]+)$/;
 

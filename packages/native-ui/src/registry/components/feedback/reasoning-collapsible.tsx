@@ -131,7 +131,7 @@ function ReasoningCollapsibleTrigger({
       <Button
         variant="ghost"
         size="sm"
-        className={cn('w-full justify-start', className)}
+        className={className}
         {...iconTrigger([brain, chevron], { onPressIn, onFocus })}
         {...props}
       >

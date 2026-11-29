@@ -3,7 +3,7 @@
 import { Lightbulb } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 
-import { ChatSuggestionItem } from '@/registry/bases/base-ui/components/data-entry/chat-suggestion-item';
+import { ChatSuggestionItem } from '@/registry/bases/base-ui/components/general/chat-suggestion-item';
 import {
   Empty,
   EmptyContent,

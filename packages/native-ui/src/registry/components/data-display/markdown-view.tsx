@@ -16,7 +16,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '../layout/collapsible-card';
+} from '../general/collapsible-card';
 import { CodeCard, CodeCardActions, CodeCardCode, CodeCardContent, CodeCardCopy, CodeCardLanguage } from './code-card';
 
 /** GitHub-Flavored Markdown to an mdast tree; it holds no state between documents, so one serves every view. */

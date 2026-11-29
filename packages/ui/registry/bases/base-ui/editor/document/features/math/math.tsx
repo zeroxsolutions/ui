@@ -23,7 +23,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/registry/bases/base-ui/components/layout/collapsible-card';
+} from '@/registry/bases/base-ui/components/general/collapsible-card';
 import {
   InputGroup,
   InputGroupAddon,

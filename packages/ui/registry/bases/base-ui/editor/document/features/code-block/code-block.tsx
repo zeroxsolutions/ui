@@ -18,7 +18,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/registry/bases/base-ui/components/layout/collapsible-card';
+} from '@/registry/bases/base-ui/components/general/collapsible-card';
 import { LanguageCombobox } from '@/registry/bases/base-ui/components/data-entry/language-combobox';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import {

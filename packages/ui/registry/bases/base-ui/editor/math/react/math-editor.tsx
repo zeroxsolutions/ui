@@ -7,7 +7,7 @@ import {
   CollapsibleCardActions,
   CollapsibleCardHeader,
   CollapsibleCardTitle,
-} from '@/registry/bases/base-ui/components/layout/collapsible-card';
+} from '@/registry/bases/base-ui/components/general/collapsible-card';
 import { usePlayWhile, useAnimatedIcon } from '@/registry/bases/base-ui/hooks/use-animated-icon';
 import { useIsMobile } from '@/registry/bases/base-ui/hooks/use-mobile';
 import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';

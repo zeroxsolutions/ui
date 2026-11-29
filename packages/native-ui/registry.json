@@ -8887,7 +8887,7 @@
       "type": "registry:component",
       "title": "Collapsible card",
       "description": "A collapsible card with a header and body, open by default, on a card, muted or plain surface, whose trigger is announced as a button with its expanded state.",
-      "categories": ["layout"],
+      "categories": ["general"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": [
         "@zui/button",
@@ -8902,9 +8902,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/layout/collapsible-card.tsx",
+          "path": "src/registry/components/general/collapsible-card.tsx",
           "type": "registry:component",
-          "target": "@components/layout/collapsible-card.tsx"
+          "target": "@components/general/collapsible-card.tsx"
         }
       ]
     },
@@ -8913,7 +8913,7 @@
       "type": "registry:component",
       "title": "Reasoning collapsible",
       "description": "A thinking disclosure that opens itself while a reasoning stream is live, pulses its label meanwhile unless the system asks for reduced motion, and closes shortly after the stream ends.",
-      "categories": ["layout"],
+      "categories": ["feedback"],
       "dependencies": ["react-native-reanimated"],
       "registryDependencies": [
         "@zui/button",
@@ -8930,9 +8930,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/layout/reasoning-collapsible.tsx",
+          "path": "src/registry/components/feedback/reasoning-collapsible.tsx",
           "type": "registry:component",
-          "target": "@components/layout/reasoning-collapsible.tsx"
+          "target": "@components/feedback/reasoning-collapsible.tsx"
         },
         {
           "path": "src/registry/hooks/use-reasoning-collapsible.ts",
@@ -9093,13 +9093,13 @@
       "type": "registry:component",
       "title": "Chat suggestion item",
       "description": "One starter prompt in an empty conversation, an Item drawn as a button that hands its prompt to onSelectPrompt when pressed, and is disabled without it.",
-      "categories": ["data-entry"],
+      "categories": ["general"],
       "registryDependencies": ["@zui/item", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/chat-suggestion-item.tsx",
+          "path": "src/registry/components/general/chat-suggestion-item.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/chat-suggestion-item.tsx"
+          "target": "@components/general/chat-suggestion-item.tsx"
         }
       ]
     },

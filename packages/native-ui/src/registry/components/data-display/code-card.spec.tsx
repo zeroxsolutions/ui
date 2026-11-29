@@ -6,7 +6,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '../layout/collapsible-card';
+} from '../general/collapsible-card';
 import {
   CodeCard,
   CodeCardActions,

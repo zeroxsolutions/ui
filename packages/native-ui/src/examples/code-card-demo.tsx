@@ -12,7 +12,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/components/layout/collapsible-card';
+} from '@/components/general/collapsible-card';
 
 const SOURCE = 'function greet(name: string): string {\n  return `Hello, ${name}!`;\n}';
 

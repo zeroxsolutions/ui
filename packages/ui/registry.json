@@ -261,13 +261,13 @@
       "type": "registry:component",
       "title": "Chat Suggestion Item",
       "description": "One starter prompt in an empty conversation, an upstream Item rendered as a button that hands its prompt to onSelectPrompt when picked.",
-      "categories": ["data-entry"],
+      "categories": ["general"],
       "registryDependencies": ["@shadcn/item", "@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-entry/chat-suggestion-item.tsx",
+          "path": "registry/bases/base-ui/components/general/chat-suggestion-item.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/chat-suggestion-item.tsx"
+          "target": "@components/general/chat-suggestion-item.tsx"
         }
       ]
     },
@@ -752,7 +752,7 @@
       "type": "registry:component",
       "title": "Collapsible Card",
       "description": "A collapsible card with a header and body, open by default, on a card, muted or plain surface.",
-      "categories": ["layout"],
+      "categories": ["general"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": [
         "@shadcn/button",
@@ -762,9 +762,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/collapsible-card.tsx",
+          "path": "registry/bases/base-ui/components/general/collapsible-card.tsx",
           "type": "registry:component",
-          "target": "@components/layout/collapsible-card.tsx"
+          "target": "@components/general/collapsible-card.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-prefers-reduced-motion.ts",
@@ -927,7 +927,7 @@
       "type": "registry:component",
       "title": "Reasoning Collapsible",
       "description": "A thinking disclosure that opens itself while a reasoning stream is live and closes shortly after the stream ends.",
-      "categories": ["layout"],
+      "categories": ["feedback"],
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/collapsible",
@@ -937,9 +937,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/reasoning-collapsible.tsx",
+          "path": "registry/bases/base-ui/components/feedback/reasoning-collapsible.tsx",
           "type": "registry:component",
-          "target": "@components/layout/reasoning-collapsible.tsx"
+          "target": "@components/feedback/reasoning-collapsible.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-prefers-reduced-motion.ts",
