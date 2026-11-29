@@ -9,6 +9,7 @@ import {
   ComponentPreview,
   ComponentPreviewDevice,
   ComponentPreviewStage,
+  ComponentPreviewTheme,
   ComponentPreviewToolbar,
   type ComponentPreviewProps,
 } from './component-preview';
@@ -71,6 +72,19 @@ describe('ComponentPreview', () => {
     expect(onRecoverableError).not.toHaveBeenCalled();
     root.unmount();
     container.remove();
+  });
+});
+
+describe('a part outside ComponentPreview', () => {
+  it.each([
+    ['ComponentPreviewStage', <ComponentPreviewStage>Demo</ComponentPreviewStage>],
+    ['ComponentPreviewToolbar', <ComponentPreviewToolbar />],
+    ['ComponentPreviewDevice', <ComponentPreviewDevice value="mobile">Phone</ComponentPreviewDevice>],
+    ['ComponentPreviewTheme', <ComponentPreviewTheme>Theme</ComponentPreviewTheme>],
+  ])('refuses %s', async (name, part) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(render(part)).rejects.toThrow(`${name} must be inside ComponentPreview`);
   });
 });
 
