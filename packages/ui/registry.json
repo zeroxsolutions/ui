@@ -1287,6 +1287,51 @@
       ]
     },
     {
+      "name": "component-preview",
+      "type": "registry:component",
+      "title": "Component Preview",
+      "description": "A component shown live over its source, under a toolbar that picks the device it is drawn at.",
+      "categories": ["layout"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/scroll-area",
+        "@shadcn/separator",
+        "@shadcn/toggle",
+        "@shadcn/tooltip",
+        "@shadcn/utils",
+        "@zui/family-context",
+        "@zui/lucide-sun-moon-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/layout/component-preview.tsx",
+          "type": "registry:component",
+          "target": "@components/layout/component-preview.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-animated-icon.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-controllable-state.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-controllable-state.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-hydrated.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-toolbar-keys.ts"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5431,6 +5476,21 @@
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
           "type": "registry:lib",
           "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "component-preview-demo",
+      "type": "registry:example",
+      "title": "Component Preview Demo",
+      "description": "A button shown live at the device picked, over its source.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@zui/code-card", "@zui/component-preview"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/component-preview-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/component-preview-demo.tsx"
         }
       ]
     },

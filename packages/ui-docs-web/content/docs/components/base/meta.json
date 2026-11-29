@@ -46,6 +46,7 @@
     "---Layout---",
     "ai-provider-picker",
     "center",
+    "component-preview",
     "docs-article",
     "docs-layout",
     "floating-toolbar",

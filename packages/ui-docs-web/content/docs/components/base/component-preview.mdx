@@ -1,0 +1,168 @@
+---
+title: Component Preview
+description: A component shown live over its source, under a toolbar that picks the device it is drawn at.
+---
+
+<ComponentPreview name="component-preview-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/component-preview
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react lucide-react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button scroll-area separator toggle tooltip utils @zui/family-context @zui/lucide-sun-moon-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="component-preview" title="components/layout/component-preview.tsx" />
+
+<ComponentSource
+  name="component-preview"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<ComponentSource
+  name="component-preview"
+  file="registry/bases/base-ui/hooks/use-controllable-state.ts"
+  title="hooks/use-controllable-state.ts"
+/>
+
+<ComponentSource
+  name="component-preview"
+  file="registry/bases/base-ui/hooks/use-hydrated.ts"
+  title="hooks/use-hydrated.ts"
+/>
+
+<ComponentSource
+  name="component-preview"
+  file="registry/bases/base-ui/hooks/use-toolbar-keys.ts"
+  title="hooks/use-toolbar-keys.ts"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ComponentPreview,
+  ComponentPreviewStage,
+  ComponentPreviewToolbar,
+  ComponentPreviewDevice,
+  ComponentPreviewTheme,
+  ComponentPreviewCaption,
+  ComponentPreviewCode,
+} from '@/components/layout/component-preview';
+```
+
+```tsx
+<ComponentPreview>
+  <ComponentPreviewToolbar />
+  <ComponentPreviewStage>
+    <Button>Book a berth</Button>
+  </ComponentPreviewStage>
+  <ComponentPreviewCode>
+    <CodeCard variant="plain" code={source} language="tsx">
+      <CodeCardContent>
+        <CodeCardCode />
+      </CodeCardContent>
+    </CodeCard>
+  </ComponentPreviewCode>
+</ComponentPreview>
+```
+
+A device sets the width of the demo's container and leaves the window's. A demo with breakpoints of its own, and a
+theme, need a page of their own: hold `device` and `theme` in the app, and render an `iframe` in the stage's place.
+The toolbar offers a theme only to a preview that has `onThemeChange`.
+
+## API reference
+
+### ComponentPreview
+
+Renders a `div` and takes every prop a `div` takes.
+
+| Prop             | Type                                                  | Default     |
+| ---------------- | ----------------------------------------------------- | ----------- |
+| `device`         | `'desktop' \| 'tablet' \| 'mobile'`                   | `'desktop'` |
+| `onDeviceChange` | `(device: 'desktop' \| 'tablet' \| 'mobile') => void` |             |
+| `theme`          | `'light' \| 'dark'`                                   |             |
+| `onThemeChange`  | `(theme: 'light' \| 'dark') => void`                  |             |
+
+Without `device` the preview keeps the device itself. It carries `data-device` and sets
+`data-slot="component-preview"`.
+
+### ComponentPreviewStage
+
+Renders shadcn's `ScrollArea` and takes every prop it takes.
+
+| Prop    | Type                           | Default    |
+| ------- | ------------------------------ | ---------- |
+| `align` | `'center' \| 'start' \| 'end'` | `'center'` |
+
+The stage is 288px tall and scrolls a demo that is taller or wider. `tablet` draws the demo 768px wide and `mobile`
+375px. It sets `data-slot="component-preview-stage"`.
+
+### ComponentPreviewToolbar
+
+Renders a `div` with `role="toolbar"` and takes every prop a `div` takes. It is named "Preview" until `aria-label`
+names it. It is one Tab stop; the Left and Right arrows, Home and End move between its enabled buttons. With no
+children it draws the three devices, and the theme's toggle where the preview has `onThemeChange`. It sets
+`data-slot="component-preview-toolbar"`.
+
+### ComponentPreviewDevice
+
+Renders shadcn's `Toggle` and takes every prop it takes but `pressed`. Its children name it and fill its tooltip.
+
+| Prop    | Type                                | Default |
+| ------- | ----------------------------------- | ------- |
+| `value` | `'desktop' \| 'tablet' \| 'mobile'` |         |
+
+An `onClick` that calls `preventDefault` keeps the device. It sets `data-slot="component-preview-device"`.
+
+### ComponentPreviewTheme
+
+Renders shadcn's `Button` as a toggle and takes every prop it takes. Its children name it and fill its tooltip. It is
+disabled until the page has hydrated and the preview has a `theme`. It sets `data-slot="component-preview-theme"`.
+
+### ComponentPreviewCaption
+
+Renders a `div` and takes every prop a `div` takes: a line under the stage that names what it shows. It sets
+`data-slot="component-preview-caption"`.
+
+### ComponentPreviewCode
+
+Renders a `div` and takes every prop a `div` takes. A `CodeCard` inside it scrolls past 384px. It sets
+`data-slot="component-preview-code"`.
