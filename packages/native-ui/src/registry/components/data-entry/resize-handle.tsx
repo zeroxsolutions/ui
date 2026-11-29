@@ -52,7 +52,8 @@ interface Drag {
  * the touch while it lasts. A double tap calls `onToggle`. It is announced as adjustable, valued at `value`, and a
  * screen reader's swipe up or down resizes by `step`. On the web it is a focusable separator: the Left and Right
  * arrows resize by `step` and Enter calls `onToggle`; a caller's `onKeyDown` runs first, and calling
- * `preventDefault` in it skips the key's action.
+ * `preventDefault` in it skips the key's action. It is named by its `aria-label` or `accessibilityLabel`, `Resize panel`
+ * when given neither.
  */
 function ResizeHandle({
   onDrag,
@@ -61,6 +62,8 @@ function ResizeHandle({
   min,
   max,
   step = 10,
+  accessibilityLabel,
+  'aria-label': label = accessibilityLabel ?? 'Resize panel',
   className,
   style,
   onKeyDown,
@@ -131,6 +134,7 @@ function ResizeHandle({
       accessible
       focusable
       {...role}
+      aria-label={label}
       aria-valuenow={value}
       aria-valuemin={min}
       aria-valuemax={max}

@@ -29,7 +29,7 @@ interface ResizeHandleProps extends Omit<ComponentProps<'div'>, 'onDrag'> {
 /**
  * A vertical resize grip for a panel that sits outside any
  * `ResizablePanelGroup` - a floating or overlaid panel whose width the caller
- * owns. Panes that share a row compose upstream instead:
+ * owns. It is named by its `aria-label`, `Resize panel` when omitted. Panes that share a row compose upstream instead:
  * `ResizablePanelGroup` > `ResizablePanel` + `ResizableHandle withHandle` +
  * `ResizablePanel` (a `collapsible` panel for the collapse toggle).
  *
@@ -61,6 +61,7 @@ function ResizeHandle({
   min,
   max,
   step = 10,
+  'aria-label': label = 'Resize panel',
   className,
   onPointerDown: onPointerDownProp,
   onPointerMove: onPointerMoveProp,
@@ -111,6 +112,7 @@ function ResizeHandle({
     <div
       data-slot="resize-handle"
       role="separator"
+      aria-label={label}
       aria-orientation="vertical"
       aria-valuenow={value}
       aria-valuemin={min}

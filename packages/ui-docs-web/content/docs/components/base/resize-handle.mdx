@@ -88,4 +88,4 @@ and calling `event.preventDefault()` in it skips the matching action; the pointe
 drag after the caller's own handler runs. It is a focusable `separator` with `aria-orientation="vertical"`,
 `aria-valuenow` from `value` and `aria-valuemin`/`aria-valuemax` from `min`/`max`; Left and Right call `onDrag`
 with `-step`/`step`, Enter calls `onToggle`, and a caller's `onKeyDown` that prevents the default skips both.
-Give it an `aria-label`. It sets `data-slot="resize-handle"`.
+It is named by its `aria-label`, `Resize panel` when omitted. It sets `data-slot="resize-handle"`.

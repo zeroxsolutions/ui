@@ -32,9 +32,15 @@ pnpm dlx shadcn@latest add @zui/floating-toolbar
 pnpm dlx shadcn@latest add utils
 ```
 
-<Step>Copy the component into `components/layout/floating-toolbar.tsx`.</Step>
+<Step>Copy the component and its hook.</Step>
 
 <ComponentSource name="floating-toolbar" title="components/layout/floating-toolbar.tsx" />
+
+<ComponentSource
+  name="floating-toolbar"
+  file="registry/bases/base-ui/hooks/use-toolbar-keys.ts"
+  title="hooks/use-toolbar-keys.ts"
+/>
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -66,6 +72,7 @@ example `absolute bottom-3 left-1/2 -translate-x-1/2 z-20`.
 ### FloatingToolbar
 
 Renders a `div` and takes every prop a `div` takes. A rounded, blurred card-colour bar with a hairline
-ring and a shadow, around the tools the caller composes. It is a `toolbar` landmark, so give it an
-`aria-label`. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
+ring and a shadow, around the tools the caller composes. It is a `toolbar`, so give it an
+`aria-label`. It is one Tab stop, the tool focused last; the Left and Right arrows, Home and End move between its
+enabled buttons. Your own `onKeyDown` runs first, and one that calls `preventDefault` keeps the key from the toolbar. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
 It sets `data-slot="floating-toolbar"` and `role="toolbar"`.

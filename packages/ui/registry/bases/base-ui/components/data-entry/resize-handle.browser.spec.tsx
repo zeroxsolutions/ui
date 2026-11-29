@@ -42,6 +42,16 @@ async function pressAndMove(...steps: number[]): Promise<Point> {
 }
 
 describe('ResizeHandle', () => {
+  it('is found by its name, its own or the one the caller gives it', async () => {
+    const screen = await render(<ResizeHandle value={200} onDrag={() => {}} onToggle={() => {}} />);
+    await expect.element(page.getByRole('separator', { name: 'Resize panel' })).toBeInTheDocument();
+
+    await screen.rerender(
+      <ResizeHandle aria-label="Resize layers" value={200} onDrag={() => {}} onToggle={() => {}} />,
+    );
+    await expect.element(page.getByRole('separator', { name: 'Resize layers' })).toBeInTheDocument();
+  });
+
   it('fires onToggle on double-click', async () => {
     const onToggle = vi.fn();
     await renderHandle({ onDrag: () => {}, onToggle, value: 200 });

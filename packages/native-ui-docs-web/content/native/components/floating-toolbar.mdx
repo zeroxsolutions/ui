@@ -9,7 +9,8 @@ description: A floating card-color toolbar shell, announced as a toolbar around 
 
 <InstallCommand name="floating-toolbar" />
 
-The CLI writes `components/layout/floating-toolbar.tsx` and installs Utils.
+The CLI writes `components/layout/floating-toolbar.tsx` and installs
+[Separator](/native/components/nativewind/separator), [Text](/native/components/nativewind/text) and Utils.
 
 ## Usage
 
@@ -34,10 +35,18 @@ Use it for the tool palette that floats over an editor canvas. Its placement is 
 Takes every prop of React Native's `View`. A row of tools on the card colour, rounded, with a hairline border and
 the shadow of the style's menus, announced as a toolbar; give it an `aria-label`.
 
+Its tools are its direct children, other than a [Separator](/native/components/nativewind/separator), a
+[Text](/native/components/nativewind/text) or a disabled control. Where the platform reports keys, the web and a
+hardware keyboard, the Left and Right arrows, Home and End move the focus between them. Your own `onKeyDown` runs
+first, and one that calls `preventDefault` keeps the key from the toolbar. On the web it is one Tab stop, the tool
+focused last.
+
 ## Differences from the web
 
 - The web blurs what lies under the bar with `backdrop-blur-sm`; neither engine blurs a view's backdrop, so the bar
   is drawn on the card colour at 95% alone.
+- The web moves between every button inside the bar; a View cannot look inside itself, so the keys move between the
+  bar's direct children.
 - The web's ring, a box-shadow a device has no counterpart of, is drawn as a border as wide, in the style's ring
   colour.
 - The web's `pointer-events-auto` is not set: on a device, a parent laid over a canvas lets presses through to its

@@ -1,5 +1,8 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef, type ComponentProps, type ComponentRef } from 'react';
+import { View } from 'react-native';
 import { Button } from '../../ui/button';
+import { Separator } from '../../ui/separator';
 import { Text } from '../../ui/text';
 import { FloatingToolbar } from './floating-toolbar';
 
@@ -33,5 +36,88 @@ describe('FloatingToolbar', () => {
     await render(<FloatingToolbar testID="toolbar" accessibilityHint="Formats the selection" />);
 
     expect(screen.getByTestId('toolbar').props.accessibilityHint).toBe('Formats the selection');
+  });
+});
+
+describe("FloatingToolbar's keys", () => {
+  type Tool = ComponentRef<typeof View>;
+
+  /** Draws Bold, a rule, a disabled Strike and Italic, and answers each tool's ref, its `focus` watched. */
+  async function renderTools(props: ComponentProps<typeof FloatingToolbar> = {}) {
+    const refs = { bold: createRef<Tool>(), strike: createRef<Tool>(), italic: createRef<Tool>() };
+    await render(
+      <FloatingToolbar testID="toolbar" aria-label="Text formatting" {...props}>
+        <Button ref={refs.bold} aria-label="Bold" />
+        <Separator orientation="vertical" />
+        <Button ref={refs.strike} aria-label="Strike" disabled />
+        <Button ref={refs.italic} aria-label="Italic" />
+      </FloatingToolbar>,
+    );
+    const watched = (ref: typeof refs.bold) => {
+      if (!ref.current) throw new Error('the tool has no ref');
+      // React Native's mock gives every view one shared `focus`.
+      const focus = jest.fn();
+      ref.current.focus = focus;
+      return focus;
+    };
+    return { bold: watched(refs.bold), strike: watched(refs.strike), italic: watched(refs.italic) };
+  }
+
+  const press = (key: string, event: object = {}) =>
+    fireEvent(screen.getByTestId('toolbar'), 'keyDown', {
+      nativeEvent: { key, ...event },
+      isDefaultPrevented: () => false,
+      preventDefault: () => undefined,
+    });
+
+  it('move the focus between its tools, past a rule and a disabled tool', async () => {
+    const focus = await renderTools();
+    await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus', {});
+
+    await press('ArrowRight');
+    expect(focus.italic).toHaveBeenCalledTimes(1);
+    await press('ArrowRight');
+    expect(focus.bold).toHaveBeenCalledTimes(1);
+    await press('End');
+    expect(focus.italic).toHaveBeenCalledTimes(2);
+    await press('Home');
+    expect(focus.bold).toHaveBeenCalledTimes(2);
+    expect(focus.strike).not.toHaveBeenCalled();
+  });
+
+  it('leave a key pressed with a modifier alone', async () => {
+    const focus = await renderTools();
+
+    await press('ArrowRight', { ctrlKey: true });
+
+    expect(focus.italic).not.toHaveBeenCalled();
+  });
+
+  it("leave a key the host's handler takes alone", async () => {
+    let prevented = false;
+    const focus = await renderTools({ onKeyDown: (event) => event.preventDefault() });
+
+    await fireEvent(screen.getByTestId('toolbar'), 'keyDown', {
+      nativeEvent: { key: 'ArrowRight' },
+      isDefaultPrevented: () => prevented,
+      preventDefault: () => {
+        prevented = true;
+      },
+    });
+
+    expect(focus.italic).not.toHaveBeenCalled();
+  });
+
+  it("run the host's own focus handler on a tool", async () => {
+    const onFocus = jest.fn();
+    await render(
+      <FloatingToolbar aria-label="Text formatting">
+        <Button aria-label="Bold" onFocus={onFocus} />
+      </FloatingToolbar>,
+    );
+
+    await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus', {});
+
+    expect(onFocus).toHaveBeenCalledTimes(1);
   });
 });

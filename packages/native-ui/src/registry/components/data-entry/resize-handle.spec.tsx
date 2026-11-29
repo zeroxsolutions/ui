@@ -17,6 +17,16 @@ function Handle(props: Partial<ResizeHandleProps>) {
 }
 
 describe('ResizeHandle', () => {
+  it.each([
+    [{}, 'Resize panel'],
+    [{ 'aria-label': 'Resize layers' }, 'Resize layers'],
+    [{ accessibilityLabel: 'Resize layers' }, 'Resize layers'],
+  ])('given %o is found by the name %s', async (props, name) => {
+    await render(<ResizeHandle value={160} onDrag={() => undefined} onToggle={() => undefined} {...props} />);
+
+    expect(screen.getByRole('adjustable', { name })).toBeOnTheScreen();
+  });
+
   it("is announced as adjustable, valued at the panel's width within its range", async () => {
     await render(<Handle />);
 

@@ -58,7 +58,8 @@ Takes every prop of a `View`, plus:
 
 `onDrag` receives the width delta in px since the last move or adjustment; `dx` is not flipped when text reads right
 to left. `value`, `min` and `max` are announced as the handle's value and range. The handle takes a touch 20px wide,
-though it draws a 1px line. Your own `onKeyDown` runs first, and one that calls `preventDefault` skips the key's
+though it draws a 1px line. It is named by its `aria-label` or `accessibilityLabel`, `Resize panel` when given
+neither. Your own `onKeyDown` runs first, and one that calls `preventDefault` skips the key's
 action.
 
 ## Differences from the web

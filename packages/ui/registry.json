@@ -810,6 +810,11 @@
           "path": "registry/bases/base-ui/components/layout/floating-toolbar.tsx",
           "type": "registry:component",
           "target": "@components/layout/floating-toolbar.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-toolbar-keys.ts"
         }
       ]
     },

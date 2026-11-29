@@ -9109,7 +9109,7 @@
       "title": "Floating toolbar",
       "description": "A floating card-color toolbar shell with a hairline border and a shadow, announced as a toolbar around the tools the caller composes.",
       "categories": ["layout"],
-      "registryDependencies": ["@zui/utils"],
+      "registryDependencies": ["@zui/separator", "@zui/text", "@zui/utils"],
       "files": [
         {
           "path": "src/registry/components/layout/floating-toolbar.tsx",
