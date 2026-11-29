@@ -15,17 +15,13 @@ function searchIndex({ from, tag }: SearchIndexOptions): SearchClient {
   return {
     deps: client.deps,
     search: async (query) => {
-      const asked = client;
       try {
-        return await asked.search(query);
+        return await client.search(query);
       } catch (error) {
-        // Queries waiting on one fetch fail together, and it is replaced once.
-        if (asked === client) {
-          failures += 1;
-          // `staticClient` keeps each fetch by its address, a failed one for the page's life. A fragment is another
-          // address to it and no part of the request.
-          client = staticClient({ from: `${from}#${failures}`, tag });
-        }
+        failures += 1;
+        // `staticClient` keeps each fetch by its address, a failed one for the page's life. A fragment is another
+        // address to it and no part of the request.
+        client = staticClient({ from: `${from}#${failures}`, tag });
         throw error;
       }
     },

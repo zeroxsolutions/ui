@@ -1,4 +1,5 @@
 import { type Page } from '@playwright/test';
+import { createSearchAPI } from 'fumadocs-core/search/server';
 
 import { expect, test } from './test/fixtures';
 import { waitForHydration } from './test/hydrated';
@@ -13,7 +14,8 @@ async function openSearch(page: Page): Promise<void> {
 // The editor zone answers `/docs/editor/api/search`, which the menu asks beside this app's own; no zone runs
 // under this project, so that request is answered with an empty index.
 test.beforeEach(async ({ page }) => {
-  await page.route('**/docs/editor/api/search', (route) => route.fulfill({ json: [] }));
+  const body = await (await createSearchAPI('advanced', { indexes: [] }).staticGET()).text();
+  await page.route('**/docs/editor/api/search', (route) => route.fulfill({ contentType: 'application/json', body }));
 });
 
 test('the command menu finds a page and goes to it', async ({ page }) => {
@@ -43,6 +45,24 @@ test('the command menu logs no error while it is opened, arrowed through and typ
   await expect(page.getByRole('group', { name: 'Search results' })).toBeVisible();
 
   expect(errors).toEqual([]);
+});
+
+test('a search whose index failed says so, and the next one fetches it again', async ({ page }) => {
+  let down = true;
+  await page.route(
+    (url) => url.pathname === '/api/search',
+    (route) => (down ? route.fulfill({ status: 500 }) : route.fallback()),
+  );
+  await page.goto('/docs');
+
+  await openSearch(page);
+  await page.getByRole('combobox').fill('status');
+  await expect(page.getByText(/could not be loaded|search failed/)).toBeVisible();
+  down = false;
+  await page.getByRole('combobox').fill('indicator');
+
+  await expect(page.getByRole('group', { name: 'Search results' })).toBeVisible();
+  await expect(page.getByText(/could not be loaded|search failed/)).toHaveCount(0);
 });
 
 test.describe('on a phone-width header', () => {

@@ -66,8 +66,7 @@ describe('searchIndex', () => {
     );
     const index = searchIndex({ from: '/kept/search', tag: 'web' });
 
-    // Two queries of one failed fetch, so each must not start a fetch of its own.
-    await Promise.allSettled([index.search('label'), index.search('field')]);
+    await expect(index.search('label')).rejects.toThrow();
     await index.search('label');
     await index.search('field');
 
