@@ -10,6 +10,9 @@ const WEB = dirname(require.resolve('@zeroxsolutions/ui/registry.json'));
 /** The editor chrome renders through Tiptap into the DOM; a native editor is a design of its own. */
 const EDITOR = 'drawn by Tiptap, which renders only into the DOM';
 
+/** The blocks a docs site is written from are laid out by the window and routed by its address. */
+const DOCS_SITE = 'a block of a docs site, which is a web page';
+
 const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['document-editor', EDITOR],
   ['editor-callout', EDITOR],
@@ -40,6 +43,20 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['chat-input', EDITOR],
   ['email-editor', EDITOR],
   ['sms-editor', EDITOR],
+  ['docs-pager', DOCS_SITE],
+  ['docs-article', DOCS_SITE],
+  ['docs-toc', DOCS_SITE],
+  ['docs-sidebar', DOCS_SITE],
+  ['docs-search', DOCS_SITE],
+  ['docs-layout', DOCS_SITE],
+  ['mode-switcher', DOCS_SITE],
+  ['main-nav', DOCS_SITE],
+  ['site-header', DOCS_SITE],
+  ['site-footer', DOCS_SITE],
+  ['mobile-nav', DOCS_SITE],
+  ['link-tabs', DOCS_SITE],
+  ['component-preview', DOCS_SITE],
+  ['install-command', DOCS_SITE],
 ]);
 
 /** The web items a later wave of the port brings, which the list loses as each wave lands. */
