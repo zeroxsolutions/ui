@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { useHost } from '@zeroxsolutions/ui/host';
 import { COMPONENT_BASE_LABELS, COMPONENT_BASES } from '@zeroxsolutions/ui/site/constants/component-bases';
-import { LinkTabs, LinkTabsItem } from '@zeroxsolutions/ui/site/components/navigation/link-tabs';
+import { LinkTabs, LinkTabsItem } from '@zeroxsolutions/ui/registry/bases/base-ui/components/navigation/link-tabs';
 import type { ComponentBase } from '@zeroxsolutions/ui/site/types/component-base';
 
 import { blocksRoute, componentRoute, componentsRoute } from '../../routes';
@@ -38,14 +38,14 @@ function baseSwitcherPath(location: BaseSwitcherLocation, base: ComponentBase): 
  * The bases a web component is documented on, as links to this page on each, the current one marked,
  * keeping the page's query, on a page whose path holds a base; nothing elsewhere.
  */
-function BaseSwitcher(props: Omit<ComponentProps<typeof LinkTabs>, 'aria-label'>): ReactNode {
+function BaseSwitcher(props: Omit<ComponentProps<typeof LinkTabs>, 'aria-label' | 'variant'>): ReactNode {
   const location = baseSwitcherLocation(useHost().usePathname());
   if (!location) return null;
 
   return (
-    <LinkTabs aria-label="Base" data-slot="base-switcher" {...props}>
+    <LinkTabs variant="line" aria-label="Base" data-slot="base-switcher" {...props}>
       {COMPONENT_BASES.map((base) => (
-        <LinkTabsItem key={base} path={baseSwitcherPath(location, base)} current={location.base === base}>
+        <LinkTabsItem key={base} href={baseSwitcherPath(location, base)} current={location.base === base} keepSearch>
           {COMPONENT_BASE_LABELS[base]}
         </LinkTabsItem>
       ))}

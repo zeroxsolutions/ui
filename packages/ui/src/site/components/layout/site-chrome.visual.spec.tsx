@@ -1,4 +1,3 @@
-import type { Root } from 'fumadocs-core/page-tree';
 import type { ReactNode } from 'react';
 import { expect } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -6,9 +5,23 @@ import { page, userEvent } from 'vitest/browser';
 import { DESKTOP, describeVisual, MOBILE } from '../../../../test/visual';
 import { TestHost } from '../../../test/test-host';
 import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider';
-import { LinkTabs, LinkTabsItem } from '../navigation/link-tabs';
+import { ModeSwitcher } from '../../../../registry/bases/base-ui/components/general/mode-switcher';
+import {
+  SiteHeader,
+  SiteHeaderActions,
+  SiteHeaderNav,
+} from '../../../../registry/bases/base-ui/components/layout/site-header';
+import { LinkTabs, LinkTabsItem } from '../../../../registry/bases/base-ui/components/navigation/link-tabs';
+import { Separator } from '../../../../registry/bases/base-ui/ui/separator';
+import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
+import type { DocsPageGroup } from '../../lib/docs-pages';
+import { SiteLogo } from '../general/site-logo';
 import { PlatformSwitch } from '../navigation/platform-switch';
-import { SiteHeader } from './site-header';
+import { SiteHomeLink } from '../navigation/site-home-link';
+import { SiteMainNav } from '../navigation/site-main-nav';
+import { SiteMobileNav } from '../navigation/site-mobile-nav';
+import { SiteSearch } from '../navigation/site-search';
+import { StylePicker } from '../navigation/style-picker';
 
 const PATHNAME = '/docs/components/button';
 
@@ -24,18 +37,10 @@ const nav: SiteNav = {
   withEngine: (href) => href,
 };
 
-const tree: Root = {
-  name: 'Docs',
-  children: [
-    { type: 'page', name: 'Introduction', url: '/docs' },
-    {
-      type: 'folder',
-      name: 'Components',
-      defaultOpen: true,
-      children: [{ type: 'page', name: 'Button', url: PATHNAME }],
-    },
-  ],
-};
+const groups: DocsPageGroup[] = [
+  { pages: [{ name: 'Introduction', url: '/docs' }] },
+  { name: 'Components', pages: [{ name: 'Button', url: PATHNAME }] },
+];
 
 /** `children` on the docs' host and nav, on the button's page. */
 function OnTheDocs({ children }: { children: ReactNode }): ReactNode {
@@ -46,9 +51,36 @@ function OnTheDocs({ children }: { children: ReactNode }): ReactNode {
   );
 }
 
+/** The header as the web docs' layout composes it. */
 const header = (): ReactNode => (
   <OnTheDocs>
-    <SiteHeader nav={{ trees: { web: tree }, searchApi: '/api/search' }} />
+    <SidebarProvider>
+      <SiteHeader className="w-full">
+        <SiteHomeLink>
+          <SiteLogo />
+          ZUI
+        </SiteHomeLink>
+        <div className="lg:hidden">
+          <SiteMobileNav docs={{ web: groups }} />
+        </div>
+        <SiteHeaderNav className="hidden lg:flex">
+          <SiteMainNav />
+        </SiteHeaderNav>
+        <SiteHeaderActions>
+          <PlatformSwitch />
+          <div className="hidden md:block">
+            <StylePicker platform="web" />
+          </div>
+          <div className="w-10 min-w-10 md:w-48 xl:w-64">
+            <SiteSearch docs={{ web: groups }} onSearch={() => Promise.resolve([])} />
+          </div>
+          <div className="hidden self-stretch lg:flex">
+            <Separator orientation="vertical" />
+          </div>
+          <ModeSwitcher />
+        </SiteHeaderActions>
+      </SiteHeader>
+    </SidebarProvider>
   </OnTheDocs>
 );
 
@@ -87,11 +119,11 @@ describeVisual('the docs chrome', [
     name: 'link-tabs',
     render: () => (
       <OnTheDocs>
-        <LinkTabs aria-label="Base">
-          <LinkTabsItem path={PATHNAME} current>
+        <LinkTabs variant="line" aria-label="Base">
+          <LinkTabsItem href={PATHNAME} current>
             Base UI
           </LinkTabsItem>
-          <LinkTabsItem path="/docs/components/radix/button" current={false}>
+          <LinkTabsItem href="/docs/components/radix/button" current={false}>
             Radix
           </LinkTabsItem>
         </LinkTabs>

@@ -39,10 +39,6 @@ const KEPT: Record<string, string> = {
     "the tabs trigger's own focus border",
   'components/navigation/link-tabs.tsx: <Anchor cn-tabs-trigger> dark:data-active:border-input':
     "the tabs trigger's own active border in the dark theme",
-  '../../../src/site/components/navigation/link-switch.tsx: <Anchor cn-tabs-trigger> focus-visible:border-ring':
-    "the tabs trigger's own focus border",
-  '../../../src/site/components/navigation/link-switch.tsx: <Anchor cn-tabs-trigger> dark:data-active:border-input':
-    "the tabs trigger's own active border in the dark theme",
 };
 
 /** Each `.ts` and `.tsx` source under `directory`; a spec is none. */

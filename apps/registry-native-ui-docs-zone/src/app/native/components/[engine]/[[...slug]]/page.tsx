@@ -11,6 +11,7 @@ import {
   nativePageTree,
 } from '@/lib/native-source';
 import { nativePageMarkdownByStyle } from '@/lib/native-page-markdown';
+import { docsPageSteps } from '@zeroxsolutions/ui/site/lib/docs-pages';
 import { nativeMdxComponents } from '@/mdx-components';
 
 export const revalidate = false;
@@ -57,7 +58,7 @@ export default async function Page({ params }: NativeComponentRouteProps): Promi
     <NativeComponentPage
       page={page}
       markdown={await nativePageMarkdownByStyle(page, engine)}
-      tree={nativePageTree(engine)}
+      steps={docsPageSteps(nativePageTree(engine), page.url)}
       toc={toc}
     >
       <Body components={nativeMdxComponents(engine)} />

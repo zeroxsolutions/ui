@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react';
 import { PLATFORM_STYLES } from '@zeroxsolutions/ui/site/constants/platform-styles';
 import { TestHost } from '@zeroxsolutions/ui/test/test-host';
 
-import { NativeCopyPageButton } from './native-copy-page-button';
+import { NativeCopyPage } from './native-copy-page';
 
 const MARKDOWN = Object.fromEntries(PLATFORM_STYLES.native.map((style) => [style, `# Button, in ${style}`])) as Record<
   (typeof PLATFORM_STYLES.native)[number],
@@ -15,12 +15,12 @@ const MARKDOWN = Object.fromEntries(PLATFORM_STYLES.native.map((style) => [style
 async function renderAt(search: string): Promise<void> {
   await render(
     <TestHost search={search}>
-      <NativeCopyPageButton markdown={MARKDOWN} />
+      <NativeCopyPage markdown={MARKDOWN} />
     </TestHost>,
   );
 }
 
-describe('NativeCopyPageButton', () => {
+describe('NativeCopyPage', () => {
   it("copies the page in the URL's style", async () => {
     await renderAt('?style=nova');
 

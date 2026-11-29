@@ -93,6 +93,10 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../native-ui-docs-web/src/components/data-display/native-registry-entry.tsx NativeRegistryEntryFromUrl':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page.tsx NativeCopyPage':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
+  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page.tsx NativeCopyPageFromUrl':
+    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../ui-docs-web/src/components/data-display/web-components-json.tsx WebComponentsJson':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../ui-docs-web/src/components/data-display/web-components-json.tsx WebComponentsJsonFromUrl':
@@ -141,28 +145,7 @@ const KEPT: Record<string, string> = {
  * Where a family still departs from the house rules, each `<rule> <path under the package> <name>`. A task that
  * brings a file to the rules deletes its entries.
  */
-const OPEN: readonly string[] = [
-  'name-off-root ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx CopyPageButton',
-  'name-off-root src/site/components/layout/site-footer.tsx FooterLink',
-  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx CopyPageButton',
-  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx NativeCopyPageButton',
-  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page-button.tsx NativeCopyPageButtonFromUrl',
-  'no-data-slot ../native-ui-docs-web/src/components/navigation/native-docs-sidebar.tsx NativeDocsSidebar',
-  'no-data-slot ../native-ui-docs-web/src/pages/native-component-page.tsx NativeComponentPage',
-  'no-data-slot ../native-ui-docs-web/src/pages/native-docs-page.tsx NativeDocsPage',
-  'no-data-slot ../ui-docs-web/src/pages/docs-page.tsx DocsPage',
-  'no-data-slot src/site/components/layout/docs-columns.tsx DocsColumns',
-  'no-data-slot src/site/components/layout/site-footer.tsx FooterLink',
-  'no-data-slot src/site/components/navigation/docs-search.tsx DocsSearch',
-  'no-data-slot src/site/components/navigation/docs-search.tsx DocsSearchResultMarks',
-  'no-data-slot src/site/components/navigation/docs-search.tsx DocsSearchResults',
-  'no-data-slot src/site/components/navigation/docs-toc.tsx DocsToc',
-  'no-data-slot src/site/components/navigation/host-link.tsx HostLink',
-  'no-data-slot src/site/components/navigation/link-tabs.tsx LinkTabsItem',
-  'no-data-slot src/site/components/navigation/link-tabs.tsx LinkTabsItemFromUrl',
-  'no-data-slot src/site/components/navigation/mobile-nav.tsx MobileNav',
-  'no-data-slot src/site/components/navigation/site-header-nav.tsx SiteHeaderNav',
-];
+const OPEN: readonly string[] = [];
 
 describe('the component families', () => {
   const found = FAMILIES.flatMap(sources)

@@ -1,21 +1,25 @@
-import type { Root } from 'fumadocs-core/page-tree';
+'use client';
+
 import type { ReactNode } from 'react';
 
-import { DocsColumns } from '@zeroxsolutions/ui/site/components/layout/docs-columns';
+import { SiteDocs } from '@zeroxsolutions/ui/site/components/layout/site-docs';
+import { useRememberedEngine } from '@zeroxsolutions/ui/site/hooks/use-remembered-choice';
+import type { DocsPageGroup } from '@zeroxsolutions/ui/site/lib/docs-pages';
 import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 
-import { NativeDocsSidebar } from '../components/navigation/native-docs-sidebar';
-
 interface NativeDocsLayoutPageProps {
-  /** The native tree under each engine; the sidebar lists the one the reader last read. */
-  trees: Record<NativeEngine, Root>;
+  /** The native pages under each engine. */
+  groups: Record<NativeEngine, DocsPageGroup[]>;
   /** The docs page beside the sidebar. */
   children: ReactNode;
 }
 
-/** The native sidebar beside each native docs page. */
-function NativeDocsLayoutPage({ trees, children }: NativeDocsLayoutPageProps): ReactNode {
-  return <DocsColumns sidebar={<NativeDocsSidebar trees={trees} />}>{children}</DocsColumns>;
+/**
+ * The native sidebar beside each native docs page, whose path holds no engine: its component links go to the engine
+ * the reader last read.
+ */
+function NativeDocsLayoutPage({ groups, children }: NativeDocsLayoutPageProps): ReactNode {
+  return <SiteDocs groups={groups[useRememberedEngine()]}>{children}</SiteDocs>;
 }
 
 export { NativeDocsLayoutPage };

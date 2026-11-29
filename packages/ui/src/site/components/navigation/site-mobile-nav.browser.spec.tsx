@@ -1,4 +1,3 @@
-import type { Root } from 'fumadocs-core/page-tree';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -7,14 +6,30 @@ import '../../../../test/nova-style.css';
 import { drawingIn, expectPlaying, playMotion, settled } from '../../../../test/motion';
 import { TestHost } from '../../../test/test-host';
 
-import { MobileNav } from './mobile-nav';
+import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
+import type { DocsPageGroup } from '../../lib/docs-pages';
+import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider';
 
-const tree: Root = { name: 'Docs', children: [{ type: 'page', name: 'Introduction', url: '/docs' }] };
+import { SiteMobileNav } from './site-mobile-nav';
 
-function renderNav(platform: 'web' | 'native' = 'web', pathname = '/docs') {
+const groups: DocsPageGroup[] = [{ pages: [{ name: 'Introduction', url: '/docs' }] }];
+
+const nav: SiteNav = {
+  locate: (pathname) => ({ platform: pathname.startsWith('/native') ? 'native' : 'web' }),
+  home: () => '/',
+  items: () => [{ href: '/blocks', label: 'Blocks', pattern: '/blocks' }],
+  counterpart: () => '/',
+  withEngine: (href) => href,
+};
+
+function renderNav(pathname = '/docs') {
   return render(
     <TestHost pathname={pathname}>
-      <MobileNav tree={tree} items={[{ href: '/blocks', label: 'Blocks', pattern: '/blocks' }]} platform={platform} />
+      <SiteNavProvider nav={nav}>
+        <SidebarProvider>
+          <SiteMobileNav docs={{ web: groups }} />
+        </SidebarProvider>
+      </SiteNavProvider>
     </TestHost>,
   );
 }
@@ -31,14 +46,14 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('MobileNav', () => {
+describe('SiteMobileNav', () => {
   it("opens a sheet listing the site's sections and the docs' pages, the current one marked", async () => {
     await renderNav();
 
     await userEvent.click(menu());
 
-    const nav = page.getByRole('navigation', { name: 'Docs' });
-    await expect.element(nav.getByRole('link', { name: 'Blocks' })).toBeVisible();
+    const list = page.getByRole('navigation', { name: 'Docs' });
+    await expect.element(list.getByRole('link', { name: 'Blocks' })).toBeVisible();
     await expect.element(page.getByRole('link', { name: 'Introduction' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -52,7 +67,7 @@ describe('MobileNav', () => {
   });
 
   it('offers the native style picker on a native page', async () => {
-    await renderNav('native', '/native/components/nativewind/button');
+    await renderNav('/native/components/nativewind/button');
 
     await userEvent.click(menu());
 
@@ -60,7 +75,7 @@ describe('MobileNav', () => {
   });
 
   it('offers the web style picker on a web page', async () => {
-    await renderNav('web');
+    await renderNav();
 
     await userEvent.click(menu());
 
@@ -68,7 +83,7 @@ describe('MobileNav', () => {
   });
 });
 
-describe('MobileNav with motion', () => {
+describe('SiteMobileNav with motion', () => {
   playMotion();
 
   it('plays its icon while the pointer or the focus is on the button', async () => {

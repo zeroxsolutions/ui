@@ -10,7 +10,7 @@ import { type Host, useHost } from '../../../../registry/bases/base-ui/lib/host-
  */
 function HostLink(props: ComponentProps<Host['Link']>): ReactNode {
   const { Link } = useHost();
-  return <Link {...props} />;
+  return <Link data-slot="host-link" {...props} />;
 }
 
 export { HostLink };

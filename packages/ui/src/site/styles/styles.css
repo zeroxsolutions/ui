@@ -16,3 +16,10 @@
 @import '../../../registry/styles/style-luma.css' layer(components);
 @import '../../../registry/styles/style-sera.css' layer(components);
 @import '../../../registry/styles/style-rhea.css' layer(components);
+
+/* A column of the docs that stays under the header while the page scrolls, as tall as the window below it. */
+@utility site-rail {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+}

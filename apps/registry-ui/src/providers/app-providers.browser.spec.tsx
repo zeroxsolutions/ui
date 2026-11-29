@@ -1,4 +1,4 @@
-import { ModeSwitcher } from '@zeroxsolutions/ui/site/components/general/mode-switcher';
+import { ModeSwitcher } from '@zeroxsolutions/ui/registry/bases/base-ui/components/general/mode-switcher';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';

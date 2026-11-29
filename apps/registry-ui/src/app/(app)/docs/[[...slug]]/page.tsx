@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { DocsPage } from '@zeroxsolutions/ui-docs-web/pages/docs-page';
+import { docsPageSteps } from '@zeroxsolutions/ui/site/lib/docs-pages';
 import { docsLlms, docsPageImage, source } from '@/lib/source';
 import { mdxComponents } from '@/mdx-components';
 
@@ -37,7 +38,12 @@ export default async function Page({ params }: DocsPageProps): Promise<ReactNode
   const { body: Body, toc } = await page.data.load();
 
   return (
-    <DocsPage page={page} markdown={await docsLlms.page(page)} tree={source.pageTree} toc={toc}>
+    <DocsPage
+      page={page}
+      markdown={await docsLlms.page(page)}
+      steps={docsPageSteps(source.pageTree, page.url)}
+      toc={toc}
+    >
       <Body components={mdxComponents} />
     </DocsPage>
   );
