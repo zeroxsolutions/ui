@@ -88,7 +88,6 @@ const OPEN: readonly string[] = [
   'name-off-root src/registry/components/general/animated-grid-pattern.tsx GridCanvas',
   'name-off-root src/registry/components/general/meteors.tsx Meteor',
   'name-off-root src/registry/components/general/meteors.tsx MeteorStreak',
-  'name-off-root src/registry/lib/brand-mark.tsx AiProviderIcon',
   'name-off-root src/registry/lib/charts.tsx ChartSurface',
   'name-off-root src/registry/lib/charts.tsx DrawnLine',
   'name-off-root src/registry/lib/charts.tsx GrowingBar',

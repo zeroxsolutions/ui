@@ -6,7 +6,7 @@ import {
   AiProviderCardLabel,
   AiProviderCardTrigger,
 } from '../data-display/ai-provider-card';
-import { AiProviderIcon } from '../../lib/brand-mark';
+import { AiProviderIcon } from '../../lib/ai-provider-icon';
 import { cn } from '../../lib/utils';
 import { CardFooter, CardHeader, CardTitle } from '../../ui/card';
 

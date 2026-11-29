@@ -11,7 +11,7 @@ description: A responsive grid of AI provider cards, from the host's entries or 
 
 The CLI writes `components/data-entry/ai-provider-picker.tsx`, installs
 [AI provider card](/native/components/nativewind/ai-provider-card), [Card](/native/components/nativewind/card), Utils
-and the brand mark lib, and adds `@zeroxsolutions/icons`, whose `brand-mark-url` and `ai-provider-mappings` entries
+and the provider icon lib, and adds `@zeroxsolutions/icons`, whose `brand-mark-url` and `ai-provider-mappings` entries
 name each provider's mark and where the CDN serves it, and `expo-image`, which draws it.
 
 ## Usage
@@ -27,8 +27,8 @@ entry's `provider` key:
 <AiProviderPicker onSelect={(provider) => setProvider(provider)} />
 ```
 
-The brand mark lib, `@/lib/brand-mark`, also draws a mark on its own: `BrandMark` by a brand's name and
-`AiProviderIcon` by a provider's key.
+`AiProviderIcon`, in `@/lib/ai-provider-icon`, draws a mark by a provider's key, over `BrandMark`, in
+`@/lib/brand-mark`, which draws one by a brand's name.
 
 ```tsx
 <AiProviderIcon provider="openai" type="avatar" size={32} />

@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react-native';
-import { aiProviderMappings, resolveAiProviderMark } from '@zeroxsolutions/icons/ai-provider-mappings';
 import {
   BRAND_MARKS,
   DEFAULT_BRAND_MARK_BASE,
@@ -8,7 +7,7 @@ import {
   type BrandMarkName,
   type BrandMarkVariant,
 } from '@zeroxsolutions/icons/brand-mark-url';
-import { AiProviderIcon, BrandMark, brandMarkSources } from './brand-mark';
+import { BrandMark, brandMarkSources } from './brand-mark';
 
 /** The URLs the fake CDN answers with an error, as a missing or blocked file would. */
 const mockUnreachable = new Set<string>();
@@ -90,27 +89,5 @@ describe('BrandMark', () => {
 
     await screen.rerender(<BrandMark name="openai" />);
     expect(screen.queryByRole('img')).toBeNull();
-  });
-});
-
-describe('AiProviderIcon', () => {
-  const keys = aiProviderMappings.flatMap((mapping) => mapping.keywords);
-
-  it.each([...keys, ...keys.map((key) => key.toUpperCase())])(
-    "draws the mark the package resolves %s to, in the type's first variant",
-    async (key) => {
-      const mark = resolveAiProviderMark(key);
-      if (!mark) throw new Error(`the package resolves ${key} to no mark`);
-      await render(<AiProviderIcon provider={key} type="avatar" />);
-
-      expect(drawnUrl()).toBe(brandMarkUrlFor(mark, brandMarkChain(mark, 'avatar')[0] ?? 'avatar'));
-    },
-  );
-
-  it('draws a placeholder, named by its label, for a key that resolves to no mark', async () => {
-    await render(<AiProviderIcon provider="no-such-provider" label="Unknown provider" />);
-
-    expect(drawnUrl()).toBeUndefined();
-    expect(screen.getByRole('img', { name: 'Unknown provider' })).toBeOnTheScreen();
   });
 });
