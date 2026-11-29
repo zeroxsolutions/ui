@@ -1049,6 +1049,21 @@
       ]
     },
     {
+      "name": "docs-article",
+      "type": "registry:component",
+      "title": "Docs Article",
+      "description": "One page of a docs site: its title, lede and actions, its body, and its foot.",
+      "categories": ["layout"],
+      "registryDependencies": ["@shadcn/utils", "@zui/copy-button"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/layout/docs-article.tsx",
+          "type": "registry:component",
+          "target": "@components/layout/docs-article.tsx"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -4971,6 +4986,26 @@
           "path": "registry/bases/base-ui/examples/docs-pager-demo.tsx",
           "type": "registry:example",
           "target": "@components/docs-pager-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "docs-article-demo",
+      "type": "registry:example",
+      "title": "Docs Article Demo",
+      "description": "A page of a guide with a Copy page button and the next page at its foot.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/docs-article", "@zui/docs-pager", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/docs-article-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/docs-article-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
