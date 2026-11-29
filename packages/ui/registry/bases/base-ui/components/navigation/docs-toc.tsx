@@ -66,7 +66,9 @@ function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined 
       });
     let headings: ReturnType<typeof find> = [];
     const inView = new Set<Element>();
+    let reported = false;
     const mark = (): void => {
+      if (!reported) return;
       const seen = headings.filter(({ element }) => inView.has(element));
       const target = headingId(window.location.hash);
       const past = headings.filter(({ element }) => element.getBoundingClientRect().top < scrollportBottom(element));
@@ -74,6 +76,7 @@ function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined 
       setMarked(heading?.url);
     };
     const observer = new IntersectionObserver((entries) => {
+      reported = true;
       for (const entry of entries) {
         if (entry.isIntersecting) inView.add(entry.target);
         else inView.delete(entry.target);
@@ -89,8 +92,10 @@ function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined 
       observer.disconnect();
       inView.clear();
       headings = next;
+      // What the old headings were is not where the reader is in these, and the observer has not seen these yet.
+      setMarked(undefined);
+      reported = false;
       for (const { element } of headings) observer.observe(element);
-      mark();
     };
     follow();
     const body = new MutationObserver(follow);

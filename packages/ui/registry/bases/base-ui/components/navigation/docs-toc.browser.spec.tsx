@@ -70,6 +70,73 @@ describe('DocsToc', () => {
     await expect.element(link('Installation')).not.toHaveAttribute('aria-current');
   });
 
+  describe('the first mark', () => {
+    const headings: DocsTocHeading[] = ['one', 'two', 'three'].map((name) => ({
+      title: `Heading ${name}`,
+      url: `#heading-${name}`,
+      depth: 2,
+    }));
+    /** A page of three headings all in view, whose elements are its own. */
+    const body = (name: string): ReactNode => (
+      <div key={name}>
+        {headings.map(({ title, url }) => (
+          <h2 key={url} id={url.slice(1)}>
+            {title}
+          </h2>
+        ))}
+      </div>
+    );
+    /** The link marked at each change of the marks under `root`, in turn. */
+    function marksOf(root: Element): string[] {
+      const marks: string[] = [];
+      new MutationObserver((changes) => {
+        for (const { target } of changes) {
+          if (target instanceof Element && target.hasAttribute('aria-current')) marks.push(target.textContent);
+        }
+      }).observe(root, { subtree: true, attributeFilter: ['aria-current'] });
+      return marks;
+    }
+
+    it('is the first heading in view, as the page loads', async () => {
+      const container = document.body.appendChild(document.createElement('div'));
+      const marks = marksOf(container);
+
+      await render(
+        <>
+          <DocsToc items={headings} />
+          {body('one')}
+        </>,
+        { container },
+      );
+      await expect.element(link('Heading one')).toHaveAttribute('aria-current', 'location');
+
+      expect(marks).toEqual(['Heading one']);
+    });
+
+    it('is the first heading in view, as another page takes its place', async () => {
+      const { container, rerender } = await render(
+        <>
+          <DocsToc items={headings} />
+          {body('one')}
+        </>,
+      );
+      await expect.element(link('Heading one')).toHaveAttribute('aria-current', 'location');
+      const marks = marksOf(container);
+
+      await rerender(
+        <>
+          <DocsToc items={headings} />
+          {body('two')}
+        </>,
+      );
+      // Two frames on, the observer has reported the new page's headings.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await expect.element(link('Heading one')).toHaveAttribute('aria-current', 'location');
+
+      expect(new Set(marks)).toEqual(new Set(['Heading one']));
+    });
+  });
+
   it('marks the heading a link landed on, when the page ends before it can reach the top', async () => {
     // Too short to scroll the second heading to the top, so both headings stay in view after the jump.
     await render(<Page gap="40vh" tail="40vh" />);
