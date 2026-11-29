@@ -2,7 +2,7 @@
 
 import { type FormEvent, type ReactNode, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useHydrated } from '../../hooks/use-hydrated';
 import { iconSearch, type IconSearch } from '../../lib/icon-search';
 import { filterIconSets, iconExportName, type IconSet } from '../../lib/icon-sets';

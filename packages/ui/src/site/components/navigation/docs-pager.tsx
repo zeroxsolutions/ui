@@ -3,7 +3,7 @@
 import type { Root } from 'fumadocs-core/page-tree';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useAnimatedIcon } from '../../../../registry/bases/base-ui/hooks/use-animated-icon';
 
 import { pageNeighbours } from '../../lib/page-tree';

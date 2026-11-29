@@ -2,7 +2,7 @@
 
 import { Suspense, type ComponentProps, type ReactNode } from 'react';
 
-import { type Host, useHost } from '../../../host/host-provider';
+import { type Host, useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useHydrated } from '../../hooks/use-hydrated';
 
 import { LinkSwitch, LinkSwitchItem } from './link-switch';

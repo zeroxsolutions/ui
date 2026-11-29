@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { type Host, HostProvider } from '../host/host-provider';
+import { type Host, HostProvider, type HostTheme } from '../../registry/bases/base-ui/lib/host-provider';
 
 interface TestHostProps {
   /** The path `usePathname` answers; `/` when omitted. */
@@ -11,6 +11,10 @@ interface TestHostProps {
   push?: (href: string) => void;
   /** Called with each `replace`. */
   replace?: (href: string) => void;
+  /** The theme `useTheme` answers; `light` when omitted. */
+  theme?: HostTheme['theme'];
+  /** Called with each theme a component sets. */
+  setTheme?: HostTheme['setTheme'];
   children: ReactNode;
 }
 
@@ -30,13 +34,15 @@ function TestLink({ href, onClick, ...props }: ComponentProps<'a'> & { href: str
 
 /**
  * A `HostProvider` for a spec: its link is an anchor that never navigates, and its router answers the path and query
- * given here and hands each navigation to `push` or `replace`.
+ * given here and hands each navigation to `push` or `replace`, and its theme is the one given here.
  */
 function TestHost({
   pathname = '/',
   search = '',
   push = () => {},
   replace = () => {},
+  theme = 'light',
+  setTheme = () => {},
   children,
 }: TestHostProps): ReactNode {
   const host: Host = {
@@ -45,6 +51,7 @@ function TestHost({
     useSearchParams: () => new URLSearchParams(search),
     push,
     replace,
+    useTheme: () => ({ theme, setTheme }),
   };
   return <HostProvider host={host}>{children}</HostProvider>;
 }

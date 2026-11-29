@@ -3,7 +3,7 @@
 import type { Root } from 'fumadocs-core/page-tree';
 import type { ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { ModeSwitcher } from '../general/mode-switcher';
 import { useRememberedEngine } from '../../hooks/use-remembered-choice';
 import { useSiteNav } from '../../providers/site-nav-provider';

@@ -23,8 +23,8 @@
       "default": "./src/test/*.tsx"
     },
     "./host": {
-      "types": "./src/host/host-provider.tsx",
-      "default": "./src/host/host-provider.tsx"
+      "types": "./registry/bases/base-ui/lib/host-provider.tsx",
+      "default": "./registry/bases/base-ui/lib/host-provider.tsx"
     },
     "./registry.json": "./registry.json",
     "./package.json": "./package.json"

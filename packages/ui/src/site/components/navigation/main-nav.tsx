@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { currentSiteNavItem } from '../../lib/site-nav';
 import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 import { buttonVariants } from '../../../../registry/bases/base-ui/ui/button';

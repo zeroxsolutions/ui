@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { type Host, useHost } from '../../../host/host-provider';
+import { type Host, useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useSiteNav } from '../../providers/site-nav-provider';
 
 /** A link to the home page of the platform the page is on: `/` from a web page, `/native` from a native one. */

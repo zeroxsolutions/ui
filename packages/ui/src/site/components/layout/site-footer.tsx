@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useSiteNav } from '../../providers/site-nav-provider';
 
 function FooterLink({ href, children }: { href: string; children: ReactNode }): ReactNode {

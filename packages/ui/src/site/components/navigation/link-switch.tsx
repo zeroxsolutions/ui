@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { type Host, useHost } from '../../../host/host-provider';
+import { type Host, useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 import { tabsListVariants } from '../../../../registry/bases/base-ui/ui/tabs';
 

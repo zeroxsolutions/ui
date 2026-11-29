@@ -1,8 +1,9 @@
 'use client';
 
-import type { Host } from '@zeroxsolutions/ui/host';
+import type { Host, HostTheme } from '@zeroxsolutions/ui/host';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import { type ComponentProps, type ReactNode, useMemo } from 'react';
 
 import { inZone } from '@/lib/editor-nav';
@@ -16,9 +17,15 @@ function ZoneLink({ href, ...props }: ComponentProps<'a'> & { href: string }): R
   return inZone(href) ? <Link href={href} {...props} /> : <a href={href} {...props} />;
 }
 
+/** The theme `next-themes` draws the page in, which any name but its two resolves to none of. */
+function useNextTheme(): HostTheme {
+  const { resolvedTheme, setTheme } = useTheme();
+  return { theme: resolvedTheme === 'light' || resolvedTheme === 'dark' ? resolvedTheme : undefined, setTheme };
+}
+
 /**
- * Builds the `Host` the site components read from Next's link and router. The router is memoised
- * so `push` and `replace` keep their identity between renders; a path outside this zone is a full load.
+ * Builds the `Host` the site components read from Next's link and router and from `next-themes`. The router is
+ * memoised so `push` and `replace` keep their identity between renders; a path outside this zone is a full load.
  */
 function useNextHost(): Host {
   const router = useRouter();
@@ -29,6 +36,7 @@ function useNextHost(): Host {
       useSearchParams: () => new URLSearchParams(useSearchParams().toString()),
       push: (href) => (inZone(href) ? router.push(href) : window.location.assign(href)),
       replace: (href) => (inZone(href) ? router.replace(href) : window.location.replace(href)),
+      useTheme: useNextTheme,
     }),
     [router],
   );

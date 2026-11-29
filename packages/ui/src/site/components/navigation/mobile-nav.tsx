@@ -3,7 +3,7 @@
 import type { Root } from 'fumadocs-core/page-tree';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { DocsSidebar } from './docs-sidebar';
 import { useAnimatedIcon } from '../../../../registry/bases/base-ui/hooks/use-animated-icon';
 import { currentSiteNavItem } from '../../lib/site-nav';

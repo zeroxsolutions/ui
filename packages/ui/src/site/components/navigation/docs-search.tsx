@@ -5,7 +5,7 @@ import { useDocsSearch, type SearchClient } from 'fumadocs-core/search/client';
 import { staticClient } from 'fumadocs-core/search/client/orama-static';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useAnimatedIcon } from '../../../../registry/bases/base-ui/hooks/use-animated-icon';
 import { pageTreeGroups } from '../../lib/page-tree';
 import { CommandMenu, CommandMenuItem } from '../../../../registry/bases/base-ui/components/navigation/command-menu';

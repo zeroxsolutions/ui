@@ -2,7 +2,7 @@
 
 import { type ReactNode, useId } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 
 interface SectionNotFoundProps {
   /** The section the missing page would sit in, which names the list of its pages: `Docs`, `Components`. */

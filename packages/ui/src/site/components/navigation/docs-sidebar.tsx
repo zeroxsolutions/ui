@@ -5,7 +5,7 @@ import type { Root } from 'fumadocs-core/page-tree';
 import { ViewTransition } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { isExternal, pageTreeGroups } from '../../lib/page-tree';
 import {
   Sidebar,

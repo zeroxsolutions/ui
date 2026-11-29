@@ -12,6 +12,7 @@ function buildHost(overrides: Partial<Host> = {}): Host {
     useSearchParams: () => new URLSearchParams('q=button'),
     push: vi.fn(),
     replace: vi.fn(),
+    useTheme: () => ({ theme: 'dark', setTheme: vi.fn() }),
     ...overrides,
   };
 }
@@ -20,7 +21,7 @@ function Probe() {
   const host = useHost();
   return (
     <host.Link href="/docs">
-      {host.usePathname()}?{host.useSearchParams().get('q')}
+      {host.usePathname()}?{host.useSearchParams().get('q')} {host.useTheme().theme}
     </host.Link>
   );
 }
@@ -43,6 +44,6 @@ describe('HostProvider', () => {
 
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('/docs');
-    expect(link.textContent).toBe('/components?button');
+    expect(link.textContent).toBe('/components?button dark');
   });
 });

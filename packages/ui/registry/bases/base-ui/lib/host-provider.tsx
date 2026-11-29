@@ -2,9 +2,20 @@
 
 import { type ComponentProps, type ComponentType, createContext, type ReactNode, useContext } from 'react';
 
+/** The theme a page is drawn in, and what a reader's choice of one writes to. */
+interface HostTheme {
+  /**
+   * The theme drawn, a system preference resolved; `undefined` while the host does not know it. Known only in the
+   * browser, so a component draws it once the page has hydrated.
+   */
+  theme: 'light' | 'dark' | undefined;
+  /** Draws the page in `theme`, and remembers it where the host remembers one. */
+  setTheme(theme: 'light' | 'dark'): void;
+}
+
 /**
- * What the site components need from the app that renders them: a link element and the router. They
- * read it here because nothing in this package may import a framework's router.
+ * What the docs blocks need from the app that renders them: a link element, the router and the theme. They read
+ * it here because none of them may import a framework's router or a theme library.
  */
 interface Host {
   /** Renders an anchor to `href`, client-side routed where the host can. */
@@ -17,6 +28,8 @@ interface Host {
   push(href: string): void;
   /** Navigates to `href` in place of the current history entry. */
   replace(href: string): void;
+  /** A hook: the page's theme. */
+  useTheme(): HostTheme;
 }
 
 const HostContext = createContext<Host | null>(null);
@@ -36,4 +49,4 @@ function useHost(): Host {
 }
 
 export { HostProvider, useHost };
-export type { Host };
+export type { Host, HostTheme };

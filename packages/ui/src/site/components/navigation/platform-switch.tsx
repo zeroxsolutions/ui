@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useSiteNav } from '../../providers/site-nav-provider';
 
 import { LinkSwitch, LinkSwitchItem } from './link-switch';

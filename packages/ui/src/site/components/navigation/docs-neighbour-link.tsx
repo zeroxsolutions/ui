@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { useAnimatedIcon } from '../../../../registry/bases/base-ui/hooks/use-animated-icon';
 
 import { ArrowLeftIcon } from '../../../../registry/bases/base-ui/icons/lucide/arrow-left-icon';

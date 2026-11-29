@@ -1128,6 +1128,19 @@
       ]
     },
     {
+      "name": "host-provider",
+      "type": "registry:lib",
+      "title": "Host Provider",
+      "description": "The link, the router and the theme a docs block reads from the app that renders it, handed down by a provider.",
+      "files": [
+        {
+          "path": "registry/bases/base-ui/lib/host-provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/host-provider.tsx"
+        }
+      ]
+    },
+    {
       "name": "document-editor",
       "type": "registry:component",
       "title": "Document Editor",
