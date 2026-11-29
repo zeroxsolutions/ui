@@ -36,9 +36,15 @@ function SiteLayoutHeader({ className, ...props }: ComponentProps<'div'>): React
   );
 }
 
-/** The page's `main`. */
+/** The page's `main`; a `SiteDocs` in it is as tall as it is. */
 function SiteLayoutMain({ className, ...props }: ComponentProps<'main'>): ReactNode {
-  return <main data-slot="site-layout-main" className={cn('flex min-h-0 flex-col', className)} {...props} />;
+  return (
+    <main
+      data-slot="site-layout-main"
+      className={cn('flex min-h-0 flex-col *:data-[slot=site-docs]:flex-1', className)}
+      {...props}
+    />
+  );
 }
 
 /** Where the footer stands. A docs page shows none, as upstream's shows none. */

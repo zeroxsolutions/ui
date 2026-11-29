@@ -27,9 +27,7 @@ export default function EditorDocsLayout({ children }: { children: ReactNode }):
           </ZuiHeader>
         </SiteLayoutHeader>
         <SiteLayoutMain>
-          <div className="grid flex-1 grid-cols-1">
-            <SiteDocs groups={groups}>{children}</SiteDocs>
-          </div>
+          <SiteDocs groups={groups}>{children}</SiteDocs>
         </SiteLayoutMain>
         <SiteLayoutFooter>
           <ZuiFooter>

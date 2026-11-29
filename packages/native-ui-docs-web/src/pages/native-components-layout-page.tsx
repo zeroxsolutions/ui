@@ -12,11 +12,7 @@ interface NativeComponentsLayoutPageProps {
 
 /** The native sidebar beside each component page, its component links under the page's engine. */
 function NativeComponentsLayoutPage({ groups, children }: NativeComponentsLayoutPageProps): ReactNode {
-  return (
-    <div data-slot="native-components-layout-page" className="grid flex-1 grid-cols-1">
-      <SiteDocs groups={groups}>{children}</SiteDocs>
-    </div>
-  );
+  return <SiteDocs groups={groups}>{children}</SiteDocs>;
 }
 
 export { NativeComponentsLayoutPage };

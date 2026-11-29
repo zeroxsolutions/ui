@@ -19,11 +19,7 @@ interface NativeDocsLayoutPageProps {
  * the reader last read.
  */
 function NativeDocsLayoutPage({ groups, children }: NativeDocsLayoutPageProps): ReactNode {
-  return (
-    <div data-slot="native-docs-layout-page" className="grid flex-1 grid-cols-1">
-      <SiteDocs groups={groups[useRememberedEngine()]}>{children}</SiteDocs>
-    </div>
-  );
+  return <SiteDocs groups={groups[useRememberedEngine()]}>{children}</SiteDocs>;
 }
 
 export { NativeDocsLayoutPage };

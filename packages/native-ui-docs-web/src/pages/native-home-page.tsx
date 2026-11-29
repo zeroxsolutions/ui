@@ -45,7 +45,9 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
   return (
     <div data-slot="native-home-page" className="flex flex-col gap-24 pb-24">
       <section className="relative isolate">
-        <HomeShader />
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <HomeShader />
+        </div>
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-6 pt-24 pb-16 text-center">
           <h1 className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards text-4xl font-semibold tracking-tight text-balance delay-0 duration-200 ease-out motion-reduce:animate-none">
             Composed React Native components for shadcn, on NativeWind or Uniwind.
