@@ -143,7 +143,11 @@ describe('an editor whose chrome a host draws', () => {
     await mountEmail('host');
     await expect.element(page.getByRole('textbox', { name: 'Body' })).toBeVisible();
 
-    await userEvent.dblClick(page.getByRole('textbox', { name: 'Body' }).getByText('Hello'));
+    // On the word: past it, Chromium sometimes leaves a caret, over which no bubble menu is drawn anyway.
+    await userEvent.dblClick(page.getByRole('textbox', { name: 'Body' }).getByText('Hello'), {
+      position: { x: 8, y: 12 },
+    });
+    await expect.poll(() => getSelection()?.toString()).toBe('Hello');
     await userEvent.keyboard('{Control>}/{/Control}');
 
     await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument();

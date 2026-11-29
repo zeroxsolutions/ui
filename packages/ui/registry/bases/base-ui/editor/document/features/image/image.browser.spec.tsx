@@ -288,7 +288,9 @@ describe('the image block with uploads', () => {
   it('puts back the text a pasted file replaced, and keeps what was written since, on cancel', async () => {
     const { upload, calls } = heldUpload();
     const editor = await mountDocumentEditor([standardKit(), image({ upload })], notes);
-    await userEvent.dblClick(page.getByText('Notes'));
+    // On the word: past it, Chromium sometimes leaves a caret.
+    await userEvent.dblClick(page.getByText('Notes'), { position: { x: 8, y: 12 } });
+    await expect.poll(() => getSelection()?.toString()).toBe('Notes');
 
     await pasteImage();
     await vi.waitFor(() => expect(calls).toHaveLength(1));
