@@ -71,6 +71,8 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
   const [point, setPoint] = useState<CaretRect | null>(null);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<TriggerOption[]>([]);
+  // The query `results` answers; the source is loading while it is not the active one.
+  const [answered, setAnswered] = useState<TriggerQuery | null>(null);
   // Position dismissed via Esc - suppress reopening at the same char until the
   // caret moves to a different trigger (or none).
   const dismissedFrom = useRef<number | null>(null);
@@ -88,6 +90,8 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
   indexRef.current = index;
   const activeRef = useRef(active);
   activeRef.current = active;
+  const loadingRef = useRef(false);
+  loadingRef.current = active !== null && answered !== active;
 
   // Recompute the trigger state on every doc/selection/focus change (plus scroll
   // and resize, so the popup follows the caret): open at the caret when the
@@ -134,18 +138,22 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
 
   // Query the source as the typed query changes. A sync array populates
   // immediately (no microtask defer, so the list is present on first paint); a
-  // promise resolves later and ignores a stale in-flight result on cancel.
+  // promise resolves later and ignores a stale in-flight result on cancel. A
+  // source that fails answers with no options.
   useEffect(() => {
     if (!active) return;
+    let cancelled = false;
+    const answer = (options: TriggerOption[]): void => {
+      if (cancelled) return;
+      setResults(options);
+      setAnswered(active);
+    };
     const out = token.source(active.query);
     if (!(out instanceof Promise)) {
-      setResults(out);
+      answer(out);
       return;
     }
-    let cancelled = false;
-    out.then((options) => {
-      if (!cancelled) setResults(options);
-    });
+    out.then(answer, () => answer([]));
     return () => {
       cancelled = true;
     };
@@ -225,7 +233,14 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
         return;
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
-        if (!list.length) return;
+        if (!list.length) {
+          // Enter waits for the options, so it acts on none of them and sends nothing; Shift+Enter breaks the line.
+          if (event.key === 'Enter' && !event.shiftKey && loadingRef.current) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         select(list[indexRef.current] ?? list[0]);

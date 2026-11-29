@@ -2,7 +2,8 @@ import { renderToString } from 'react-dom/server';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
-import type { ChatCommand, ChatMessagePayload } from '@zeroxsolutions/editor-core/composer/index';
+import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
+import type { ChatCommand, ChatMessagePayload, ChatPerson } from '@zeroxsolutions/editor-core/composer/index';
 import { commandTrigger, mentionTrigger } from './composer-triggers';
 import { ChatInput, ChatInputActions, ChatInputContent, ChatInputSend } from './chat-input';
 
@@ -93,5 +94,138 @@ describe('ChatInput', () => {
 
   it('refuses a Send drawn outside a chat input', () => {
     expect(() => renderToString(<ChatInputSend />)).toThrow('ChatInputSend must be inside ChatInput');
+  });
+});
+
+describe('ChatInput, Enter while a trigger menu loads its options', () => {
+  type Lookup = { found: Promise<ChatPerson[]>; resolve(people: ChatPerson[]): void; reject(error: Error): void };
+
+  /** Draws the chat input on an `@` trigger whose lookups, one per query, stay pending until the case settles them. */
+  async function mountLookups(): Promise<{
+    submitted: ChatMessagePayload[];
+    lookup(query: string): Lookup;
+    editor(): IEditor;
+  }> {
+    const submitted: ChatMessagePayload[] = [];
+    const lookups = new Map<string, Lookup>();
+    const lookup = (query: string): Lookup => {
+      const known = lookups.get(query);
+      if (known) return known;
+      let settle!: Pick<Lookup, 'resolve' | 'reject'>;
+      const found = new Promise<ChatPerson[]>((resolve, reject) => (settle = { resolve, reject }));
+      const made = { found, ...settle };
+      lookups.set(query, made);
+      return made;
+    };
+    let ready: IEditor | null = null;
+    await render(
+      <ChatInput
+        label="Message"
+        triggers={[mentionTrigger({ onQuery: (query) => lookup(query).found })]}
+        onSubmit={(payload) => submitted.push(payload)}
+        onReady={(editor) => (ready = editor)}
+      />,
+    );
+    await userEvent.click(page.getByRole('textbox', { name: 'Message' }));
+    return { submitted, lookup, editor: () => ready as unknown as IEditor };
+  }
+
+  const line = page.getByRole('textbox', { name: 'Message' });
+  const texts = (submitted: ChatMessagePayload[]): string[] => submitted.map((payload) => payload.text);
+
+  /** Opens the menu listing Ada, whose row leaves it only once a later lookup has been read. */
+  async function listAda(lookup: (query: string) => Lookup): Promise<void> {
+    lookup('').resolve(people);
+    await userEvent.keyboard('hi @');
+    await expect.element(menu.getByText('Ada')).toBeVisible();
+  }
+
+  it('sends nothing and keeps the text', async () => {
+    const { submitted } = await mountLookups();
+    await userEvent.keyboard('hi @z');
+    await expect.element(menu).toBeVisible();
+
+    await userEvent.keyboard('{Enter}x');
+
+    await expect.element(line).toHaveTextContent(/x$/);
+    expect(submitted).toEqual([]);
+    await expect.element(line).toHaveTextContent('hi @zx');
+  });
+
+  it('keeps Shift+Enter a new line', async () => {
+    const { submitted, editor } = await mountLookups();
+    await userEvent.keyboard('hi @z');
+    await expect.element(menu).toBeVisible();
+
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+
+    await vi.waitFor(() =>
+      expect(
+        editor()
+          .getJSON()
+          .content?.[0]?.content?.map((node) => node.type),
+      ).toContain('hardBreak'),
+    );
+    expect(submitted).toEqual([]);
+  });
+
+  it('sends once the lookup answers with no match', async () => {
+    const { submitted, lookup } = await mountLookups();
+    await listAda(lookup);
+    await userEvent.keyboard('z');
+    lookup('z').resolve([]);
+    await expect.element(menu.getByText('Ada')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(texts(submitted)).toEqual(['hi @z']));
+  });
+
+  it('sends once the lookup fails', async () => {
+    const { submitted, lookup } = await mountLookups();
+    await listAda(lookup);
+    await userEvent.keyboard('z');
+    lookup('z').reject(new Error('the directory is down'));
+    await expect.element(menu.getByText('Ada')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(texts(submitted)).toEqual(['hi @z']));
+  });
+
+  it('sends when the query was answered while an earlier one still waits', async () => {
+    const { submitted, lookup } = await mountLookups();
+    await listAda(lookup);
+    await userEvent.keyboard('zy');
+    lookup('zy').resolve([]);
+    await expect.element(menu.getByText('Ada')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(texts(submitted)).toEqual(['hi @zy']));
+  });
+
+  it('sends after Escape closed the menu', async () => {
+    const { submitted } = await mountLookups();
+    await userEvent.keyboard('hi @z');
+    await expect.element(menu).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(menu).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(texts(submitted)).toEqual(['hi @z']));
+  });
+
+  it('sends after the trigger was deleted', async () => {
+    const { submitted } = await mountLookups();
+    await userEvent.keyboard('hi @');
+    await expect.element(menu).toBeVisible();
+    await userEvent.keyboard('{Backspace}');
+    await expect.element(menu).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() => expect(texts(submitted).map((text) => text.trim())).toEqual(['hi']));
   });
 });

@@ -145,8 +145,8 @@ type ChatInputContentProps = Omit<ComponentProps<'div'>, 'children'>;
 
 /**
  * The editable line, wherever the host places it. Enter sends from here, and Shift+Enter is the engine's new line.
- * A trigger's menu takes Enter first while it lists an option; while it is open and lists none, as when nothing
- * matches or its options are still loading, Enter sends.
+ * A trigger's open menu takes Enter first while it lists an option, and drops it while its options load; once they
+ * have loaded and none matches, or their source has failed, Enter sends.
  */
 function ChatInputContent({ className, ref, ...props }: ChatInputContentProps): ReactNode {
   const { label, labelId, engine, submit } = useChatInput('ChatInputContent');
