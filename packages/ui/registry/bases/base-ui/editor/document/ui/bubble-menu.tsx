@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { TextAlignCenterIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-center-icon';
 import { TextAlignEndIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-end-icon';
 import { TextAlignJustifyIcon } from '@/registry/bases/base-ui/icons/lucide/text-align-justify-icon';
@@ -122,7 +123,8 @@ type BubbleMenuProps = Omit<
  * browser's selection geometry rather than the engine's, its buttons dispatching their commands through the
  * `IEditor` facade. The bar is a `Popover` anchored to the selection by `RectPopover`, opening without taking the
  * focus, so the selection stays; Alt+F10 from the text moves into it, and the arrow keys, Home and End move between
- * its controls, as in `EditorToolbar`. Its buttons are the design-system `Toggle` in a `Tooltip`; the items
+ * its controls, as in `EditorToolbar`, and Escape or Shift+Tab goes back to the text. Tab closes it and moves on past
+ * the editor, unless the text takes the key. Its buttons are the design-system `Toggle` in a `Tooltip`; the items
  * `BubbleMenuControlArgs` names draw the text alignment group and the colour menu instead.
  */
 function BubbleMenu({
@@ -134,7 +136,9 @@ function BubbleMenu({
   ref,
   onFocus,
   onMouseDown,
+  onClickCapture,
   onKeyDown,
+  onKeyDownCapture,
   ...props
 }: BubbleMenuProps): ReactNode {
   const text = { ...DEFAULT_BUBBLE_MENU_MESSAGES, ...messages };
@@ -163,38 +167,59 @@ function BubbleMenu({
   }, [editor, shown, enter]);
   // While the colour menu is open the focus is in it, which would hide the bar it opened from.
   const held = useRef(false);
-  // Whether the focus was in the bar while it was last drawn, which its popup asks for once it is closed.
-  const inside = useRef(false);
-  const drawn = useRef(false);
+  // The element the text is written in, as it last held the focus.
+  const written = useRef<HTMLElement | null>(null);
+  const focusText = () => written.current?.focus({ preventScroll: true });
+  // The control just pressed while the bar held the focus, which a command's own focus on the text gives it back to.
+  const pressed = useRef<HTMLElement | null>(null);
+  // The selection the bar was left by Tab over; it stays closed while the text keeps the focus on that selection.
+  const left = useRef<{ from: number; to: number } | null>(null);
   const refresh = useRef<() => void>(() => {});
 
   useEffect(() => {
+    const inBar = () => bubble.current?.contains(document.activeElement) === true;
+    let place: Point | null = null;
+    // Where the bar last was. Focus on its way between the text and the bar is for a moment in neither.
+    let last: Point | null = null;
     const update = () => {
       if (held.current) {
         // A colour picked re-renders the bar where it is.
         setRect((current) => (current ? { ...current } : current));
         return;
       }
-      const within = bubble.current?.contains(document.activeElement) === true;
+      const within = inBar();
+      const focused = editor.isFocused();
+      if (focused && !within && document.activeElement instanceof HTMLElement) written.current = document.activeElement;
       const selection = editor.getSelection();
+      if (!focused || selection.from !== left.current?.from || selection.to !== left.current.to) left.current = null;
+      // A command redraws the text while the focus is in the bar, and the browser's selection is out of it until the
+      // text next takes the focus; the engine's is kept, so the bar stays where it was.
+      const kept = within || pressed.current?.isConnected === true;
+      const selected = selectionWithin(container ?? null);
       const active =
         editor.isEditable() &&
         // Hide when focus leaves the editor and the bar: a blurred selection stays visually
         // "selected" in the DOM, so without this the bar would linger after an
         // outside click. Formatting buttons `preventDefault` on mousedown, so
         // clicking one keeps focus and the bar stays open.
-        (editor.isFocused() || within) &&
+        (focused || kept) &&
+        left.current === null &&
         !selection.empty &&
         // Only a text range gets the formatting bar — never a whole-node
         // selection (a block picked up by the drag handle, a selected image),
         // which would otherwise pop the bar open mid-drag.
         !selection.isNode &&
-        selectionWithin(container ?? null);
-      const next = active ? selectionRect() : null;
-      // Closing takes the focus out of the bar, which asks here again and is no answer to where it was.
-      if (drawn.current || next) inside.current = within;
-      drawn.current = next !== null;
-      setRect(next);
+        (selected || kept);
+      const shownAt = place !== null;
+      if (!active) place = null;
+      else if (selected) place = last = selectionRect();
+      else place = last;
+      setRect(place);
+      if (shownAt && place === null) {
+        pressed.current = null;
+        // Given back as the bar closes, not once it has faded out, when the focus may have been moved since.
+        if (within) focusText();
+      }
     };
     update();
     refresh.current = update;
@@ -205,19 +230,67 @@ function BubbleMenu({
     const offSelection = editor.onSelectionUpdate(update);
     const offChange = editor.onChange(update);
     // The focus moving between the text and the bar is no selection change.
-    document.addEventListener('focusin', update);
+    const focusIn = (event: FocusEvent) => {
+      const control = pressed.current;
+      if (control && event.target !== control) {
+        if (event.target !== written.current) pressed.current = null;
+        // The engine writes its selection to the browser right after it focuses the text.
+        else {
+          queueMicrotask(() => {
+            if (pressed.current === control && document.activeElement === written.current) control.focus();
+          });
+        }
+      }
+      update();
+    };
+    document.addEventListener('focusin', focusIn);
     // Nor is the focus leaving the bar for nothing, as on a click on the page's own text, which fires no `focusin`.
     const focusOut = (event: FocusEvent) => {
       if (event.relatedTarget === null) update();
     };
     document.addEventListener('focusout', focusOut);
+    // The writer's next key or press is after the command, so a focus on the text from then on is theirs.
+    const release = () => {
+      pressed.current = null;
+    };
+    document.addEventListener('keydown', release, true);
+    document.addEventListener('pointerdown', release, true);
+    // On the window, after the text and the host have heard the key: a list, a table or a code block takes Tab first.
+    // It is not cancelled: the browser moves the focus on from the text, the popup's focus guards gone by then.
+    const leave = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || held.current || place === null) return;
+      if (inBar()) focusText();
+      else if (document.activeElement !== written.current) return;
+      const { from, to } = editor.getSelection();
+      left.current = { from, to };
+      flushSync(update);
+    };
+    window.addEventListener('keydown', leave);
     return () => {
       offSelection();
       offChange();
-      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusin', focusIn);
       document.removeEventListener('focusout', focusOut);
+      document.removeEventListener('keydown', release, true);
+      document.removeEventListener('pointerdown', release, true);
+      window.removeEventListener('keydown', leave);
     };
   }, [editor, container]);
+
+  // Escape and Shift+Tab in the bar go back to the text. Before a control's tooltip, which takes Escape to close itself,
+  // and kept from a dialog around the editor. A key pressed in a control's menu reaches here through its portal, and is
+  // the menu's.
+  const back: NonNullable<BubbleMenuProps['onKeyDownCapture']> = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || held.current) return;
+    if (!(event.key === 'Tab' && event.shiftKey) && event.key !== 'Escape') return;
+    if (!bubble.current?.contains(event.target as Node)) return;
+    event.stopPropagation();
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    focusText();
+  };
 
   return (
     <Popover open={Boolean(rect)}>
@@ -225,10 +298,11 @@ function BubbleMenu({
         rect={rect}
         side="top"
         align="center"
-        // The editor owns the caret: opening the bar leaves the focus where it is, and closing it returns the focus to
-        // the text only from inside the bar, as when a command run there by a key leaves no selection.
+        // The editor owns the caret: the bar gives the focus back itself, where it closes with the focus in it.
         initialFocus={false}
-        finalFocus={() => inside.current}
+        finalFocus={false}
+        // Fading out, it and its focus guards would still be in the Tab order.
+        inert={!shown}
         role="toolbar"
         aria-label={text.label}
         data-slot="bubble-menu"
@@ -245,6 +319,16 @@ function BubbleMenu({
         onMouseDown={(event) => {
           onMouseDown?.(event);
           keepFocusFromTooltip(event);
+        }}
+        onClickCapture={(event) => {
+          onClickCapture?.(event);
+          const { activeElement } = document;
+          if (activeElement instanceof HTMLElement && bubble.current?.contains(activeElement))
+            pressed.current = activeElement;
+        }}
+        onKeyDownCapture={(event) => {
+          onKeyDownCapture?.(event);
+          if (!event.defaultPrevented) back(event);
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);

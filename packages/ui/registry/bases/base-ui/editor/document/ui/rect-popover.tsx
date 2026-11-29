@@ -44,6 +44,7 @@ function RectPopover({
   alignOffset = 0,
   side = 'bottom',
   sideOffset = 4,
+  inert,
   ...props
 }: RectPopoverProps): ReactNode {
   return (
@@ -54,6 +55,8 @@ function RectPopover({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        // On the positioner, which also holds the focus guards Base UI puts on either side of the popup.
+        inert={inert}
         className="isolate z-50"
       >
         <PopoverPrimitive.Popup
