@@ -7,11 +7,12 @@ import { familyFindings } from './component-families';
 const PROJECT = join(__dirname, '../..');
 const SRC = join(PROJECT, 'src');
 
-/** The folders of composed items, demos and the preview, whose files are each one family. */
+/** The folders of composed items, demos, the preview and the two apps that draw it, whose files are each one family. */
 const FAMILIES = [
   ...['components', 'lib'].map((folder) => join(SRC, 'registry', folder)),
   join(SRC, 'examples'),
   join(SRC, 'preview'),
+  ...['native-preview', 'native-preview-uniwind'].map((app) => join(PROJECT, '../../apps', app, 'src')),
 ];
 
 /** The vendored design system and the generated icons, which no family rule decides. */
