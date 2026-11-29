@@ -23,11 +23,16 @@ describe('DocumentEditor', () => {
             <DocumentEditorToolbar />
           </header>
           <DocumentEditorContent />
+          <footer>Footer</footer>
         </DocumentEditor>
       </div>,
     );
+    // Playwright checks what covers the word before it moves the pointer, so a tooltip over the word stays open.
+    await userEvent.hover(page.getByRole('button', { name: 'Italic' }));
+    await userEvent.hover(page.getByText('Footer'));
     // On the word: the paragraph's centre is blank, where Chromium's double click selects a word only some of the time.
     await userEvent.dblClick(page.getByText('Hello'), { position: { x: 8, y: 12 } });
+    await expect.poll(() => getSelection()?.toString()).toBe('Hello');
 
     await userEvent.click(page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name: 'Bold' }));
 
