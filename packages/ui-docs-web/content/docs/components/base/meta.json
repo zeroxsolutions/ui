@@ -53,6 +53,7 @@
     "panel-row",
     "---Navigation---",
     "command-menu",
+    "docs-pager",
     "editor-tab",
     "tab-bar"
   ]

@@ -1,0 +1,107 @@
+---
+title: Docs Pager
+description: The links to the page before and the page after the one being read, as names at its foot or arrows beside its title.
+---
+
+<ComponentPreview name="docs-pager-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/docs-pager
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/family-context @zui/host-provider @zui/lucide-arrow-left-icon @zui/lucide-arrow-right-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="docs-pager" title="components/navigation/docs-pager.tsx" />
+
+<ComponentSource
+  name="docs-pager"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DocsPager, DocsPagerPrevious, DocsPagerNext } from '@/components/navigation/docs-pager';
+```
+
+```tsx
+<DocsPager previous={{ name: 'Install', url: '/guide/install' }} next={{ name: 'Deploy', url: '/guide/deploy' }} />
+```
+
+Leave out `previous` on the first page and `next` on the last. The links are the host's, so render the pager under a
+`HostProvider`. A second pager on the page, such as one in the `icon` variant beside the title, takes an `aria-label`
+of its own.
+
+## API reference
+
+### DocsPager
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Pager" until `aria-label` names it.
+
+| Prop       | Type                            | Default  |
+| ---------- | ------------------------------- | -------- |
+| `previous` | `{ name: string; url: string }` |          |
+| `next`     | `{ name: string; url: string }` |          |
+| `variant`  | `'text' \| 'icon'`              | `'text'` |
+
+`icon` draws the arrows alone and keeps each page's name for a screen reader. With no children it draws a link per
+page it was given, and nothing when it was given neither. It carries `data-variant` and sets
+`data-slot="docs-pager"`.
+
+### DocsPagerPrevious
+
+Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
+
+| Prop    | Type     | Default       |
+| ------- | -------- | ------------- |
+| `label` | `string` | `'Previous:'` |
+
+A screen reader hears `label` before the name. It sets `rel="prev"` and `data-slot="docs-pager-previous"`.
+
+### DocsPagerNext
+
+Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
+
+| Prop    | Type     | Default   |
+| ------- | -------- | --------- |
+| `label` | `string` | `'Next:'` |
+
+A screen reader hears `label` before the name. It sets `rel="next"` and `data-slot="docs-pager-next"`.
