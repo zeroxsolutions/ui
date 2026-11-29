@@ -69,7 +69,7 @@ function oneOf<const T extends string>(values: readonly T[], value: string | nul
 }
 
 /** The frame the view and the Viewer share: the block's row, and the button drawn in the design system's look. */
-function ButtonShell({ attrs, children }: { attrs: ButtonAttrs; children: ReactNode }) {
+function ButtonFrame({ attrs, children }: { attrs: ButtonAttrs; children: ReactNode }) {
   return (
     <div
       data-slot="link-button"
@@ -87,7 +87,7 @@ function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(
   return (
     // Stopping the pointer keeps opening the popover from moving the editor's selection mid-edit.
     <span
-      data-slot="link-button-popover"
+      data-slot="button-link-popover"
       onMouseDown={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >
@@ -116,13 +116,13 @@ function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(
   );
 }
 
-function buttonView(options: ButtonOptions) {
-  return function ButtonView({ attrs, updateAttrs, editable, editor }: NodeViewProps<ButtonAttrs>) {
+function buttonBlock(options: ButtonOptions) {
+  return function ButtonBlock({ attrs, updateAttrs, editable, editor }: NodeViewProps<ButtonAttrs>) {
     const labelId = useId();
     const label = labelOf(attrs);
     const onValueChange = (value: string) => updateAttrs({ label: value });
     return (
-      <ButtonShell attrs={attrs}>
+      <ButtonFrame attrs={attrs}>
         <div
           data-slot="link-button-label"
           contentEditable={false}
@@ -149,7 +149,7 @@ function buttonView(options: ButtonOptions) {
         {editable && options.linkField !== false && (
           <ButtonLinkPopover href={attrs.href ?? ''} onHrefChange={(href) => updateAttrs({ href })} />
         )}
-      </ButtonShell>
+      </ButtonFrame>
     );
   };
 }
@@ -183,7 +183,7 @@ const buttonCodec: ReactNodeCodec<ButtonAttrs> = {
     const href = openedHref(attrs.href);
     const look = cn(buttonVariants({ variant: 'default' }), attrs.width === 'full' && 'w-full');
     return (
-      <ButtonShell attrs={attrs}>
+      <ButtonFrame attrs={attrs}>
         {href === null ? (
           <span data-slot="link-button-label" className={look}>
             {labelOf(attrs)}
@@ -193,7 +193,7 @@ const buttonCodec: ReactNodeCodec<ButtonAttrs> = {
             {labelOf(attrs)}
           </a>
         )}
-      </ButtonShell>
+      </ButtonFrame>
     );
   },
   fromHTML: (element) => {
@@ -223,7 +223,7 @@ const buttonCodec: ReactNodeCodec<ButtonAttrs> = {
 function button(options: ButtonOptions = {}): EditorFeature {
   return defineFeature({
     id: 'button',
-    nodes: [{ ...buttonNodeSpec, render: buttonView(options) }],
+    nodes: [{ ...buttonNodeSpec, render: buttonBlock(options) }],
     codecs: [buttonCodec as NodeCodec],
     commands: {
       insertButton: {

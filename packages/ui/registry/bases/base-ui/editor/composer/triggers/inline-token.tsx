@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { Badge } from '@/registry/bases/base-ui/ui/badge';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
@@ -76,7 +77,13 @@ function tokenText(spec: InlineTokenSpec, attrs: { label?: string; slug?: string
 export function inlineToken(spec: InlineTokenSpec): InlineToken {
   const { kind } = spec;
 
-  function TokenPill({ attrs, contentEditable }: { attrs: InlineTokenAttrs; contentEditable?: boolean }) {
+  function InlineTokenBadge({
+    attrs,
+    contentEditable,
+  }: {
+    attrs: InlineTokenAttrs;
+    contentEditable?: boolean;
+  }): ReactNode {
     return (
       <Badge
         data-slot={kind}
@@ -90,11 +97,6 @@ export function inlineToken(spec: InlineTokenSpec): InlineToken {
     );
   }
 
-  function TokenView({ attrs }: NodeViewProps<InlineTokenAttrs>) {
-    // Inline atom: a static pill, no editable content slot, no engine.
-    return <TokenPill attrs={attrs} contentEditable={false} />;
-  }
-
   const codec: NodeCodec<InlineTokenAttrs> = {
     node: kind,
     toMarkdown: (node) => tokenText(spec, node.attrs ?? {}),
@@ -102,7 +104,7 @@ export function inlineToken(spec: InlineTokenSpec): InlineToken {
       const attrs = node.attrs ?? { id: '', label: '', slug: '' };
       return `<span data-token-kind="${escapeHtml(kind)}" data-token-id="${escapeHtml(attrs.id)}" data-token-label="${escapeHtml(attrs.label)}" data-token-slug="${escapeHtml(attrs.slug)}">${escapeHtml(tokenText(spec, attrs))}</span>`;
     },
-    toReact: (node) => <TokenPill attrs={node.attrs ?? { id: '', label: '', slug: '' }} />,
+    toReact: (node) => <InlineTokenBadge attrs={node.attrs ?? { id: '', label: '', slug: '' }} />,
     fromHTML: (element) => {
       if (element.getAttribute('data-token-kind') !== kind) return null;
       return {
@@ -127,7 +129,9 @@ export function inlineToken(spec: InlineTokenSpec): InlineToken {
         atom: true,
         selectable: true,
         attrs: inlineTokenAttrs,
-        render: TokenView,
+        render: ({ attrs }: NodeViewProps<InlineTokenAttrs>) => (
+          <InlineTokenBadge attrs={attrs} contentEditable={false} />
+        ),
       },
     ],
     codecs: [codec as NodeCodec],

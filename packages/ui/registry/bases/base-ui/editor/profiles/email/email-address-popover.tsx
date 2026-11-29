@@ -85,6 +85,8 @@ interface EmailAddressPopoverProps {
   children?: ReactNode;
   /** Uploads a file into the address from an Upload tab; the address field alone when absent. */
   upload?: BlockUploadControl | null;
+  /** The popup's public name, for a family that draws this one as its part. */
+  'data-slot'?: string;
 }
 
 /**
@@ -105,6 +107,7 @@ function EmailAddressPopover({
   disabledReason = null,
   children,
   upload = null,
+  'data-slot': slot = 'email-address-popover',
 }: EmailAddressPopoverProps): ReactNode {
   const variablesId = useId();
   const context = contextOf(editor)?.context;
@@ -113,6 +116,7 @@ function EmailAddressPopover({
   const urls = declarations().filter((declaration) => declaration.type === 'url');
   return (
     <BlockAddressPopover
+      data-slot={slot}
       label={label}
       value={value}
       placeholder={kind === 'link' ? messages.linkPlaceholder : messages.imageAddressPlaceholder}

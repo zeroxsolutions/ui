@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { familyFindings } from './component-families';
@@ -115,5 +116,50 @@ describe('the component families', () => {
 
   it('keeps no entry that no longer occurs', () => {
     expect(Object.keys(KEPT).filter((entry) => !found.includes(entry))).toEqual([]);
+  });
+});
+
+describe('a component declared inside another declaration', () => {
+  let directory: string;
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), 'families-'));
+  });
+  afterEach(() => rmSync(directory, { recursive: true }));
+
+  /** The `name-off-root` and `arrow-component` findings in `source` as the file `trip-card.tsx`. */
+  function found(source: string): string[] {
+    const file = join(directory, 'trip-card.tsx');
+    writeFileSync(file, source);
+    return familyFindings([file])
+      .filter(({ rule }) => rule === 'name-off-root' || rule === 'arrow-component')
+      .map(({ rule, name }) => `${rule} ${name}`);
+  }
+
+  it('is found in the body of a function', () => {
+    expect(found('function trip() { function Fare() { return <b />; } return Fare; }')).toEqual(['name-off-root Fare']);
+  });
+
+  it('is found as the function a function returns', () => {
+    expect(found('function trip() { return function Fare() { return <b />; }; }')).toEqual(['name-off-root Fare']);
+  });
+
+  it('is found as an arrow in a function', () => {
+    expect(found('function trip() { const Fare = () => <b />; return Fare; }')).toEqual([
+      'arrow-component Fare',
+      'name-off-root Fare',
+    ]);
+  });
+
+  it('is found in an object, as a function, an arrow or a method', () => {
+    expect(
+      found('const parts = { Text: function Fare() { return <b />; }, Seat: () => <b />, Gate() { return <b />; } };'),
+    ).toEqual(['arrow-component Seat', 'name-off-root Fare', 'name-off-root Seat', 'name-off-root Gate']);
+  });
+
+  it('is one component where a wrapper takes a function of its own name', () => {
+    expect(found('const Fare = memo(function Fare() { return <b />; });')).toEqual([
+      'arrow-component Fare',
+      'name-off-root Fare',
+    ]);
   });
 });

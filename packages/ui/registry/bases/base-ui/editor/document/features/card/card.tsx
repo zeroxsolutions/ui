@@ -166,6 +166,7 @@ function cardParts(words: CardWords): CardParts {
       const altId = useId();
       return (
         <BlockAddressPopover
+          data-slot="card-address-popover"
           label={label}
           value={value}
           placeholder="https://"
@@ -415,6 +416,19 @@ function CardBlock({
   );
 }
 
+/** Hands its children the upload into the image of the card at `place`; null where the card takes none. */
+function CardUpload({
+  place,
+  request,
+  children,
+}: {
+  place: Parameters<typeof useBlockUpload>[0];
+  request: UploadRequest | null;
+  children(upload: ReturnType<typeof useBlockUpload>): ReactNode;
+}): ReactNode {
+  return children(useBlockUpload(place, 'image', request));
+}
+
 /**
  * The card block of the Document Editor, from the card's shared definition, which the email editor's card
  * comes from too: an image, a title, a text and a link button.
@@ -425,22 +439,21 @@ function card(definition: Block, options: CardOptions = {}): EditorFeature {
   const requestOf = (): UploadRequest | null =>
     blockUploadRequest(options, { accept: 'image/*', preview: true, land: (_attrs, url) => ({ image: url }) });
 
-  function CardFeatureView(props: BlockViewPropsOf<Block>): ReactNode {
-    const upload = useBlockUpload(props.place, 'image', requestOf());
-    return (
-      <CardBlock
-        {...props}
-        fields={props.fields as unknown as CardFields}
-        words={words}
-        parts={parts}
-        imageUpload={upload && { upload, messages: uploadMessagesOf(options.messages) }}
-      />
-    );
-  }
-
   const feature = blockFeature(definition, {
     icon: IdCardIcon,
-    view: CardFeatureView,
+    view: (props: BlockViewPropsOf<Block>) => (
+      <CardUpload place={props.place} request={requestOf()}>
+        {(upload) => (
+          <CardBlock
+            {...props}
+            fields={props.fields as unknown as CardFields}
+            words={words}
+            parts={parts}
+            imageUpload={upload && { upload, messages: uploadMessagesOf(options.messages) }}
+          />
+        )}
+      </CardUpload>
+    ),
     layout: { words: options.layoutWords },
   });
   return options.upload ? { ...feature, advanced: { engineExtensions: [uploadsExtension('card', null)] } } : feature;

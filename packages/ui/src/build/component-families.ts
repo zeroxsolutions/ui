@@ -32,6 +32,35 @@ function isComponentValue(init: ts.Expression): boolean {
   );
 }
 
+/** A component declared below a file's top level: in a function's body, as what it returns, or in an object. */
+type Nested = { node: ts.Node; name: string; arrow: boolean };
+
+function nestedComponent(node: ts.Node): Nested | null {
+  const component = (name: string | undefined, value: ts.Node, arrow: boolean): Nested | null =>
+    name !== undefined && /^[A-Z]/.test(name) && drawsMarkup(value) ? { node: value, name, arrow } : null;
+  if (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) return component(node.name?.text, node, false);
+  if (ts.isMethodDeclaration(node) && ts.isObjectLiteralExpression(node.parent))
+    return component(node.name.getText(), node, false);
+  if (ts.isPropertyAssignment(node) || ts.isVariableDeclaration(node)) {
+    const init = node.initializer;
+    // A function with a name of its own is found by it.
+    if (!init || !isComponentValue(init) || (ts.isFunctionExpression(init) && init.name)) return null;
+    return component(node.name.getText(), init, !ts.isFunctionExpression(init));
+  }
+  return null;
+}
+
+/** Every component declared below `node`, outermost first. */
+function nestedComponents(node: ts.Node): Nested[] {
+  const found: Nested[] = [];
+  ts.forEachChild(node, (child) => {
+    const component = nestedComponent(child);
+    if (component) found.push(component);
+    found.push(...nestedComponents(child));
+  });
+  return found;
+}
+
 /**
  * Where each file departs from the house rules for a family: one file named for its root, every component
  * `<Root>` or `<Root><Slot>`, a plain function each, drawing its `data-slot`, one `export { }` at the foot, and
@@ -85,6 +114,14 @@ export function familyFindings(files: string[]): Finding[] {
         )
           found.push({ rule: 'class-const', file, name });
       }
+    }
+    // A wrapper's own function repeats the name of the constant that holds it, and is that one component.
+    const known = new Set(components.map(({ name }) => name));
+    for (const { node, name, arrow } of source.statements.flatMap(nestedComponents)) {
+      if (known.has(name)) continue;
+      known.add(name);
+      if (arrow) found.push({ rule: 'arrow-component', file, name });
+      components.push({ node, name });
     }
     const isExample = file.includes('/examples/');
     for (const { node, name } of components) {

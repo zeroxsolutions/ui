@@ -25,6 +25,7 @@ function emailCardParts(editor: IEditor | null, readOnly: boolean): CardParts {
     Text: function EmailCardText({ label, value, placeholder, className, onValueChange }: CardTextProps) {
       return (
         <EmailInlineField
+          data-slot="email-card-text"
           editor={editor}
           label={label}
           value={value}
@@ -50,6 +51,7 @@ function emailCardParts(editor: IEditor | null, readOnly: boolean): CardParts {
       const context = contextOf(editor)?.context;
       return (
         <EmailAddressPopover
+          data-slot="email-card-address"
           editor={editor}
           kind={kind}
           secure
@@ -113,7 +115,7 @@ function EmailCard({
     buttonHref: emailBlockText(values, 'buttonHref'),
   };
   return (
-    <div data-slot="email-card" data-variant={variant} className="contents">
+    <div data-slot="email-card" className="contents">
       <CardBlock
         fields={fields}
         body={body}

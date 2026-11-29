@@ -116,10 +116,11 @@ function viewValues(block: BlockEditor, attrs: Readonly<Record<string, unknown>>
   return { fields, attributes };
 }
 
-/** Draws the calling view again on each change of `editor`'s document, while `active`. */
-function useDocumentChanges(editor: IEditor, active: boolean): void {
+/** Draws its children again on each change of `editor`'s document. */
+function BlockFeatureChanges({ editor, children }: { editor: IEditor; children(): ReactNode }): ReactNode {
   const [, redraw] = useReducer((count: number) => count + 1, 0);
-  useEffect(() => (active ? editor.onChange(() => redraw()) : undefined), [editor, active]);
+  useEffect(() => editor.onChange(() => redraw()), [editor]);
+  return children();
 }
 
 /** Whether `attribute` of the selected `node` reads as `value`, its default counting where nothing else is set. */
@@ -214,8 +215,7 @@ export function blockFeature<Type extends string, F extends FieldMap, A extends 
       view
     );
 
-  function BlockNodeView({ attrs: values, updateAttrs, editable, selected, editor, getPos, children }: NodeViewProps) {
-    useDocumentChanges(editor, readsDocument);
+  const drawn = ({ attrs: values, updateAttrs, editable, selected, editor, getPos, children }: NodeViewProps) => {
     const read = viewValues(block, values);
     return framed(
       values,
@@ -231,7 +231,7 @@ export function blockFeature<Type extends string, F extends FieldMap, A extends 
         place={{ editor, getPos }}
       />,
     );
-  }
+  };
 
   const reactCodec: ReactNodeCodec = {
     node: block.node,
@@ -297,7 +297,18 @@ export function blockFeature<Type extends string, F extends FieldMap, A extends 
 
   return defineFeature({
     id: `block:${block.type}`,
-    nodes: [{ ...side.node, attrs, render: BlockNodeView }],
+    nodes: [
+      {
+        ...side.node,
+        attrs,
+        render: (props: NodeViewProps) =>
+          readsDocument ? (
+            <BlockFeatureChanges editor={props.editor}>{() => drawn(props)}</BlockFeatureChanges>
+          ) : (
+            drawn(props)
+          ),
+      },
+    ],
     codecs: [{ ...codec, toReact: reactCodec.toReact } as NodeCodec],
     commands: {
       [insertCommand]: {

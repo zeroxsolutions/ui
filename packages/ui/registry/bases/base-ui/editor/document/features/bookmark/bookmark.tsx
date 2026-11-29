@@ -79,7 +79,7 @@ export function bookmark(options: BookmarkOptions = {}): EditorFeature {
   const field = options.words?.field ?? 'Link';
   const placeholder = options.words?.placeholder ?? 'Paste a link';
 
-  function BookmarkView({ fields, editable, update }: BookmarkViewProps): ReactNode {
+  function BookmarkBlock({ fields, editable, update }: BookmarkViewProps): ReactNode {
     const mounted = useRef(true);
     useEffect(() => {
       mounted.current = true;
@@ -106,6 +106,7 @@ export function bookmark(options: BookmarkOptions = {}): EditorFeature {
     };
     return (
       <BlockAddressField
+        data-slot="bookmark-address"
         label={field}
         placeholder={placeholder}
         onCommit={(url) => {
@@ -117,7 +118,7 @@ export function bookmark(options: BookmarkOptions = {}): EditorFeature {
   }
 
   return blockFeature(bookmarkBlock, {
-    view: BookmarkView,
+    view: BookmarkBlock,
     icon: BookmarkIcon,
     layout: { words: options.layoutWords, fit: placedOff },
   });

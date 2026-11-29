@@ -18,6 +18,8 @@ interface EmailInlineFieldProps {
   readOnly: boolean;
   onValueChange(value: string): void;
   className?: string;
+  /** The field's public name, for a family that draws this one as its part. */
+  'data-slot'?: string;
 }
 
 /**
@@ -33,21 +35,18 @@ function EmailInlineField({
   readOnly,
   onValueChange,
   className,
+  'data-slot': slot = 'email-inline-field',
 }: EmailInlineFieldProps): ReactNode {
   if (!editor) {
     return value === '' ? null : (
-      <span data-slot="email-inline-field" className={cn('block', className)}>
+      <span data-slot={slot} className={cn('block', className)}>
         {value}
       </span>
     );
   }
   const context = contextOf(editor)?.context;
   return (
-    <span
-      data-slot="email-inline-field"
-      className="contents"
-      onFocus={(event) => selectBlockOf(editor, event.currentTarget)}
-    >
+    <span data-slot={slot} className="contents" onFocus={(event) => selectBlockOf(editor, event.currentTarget)}>
       <VariableTextField
         value={value}
         onValueChange={onValueChange}

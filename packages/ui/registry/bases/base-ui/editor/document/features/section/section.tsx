@@ -92,30 +92,32 @@ function SectionContent({ children }: { children: ReactNode }): ReactNode {
   );
 }
 
-function sectionView(
+function sectionBlock(
   words: () => LayoutWords,
   widths: readonly SectionWidth[],
   changeable: SectionOptions['changeable'],
 ) {
-  return function SectionView({ attrs, children, editor, getPos }: NodeViewProps<SectionAttrs>) {
+  return function SectionBlock({ attrs, children, editor, getPos }: NodeViewProps<SectionAttrs>) {
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const pos = getPos();
     return (
       <Section attrs={attrs as Record<string, unknown>} ref={setAnchor}>
         {children as ReactNode}
         {pos !== undefined && (changeable?.(editor, pos) ?? true) && (
-          <SectionToolbar
-            editor={editor}
-            pos={pos}
-            anchor={anchor}
-            layout={{
-              background: tokenOf(SECTION_BACKGROUNDS, attrs.background),
-              padding: tokenOf(SPACES, attrs.padding),
-              width: tokenOf(widths, attrs.width),
-            }}
-            widths={widths}
-            words={words()}
-          />
+          <div data-slot="section-controls" className="contents">
+            <SectionToolbar
+              editor={editor}
+              pos={pos}
+              anchor={anchor}
+              layout={{
+                background: tokenOf(SECTION_BACKGROUNDS, attrs.background),
+                padding: tokenOf(SPACES, attrs.padding),
+                width: tokenOf(widths, attrs.width),
+              }}
+              widths={widths}
+              words={words()}
+            />
+          </div>
         )}
       </Section>
     );
@@ -227,7 +229,7 @@ function section(options: SectionOptions = {}): EditorFeature {
   const widths = options.widths ?? SECTION_WIDTHS;
   return defineFeature({
     id: 'section',
-    nodes: [{ ...sectionNode, render: sectionView(words, widths, options.changeable) }],
+    nodes: [{ ...sectionNode, render: sectionBlock(words, widths, options.changeable) }],
     codecs: [sectionCodec as NodeCodec],
     advanced: { engineExtensions: [SectionPaste] },
     slash: [

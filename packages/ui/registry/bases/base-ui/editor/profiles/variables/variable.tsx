@@ -390,10 +390,6 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
     );
   }
 
-  function VariableView({ attrs }: NodeViewProps<VariableAttrs>) {
-    return <VariableChip name={attrs.name} contentEditable={false} />;
-  }
-
   const codec: NodeCodec<VariableAttrs> = {
     node: 'variable',
     toMarkdown: (node) => `{{${node.attrs?.name ?? ''}}}`,
@@ -417,7 +413,7 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
         ...emailVariableSpec(),
         selectable: true,
         text: (attrs: VariableAttrs) => `{{${attrs.name}}}`,
-        render: VariableView,
+        render: ({ attrs }: NodeViewProps<VariableAttrs>) => <VariableChip name={attrs.name} contentEditable={false} />,
       },
     ],
     codecs: [codec as NodeCodec],

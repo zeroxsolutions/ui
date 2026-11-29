@@ -228,9 +228,12 @@ const tableHeader: ReactNodeCodec = {
  * column resizing off.
  */
 function tableNode(words: () => LayoutWords, changeable: TableOptions['changeable']) {
-  const View = (props: ReactNodeViewProps) => <TableBlock {...props} words={words} changeable={changeable} />;
   return Table.extend({
-    addNodeView: () => ReactNodeViewRenderer(View, { contentDOMElementTag: 'tbody' }),
+    addNodeView: () =>
+      ReactNodeViewRenderer(
+        (props: ReactNodeViewProps) => <TableBlock {...props} words={words} changeable={changeable} />,
+        { contentDOMElementTag: 'tbody' },
+      ),
   }).configure({ resizable: false });
 }
 

@@ -33,8 +33,8 @@ type RectPopoverProps = PopoverPrimitive.Popup.Props &
 
 /**
  * A popover popup placed against a viewport rect (a caret or a selection) rather than a trigger. The design
- * system's `PopoverContent` hands its positioner no `anchor`, so this composes Base UI's parts, in the slots
- * `PopoverContent` draws.
+ * system's `PopoverContent` hands its positioner no `anchor`, so this composes Base UI's parts under that popup's
+ * style classes.
  */
 function RectPopover({
   rect,

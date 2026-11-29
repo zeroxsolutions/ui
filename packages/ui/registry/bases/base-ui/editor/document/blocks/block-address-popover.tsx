@@ -61,6 +61,8 @@ interface BlockAddressPopoverProps {
   keepOpenWithin?: string;
   /** Uploads a file into the address, from an Upload tab beside the field's Link tab; the field alone when absent. */
   upload?: BlockUploadControl | null;
+  /** The popup's public name, for a family that draws this one as its part. */
+  'data-slot'?: string;
 }
 
 /**
@@ -84,6 +86,7 @@ function BlockAddressPopover({
   children,
   keepOpenWithin,
   upload = null,
+  'data-slot': slot = 'block-address-popover',
 }: BlockAddressPopoverProps): ReactNode {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -123,7 +126,7 @@ function BlockAddressPopover({
       }}
     >
       {opener}
-      <PopoverContent align="start" aria-labelledby={titleId} data-slot="block-address-popover" className="w-80">
+      <PopoverContent align="start" aria-labelledby={titleId} data-slot={slot} className="w-80">
         <PopoverHeader>
           <PopoverTitle id={titleId}>{label}</PopoverTitle>
         </PopoverHeader>

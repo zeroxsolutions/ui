@@ -490,7 +490,7 @@ function emailBlockFeature(
 
   const View = options.view ?? EmailBlockContent;
 
-  function EmailBlockView(props: NodeViewProps<Record<string, unknown>>) {
+  const drawn = (props: NodeViewProps<Record<string, unknown>>) => {
     const { attrs: values, updateAttrs, editable, editor, children } = props;
     if (options.nodeView) return options.nodeView(props);
     const context = contextOf(editor)?.context;
@@ -516,7 +516,7 @@ function emailBlockFeature(
         />
       </EmailBlock>
     );
-  }
+  };
 
   const reactCodec: ReactNodeCodec = {
     node: block.node,
@@ -563,7 +563,7 @@ function emailBlockFeature(
           : block.lanes !== null
             ? { content: `column{${block.lanes.min},${block.lanes.max}}` }
             : { atom: true }),
-        render: EmailBlockView,
+        render: drawn,
       },
     ],
     codecs: [{ ...emailBlockCodec(block), toReact: reactCodec.toReact } as NodeCodec],

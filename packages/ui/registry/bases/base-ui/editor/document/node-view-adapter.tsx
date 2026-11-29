@@ -17,7 +17,7 @@ import type { NodeSpec, NodeViewRenderer, NodeViewProps } from '@zeroxsolutions/
  * from editor-core so core imports no `@tiptap/react`.
  */
 export function buildNodeViewComponent(spec: NodeSpec): unknown {
-  function EditorNodeView(engineProps: EngineNodeViewProps): ReactNode {
+  function NodeViewAdapter(engineProps: EngineNodeViewProps): ReactNode {
     const engine = engineProps.editor;
     const facade = facadeFor(engine as unknown as EngineHandle);
     // The engine draws a node view again only when its node changes; `setEditable` emits `update` instead.
@@ -46,12 +46,16 @@ export function buildNodeViewComponent(spec: NodeSpec): unknown {
       children: spec.content ? <NodeViewContent /> : undefined,
     };
     return (
-      <NodeViewWrapper as={spec.group === 'inline' ? 'span' : 'div'} data-type={spec.name}>
+      <NodeViewWrapper
+        data-slot="node-view-adapter"
+        as={spec.group === 'inline' ? 'span' : 'div'}
+        data-type={spec.name}
+      >
         {spec.render?.(props) as ReactNode}
       </NodeViewWrapper>
     );
   }
-  return EditorNodeView;
+  return NodeViewAdapter;
 }
 
 /**
