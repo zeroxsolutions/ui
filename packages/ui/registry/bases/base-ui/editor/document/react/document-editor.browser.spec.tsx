@@ -26,7 +26,8 @@ describe('DocumentEditor', () => {
         </DocumentEditor>
       </div>,
     );
-    await userEvent.dblClick(page.getByText('Hello'));
+    // On the word: the paragraph's centre is blank, where Chromium's double click selects a word only some of the time.
+    await userEvent.dblClick(page.getByText('Hello'), { position: { x: 8, y: 12 } });
 
     await userEvent.click(page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name: 'Bold' }));
 
