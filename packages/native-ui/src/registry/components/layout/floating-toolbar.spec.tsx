@@ -58,9 +58,31 @@ describe('FloatingToolbar', () => {
 
   it('forwards the props it was not asked for', async () => {
     const onKeyDown: ComponentProps<typeof FloatingToolbar>['onKeyDown'] = () => undefined;
-    await render(<FloatingToolbar testID="toolbar" accessibilityHint="Formats" onKeyDown={onKeyDown} />);
+    await render(
+      <FloatingToolbar
+        testID="toolbar"
+        aria-label="Text formatting"
+        accessibilityHint="Formats"
+        onKeyDown={onKeyDown}
+      />,
+    );
 
     expect(screen.getByTestId('toolbar').props.accessibilityHint).toBe('Formats');
     expect(screen.getByTestId('toolbar').props.onKeyDown).toBe(onKeyDown);
+  });
+
+  it.each([
+    ['aria-label', { 'aria-label': 'Text formatting' }],
+    ['aria-labelledby', { 'aria-labelledby': 'heading' }],
+    ['accessibilityLabel', { accessibilityLabel: 'Text formatting' }],
+  ])('takes its name as %s', async (_prop, name) => {
+    await render(<FloatingToolbar testID="toolbar" {...name} />);
+
+    expect(screen.getByTestId('toolbar').props).toMatchObject(name);
+  });
+
+  it('is refused by type with no name', () => {
+    // @ts-expect-error a group with no name is refused by type
+    expect(<FloatingToolbar testID="toolbar" />).toBeDefined();
   });
 });

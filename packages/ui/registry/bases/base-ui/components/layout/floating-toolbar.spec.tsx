@@ -25,4 +25,19 @@ describe('FloatingToolbar', () => {
     );
     expect(screen.getByRole('toolbar').getAttribute('aria-orientation')).toBe('vertical');
   });
+
+  it('is refused by type with no name', () => {
+    // @ts-expect-error a toolbar with no name is refused by type
+    expect(<FloatingToolbar />).toBeDefined();
+  });
+
+  it('takes its name from another element', () => {
+    render(
+      <>
+        <h2 id="heading">Drawing tools</h2>
+        <FloatingToolbar aria-labelledby="heading" />
+      </>,
+    );
+    expect(screen.getByRole('toolbar', { name: 'Drawing tools' })).toBeDefined();
+  });
 });

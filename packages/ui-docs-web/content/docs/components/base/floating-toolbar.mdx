@@ -72,7 +72,7 @@ example `absolute bottom-3 left-1/2 -translate-x-1/2 z-20`.
 ### FloatingToolbar
 
 Renders a `div` and takes every prop a `div` takes. A rounded, blurred card-colour bar with a hairline
-ring and a shadow, around the tools the caller composes. It is a `toolbar`, so give it an
-`aria-label`. It is one Tab stop, the tool focused last; the Left and Right arrows, Home and End move between its
+ring and a shadow, around the tools the caller composes. It is a `toolbar`, and its
+type requires a name, an `aria-label` or an `aria-labelledby`. It is one Tab stop, the tool focused last; the Left and Right arrows, Home and End move between its
 enabled buttons. Your own `onKeyDown` runs first, and one that calls `preventDefault` keeps the key from the toolbar. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
 It sets `data-slot="floating-toolbar"` and `role="toolbar"`.
