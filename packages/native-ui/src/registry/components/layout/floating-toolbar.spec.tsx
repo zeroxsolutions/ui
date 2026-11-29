@@ -1,123 +1,66 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { createRef, type ComponentProps, type ComponentRef } from 'react';
+import { render, screen } from '@testing-library/react-native';
+import { type ComponentProps, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button } from '../../ui/button';
-import { Separator } from '../../ui/separator';
-import { Text } from '../../ui/text';
 import { FloatingToolbar } from './floating-toolbar';
 
-function Example() {
-  return (
-    <FloatingToolbar testID="toolbar" aria-label="Text formatting">
-      <Button variant="ghost" size="icon-sm" aria-label="Bold">
-        <Text>B</Text>
-      </Button>
-      <Button variant="ghost" size="icon-sm" aria-label="Italic">
-        <Text>I</Text>
-      </Button>
-    </FloatingToolbar>
-  );
+/** Stands in for a tool that is a menu's root, and records the props the toolbar hands it. */
+function Probe({ seen, children, ...props }: { seen: jest.Mock; children?: ReactNode }): ReactNode {
+  seen(props);
+  return <View>{children}</View>;
 }
 
 describe('FloatingToolbar', () => {
-  it('is a toolbar named by its aria-label, holding the tools the caller composes', async () => {
-    await render(<Example />);
+  it('is a group named by its aria-label, holding the tools the caller composes', async () => {
+    await render(
+      <FloatingToolbar testID="toolbar" aria-label="Text formatting">
+        <Button aria-label="Bold" />
+        <Button aria-label="Italic" />
+      </FloatingToolbar>,
+    );
 
     // A container stays out of the accessibility tree's leaves, so its buttons stay reachable; Testing Library
     // finds by role only a leaf, so the role and name are read off the view.
     const toolbar = screen.getByTestId('toolbar');
-    expect(toolbar.props.role).toBe('toolbar');
+    expect(toolbar.props.role).toBe('group');
     expect(toolbar.props['aria-label']).toBe('Text formatting');
     expect(screen.getByRole('button', { name: 'Bold' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Italic' })).toBeOnTheScreen();
   });
 
-  it('forwards the props it was not asked for', async () => {
-    await render(<FloatingToolbar testID="toolbar" accessibilityHint="Formats the selection" />);
+  it('takes no key, so a key pressed in a menu opened from a tool stays with the menu', async () => {
+    await render(<FloatingToolbar testID="toolbar" aria-label="Text formatting" />);
 
-    expect(screen.getByTestId('toolbar').props.accessibilityHint).toBe('Formats the selection');
-  });
-});
-
-describe("FloatingToolbar's keys", () => {
-  type Tool = ComponentRef<typeof View>;
-
-  /** Draws Bold, a rule, a disabled Strike and Italic, and answers each tool's ref, its `focus` watched. */
-  async function renderTools(props: ComponentProps<typeof FloatingToolbar> = {}) {
-    const refs = { bold: createRef<Tool>(), strike: createRef<Tool>(), italic: createRef<Tool>() };
-    await render(
-      <FloatingToolbar testID="toolbar" aria-label="Text formatting" {...props}>
-        <Button ref={refs.bold} aria-label="Bold" />
-        <Separator orientation="vertical" />
-        <Button ref={refs.strike} aria-label="Strike" disabled />
-        <Button ref={refs.italic} aria-label="Italic" />
-      </FloatingToolbar>,
-    );
-    const watched = (ref: typeof refs.bold) => {
-      if (!ref.current) throw new Error('the tool has no ref');
-      // React Native's mock gives every view one shared `focus`.
-      const focus = jest.fn();
-      ref.current.focus = focus;
-      return focus;
-    };
-    return { bold: watched(refs.bold), strike: watched(refs.strike), italic: watched(refs.italic) };
-  }
-
-  const press = (key: string, event: object = {}) =>
-    fireEvent(screen.getByTestId('toolbar'), 'keyDown', {
-      nativeEvent: { key, ...event },
-      isDefaultPrevented: () => false,
-      preventDefault: () => undefined,
-    });
-
-  it('move the focus between its tools, past a rule and a disabled tool', async () => {
-    const focus = await renderTools();
-    await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus', {});
-
-    await press('ArrowRight');
-    expect(focus.italic).toHaveBeenCalledTimes(1);
-    await press('ArrowRight');
-    expect(focus.bold).toHaveBeenCalledTimes(1);
-    await press('End');
-    expect(focus.italic).toHaveBeenCalledTimes(2);
-    await press('Home');
-    expect(focus.bold).toHaveBeenCalledTimes(2);
-    expect(focus.strike).not.toHaveBeenCalled();
+    expect(screen.getByTestId('toolbar').props.onKeyDown).toBeUndefined();
   });
 
-  it('leave a key pressed with a modifier alone', async () => {
-    const focus = await renderTools();
+  it('hands nothing to a menu, a fragment or a spacer among its children, and leaves each tool its Tab stop', async () => {
+    const seen = jest.fn();
 
-    await press('ArrowRight', { ctrlKey: true });
-
-    expect(focus.italic).not.toHaveBeenCalled();
-  });
-
-  it("leave a key the host's handler takes alone", async () => {
-    let prevented = false;
-    const focus = await renderTools({ onKeyDown: (event) => event.preventDefault() });
-
-    await fireEvent(screen.getByTestId('toolbar'), 'keyDown', {
-      nativeEvent: { key: 'ArrowRight' },
-      isDefaultPrevented: () => prevented,
-      preventDefault: () => {
-        prevented = true;
-      },
-    });
-
-    expect(focus.italic).not.toHaveBeenCalled();
-  });
-
-  it("run the host's own focus handler on a tool", async () => {
-    const onFocus = jest.fn();
     await render(
       <FloatingToolbar aria-label="Text formatting">
-        <Button aria-label="Bold" onFocus={onFocus} />
+        <Probe seen={seen}>
+          <Button aria-label="Menu" />
+        </Probe>
+        <>
+          <Button aria-label="Bold" testID="bold" />
+        </>
+        <View testID="spacer" />
+        <Button aria-label="Italic" testID="italic" />
       </FloatingToolbar>,
     );
 
-    await fireEvent(screen.getByRole('button', { name: 'Bold' }), 'focus', {});
+    expect(seen.mock.calls.every(([props]) => Object.keys(props as object).length === 0)).toBe(true);
+    expect(screen.getByTestId('spacer').props.focusable).toBeUndefined();
+    expect(screen.getByTestId('italic').props.focusable).toBe(screen.getByTestId('bold').props.focusable);
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeOnTheScreen();
+  });
 
-    expect(onFocus).toHaveBeenCalledTimes(1);
+  it('forwards the props it was not asked for', async () => {
+    const onKeyDown: ComponentProps<typeof FloatingToolbar>['onKeyDown'] = () => undefined;
+    await render(<FloatingToolbar testID="toolbar" accessibilityHint="Formats" onKeyDown={onKeyDown} />);
+
+    expect(screen.getByTestId('toolbar').props.accessibilityHint).toBe('Formats');
+    expect(screen.getByTestId('toolbar').props.onKeyDown).toBe(onKeyDown);
   });
 });
