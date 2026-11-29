@@ -1,0 +1,78 @@
+---
+title: Install Command
+description: The shadcn CLI command that adds registry items or sets an app up, under a tab per package manager, with a copy button.
+---
+
+<ComponentPreview name="install-command-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/install-command
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add tabs utils @zui/code-card
+```
+
+<Step>Copy the component into `components/data-display/install-command.tsx`.</Step>
+
+<ComponentSource name="install-command" title="components/data-display/install-command.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { InstallCommand } from '@/components/data-display/install-command';
+```
+
+```tsx
+<InstallCommand packages={['@harbor/button', '@harbor/card']} command="add" />
+```
+
+```tsx
+<InstallCommand packages={[]} command="init" args={['--preset', 'nova']} />
+```
+
+Each name and argument that holds a character a shell reads, such as a URL's `&`, is quoted in the command.
+
+## API reference
+
+### InstallCommand
+
+Renders shadcn's [`Tabs`](https://ui.shadcn.com/docs/components/base/tabs) and takes every prop it takes but
+`children`.
+
+| Prop           | Type                                 | Default  |
+| -------------- | ------------------------------------ | -------- |
+| `packages`     | `string[]`                           |          |
+| `command`      | `'add' \| 'init'`                    |          |
+| `args`         | `string[]`                           | `[]`     |
+| `defaultValue` | `'pnpm' \| 'npm' \| 'yarn' \| 'bun'` | `'pnpm'` |
+
+`defaultValue` is the package manager shown first. Pass `value` and `onValueChange` to hold it in the app. It sets
+`data-slot="install-command"`.

@@ -1332,6 +1332,21 @@
       ]
     },
     {
+      "name": "install-command",
+      "type": "registry:component",
+      "title": "Install Command",
+      "description": "The shadcn CLI command that adds registry items or sets an app up, under a tab per package manager, with a copy button.",
+      "categories": ["data-display"],
+      "registryDependencies": ["@shadcn/tabs", "@shadcn/utils", "@zui/code-card"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/data-display/install-command.tsx",
+          "type": "registry:component",
+          "target": "@components/data-display/install-command.tsx"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5491,6 +5506,21 @@
           "path": "registry/bases/base-ui/examples/component-preview-demo.tsx",
           "type": "registry:example",
           "target": "@components/component-preview-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "install-command-demo",
+      "type": "registry:example",
+      "title": "Install Command Demo",
+      "description": "The command that adds an invented registry's two items.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/install-command"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/install-command-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/install-command-demo.tsx"
         }
       ]
     },
