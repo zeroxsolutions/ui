@@ -93,12 +93,52 @@ describe('SiteSearch', () => {
     expect(push).toHaveBeenCalledWith('/native/components/uniwind/label#a');
   });
 
-  it('is one button that keeps its name at either width', async () => {
-    await openSearch();
-    await userEvent.keyboard('{Control>}k{/Control}');
+  it('keeps what a search answers as incomplete so', async () => {
+    await openSearch(() => Promise.resolve({ results: [{ title: 'A slot.', url: '/docs#slot' }], incomplete: true }));
 
-    await expect
-      .poll(() => page.getByRole('button', { name: 'Search documentation', exact: true }).all())
-      .toHaveLength(1);
+    await userEvent.fill(field(), 'slot');
+
+    await expect.element(option('A slot.')).toBeVisible();
+    await expect.element(page.getByText('Some results could not be loaded. Try again.')).toBeVisible();
+  });
+});
+
+describe('SiteSearch at each width', () => {
+  const { innerWidth, innerHeight } = window;
+
+  afterEach(() => page.viewport(innerWidth, innerHeight));
+
+  async function searchAt({ width, slot }: { width: number; slot: number }): Promise<void> {
+    await page.viewport(width, 800);
+    await render(
+      <TestHost>
+        <SiteNavProvider nav={nav}>
+          <div style={{ width: slot }}>
+            <SiteSearch docs={docs} onSearch={() => Promise.resolve([])} />
+          </div>
+        </SiteNavProvider>
+      </TestHost>,
+    );
+  }
+
+  const trigger = () => page.getByRole('button', { name: 'Search documentation', exact: true });
+
+  it.each([
+    { width: 375, slot: 40 },
+    { width: 1280, slot: 256 },
+  ])('is one button that keeps its name at $width', async (at) => {
+    await searchAt(at);
+
+    await expect.poll(() => trigger().all()).toHaveLength(1);
+  });
+
+  it.each([
+    { width: 768, slot: 192, words: 'Search...', others: 'Search documentation...' },
+    { width: 1280, slot: 256, words: 'Search documentation...', others: 'Search...' },
+  ])('draws the words $words at $width', async ({ words, others, ...at }) => {
+    await searchAt(at);
+
+    await expect.element(trigger().getByText(words, { exact: true })).toBeVisible();
+    await expect.element(trigger().getByText(others, { exact: true })).not.toBeVisible();
   });
 });

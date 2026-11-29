@@ -17,7 +17,10 @@ const groups: DocsPageGroup[] = [{ pages: [{ name: 'Introduction', url: '/docs' 
 const nav: SiteNav = {
   locate: (pathname) => ({ platform: pathname.startsWith('/native') ? 'native' : 'web' }),
   home: () => '/',
-  items: () => [{ href: '/blocks', label: 'Blocks', pattern: '/blocks' }],
+  items: () => [
+    { href: '/blocks', label: 'Blocks', pattern: '/blocks' },
+    { href: '/components/base', label: 'Components', pattern: '/components{/*rest}' },
+  ],
   counterpart: () => '/',
   withEngine: (href) => href,
 };
@@ -55,6 +58,28 @@ describe('SiteMobileNav', () => {
     const list = page.getByRole('navigation', { name: 'Docs' });
     await expect.element(list.getByRole('link', { name: 'Blocks' })).toBeVisible();
     await expect.element(page.getByRole('link', { name: 'Introduction' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it.each([
+    {
+      page: "a section's page its own link is no part of the path of",
+      pathname: '/components/radix/button',
+      marked: ['Components'],
+    },
+    { page: "a page below a section's link that is none of its pages", pathname: '/blocks/unlisted', marked: [] },
+  ])('marks the sections $marked on $page', async ({ pathname, marked }) => {
+    await renderNav(pathname);
+
+    await userEvent.click(menu());
+
+    const links = page.getByRole('dialog', { name: 'Menu' }).getByRole('link');
+    await expect.element(links.first()).toBeVisible();
+    expect(
+      links
+        .elements()
+        .filter((link) => link.hasAttribute('aria-current'))
+        .map((link) => link.textContent),
+    ).toEqual(marked);
   });
 
   it('closes when a link in it is followed', async () => {
