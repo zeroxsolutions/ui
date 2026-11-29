@@ -1606,7 +1606,7 @@
           ".document-editor :where(pre)": {
             "overflow-x": "auto"
           },
-          ".document-editor .ProseMirror-selectednode:not( span, img, video, iframe, [data-slot='image'], :has([data-slot='image']), :has(> [data-node-view-wrapper] > [data-slot='link-button']) )": {
+          ".document-editor .ProseMirror-selectednode:not( span, img, video, iframe, [data-slot='image'], :has([data-slot='image']), :has(> [data-node-view-wrapper] > [data-slot='button-frame']) )": {
             "background-color": "color-mix(in oklab, var(--primary) 6%, transparent)",
             "outline": "var(--editor-selection-width) solid var(--editor-selection-color)"
           },
@@ -3674,7 +3674,7 @@
         }
       ],
       "css": {
-        ".document-editor .ProseMirror-selectednode > [data-node-view-wrapper] > [data-slot='link-button'] > [data-slot='link-button-label']": {
+        ".document-editor .ProseMirror-selectednode > [data-node-view-wrapper] > [data-slot='button-frame'] > [data-slot='button-label']": {
           "outline": "var(--editor-selection-width) solid var(--editor-selection-color)",
           "outline-offset": "2px"
         }

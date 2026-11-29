@@ -221,7 +221,7 @@ async function chooseInBlockMenu(text: string, group: string, title: string, sel
 
 /** Opens the link popover of the only button from its block menu. */
 async function openButtonLink() {
-  await openBlockMenu('', '[data-slot=link-button]');
+  await openBlockMenu('', '[data-slot=button-frame]');
   await userEvent.click(page.getByRole('menuitem', { name: 'Link' }));
   const popover = page.getByRole('dialog', { name: 'Link' });
   await expect.element(popover).toBeVisible();
@@ -534,7 +534,7 @@ describe('the email kit', () => {
     ];
     const editor = await mount(stored);
 
-    await expect.element(page.getByTestId('link-button')).toBeInTheDocument();
+    await expect.element(page.getByTestId('button-frame')).toBeInTheDocument();
     expect(exported(editor)).toEqual(stored);
   });
 
@@ -917,7 +917,7 @@ describe('the email kit', () => {
     ]);
     await caretAfter('Before');
 
-    await chooseInBlockMenu('', 'Width', 'Full width', '[data-slot=link-button]');
+    await chooseInBlockMenu('', 'Width', 'Full width', '[data-slot=button-frame]');
 
     await vi.waitFor(() => expect(exported(editor)[1].attributes).toEqual({ width: 'full' }));
     expect(exported(editor)[0].attributes).toEqual({});
@@ -1035,7 +1035,7 @@ describe('the email kit', () => {
       block({ type: 'columns', attributes: { ratio: [1, 1] }, lanes: [[], []] }),
     ]);
 
-    for (const slot of ['link-button', 'code-card', 'email-html', 'divider', 'columns']) {
+    for (const slot of ['button-frame', 'code-card', 'email-html', 'divider', 'columns']) {
       const selector =
         slot === 'divider'
           ? '[contenteditable=true] hr'
@@ -1099,7 +1099,7 @@ describe('the email kit', () => {
     };
 
     for (const group of ['Turn into', 'Align', 'Space after', 'Tone']) await refusedIn(group, 'Hi');
-    await refusedIn('Width', '', '[data-slot=link-button]');
+    await refusedIn('Width', '', '[data-slot=button-frame]');
     await refusedIn('Lanes', 'left');
 
     await openBlockMenu('Hi');
@@ -1226,7 +1226,7 @@ describe('the email kit', () => {
     await mount([paragraph('Header'), block({ type: 'button', content: { label: 'Go' } })], {
       profile: emailProfile({ allow: MAIL_LAYOUT_KINDS }),
     });
-    await openBlockMenu('', '[data-slot=link-button]');
+    await openBlockMenu('', '[data-slot=button-frame]');
 
     const refused = page.getByRole('menuitem', { name: 'Duplicate' });
     await expect.element(refused).toBeDisabled();
@@ -1273,7 +1273,7 @@ describe('the email kit', () => {
     const stored = [paragraph('Header', 'p'), block({ id: 'b', key: 'b', type: 'button', content: { label: 'Go' } })];
     const editor = await mount(stored, { profile: emailProfile({ allow: MAIL_LAYOUT_KINDS }) });
     await caretAfter('Header');
-    await openBlockMenu('', '[data-slot=link-button]');
+    await openBlockMenu('', '[data-slot=button-frame]');
     await userEvent.click(page.getByRole('menuitem', { name: 'Delete' }));
     await vi.waitFor(() => expect(typesOf(editor)).toEqual(['paragraph']));
     await vi.waitFor(() => expect(document.activeElement?.classList.contains('ProseMirror')).toBe(true));

@@ -72,7 +72,7 @@ function oneOf<const T extends string>(values: readonly T[], value: string | nul
 function ButtonFrame({ attrs, children }: { attrs: ButtonAttrs; children: ReactNode }) {
   return (
     <div
-      data-slot="link-button"
+      data-slot="button-frame"
       data-width={attrs.width ?? 'inline'}
       {...layoutProps({ spaceAfter: attrs.spaceAfter })}
       className={cn('flex flex-wrap items-center gap-2', justifyClass(attrs.align), blockClasses(attrs))}
@@ -124,7 +124,7 @@ function buttonBlock(options: ButtonOptions) {
     return (
       <ButtonFrame attrs={attrs}>
         <div
-          data-slot="link-button-label"
+          data-slot="button-label"
           contentEditable={false}
           className={cn(buttonVariants({ variant: 'default' }), attrs.width === 'full' && 'w-full')}
         >
@@ -185,11 +185,11 @@ const buttonCodec: ReactNodeCodec<ButtonAttrs> = {
     return (
       <ButtonFrame attrs={attrs}>
         {href === null ? (
-          <span data-slot="link-button-label" className={look}>
+          <span data-slot="button-label" className={look}>
             {labelOf(attrs)}
           </span>
         ) : (
-          <a href={href} data-slot="link-button-label" className={look}>
+          <a href={href} data-slot="button-label" className={look}>
             {labelOf(attrs)}
           </a>
         )}

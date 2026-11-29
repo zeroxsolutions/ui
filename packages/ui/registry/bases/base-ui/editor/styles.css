@@ -663,8 +663,8 @@
 .document-editor
   .ProseMirror-selectednode
   > [data-node-view-wrapper]
-  > [data-slot='link-button']
-  > [data-slot='link-button-label'] {
+  > [data-slot='button-frame']
+  > [data-slot='button-label'] {
   outline: var(--editor-selection-width) solid var(--editor-selection-color);
   outline-offset: 2px;
 }
@@ -964,7 +964,7 @@
       iframe,
       [data-slot='image'],
       :has([data-slot='image']),
-      :has(> [data-node-view-wrapper] > [data-slot='link-button'])
+      :has(> [data-node-view-wrapper] > [data-slot='button-frame'])
     ) {
     background-color: color-mix(in oklab, var(--primary) 6%, transparent);
     outline: var(--editor-selection-width) solid var(--editor-selection-color);
