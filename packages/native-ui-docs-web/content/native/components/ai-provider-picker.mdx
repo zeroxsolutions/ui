@@ -1,6 +1,6 @@
 ---
 title: AI provider picker
-description: A responsive grid of AI provider cards, from the host's entries or a sample, that calls back with the provider key a card selects.
+description: A responsive grid of the AI provider cards composed in it, each of which can pick its provider.
 ---
 
 <NativePreview name="ai-provider-picker-demo" />
@@ -9,10 +9,11 @@ description: A responsive grid of AI provider cards, from the host's entries or 
 
 <InstallCommand name="ai-provider-picker" />
 
-The CLI writes `components/data-entry/ai-provider-picker.tsx`, installs
-[AI provider card](/native/components/nativewind/ai-provider-card), [Card](/native/components/nativewind/card), Utils
-and the provider icon lib, and adds `@zeroxsolutions/icons`, whose `brand-mark-url` and `ai-provider-mappings` entries
-name each provider's mark and where the CDN serves it, and `expo-image`, which draws it.
+The CLI writes `components/data-entry/ai-provider-picker.tsx`. Add what the cards compose: [AI provider
+card](/native/components/nativewind/ai-provider-card), [Card](/native/components/nativewind/card) and, for a provider's
+mark, the `ai-provider-icon` item. That one adds the `brand-mark` item, `expo-image`, which draws the mark, and
+`@zeroxsolutions/icons`, whose `brand-mark-url` and `ai-provider-mappings` entries name each provider's mark and where
+the CDN serves it.
 
 ## Usage
 
@@ -20,11 +21,21 @@ name each provider's mark and where the CDN serves it, and `expo-image`, which d
 import { AiProviderPicker } from '@/components/data-entry/ai-provider-picker';
 ```
 
-With no `entries`, the picker shows its sample providers. Every card is a button that calls `onSelect` with its
-entry's `provider` key:
+Each child is a card, composed from the [AI Provider Card](/native/components/nativewind/ai-provider-card)'s parts, and a card's `AiProviderCardTrigger`
+picks its provider:
 
 ```tsx
-<AiProviderPicker onSelect={(provider) => setProvider(provider)} />
+<AiProviderPicker>
+  {providers.map((provider) => (
+    <AiProviderCard key={provider.key} className="grow">
+      <CardHeader>
+        <CardTitle>{provider.name}</CardTitle>
+        <AiProviderCardDescription>{provider.description}</AiProviderCardDescription>
+      </CardHeader>
+      <AiProviderCardTrigger aria-label={`Select ${provider.name}`} onPress={() => setProvider(provider.key)} />
+    </AiProviderCard>
+  ))}
+</AiProviderPicker>
 ```
 
 `AiProviderIcon`, in `@/lib/ai-provider-icon`, draws a mark by a provider's key, over `BrandMark`, in
@@ -38,30 +49,8 @@ entry's `provider` key:
 
 ### AiProviderPicker
 
-Takes every prop of React Native's `View`, plus:
-
-| Prop       | Type                               | Default                             |
-| ---------- | ---------------------------------- | ----------------------------------- |
-| `entries`  | `readonly AiProviderPickerEntry[]` | `AI_PROVIDER_PICKER_SAMPLE_ENTRIES` |
-| `onSelect` | `(provider: string) => void`       | -                                   |
-
-The cards sit in one column, two from the `sm` width and three from `lg`, each as tall as the tallest in its row.
-
-### AiProviderPickerEntry
-
-One card's data.
-
-| Field         | Type               | Holds                                                          |
-| ------------- | ------------------ | -------------------------------------------------------------- |
-| `provider`    | `string`           | the key `AiProviderIcon` resolves, such as `openai`            |
-| `name`        | `string`           | the card's title                                               |
-| `description` | `string`           | the text under the title, clamped to two lines                 |
-| `meta`        | `string`, optional | the muted footer note, such as `12 models`; omitted, no footer |
-
-### AI_PROVIDER_PICKER_SAMPLE_ENTRIES
-
-The sample entries the picker shows with no `entries`: providers the `@zeroxsolutions/icons` brand set has a mark
-for, with names, blurbs and model counts only.
+Takes every prop of React Native's `View`. Each child takes a cell of its own, in one column, two from the `sm` width
+and three from `lg`, as tall as the tallest in its row. A card given `className="grow"` fills its cell.
 
 ### BrandMark
 
@@ -87,12 +76,12 @@ which it hands to `BrandMark`. A key that resolves to no mark draws a sparkle.
 
 - The web paints `mono` and `combine` in the text colour through a CSS mask, which React Native lacks; expo-image
   tints them the foreground colour instead.
-- The web's ambient style provider and `setBrandMarkBase` are not ported: the picker names its variant, and a mark
-  takes its own `base`.
+- The web's ambient style provider and `setBrandMarkBase` are not ported: a mark names its own variant
+  and takes its own `base`.
 - `AiProviderIcon` takes no `extra` mappings, and neither part takes a `className` or a `style`.
 - `size` is a number of pixels; the web's also takes a CSS length, and `BrandMark`'s defaults to `1em`.
 - A key the CDN serves no mark for draws the letter, as on the web, without a request where the manifest lists no
   file.
-- A row of views stands in for the web's grid, so a `className` adds to the row's classes rather than replacing
-  a column step.
+- A row of views inside the picker stands in for the web's grid, so a `className` styles the box around it rather
+  than replacing a column step.
 - The web's `data-slot` attributes are not set; a View takes no data attributes.

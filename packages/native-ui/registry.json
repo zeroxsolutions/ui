@@ -9665,10 +9665,8 @@
       "name": "ai-provider-picker",
       "type": "registry:component",
       "title": "AI provider picker",
-      "description": "A responsive grid of AI provider cards, from the host's entries or a sample, that calls back with the provider key a card selects.",
+      "description": "A responsive grid of the AI provider cards composed in it, each of which can pick its provider.",
       "categories": ["data-entry"],
-      "dependencies": ["@zeroxsolutions/icons", "expo-image"],
-      "registryDependencies": ["@zui/ai-provider-card", "@zui/ai-provider-icon", "@zui/card", "@zui/utils"],
       "files": [
         {
           "path": "src/registry/components/data-entry/ai-provider-picker.tsx",
