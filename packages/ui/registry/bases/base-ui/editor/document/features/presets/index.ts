@@ -9,6 +9,12 @@ export { PRESET_MIME, presetsFeature, startPresetDrag, type PresetsFeatureOption
 export {
   DEFAULT_PRESETS_MESSAGES,
   EditorPresetsPanel,
+  EditorPresetsPanelContent,
+  EditorPresetsPanelHeader,
+  EditorPresetsPanelItem,
+  EditorPresetsPanelList,
+  EditorPresetsPanelSearch,
+  type EditorPresetsPanelItemProps,
   type EditorPresetsPanelProps,
   type PresetsMessages,
-} from './presets-panel';
+} from './editor-presets-panel';

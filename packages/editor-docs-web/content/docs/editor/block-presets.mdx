@@ -46,7 +46,7 @@ pnpm add @zeroxsolutions/editor-core zod
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add card input-group item utils @zui/lucide-circle-question-mark-icon @zui/lucide-id-card-icon @zui/lucide-image-icon @zui/lucide-info-icon @zui/lucide-layout-grid-icon @zui/lucide-layout-panel-top-icon @zui/lucide-mailbox-icon @zui/lucide-mouse-pointer-click-icon @zui/lucide-search-icon
+pnpm dlx shadcn@latest add card input-group item utils @zui/lucide-circle-question-mark-icon @zui/lucide-id-card-icon @zui/lucide-image-icon @zui/lucide-info-icon @zui/lucide-layout-grid-icon @zui/lucide-layout-panel-top-icon @zui/lucide-mailbox-icon @zui/lucide-mouse-pointer-click-icon @zui/lucide-search-icon @zui/family-context
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -67,8 +67,8 @@ pnpm dlx shadcn@latest add card input-group item utils @zui/lucide-circle-questi
 
 <ComponentSource
   name="block-presets"
-  file="registry/bases/base-ui/editor/document/features/presets/presets-panel.tsx"
-  title="components/editor/document/features/presets/presets-panel.tsx"
+  file="registry/bases/base-ui/editor/document/features/presets/editor-presets-panel.tsx"
+  title="components/editor/document/features/presets/editor-presets-panel.tsx"
 />
 
 <Step>Update the import paths to match your project.</Step>
@@ -324,9 +324,36 @@ const presets = documentPresets({
 
 ### EditorPresetsPanel
 
-| Prop        | Type                       | Default | Description                                                                               |
-| ----------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `editor`    | `IEditor`                  | -       | The editor `onReady` handed you.                                                          |
-| `presets`   | `readonly BlockPreset[]`   | -       | The list the editor was built with.                                                       |
-| `messages`  | `Partial<PresetsMessages>` | -       | Your words for `title`, `search`, `empty` and `notAtCaret`. A key left out stays English. |
-| `className` | `string`                   | -       | Classes for the panel.                                                                    |
+| Prop       | Type                       | Default | Description                                                                               |
+| ---------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `editor`   | `IEditor`                  | -       | The editor `onReady` handed you.                                                          |
+| `presets`  | `readonly BlockPreset[]`   | -       | The list the editor was built with.                                                       |
+| `messages` | `Partial<PresetsMessages>` | -       | Your words for `title`, `search`, `empty` and `notAtCaret`. A key left out stays English. |
+| `children` | `ReactNode`                | -       | The parts you place yourself; given none, the panel draws the header, search and list.    |
+
+Every other prop goes to the `Card` the panel draws.
+
+### Parts
+
+Place the parts yourself to add your own header, or a search over six presets or fewer:
+
+```tsx
+<EditorPresetsPanel editor={editor} presets={presets}>
+  <EditorPresetsPanelHeader />
+  <EditorPresetsPanelContent>
+    <EditorPresetsPanelSearch />
+    <EditorPresetsPanelList />
+  </EditorPresetsPanelContent>
+</EditorPresetsPanel>
+```
+
+`EditorPresetsPanelHeader` and `EditorPresetsPanelContent` take a card header's and content's props, and
+`EditorPresetsPanelSearch` an `InputGroupInput`'s. `EditorPresetsPanelList` draws the presets that match the search,
+or the `EditorPresetsPanelItem`s you give it. A part drawn outside `EditorPresetsPanel` throws.
+
+### EditorPresetsPanelItem
+
+| Prop       | Type          | Default                   | Description                                     |
+| ---------- | ------------- | ------------------------- | ----------------------------------------------- |
+| `preset`   | `BlockPreset` | -                         | The preset the row inserts, one of the panel's. |
+| `children` | `ReactNode`   | its label and description | What the row draws beside its icon.             |

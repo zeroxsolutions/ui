@@ -81,8 +81,6 @@ const OPEN: readonly string[] = [
   'name-off-root registry/bases/base-ui/editor/document/features/code-block/code-block.tsx ReadOnlyCodeBlock',
   'name-off-root registry/bases/base-ui/editor/document/features/columns/columns.tsx ColumnShell',
   'name-off-root registry/bases/base-ui/editor/document/features/columns/columns.tsx ColumnView',
-  'name-off-root registry/bases/base-ui/editor/document/features/presets/presets-panel.tsx EditorPresetsPanel',
-  'name-off-root registry/bases/base-ui/editor/document/features/presets/presets-panel.tsx EditorPresetsPanelItem',
   'name-off-root registry/bases/base-ui/examples/code-editor-demo.tsx Tree',
   'name-off-root src/site/components/data-display/mdx-components.tsx HeadingAnchor',
   'name-off-root src/site/components/layout/site-footer.tsx FooterLink',

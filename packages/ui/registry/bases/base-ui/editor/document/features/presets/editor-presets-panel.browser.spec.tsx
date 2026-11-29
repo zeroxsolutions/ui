@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
@@ -10,7 +10,13 @@ import { DocumentEditor } from '../../react/document-editor';
 import { columns } from '../columns/index';
 import { standardKit } from '../standard/index';
 import { presetsFeature, type PresetsFeatureOptions } from './presets-feature';
-import { EditorPresetsPanel, type PresetsMessages } from './presets-panel';
+import {
+  EditorPresetsPanel,
+  EditorPresetsPanelHeader,
+  EditorPresetsPanelList,
+  EditorPresetsPanelSearch,
+  type PresetsMessages,
+} from './editor-presets-panel';
 
 const text = (value: string): NodeJSON[] => [{ type: 'text', text: value }];
 const line = (value: string): NodeJSON => ({ type: 'paragraph', content: text(value) });
@@ -57,10 +63,12 @@ interface HostProps {
   messages?: Partial<PresetsMessages>;
   /** What the presets feature is given besides the presets. */
   options?: PresetsFeatureOptions;
+  /** The parts the host places in the panel; given none, the panel draws its own. */
+  parts?: ReactNode;
   onReady(editor: IEditor): void;
 }
 
-function Host({ presets, editable = true, messages, options, onReady }: HostProps) {
+function Host({ presets, editable = true, messages, options, parts, onReady }: HostProps) {
   const [features] = useState((): EditorFeature[] => [standardKit(), columns(), presetsFeature(presets, options)]);
   const [editor, setEditor] = useState<IEditor | null>(null);
   return (
@@ -76,7 +84,11 @@ function Host({ presets, editable = true, messages, options, onReady }: HostProp
           }}
         />
       </div>
-      {editor && <EditorPresetsPanel editor={editor} presets={presets} messages={messages} className="w-72" />}
+      {editor && (
+        <EditorPresetsPanel editor={editor} presets={presets} messages={messages} className="w-72">
+          {parts}
+        </EditorPresetsPanel>
+      )}
     </div>
   );
 }
@@ -248,5 +260,29 @@ describe('EditorPresetsPanel', () => {
     await userEvent.hover(page.getByRole('region', { name: 'Presets' }));
 
     await expect.element(page.getByText('No presets fit here')).toBeVisible();
+  });
+
+  it('filters the list by the text typed into a search the host placed, over six presets or fewer', async () => {
+    await mount({
+      presets: [intro, divided(1), divided(2)],
+      parts: (
+        <>
+          <EditorPresetsPanelHeader />
+          <EditorPresetsPanelSearch />
+          <EditorPresetsPanelList />
+        </>
+      ),
+    });
+    await vi.waitFor(() => expect(rows().elements()).toHaveLength(3));
+
+    await userEvent.fill(page.getByRole('searchbox', { name: 'Search presets' }), 'divided 2');
+
+    await vi.waitFor(() =>
+      expect(
+        rows()
+          .elements()
+          .map((row) => row.textContent),
+      ).toEqual(['Divided 2']),
+    );
   });
 });

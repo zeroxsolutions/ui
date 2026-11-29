@@ -23,7 +23,7 @@ import {
 } from '@zeroxsolutions/editor-core/template/email/index';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
-import { EditorPresetsPanel } from '../../document/features/presets/presets-panel';
+import { EditorPresetsPanel } from '../../document/features/presets/editor-presets-panel';
 import {
   EmailEditor,
   EmailEditorContent,
