@@ -1213,6 +1213,21 @@
       ]
     },
     {
+      "name": "site-footer",
+      "type": "registry:component",
+      "title": "Site Footer",
+      "description": "The strip across the foot of a site, a line of small text whose links it underlines.",
+      "categories": ["layout"],
+      "registryDependencies": ["@shadcn/utils"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/layout/site-footer.tsx",
+          "type": "registry:component",
+          "target": "@components/layout/site-footer.tsx"
+        }
+      ]
+    },
+    {
       "name": "editor-theme",
       "type": "registry:lib",
       "title": "Editor Theme",
@@ -5302,6 +5317,21 @@
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
           "type": "registry:lib",
           "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "site-footer-demo",
+      "type": "registry:example",
+      "title": "Site Footer Demo",
+      "description": "The strip at the foot of an invented product's site, with a link in its line.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/site-footer"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/site-footer-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/site-footer-demo.tsx"
         }
       ]
     },

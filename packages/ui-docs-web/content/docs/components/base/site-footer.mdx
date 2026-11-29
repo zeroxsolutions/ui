@@ -1,0 +1,66 @@
+---
+title: Site Footer
+description: The strip across the foot of a site, a line of small text whose links it underlines.
+---
+
+<ComponentPreview name="site-footer-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/site-footer
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils
+```
+
+<Step>Copy the component into `components/layout/site-footer.tsx`.</Step>
+
+<ComponentSource name="site-footer" title="components/layout/site-footer.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { SiteFooter } from '@/components/layout/site-footer';
+```
+
+```tsx
+<SiteFooter>
+  Built by <a href="https://example.com">Harbor</a>.
+</SiteFooter>
+```
+
+The strip is at least as tall as `--footer-height`, 56px where the page sets none, and grows with a line that wraps.
+
+## API reference
+
+### SiteFooter
+
+Renders a `footer` and takes every prop a `footer` takes. It underlines the links in its children. It sets
+`data-slot="site-footer"`.
