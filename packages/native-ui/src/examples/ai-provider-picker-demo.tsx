@@ -7,7 +7,7 @@ import {
   AiProviderCardLabel,
   AiProviderCardTrigger,
 } from '@/components/data-display/ai-provider-card';
-import { AiProviderPicker } from '@/components/data-entry/ai-provider-picker';
+import { AiProviderPicker } from '@/components/layout/ai-provider-picker';
 import { CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { AiProviderIcon } from '@/lib/ai-provider-icon';
 

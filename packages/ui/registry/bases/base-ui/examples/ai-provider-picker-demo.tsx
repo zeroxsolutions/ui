@@ -7,7 +7,7 @@ import {
   AiProviderCardLabel,
   AiProviderCardTrigger,
 } from '@/registry/bases/base-ui/components/data-display/ai-provider-card';
-import { AiProviderPicker } from '@/registry/bases/base-ui/components/data-entry/ai-provider-picker';
+import { AiProviderPicker } from '@/registry/bases/base-ui/components/layout/ai-provider-picker';
 import { CardFooter, CardHeader, CardTitle } from '@/registry/bases/base-ui/ui/card';
 
 const AI_PROVIDER_PICKER_DEMO_ENTRIES = [

@@ -9,7 +9,7 @@ description: A responsive grid of the AI provider cards composed in it, each of 
 
 <InstallCommand name="ai-provider-picker" />
 
-The CLI writes `components/data-entry/ai-provider-picker.tsx`. Add what the cards compose: [AI provider
+The CLI writes `components/layout/ai-provider-picker.tsx`. Add what the cards compose: [AI provider
 card](/native/components/nativewind/ai-provider-card), [Card](/native/components/nativewind/card) and, for a provider's
 mark, the `ai-provider-icon` item. That one adds the `brand-mark` item, `expo-image`, which draws the mark, and
 `@zeroxsolutions/icons`, whose `brand-mark-url` and `ai-provider-mappings` entries name each provider's mark and where
@@ -18,7 +18,7 @@ the CDN serves it.
 ## Usage
 
 ```tsx
-import { AiProviderPicker } from '@/components/data-entry/ai-provider-picker';
+import { AiProviderPicker } from '@/components/layout/ai-provider-picker';
 ```
 
 Each child is a card, composed from the [AI Provider Card](/native/components/nativewind/ai-provider-card)'s parts, and a card's `AiProviderCardTrigger`

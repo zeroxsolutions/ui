@@ -9666,12 +9666,12 @@
       "type": "registry:component",
       "title": "AI provider picker",
       "description": "A responsive grid of the AI provider cards composed in it, each of which can pick its provider.",
-      "categories": ["data-entry"],
+      "categories": ["layout"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/ai-provider-picker.tsx",
+          "path": "src/registry/components/layout/ai-provider-picker.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/ai-provider-picker.tsx"
+          "target": "@components/layout/ai-provider-picker.tsx"
         }
       ]
     }

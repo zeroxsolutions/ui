@@ -1010,13 +1010,13 @@
       "type": "registry:component",
       "title": "AI Provider Picker",
       "description": "A responsive grid of the AI provider cards composed in it, each of which can pick its provider.",
-      "categories": ["data-entry"],
+      "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-entry/ai-provider-picker.tsx",
+          "path": "registry/bases/base-ui/components/layout/ai-provider-picker.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/ai-provider-picker.tsx"
+          "target": "@components/layout/ai-provider-picker.tsx"
         }
       ]
     },

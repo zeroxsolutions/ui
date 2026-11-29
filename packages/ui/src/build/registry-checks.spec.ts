@@ -41,7 +41,7 @@ const TREE: Record<string, string> = {
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
   ].join('\n'),
   [`${BASE}/components/data-display/ai-provider-card.tsx`]: '',
-  [`${BASE}/components/data-entry/ai-provider-picker.tsx`]: [
+  [`${BASE}/components/layout/ai-provider-picker.tsx`]: [
     "import { OpenAI } from '@zeroxsolutions/icons';",
     "import { Card } from '@/registry/bases/base-ui/ui/card';",
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
@@ -140,7 +140,7 @@ const aiProviderPicker: RegistryItem = {
   type: 'registry:component',
   dependencies: ['@zeroxsolutions/icons'],
   registryDependencies: ['@shadcn/card', '@shadcn/utils', `${ITEM_PREFIX}ai-provider-card`],
-  files: [component('components/data-entry/ai-provider-picker.tsx')],
+  files: [component('components/layout/ai-provider-picker.tsx')],
 };
 
 const icon = (name: string): RegistryItem => ({
@@ -280,7 +280,7 @@ describe('declarationProblems', () => {
 
   it('reports a component file the item imports that no item ships', () => {
     expect(declarationProblems(aiProviderPicker, ICON_OWNERS)).toEqual([
-      'ai-provider-picker: registry/bases/base-ui/components/data-entry/ai-provider-picker.tsx imports @/registry/bases/base-ui/components/data-display/ai-provider-card, which no registry item ships',
+      'ai-provider-picker: registry/bases/base-ui/components/layout/ai-provider-picker.tsx imports @/registry/bases/base-ui/components/data-display/ai-provider-card, which no registry item ships',
     ]);
   });
 });
