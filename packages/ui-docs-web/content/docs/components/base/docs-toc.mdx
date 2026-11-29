@@ -60,7 +60,8 @@ import { DocsToc, DocsTocTitle, DocsTocItem } from '@/components/navigation/docs
 ```
 
 Each `url` is `#` and the id of a heading on the page. The list marks the heading the URL points at while it is in
-view, else the first heading in view, else the last one scrolled past. No heading is marked in the server's markup.
+view, else the first heading in view, else the last one scrolled past. No heading is marked in the server's markup. A page navigated to while the list stays mounted is followed, with the
+same links or others.
 
 Wrap the list to place it, such as in a column that is `sticky` and scrolls. To write the title in another language,
 or to add a link of your own, compose the parts:

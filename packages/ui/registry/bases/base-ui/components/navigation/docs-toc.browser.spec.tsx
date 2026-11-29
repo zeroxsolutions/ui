@@ -99,6 +99,64 @@ describe('DocsToc', () => {
     await expect.element(link('Installation')).toHaveAttribute('aria-current', 'location');
   });
 
+  it('follows a client navigation to a page whose headings have the same links', async () => {
+    const toc = (
+      <div style={{ position: 'fixed', top: 0, right: 0, width: 200 }}>
+        <DocsToc items={items} />
+      </div>
+    );
+    const body = (name: string): ReactNode => (
+      <div key={name}>
+        <div style={{ height: '30vh' }} />
+        <h2 id="installation">Installation of {name}</h2>
+        <div style={{ height: '150vh' }} />
+        <h2 id="usage">Usage of {name}</h2>
+        <div style={{ height: '150vh' }} />
+      </div>
+    );
+    const { rerender } = await render(
+      <>
+        {toc}
+        {body('one')}
+      </>,
+    );
+    await expect.element(link('Installation')).toHaveAttribute('aria-current', 'location');
+
+    // The list stays mounted and is handed the same links; only the headings under it are new elements.
+    await rerender(
+      <>
+        {toc}
+        {body('two')}
+      </>,
+    );
+    await userEvent.wheel(document.documentElement, { delta: { y: window.innerHeight * 1.5 } });
+    await expect.element(link('Usage')).toHaveAttribute('aria-current', 'location');
+    await userEvent.wheel(document.documentElement, { delta: { y: -window.innerHeight * 1.5 } });
+    await expect.element(link('Installation')).toHaveAttribute('aria-current', 'location');
+    await expect.element(link('Usage')).not.toHaveAttribute('aria-current');
+  });
+
+  it('marks a heading drawn after the list', async () => {
+    const { rerender } = await render(<DocsToc items={items} />);
+    await rerender(
+      <>
+        <DocsToc items={items} />
+        <h2 id="usage">Usage</h2>
+      </>,
+    );
+
+    await expect.element(link('Usage')).toHaveAttribute('aria-current', 'location');
+  });
+
+  it('refuses a part outside it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(render(<DocsTocTitle>Headings</DocsTocTitle>)).rejects.toThrow('DocsTocTitle must be inside DocsToc');
+    await expect(render(<DocsTocItem href="#usage">Usage</DocsTocItem>)).rejects.toThrow(
+      'DocsTocItem must be inside DocsToc',
+    );
+  });
+
   it('hydrates with the markup the server drew, no heading marked', async () => {
     const onRecoverableError = vi.fn();
     const container = document.body.appendChild(document.createElement('div'));

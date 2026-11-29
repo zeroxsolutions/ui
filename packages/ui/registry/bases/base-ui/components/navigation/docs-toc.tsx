@@ -59,10 +59,12 @@ function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined 
   const urls = items.map((item) => item.url).join('\n');
 
   useEffect(() => {
-    const headings = urls.split('\n').flatMap((url) => {
-      const element = document.getElementById(headingId(url));
-      return element ? [{ url, element }] : [];
-    });
+    const find = (): { url: string; element: HTMLElement }[] =>
+      urls.split('\n').flatMap((url) => {
+        const element = document.getElementById(headingId(url));
+        return element ? [{ url, element }] : [];
+      });
+    let headings: ReturnType<typeof find> = [];
     const inView = new Set<Element>();
     const mark = (): void => {
       const seen = headings.filter(({ element }) => inView.has(element));
@@ -78,9 +80,24 @@ function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined 
       }
       mark();
     });
-    for (const { element } of headings) observer.observe(element);
+    // A page navigated to may have the same links over other headings, and a page's body may be drawn after its list.
+    const follow = (): void => {
+      const next = find();
+      const same =
+        next.length === headings.length && next.every(({ element }, index) => element === headings[index]?.element);
+      if (same) return;
+      observer.disconnect();
+      inView.clear();
+      headings = next;
+      for (const { element } of headings) observer.observe(element);
+      mark();
+    };
+    follow();
+    const body = new MutationObserver(follow);
+    body.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('hashchange', mark);
     return (): void => {
+      body.disconnect();
       observer.disconnect();
       window.removeEventListener('hashchange', mark);
     };
