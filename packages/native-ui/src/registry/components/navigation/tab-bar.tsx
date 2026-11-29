@@ -46,7 +46,7 @@ const tabBarVariants = cva('', {
   },
   compoundVariants: [
     { shape: 'attached', orientation: 'horizontal', className: 'p-2' },
-    // NativeWind's scale, Tailwind 3.4's, has no step between 80px and 96px.
+    // Tailwind 3.4's scale has no step between 80px and 96px.
     { shape: 'attached', orientation: 'vertical', className: 'w-[88px] px-2 py-3' },
   ],
 });
