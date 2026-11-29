@@ -1,0 +1,87 @@
+---
+title: Site Header
+description: 'The bar across the top of a site: its brand, its nav, and its actions at the end.'
+---
+
+<ComponentPreview name="site-header-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/site-header
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/host-provider
+```
+
+<Step>Copy the component into `components/layout/site-header.tsx`.</Step>
+
+<ComponentSource name="site-header" title="components/layout/site-header.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { SiteHeader, SiteHeaderBrand, SiteHeaderNav, SiteHeaderActions } from '@/components/layout/site-header';
+```
+
+```tsx
+<div className="sticky top-0 z-50">
+  <SiteHeader>
+    <SiteHeaderBrand href="/">Harbor</SiteHeaderBrand>
+    <SiteHeaderNav>
+      <MainNav items={sections} />
+    </SiteHeaderNav>
+    <SiteHeaderActions>
+      <ModeSwitcher />
+    </SiteHeaderActions>
+  </SiteHeader>
+</div>
+```
+
+The bar is as tall as `--header-height`, 56px where the page sets none. Its brand is the host's link, so render it
+under a `HostProvider`.
+
+## API reference
+
+### SiteHeader
+
+Renders a `header` and takes every prop a `header` takes. It sets `data-slot="site-header"`.
+
+### SiteHeaderBrand
+
+Renders the host's link and takes every prop an `a` takes. It sets `data-slot="site-header-brand"`.
+
+### SiteHeaderNav
+
+Renders a `div` and takes every prop a `div` takes. The landmark is the `MainNav` inside it. It sets
+`data-slot="site-header-nav"`.
+
+### SiteHeaderActions
+
+Renders a `div` at the bar's end and takes every prop a `div` takes. It sets `data-slot="site-header-actions"`.
