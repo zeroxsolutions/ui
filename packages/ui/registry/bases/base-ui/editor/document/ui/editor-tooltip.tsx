@@ -93,12 +93,22 @@ function keepStill(point: EditorTooltipPoint): void {
   for (const type of POINTER_EVENTS) window.addEventListener(type, still, true);
 }
 
+// The controls Escape closed tooltips over, each until the pointer leaves it.
+const refused = new WeakSet<Element>();
+
+/** Keeps a control under the pointer from opening its tooltip, one waiting to open included, until the pointer leaves. */
+function refuseUnderPointer(): void {
+  for (const control of document.querySelectorAll('[data-base-ui-tooltip-trigger]:hover')) {
+    refused.add(control);
+    control.addEventListener('mouseleave', () => refused.delete(control), { once: true });
+  }
+}
+
 /**
  * A tooltip of an editor's control, over the design system's `Tooltip`: hoverable and dismissible (WCAG 2.2 SC
  * 1.4.13), and never between the pointer and the text. It stays open while the pointer is on its control, on it or
  * between them; a press on it over text reaches that text, and over anything else is kept from what is under it and
- * takes no focus. Escape closes it alone where the pointer opened it, and leaves the key to the toolbar where the
- * keyboard's focus did. Compose it from `TooltipTrigger` and `EditorTooltipContent`, under an `EditorTooltipProvider`.
+ * takes no focus. Escape closes it alone, whatever opened it, and the next Escape is the page's. Compose it from `TooltipTrigger` and `EditorTooltipContent`, under an `EditorTooltipProvider`.
  */
 function EditorTooltip({ children }: { children: ReactNode }): ReactNode {
   const [open, setOpen] = useState(false);
@@ -146,9 +156,10 @@ function EditorTooltip({ children }: { children: ReactNode }): ReactNode {
     };
     // On the window, before the text, a popup or a dialog under the tooltip takes the key.
     const keyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.isComposing || !hovered.current) return;
+      if (event.key !== 'Escape' || event.isComposing) return;
       event.preventDefault();
       event.stopPropagation();
+      refuseUnderPointer();
       if (last) keepStill(last);
       actions.current?.close();
     };
@@ -171,6 +182,10 @@ function EditorTooltip({ children }: { children: ReactNode }): ReactNode {
         // this is the prop that takes its positioner out of the pointer's way. `holds` keeps the popup hoverable.
         disableHoverablePopup
         onOpenChange={(next, details) => {
+          if (next && details.reason === 'trigger-hover' && details.trigger && refused.has(details.trigger)) {
+            details.cancel();
+            return;
+          }
           if (next) {
             control.current = details.trigger ?? control.current;
             hovered.current = details.reason === 'trigger-hover' || (open && hovered.current);

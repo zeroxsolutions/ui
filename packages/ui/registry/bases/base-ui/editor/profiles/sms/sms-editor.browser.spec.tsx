@@ -374,6 +374,10 @@ describe('SmsEditor', () => {
     await userEvent.keyboard('{Shift>}{F8}{/Shift}');
     expect(document.activeElement).toBe(markers[0]);
 
+    // The first closes the marker's tooltip alone.
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByTestId('editor-tooltip-content')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(markers[0]);
     await userEvent.keyboard('{Escape}');
     await vi.waitFor(() => expect(document.activeElement?.getAttribute('contenteditable')).toBe('true'));
     await userEvent.keyboard('Z');

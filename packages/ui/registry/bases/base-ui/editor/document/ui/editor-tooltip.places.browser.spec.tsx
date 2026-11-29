@@ -44,10 +44,11 @@ const blocks: DocJSON = {
     line(WORDS),
     {
       type: 'columns',
-      attrs: { ratio: [6, 6] },
+      attrs: { ratio: [4, 4, 4] },
       content: [
         { type: 'column', content: [line('Left lane')] },
         { type: 'column', content: [line('Right lane')] },
+        { type: 'column', content: [line('Third lane')] },
       ],
     },
     line(WORDS),
@@ -142,6 +143,28 @@ const letter: EditorEmailBlock[] = [
     },
   } as unknown as EditorEmailBlock,
   paragraph('p4', WORDS),
+  {
+    id: 'c1',
+    key: 'c1',
+    type: 'card',
+    attributes: {},
+    content: {
+      image: 'https://x.test/h.png',
+      alt: 'Bay',
+      heading: 'Hello',
+      text: 'Soon',
+      buttonLabel: 'Go',
+      buttonHref: 'https://x.test',
+    },
+  } as EditorEmailBlock,
+  paragraph('p5', WORDS),
+  {
+    id: 'f1',
+    key: 'f1',
+    type: 'legalFooter',
+    attributes: {},
+    content: { sender: 'You joined.', address: '1 Road', unsubscribe: 'https://x.test' },
+  } as EditorEmailBlock,
 ];
 
 function Email(): ReactNode {
@@ -173,13 +196,16 @@ const under = ({ x, y }: Point) =>
 const writable = (element: HTMLElement | undefined) =>
   element !== undefined && element.isContentEditable && element.closest('button, label') === null;
 
+/** How many popovers, dialogs and menus are open. */
+const popups = () => document.querySelectorAll('[data-slot$=popover][data-open], [role=dialog], [role=menu]').length;
+
 /** A corner of the page nothing is drawn in. */
 const NOWHERE: Point = { x: 4, y: 690 };
 
 /** Holds the tooltip of `control` to what each place owes it: hoverable, dismissible, never in the text's way. */
 async function expectTooltipKept(control: Locator): Promise<void> {
   const focus = document.activeElement;
-  const popups = document.querySelectorAll('[data-slot$=popover][data-open], [role=dialog], [role=menu]').length;
+  const opened = popups();
 
   const on = await moveOntoTooltipOf(control);
   await expect.element(tooltip(), { message: 'stays open under the pointer' }).toBeVisible();
@@ -190,10 +216,7 @@ async function expectTooltipKept(control: Locator): Promise<void> {
   await mouse('hover', on);
   await expect.element(tooltip(), { message: 'closes on Escape' }).not.toBeInTheDocument();
   expect(document.activeElement, 'Escape moves no focus').toBe(focus);
-  expect(
-    document.querySelectorAll('[data-slot$=popover][data-open], [role=dialog], [role=menu]').length,
-    'Escape closes nothing else',
-  ).toBe(popups);
+  expect(popups(), 'Escape closes nothing else').toBe(opened);
 
   await mouse('hover', NOWHERE);
   await glide(await moveOntoTooltipOf(control), NOWHERE);
@@ -210,48 +233,120 @@ beforeEach(async () => {
   await mouse('hover', NOWHERE);
 });
 
-const blockBar = (name = 'Block layout') => page.getByRole('toolbar', { name });
+const blockBar = () => page.getByRole('toolbar', { name: 'Block layout' });
+const blockControls = () => page.getByTestId('email-block-controls').getByRole('button');
 
-describe("the tooltip of a block toolbar's control", () => {
-  it.each(['Align center', 'Full width'])('is kept for %s of an image', async (name) => {
-    await mountDocument();
-    await userEvent.hover(page.getByTestId('block-layout').first());
-    await userEvent.click(page.getByRole('button', { name: 'Block handle' }));
-    await userEvent.keyboard('{Escape}');
-    await expect.element(blockBar()).toBeVisible();
+/** The control of `name` in the toolbar of the block holding `text`. */
+const inBarOf = (text: string, name: string) => async (): Promise<Locator> => {
+  await mountDocument();
+  await userEvent.click(page.getByText(text));
+  return blockBar().getByRole('button', { name });
+};
 
-    await expectTooltipKept(blockBar().getByRole('button', { name }));
+const ofImage = (name: string) => async (): Promise<Locator> => {
+  await mountDocument();
+  await userEvent.hover(page.getByTestId('block-layout').first());
+  await userEvent.click(page.getByRole('button', { name: 'Block handle' }));
+  await userEvent.keyboard('{Escape}');
+  await expect.element(blockBar()).toBeVisible();
+  return blockBar().getByRole('button', { name });
+};
+
+const inEmail = (control: () => Locator) => async (): Promise<Locator> => {
+  await render(<Email />);
+  return control();
+};
+
+/** The control that removes, first in the popover `opener` opens. */
+const inPopoverOf = (opener: () => Locator) => async (): Promise<Locator> => {
+  await render(<Email />);
+  await userEvent.click(opener());
+  await expect.element(page.getByRole('dialog')).toBeVisible();
+  await userEvent.click(page.getByRole('dialog').getByRole('heading'));
+  return page.getByRole('dialog').getByRole('button').first();
+};
+
+/** Where the Escape after the one that closed the tooltip leads. */
+type Then = 'the text' | 'its popover closed' | 'nowhere';
+
+const PLACES: [place: string, open: () => Promise<Locator>, then: Then][] = [
+  ["an image's Align left", ofImage('Align left'), 'the text'],
+  ["an image's Align center", ofImage('Align center'), 'the text'],
+  ["an image's Align right", ofImage('Align right'), 'the text'],
+  ["an image's Full width", ofImage('Full width'), 'the text'],
+  ["columns' Add column", inBarOf('Left lane', 'Add column'), 'the text'],
+  ["columns' Remove column", inBarOf('Third lane', 'Remove column'), 'the text'],
+  ["columns' Top", inBarOf('Left lane', 'Top'), 'the text'],
+  ["columns' Middle", inBarOf('Left lane', 'Middle'), 'the text'],
+  ["columns' Bottom", inBarOf('Left lane', 'Bottom'), 'the text'],
+  ["a section's background", inBarOf('In the section', 'Background'), 'the text'],
+  [
+    "a card's address",
+    async () => {
+      await mountDocument();
+      return page.getByRole('button', { name: 'Button link' });
+    },
+    'nowhere',
+  ],
+  ["an email block's link", inEmail(() => blockControls().first()), 'nowhere'],
+  ["an email block's settings", inEmail(() => blockControls().nth(1)), 'nowhere'],
+  [
+    "an email card's image",
+    inEmail(() => page.getByTestId('card').getByRole('button', { name: /image/i }).first()),
+    'nowhere',
+  ],
+  [
+    "an email card's button link",
+    inEmail(() => page.getByTestId('card').getByRole('button', { name: /link/i }).first()),
+    'nowhere',
+  ],
+  [
+    "an email legal footer's address",
+    inEmail(() => page.getByTestId('email-legal-footer').getByRole('button').first()),
+    'nowhere',
+  ],
+  ['the button that removes an address', inPopoverOf(() => blockControls().first()), 'its popover closed'],
+  ['an item of an email block', inEmail(() => page.getByTestId('email-block-items-item').first()), 'nowhere'],
+  ['the button that adds an item', inEmail(() => page.getByRole('button', { name: /^Add/ }).last()), 'nowhere'],
+  [
+    'the button that removes an item',
+    inPopoverOf(() => page.getByTestId('email-block-items-item').first()),
+    'its popover closed',
+  ],
+  ["an email's problem marker", inEmail(() => page.getByTestId('problem-marker').first()), 'the text'],
+  [
+    "a message's problem marker",
+    async () => {
+      await render(<Sms />);
+      return page.getByTestId('problem-marker').first();
+    },
+    'the text',
+  ],
+  ["an email's variable trigger", inEmail(() => page.getByTestId('variable-menu')), 'nowhere'],
+  [
+    "a message's variable trigger",
+    async () => {
+      await render(<Sms />);
+      return page.getByTestId('variable-menu');
+    },
+    'nowhere',
+  ],
+];
+
+describe('the tooltip under the pointer', () => {
+  it.each(PLACES)('is kept for %s', async (_place, open) => {
+    await expectTooltipKept(await open());
   });
 
-  it.each(['Add column', 'Middle'])('is kept for %s of columns', async (name) => {
-    await mountDocument();
-    await userEvent.click(page.getByText('Left lane'));
-
-    await expectTooltipKept(blockBar().getByRole('button', { name }));
+  it("opens below a message's problem marker, away from the text", async () => {
+    await render(<Sms />);
+    await openTooltipOf(page.getByTestId('problem-marker').first());
+    await expect.element(tooltip()).toHaveAttribute('data-side', 'bottom');
   });
 
-  it("is kept for a section's background", async () => {
-    await mountDocument();
-    await userEvent.click(page.getByText('In the section'));
-
-    await expectTooltipKept(blockBar().getByRole('button', { name: 'Background' }));
-  });
-});
-
-describe("the tooltip of a block's own control", () => {
-  it("is kept for the opener of a card's address", async () => {
-    await mountDocument();
-    await expectTooltipKept(page.getByRole('button', { name: 'Button link' }));
-  });
-
-  it("is kept for an email block's link", async () => {
+  it("waits 300 to 500 ms on a block's own control, as on a toolbar's", async () => {
     await render(<Email />);
-    await expectTooltipKept(page.getByTestId('email-block-controls').getByRole('button').first());
-  });
-
-  it("waits 300 to 500 ms, as a toolbar's does", async () => {
-    await render(<Email />);
-    const control = page.getByTestId('email-block-controls').getByRole('button').first();
+    const control = blockControls().first();
     await expect.element(control).toBeVisible();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     onTestFinished(() => {
@@ -264,65 +359,29 @@ describe("the tooltip of a block's own control", () => {
     vi.advanceTimersByTime(200);
     expect(tooltip().query()).not.toBeNull();
   });
-
-  it("is kept for an email block's settings", async () => {
-    await render(<Email />);
-    await expectTooltipKept(page.getByTestId('email-block-controls').getByRole('button').nth(1));
-  });
-
-  it('is kept for the button that removes an address, its popover left open', async () => {
-    await render(<Email />);
-    await userEvent.click(page.getByTestId('email-block-controls').getByRole('button').first());
-    await expect.element(page.getByRole('dialog')).toBeVisible();
-    await userEvent.click(page.getByRole('dialog').getByRole('heading'));
-    await expectTooltipKept(page.getByRole('dialog').getByRole('button').first());
-    await expect.element(page.getByRole('dialog')).toBeVisible();
-  });
-
-  it('is kept for an item of an email block', async () => {
-    await render(<Email />);
-    await expectTooltipKept(page.getByTestId('email-block-items-item').first());
-  });
-
-  it('is kept for the button that adds an item', async () => {
-    await render(<Email />);
-    await expectTooltipKept(page.getByRole('button', { name: /^Add/ }).last());
-  });
-
-  it('is kept for the button that removes an item, its popover left open', async () => {
-    await render(<Email />);
-    await userEvent.click(page.getByTestId('email-block-items-item').first());
-    await expect.element(page.getByRole('dialog')).toBeVisible();
-    await userEvent.click(page.getByRole('dialog').getByRole('heading'));
-    await expectTooltipKept(page.getByRole('dialog').getByRole('button').first());
-    await expect.element(page.getByRole('dialog')).toBeVisible();
-  });
 });
 
-describe('the tooltip of a problem marker', () => {
-  it('is kept in an email', async () => {
-    await render(<Email />);
-    await expectTooltipKept(page.getByTestId('problem-marker').first());
-  });
+describe("the tooltip the keyboard's focus opened", () => {
+  it.each(PLACES)('closes alone on the first Escape on %s, the second left to lead where it did', async (...place) => {
+    const [, open, then] = place;
+    const control = await open();
+    await expect.element(control).toBeVisible();
+    // A key makes the focus the keyboard's, which is the one that opens a tooltip.
+    await userEvent.keyboard('{F2}');
+    (control.element() as HTMLElement).focus();
+    await expect.element(tooltip()).toBeVisible();
+    const opened = popups();
 
-  it('is kept in a message, below the marker, away from the text', async () => {
-    await render(<Sms />);
-    await openTooltipOf(page.getByTestId('problem-marker').first());
-    await expect.element(tooltip()).toHaveAttribute('data-side', 'bottom');
-    await mouse('hover', NOWHERE);
+    await userEvent.keyboard('{Escape}');
     await expect.element(tooltip()).not.toBeInTheDocument();
+    expect(document.activeElement, 'the first moves no focus').toBe(control.element());
+    expect(popups(), 'the first closes nothing else').toBe(opened);
 
-    await expectTooltipKept(page.getByTestId('problem-marker').first());
-  });
-});
-
-describe("the tooltip of a toolbar's variable trigger", () => {
-  it.each([
-    ['an email', <Email key="email" />],
-    ['a message', <Sms key="sms" />],
-  ])('is kept in %s', async (_where, editor) => {
-    await render(editor);
-    await expectTooltipKept(page.getByTestId('variable-menu'));
+    await userEvent.keyboard('{Escape}');
+    if (then === 'the text') {
+      await vi.waitFor(() => expect((document.activeElement as HTMLElement).isContentEditable).toBe(true));
+    } else if (then === 'its popover closed') await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+    else expect(document.activeElement).toBe(control.element());
   });
 });
 

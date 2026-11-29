@@ -279,8 +279,7 @@ function BlockToolbar({ editor, pos, anchor, label, children }: BlockToolbarProp
     };
   }, [open]);
 
-  // Before a control's tooltip, which takes Escape to close itself. A key pressed in a control's menu reaches here
-  // through its portal, and is the menu's.
+  // A key pressed in a control's menu reaches here through its portal, and is the menu's.
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!toolbar.current?.contains(event.target as Node)) return;
     // A menu opened by a pointer takes the focus a moment later; Escape pressed before then closes it, which the

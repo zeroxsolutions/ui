@@ -296,9 +296,8 @@ function BubbleMenu({
     };
   }, [editor, container]);
 
-  // Escape and Shift+Tab in the bar go back to the text. Before a control's tooltip, which takes Escape to close itself,
-  // and kept from a dialog around the editor. A key pressed in a control's menu reaches here through its portal, and is
-  // the menu's.
+  // Escape and Shift+Tab in the bar go back to the text, kept from a dialog around the editor. A key pressed in a
+  // control's menu reaches here through its portal, and is the menu's.
   const back: NonNullable<BubbleMenuProps['onKeyDownCapture']> = (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || held.current) return;
     if (!(event.key === 'Tab' && event.shiftKey) && event.key !== 'Escape') return;

@@ -245,6 +245,11 @@ describe('the section in the Document Editor', () => {
     await vi.waitFor(() => expect(sectionAttrs(editor)?.background).toBe('muted'));
     await vi.waitFor(() => expect(focused()).toBe('Fond'));
 
+    // The first closes the control's tooltip alone.
+    await expect.element(page.getByTestId('editor-tooltip-content')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByTestId('editor-tooltip-content')).not.toBeInTheDocument();
+    expect(focused()).toBe('Fond');
     await userEvent.keyboard('{Escape}');
     await vi.waitFor(() => expect(editor.isFocused()).toBe(true));
     await expect.element(toolbar()).toBeVisible();

@@ -72,7 +72,7 @@ async function mount(
   });
 }
 
-const formatting = () => page.getByRole('toolbar', { name: 'Formatting' });
+const formatting = () => page.getByRole('toolbar', { name: 'Formatting', exact: true });
 const italic = () => formatting().getByRole('button', { name: 'Italic', exact: true });
 const bold = () => formatting().getByRole('button', { name: 'Bold', exact: true });
 
@@ -327,6 +327,198 @@ describe("Escape with a toolbar's tooltip open", () => {
     await expect.element(bar).toBeVisible();
     expect(document.activeElement).toBe(held);
     expect(editor.getSelection()).toMatchObject({ from: before.from, to: before.to });
+  });
+});
+
+describe("Escape with a tooltip the keyboard's focus opened", () => {
+  const bar = () => page.getByRole('toolbar', { name: 'Selection formatting' });
+  const tipOf = (name: string) => tooltip().filter({ hasText: name });
+
+  /** A page that holds both bars at once, with no scroll. */
+  async function roomy(): Promise<void> {
+    await page.viewport(1000, 700);
+    onTestFinished(() => page.viewport(414, 896));
+  }
+
+  /** Selects a paragraph, unless one is, and moves into the bubble by key, onto its `name`d control, whose tooltip opens. */
+  async function enterBubble(editor: IEditor, name: string): Promise<HTMLElement> {
+    if (editor.getSelection().empty) await selectFirst(editor);
+    await expect.element(bar()).toBeVisible();
+    await userEvent.keyboard('{Alt>}{F10}{/Alt}');
+    await vi.waitFor(() => expect(bar().element().contains(document.activeElement)).toBe(true));
+    const control = bar().getByRole('button', { name, exact: false });
+    for (let moves = 0; moves < 20 && document.activeElement !== control.element(); moves += 1) {
+      await userEvent.keyboard('{ArrowRight}');
+    }
+    expect(document.activeElement).toBe(control.element());
+    await expect.element(tipOf(name)).toBeVisible();
+    return control.element() as HTMLElement;
+  }
+
+  it('closes it alone in the bubble, and the next gives the text its focus and selection', async () => {
+    const editor = await mount({ withBubble: true });
+    const control = await enterBubble(editor, 'Italic');
+    const before = editor.getSelection();
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(tooltip()).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(control);
+    await expect.element(bar()).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+    expect(editor.isFocused()).toBe(true);
+    expect(editor.getSelection()).toMatchObject({ from: before.from, to: before.to });
+  });
+
+  it('takes one press to the text where no tooltip is open', async () => {
+    const editor = await mount({ withBubble: true });
+    await enterBubble(editor, 'Italic');
+    // The pointer's leaving closes it, and the focus stays.
+    await userEvent.hover(bar().getByRole('button', { name: 'Italic', exact: false }));
+    await userEvent.hover(page.getByText('Outside the editor'));
+    await expect.element(tooltip()).not.toBeInTheDocument();
+    expect(bar().element().contains(document.activeElement)).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(editor.isFocused()).toBe(true);
+  });
+
+  it('leaves it closed until the focus leaves its control and returns', async () => {
+    const editor = await mount({ withBubble: true });
+    const control = await enterBubble(editor, 'Italic');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    await userEvent.keyboard('{Escape}');
+    vi.advanceTimersByTime(5000);
+    expect(document.activeElement).toBe(control);
+    vi.useRealTimers();
+    await expect.element(tooltip()).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{ArrowRight}{ArrowLeft}');
+    await expect.element(tipOf('Italic')).toBeVisible();
+  });
+
+  it('leaves one the pointer opened closed until the pointer leaves its control and returns', async () => {
+    await mount();
+    const at = await openTooltipOf(italic(), 'Italic');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(tooltip()).not.toBeInTheDocument();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
+    await glide(at, { x: at.x + 6, y: at.y }, 3);
+    vi.advanceTimersByTime(5000);
+    expect(tooltip().query()).toBeNull();
+    vi.useRealTimers();
+
+    await mouse('hover', centreOf(page.getByText('Outside the editor').element()));
+    await openTooltipOf(italic(), 'Italic');
+  });
+
+  it.each(['the focus came first', 'the pointer came first'])(
+    'closes both as the pointer holds one control and the focus another, where %s',
+    async (how) => {
+      const editor = await mount({ withBubble: true });
+      const strike = () => bar().getByRole('button', { name: 'Strike', exact: false });
+      let control: HTMLElement;
+      if (how === 'the focus came first') {
+        control = await enterBubble(editor, 'Italic');
+        await openTooltipOf(strike(), 'Strike');
+      } else {
+        await selectFirst(editor);
+        await expect.element(bar()).toBeVisible();
+        await openTooltipOf(strike(), 'Strike');
+        control = await enterBubble(editor, 'Italic');
+      }
+      const at = centreOf(strike().element());
+      const before = editor.getSelection();
+
+      await userEvent.keyboard('{Escape}');
+      await expect.element(tooltip()).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(control);
+      await expect.element(bar()).toBeVisible();
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      await glide(at, { x: at.x + 4, y: at.y }, 2);
+      vi.advanceTimersByTime(5000);
+      expect(tooltip().query()).toBeNull();
+      vi.useRealTimers();
+
+      await userEvent.keyboard('{Escape}');
+      expect(editor.isFocused()).toBe(true);
+      expect(editor.getSelection()).toMatchObject({ from: before.from, to: before.to });
+    },
+  );
+
+  it('closes both where the two are of different bars', async () => {
+    await roomy();
+    const editor = await mount({ withBubble: true, room: 80 });
+    const control = await enterBubble(editor, 'Italic');
+    await mouse('hover', centreOf(bold().element()));
+    await expect.element(tipOf('Bold')).toBeVisible();
+    await expect.element(tipOf('Italic')).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(tooltip()).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(control);
+    await expect.element(bar()).toBeVisible();
+  });
+
+  it('closes the focused one, and the pointer on a control of another bar opens its own no more', async () => {
+    await roomy();
+    const editor = await mount({ withBubble: true, room: 80 });
+    const control = await enterBubble(editor, 'Italic');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    await mouse('hover', centreOf(bold().element()));
+    expect(bold().element().matches(':hover')).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+    vi.advanceTimersByTime(5000);
+    expect(tipOf('Bold').query()).toBeNull();
+    vi.useRealTimers();
+
+    expect(document.activeElement).toBe(control);
+    await userEvent.keyboard('{Escape}');
+    expect(editor.isFocused()).toBe(true);
+  });
+
+  it('closes it alone in a dialog, which the next Escape closes', async () => {
+    await render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogTitle>Letter</DialogTitle>
+          <DocumentEditor features={features} content={short}>
+            <DocumentEditorToolbar />
+            <DocumentEditorContent />
+          </DocumentEditor>
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialog = page.getByRole('dialog', { name: 'Letter' });
+    await userEvent.click(page.getByText('Harbor'));
+    await userEvent.tab({ shift: true });
+    await expect.element(tooltip()).toBeVisible();
+    const held = document.activeElement;
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(tooltip()).not.toBeInTheDocument();
+    await expect.element(dialog).toBeVisible();
+    expect(document.activeElement).toBe(held);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(dialog).not.toBeInTheDocument();
   });
 });
 

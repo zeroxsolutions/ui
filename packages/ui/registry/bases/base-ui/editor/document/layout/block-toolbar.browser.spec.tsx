@@ -137,6 +137,11 @@ describe('BlockToolbar', () => {
     await expect.element(page.getByRole('button', { name: 'Pleine largeur' })).toHaveFocus();
     await expect.element(page.getByRole('group', { name: 'Alignement' })).toBeVisible();
 
+    // The first closes the control's tooltip alone.
+    await expect.element(page.getByTestId('editor-tooltip-content')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(page.getByTestId('editor-tooltip-content')).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Pleine largeur' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await vi.waitFor(() => expect(document.activeElement).toBe(text()));
     await expect.element(toolbar()).toBeVisible();
