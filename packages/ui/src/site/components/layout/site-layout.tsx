@@ -17,7 +17,7 @@ function SiteLayout({ className, ...props }: ComponentProps<'div'>): ReactNode {
       <div
         data-slot="site-layout"
         className={cn(
-          'bg-background relative z-10 flex min-h-svh w-full min-w-0 flex-col *:data-[slot=site-layout-header]:sticky *:data-[slot=site-layout-header]:top-0 *:data-[slot=site-layout-header]:z-50 *:data-[slot=site-layout-main]:flex-1',
+          'bg-background relative z-10 flex min-h-svh w-full min-w-0 flex-col *:data-[slot=site-layout-header]:sticky *:data-[slot=site-layout-header]:top-0 *:data-[slot=site-layout-header]:z-50 *:data-[slot=site-layout-main]:flex-1 has-data-site-page:[--site-layout-footer-display:none]',
           className,
         )}
         {...props}
@@ -54,7 +54,13 @@ function SiteLayoutMain({ className, ...props }: ComponentProps<'main'>): ReactN
 /** Where the footer stands. A docs page shows none, as upstream's shows none. */
 function SiteLayoutFooter({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
-    <div data-slot="site-layout-footer" className={cn('group-has-data-site-page/body:hidden', className)} {...props} />
+    <div
+      data-slot="site-layout-footer"
+      // The layout's own `:has()` hides it through a property: `group-has-*`, which styles the footer off an ancestor,
+      // has the browser restyle everything in that ancestor on each element a demo adds or removes.
+      className={cn('[display:var(--site-layout-footer-display,block)]', className)}
+      {...props}
+    />
   );
 }
 
