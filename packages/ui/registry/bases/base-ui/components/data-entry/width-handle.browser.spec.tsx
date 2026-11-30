@@ -5,16 +5,16 @@ import { render } from 'vitest-browser-react';
 
 import { centreOf, mouse, type Point } from '../../../../../test/pointer';
 
-import { ResizeHandle } from './resize-handle';
+import { WidthHandle } from './width-handle';
 
 /** Draws the handle between two panes of a row, as a split view places it. */
-async function renderHandle(props: ComponentProps<typeof ResizeHandle>): Promise<void> {
+async function renderHandle(props: ComponentProps<typeof WidthHandle>): Promise<void> {
   await render(
     <div style={{ display: 'flex', height: 120, width: 400 }}>
       <div style={{ width: 200 }}>
         <button type="button">Panel</button>
       </div>
-      <ResizeHandle aria-label="Resize panel" {...props} />
+      <WidthHandle aria-label="Resize panel" {...props} />
       <div style={{ flex: 1 }} />
     </div>,
   );
@@ -41,14 +41,12 @@ async function pressAndMove(...steps: number[]): Promise<Point> {
   return from;
 }
 
-describe('ResizeHandle', () => {
+describe('WidthHandle', () => {
   it('is found by its name, its own or the one the caller gives it', async () => {
-    const screen = await render(<ResizeHandle value={200} onDrag={() => {}} onToggle={() => {}} />);
+    const screen = await render(<WidthHandle value={200} onDrag={() => {}} onToggle={() => {}} />);
     await expect.element(page.getByRole('separator', { name: 'Resize panel' })).toBeInTheDocument();
 
-    await screen.rerender(
-      <ResizeHandle aria-label="Resize layers" value={200} onDrag={() => {}} onToggle={() => {}} />,
-    );
+    await screen.rerender(<WidthHandle aria-label="Resize layers" value={200} onDrag={() => {}} onToggle={() => {}} />);
     await expect.element(page.getByRole('separator', { name: 'Resize layers' })).toBeInTheDocument();
   });
 
@@ -145,7 +143,7 @@ describe('ResizeHandle', () => {
   });
 });
 
-describe('ResizeHandle composed handlers honor a caller preventDefault', () => {
+describe('WidthHandle composed handlers honor a caller preventDefault', () => {
   it("skips arming the drag when a caller's onPointerDown prevents the default, but still runs", async () => {
     const onDrag = vi.fn();
     const onPointerDown = vi.fn();
@@ -206,7 +204,7 @@ describe('ResizeHandle composed handlers honor a caller preventDefault', () => {
   });
 });
 
-describe("ResizeHandle's cleanup handlers ignore a caller preventDefault", () => {
+describe("WidthHandle's cleanup handlers ignore a caller preventDefault", () => {
   it("still ends the drag when a caller's onPointerUp calls preventDefault, but still runs", async () => {
     const onDrag = vi.fn();
     const onPointerUp = vi.fn();

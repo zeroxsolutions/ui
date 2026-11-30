@@ -23,7 +23,7 @@ const WEB_TARGET = 4;
 /** The line's own width, `w-px`. */
 const LINE = 1;
 
-type ResizeHandleProps = ComponentProps<typeof View> & {
+type WidthHandleProps = ComponentProps<typeof View> & {
   /** Width delta in px since the last move or adjustment; apply it to the panel's size. */
   onDrag: (dx: number) => void;
   /** Called on a double tap and on Enter, such as to collapse or open the panel. */
@@ -55,7 +55,7 @@ interface Drag {
  * `preventDefault` in it skips the key's action. It is named by its `aria-label` or `accessibilityLabel`, `Resize panel`
  * when given neither.
  */
-function ResizeHandle({
+function WidthHandle({
   onDrag,
   onToggle,
   value,
@@ -70,7 +70,7 @@ function ResizeHandle({
   onFocus,
   onBlur,
   ...props
-}: ResizeHandleProps): ReactNode {
+}: WidthHandleProps): ReactNode {
   const drag = useRef<Drag | undefined>(undefined);
   const lastTap = useRef(0);
   const { focusVisible, onFocus: focusVisibleOnFocus, onBlur: focusVisibleOnBlur } = useFocusVisible();
@@ -186,5 +186,5 @@ function ResizeHandle({
   );
 }
 
-export { ResizeHandle };
-export type { ResizeHandleProps };
+export { WidthHandle };
+export type { WidthHandleProps };

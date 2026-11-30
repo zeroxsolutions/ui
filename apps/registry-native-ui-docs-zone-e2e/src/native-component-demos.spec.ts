@@ -156,16 +156,16 @@ test('a tree row being renamed keeps its old name on Escape', async ({ page }) =
   await expect(demo.getByText('NOTES.md', { exact: true })).toHaveCount(0);
 });
 
-test('a resize handle resizes on a drag past 4px and not under it, by its step on the arrows, and toggles on Enter', async ({
+test('a width handle resizes on a drag past 4px and not under it, by its step on the arrows, and toggles on Enter', async ({
   page,
 }) => {
-  await page.goto(`${COMPONENTS}/resize-handle`);
-  const demo = inside(page, 'Resize handle demo');
+  await page.goto(`${COMPONENTS}/width-handle`);
+  const demo = inside(page, 'Width handle demo');
   const handle = demo.getByRole('separator', { name: 'Resize panel', exact: true });
 
   await expect(demo.getByText('Floating panel (160px)', { exact: true })).toBeVisible(DRAWN);
   const box = await handle.boundingBox();
-  if (box === null) throw new Error('The resize handle is not drawn');
+  if (box === null) throw new Error('The width handle is not drawn');
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
 

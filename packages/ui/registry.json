@@ -422,17 +422,17 @@
       ]
     },
     {
-      "name": "resize-handle",
+      "name": "width-handle",
       "type": "registry:component",
-      "title": "Resize Handle",
+      "title": "Width Handle",
       "description": "A vertical resize grip for a panel outside any ResizablePanelGroup that only starts dragging once the pointer crosses a small movement threshold.",
       "categories": ["data-entry"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-entry/resize-handle.tsx",
+          "path": "registry/bases/base-ui/components/data-entry/width-handle.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/resize-handle.tsx"
+          "target": "@components/data-entry/width-handle.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/resize-drag.ts",
@@ -2382,17 +2382,17 @@
       ]
     },
     {
-      "name": "resize-handle-demo",
+      "name": "width-handle-demo",
       "type": "registry:example",
-      "title": "Resize Handle Demo",
-      "description": "A panel floating over a canvas, resized by dragging its ResizeHandle or collapsed by a double-click.",
+      "title": "Width Handle Demo",
+      "description": "A panel floating over a canvas, resized by dragging its WidthHandle or collapsed by a double-click.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/resize-handle", "@shadcn/card"],
+      "registryDependencies": ["@zui/width-handle", "@shadcn/card"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/resize-handle-demo.tsx",
+          "path": "registry/bases/base-ui/examples/width-handle-demo.tsx",
           "type": "registry:example",
-          "target": "@components/resize-handle-demo.tsx"
+          "target": "@components/width-handle-demo.tsx"
         }
       ]
     },

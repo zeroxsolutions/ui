@@ -1,25 +1,29 @@
 import { useState, type ReactNode } from 'react';
+import { View } from 'react-native';
 
-import { ResizeHandle } from '@/registry/bases/base-ui/components/data-entry/resize-handle';
-import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
+import { WidthHandle } from '@/components/data-entry/width-handle';
+import { Card, CardContent } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
 
 const MIN_WIDTH = 120;
 const MAX_WIDTH = 320;
 const COLLAPSED_WIDTH = 48;
 
-/** A panel floating over a canvas, resized by dragging its edge or toggled shut by a double-click. */
-function ResizeHandleDemo(): ReactNode {
+/** A panel floating over a canvas, resized by dragging its edge or toggled shut by a double tap. */
+function WidthHandleDemo(): ReactNode {
   const [width, setWidth] = useState(160);
   const [collapsed, setCollapsed] = useState(false);
 
   return (
     <Card className="h-48 w-full">
-      <CardContent className="flex flex-1 justify-between">
-        <div className="flex">
+      <CardContent className="flex-1 flex-row justify-between">
+        <View className="flex-row">
           <Card size="sm" style={{ width: collapsed ? COLLAPSED_WIDTH : width }}>
-            <CardContent>{collapsed ? 'Panel' : `Floating panel (${width}px)`}</CardContent>
+            <CardContent>
+              <Text>{collapsed ? 'Panel' : `Floating panel (${width}px)`}</Text>
+            </CardContent>
           </Card>
-          <ResizeHandle
+          <WidthHandle
             aria-label="Resize panel"
             value={collapsed ? COLLAPSED_WIDTH : width}
             min={COLLAPSED_WIDTH}
@@ -29,11 +33,11 @@ function ResizeHandleDemo(): ReactNode {
             }}
             onToggle={() => setCollapsed((current) => !current)}
           />
-        </div>
-        <p className="text-muted-foreground self-end">Canvas</p>
+        </View>
+        <Text className="text-muted-foreground self-end">Canvas</Text>
       </CardContent>
     </Card>
   );
 }
 
-export { ResizeHandleDemo };
+export { WidthHandleDemo };

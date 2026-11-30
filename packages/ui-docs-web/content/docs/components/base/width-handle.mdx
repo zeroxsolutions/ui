@@ -1,9 +1,9 @@
 ---
-title: Resize Handle
+title: Width Handle
 description: A vertical resize grip for a panel outside any ResizablePanelGroup that only starts dragging once the pointer crosses a small movement threshold.
 ---
 
-<ExamplePreview name="resize-handle-demo" />
+<ExamplePreview name="width-handle-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: A vertical resize grip for a panel outside any ResizablePanelGroup 
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/resize-handle
+pnpm dlx shadcn@latest add @zui/width-handle
 ```
 
 </TabsContent>
@@ -32,13 +32,13 @@ pnpm dlx shadcn@latest add @zui/resize-handle
 pnpm dlx shadcn@latest add utils
 ```
 
-<Step>Copy the component into `components/data-entry/resize-handle.tsx`.</Step>
+<Step>Copy the component into `components/data-entry/width-handle.tsx`.</Step>
 
-<ComponentSource name="resize-handle" title="components/data-entry/resize-handle.tsx" />
+<ComponentSource name="width-handle" title="components/data-entry/width-handle.tsx" />
 
 <Step>Copy the drag-start threshold check into `lib/resize-drag.ts`.</Step>
 
-<ComponentSource name="resize-handle" file="registry/bases/base-ui/lib/resize-drag.ts" title="lib/resize-drag.ts" />
+<ComponentSource name="width-handle" file="registry/bases/base-ui/lib/resize-drag.ts" title="lib/resize-drag.ts" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -51,11 +51,11 @@ pnpm dlx shadcn@latest add utils
 ## Usage
 
 ```tsx
-import { ResizeHandle } from '@/components/data-entry/resize-handle';
+import { WidthHandle } from '@/components/data-entry/width-handle';
 ```
 
 ```tsx
-<ResizeHandle
+<WidthHandle
   aria-label="Resize panel"
   value={width}
   onDrag={(dx) => setWidth((current) => current + dx)}
@@ -68,7 +68,7 @@ upstream's `ResizablePanelGroup` instead.
 
 ## API reference
 
-### ResizeHandle
+### WidthHandle
 
 Renders a `div` and takes every prop a `div` takes except `onDrag`, plus:
 
@@ -88,4 +88,4 @@ and calling `event.preventDefault()` in it skips the matching action; the pointe
 drag after the caller's own handler runs. It is a focusable `separator` with `aria-orientation="vertical"`,
 `aria-valuenow` from `value` and `aria-valuemin`/`aria-valuemax` from `min`/`max`; Left and Right call `onDrag`
 with `-step`/`step`, Enter calls `onToggle`, and a caller's `onKeyDown` that prevents the default skips both.
-It is named by its `aria-label`, `Resize panel` when omitted. It sets `data-slot="resize-handle"`.
+It is named by its `aria-label`, `Resize panel` when omitted. It sets `data-slot="width-handle"`.

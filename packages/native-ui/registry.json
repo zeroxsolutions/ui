@@ -9423,17 +9423,17 @@
       ]
     },
     {
-      "name": "resize-handle",
+      "name": "width-handle",
       "type": "registry:component",
-      "title": "Resize handle",
+      "title": "Width handle",
       "description": "A vertical resize grip for a panel outside any Resizable group, which reports its drag only once the finger has moved 4px, toggles on a double tap and is announced as adjustable.",
       "categories": ["data-entry"],
       "registryDependencies": ["@zui/focus-visible", "@zui/resize-drag", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/resize-handle.tsx",
+          "path": "src/registry/components/data-entry/width-handle.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/resize-handle.tsx"
+          "target": "@components/data-entry/width-handle.tsx"
         }
       ]
     },

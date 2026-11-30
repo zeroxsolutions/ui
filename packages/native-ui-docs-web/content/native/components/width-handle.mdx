@@ -1,27 +1,27 @@
 ---
-title: Resize handle
+title: Width handle
 description: A vertical resize grip for a panel outside any Resizable group, which reports its drag only once the finger has moved 4px.
 ---
 
-<NativePreview name="resize-handle-demo" />
+<NativePreview name="width-handle-demo" />
 
 ## Installation
 
-<AddCommand name="resize-handle" />
+<AddCommand name="width-handle" />
 
-The CLI writes `components/data-entry/resize-handle.tsx`, and installs the Focus visible, Resize drag and Utils libs,
+The CLI writes `components/data-entry/width-handle.tsx`, and installs the Focus visible, Resize drag and Utils libs,
 with the Resize drag lib in `lib/resize-drag.ts`.
 
 ## Usage
 
 ```tsx
-import { ResizeHandle } from '@/components/data-entry/resize-handle';
+import { WidthHandle } from '@/components/data-entry/width-handle';
 ```
 
 ```tsx
 <View className="flex-row">
   <View style={{ width: collapsed ? 48 : width }}>{panel}</View>
-  <ResizeHandle
+  <WidthHandle
     aria-label="Resize panel"
     value={width}
     min={120}
@@ -43,7 +43,7 @@ by `step`. On the web it is a focusable separator: the Left and Right arrows res
 
 ## API reference
 
-### ResizeHandle
+### WidthHandle
 
 Takes every prop of a `View`, plus:
 

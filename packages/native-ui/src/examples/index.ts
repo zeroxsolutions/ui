@@ -96,7 +96,6 @@ import { QuestionnaireReviewDemo } from './questionnaire-review-demo';
 import { RadioGroupDemo } from './radio-group-demo';
 import { ReasoningCollapsibleDemo } from './reasoning-collapsible-demo';
 import { ResizableDemo } from './resizable-demo';
-import { ResizeHandleDemo } from './resize-handle-demo';
 import { ResponsiveGridDemo } from './responsive-grid-demo';
 import { ScrollAreaDemo } from './scroll-area-demo';
 import { SelectDemo } from './select-demo';
@@ -124,6 +123,7 @@ import { TraceDemo } from './trace-demo';
 import { TreeItemDemo } from './tree-item-demo';
 import { UnsavedChangesToolbarDemo } from './unsaved-changes-toolbar-demo';
 import { UnsavedIndicatorDemo } from './unsaved-indicator-demo';
+import { WidthHandleDemo } from './width-handle-demo';
 
 /** Each demo by its name, the file's name without `.tsx`, such as `button-demo`. */
 const demos: Readonly<Record<string, ComponentType>> = {
@@ -217,7 +217,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'radio-group-demo': RadioGroupDemo,
   'reasoning-collapsible-demo': ReasoningCollapsibleDemo,
   'resizable-demo': ResizableDemo,
-  'resize-handle-demo': ResizeHandleDemo,
   'responsive-grid-demo': ResponsiveGridDemo,
   'scroll-area-demo': ScrollAreaDemo,
   'select-demo': SelectDemo,
@@ -245,6 +244,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'tree-item-demo': TreeItemDemo,
   'unsaved-changes-toolbar-demo': UnsavedChangesToolbarDemo,
   'unsaved-indicator-demo': UnsavedIndicatorDemo,
+  'width-handle-demo': WidthHandleDemo,
 };
 
 /**

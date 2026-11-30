@@ -11,7 +11,7 @@ import { shouldStartDrag } from '@/registry/bases/base-ui/lib/resize-drag';
 
 // `onDrag` below is a resize-width delta, not the native HTML5 drag event - omit
 // the native handler so its signature does not clash with ours.
-interface ResizeHandleProps extends Omit<ComponentProps<'div'>, 'onDrag'> {
+interface WidthHandleProps extends Omit<ComponentProps<'div'>, 'onDrag'> {
   /** Width delta in px since the last move or arrow press; apply it to the panel size. */
   onDrag: (dx: number) => void;
   /** Double-click and Enter action (e.g. collapse/expand the panel). */
@@ -54,7 +54,7 @@ interface ResizeHandleProps extends Omit<ComponentProps<'div'>, 'onDrag'> {
  * `onKeyDown` runs first too, and `preventDefault()` there skips the key's
  * action.
  */
-function ResizeHandle({
+function WidthHandle({
   onDrag,
   onToggle,
   value,
@@ -71,7 +71,7 @@ function ResizeHandle({
   onDoubleClick,
   onKeyDown,
   ...props
-}: ResizeHandleProps): ReactNode {
+}: WidthHandleProps): ReactNode {
   const downX = useRef(0);
   const lastX = useRef(0);
   const armed = useRef(false);
@@ -110,7 +110,7 @@ function ResizeHandle({
 
   return (
     <div
-      data-slot="resize-handle"
+      data-slot="width-handle"
       role="separator"
       aria-label={label}
       aria-orientation="vertical"
@@ -164,5 +164,5 @@ function ResizeHandle({
   );
 }
 
-export { ResizeHandle };
-export type { ResizeHandleProps };
+export { WidthHandle };
+export type { WidthHandleProps };

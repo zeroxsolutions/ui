@@ -410,7 +410,7 @@ const MARKUP = [
  */
 const KEPT_SURFACES: Record<string, string> = {
   // A fork of upstream's `ResizableHandle`, whose focus ring is the primitive's own and drawn by no style.
-  'packages/ui/registry/bases/base-ui/components/data-entry/resize-handle.tsx: <div>':
+  'packages/ui/registry/bases/base-ui/components/data-entry/width-handle.tsx: <div>':
     "upstream's resizable handle's own focus ring",
   // A presence dot: an offline person's is a hollow ring, the same circle in every style.
   'packages/ui/registry/bases/base-ui/components/feedback/status-indicator.tsx: <span>': "a dot's outline",

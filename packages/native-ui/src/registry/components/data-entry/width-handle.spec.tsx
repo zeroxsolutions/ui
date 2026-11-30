@@ -1,10 +1,10 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { ResizeHandle, type ResizeHandleProps } from './resize-handle';
+import { WidthHandle, type WidthHandleProps } from './width-handle';
 
 /** The handle as its demo places it: beside a panel 160px wide, which may go from 48px to 320px. */
-function Handle(props: Partial<ResizeHandleProps>) {
+function Handle(props: Partial<WidthHandleProps>) {
   return (
-    <ResizeHandle
+    <WidthHandle
       aria-label="Resize panel"
       value={160}
       min={48}
@@ -16,13 +16,13 @@ function Handle(props: Partial<ResizeHandleProps>) {
   );
 }
 
-describe('ResizeHandle', () => {
+describe('WidthHandle', () => {
   it.each([
     [{}, 'Resize panel'],
     [{ 'aria-label': 'Resize layers' }, 'Resize layers'],
     [{ accessibilityLabel: 'Resize layers' }, 'Resize layers'],
   ])('given %o is found by the name %s', async (props, name) => {
-    await render(<ResizeHandle value={160} onDrag={() => undefined} onToggle={() => undefined} {...props} />);
+    await render(<WidthHandle value={160} onDrag={() => undefined} onToggle={() => undefined} {...props} />);
 
     expect(screen.getByRole('adjustable', { name })).toBeOnTheScreen();
   });

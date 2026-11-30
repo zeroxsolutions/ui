@@ -91,7 +91,7 @@
     "scroll-area",
     "carousel",
     "resizable",
-    "resize-handle",
+    "width-handle",
     "center",
     "page-container",
     "panel-header",
