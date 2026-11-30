@@ -12,6 +12,10 @@ test("the native docs' sidebar lists their pages and every component page under 
     'href',
     '/native/docs/installation',
   );
+  await expect(sidebar.getByRole('link', { name: 'Brand marks', exact: true })).toHaveAttribute(
+    'href',
+    '/native/docs/brand-marks',
+  );
   await expect(sidebar.getByRole('link', { name: 'Components', exact: true })).toHaveAttribute(
     'href',
     '/native/components/nativewind',

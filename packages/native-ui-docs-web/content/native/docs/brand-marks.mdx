@@ -1,0 +1,68 @@
+---
+title: Brand marks
+description: The marks of brands and AI providers, drawn in a React Native app from the @zeroxsolutions/icons CDN.
+---
+
+`BrandMark` draws a brand's mark by the brand's name, and `AiProviderIcon` draws an AI provider's by the provider's key.
+
+## Installation
+
+```bash
+pnpm dlx shadcn@latest add @zui/ai-provider-icon
+```
+
+The CLI writes `lib/ai-provider-icon.tsx` and, with it, the `brand-mark` item's `lib/brand-mark.tsx`. It installs
+`expo-image`, which draws the mark, and `@zeroxsolutions/icons`, which names each provider's mark and where the CDN
+serves it. It also adds [Text](/native/components/nativewind/text), for the letter drawn in a missing mark's place, and
+the `chart-theme` item, for the foreground colour. An app that names its brands itself needs `brand-mark` alone:
+
+```bash
+pnpm dlx shadcn@latest add @zui/brand-mark
+```
+
+## Usage
+
+```tsx
+import { AiProviderIcon } from '@/lib/ai-provider-icon';
+import { BrandMark } from '@/lib/brand-mark';
+```
+
+```tsx
+<AiProviderIcon provider="openai" type="avatar" size={32} />
+<BrandMark name="anthropic" variant="mono" label="Anthropic" />
+```
+
+## API reference
+
+### BrandMark
+
+| Prop      | Type                                         | Default    |
+| --------- | -------------------------------------------- | ---------- |
+| `name`    | `BrandMarkName`                              | -          |
+| `variant` | `'color' \| 'mono' \| 'avatar' \| 'combine'` | `'color'`  |
+| `size`    | `number`, the height in pixels               | `16`       |
+| `label`   | `string`                                     | -          |
+| `base`    | `string`                                     | the CDN    |
+| `shape`   | `'circle' \| 'square'`, for `avatar`         | `'circle'` |
+
+A variant the mark has no file for, or one whose file fails to load, falls to the next along `combine`/`avatar` to
+`color` to `mono`, and past `mono` to the name's first letter on a tinted circle. With a `label` the mark is an
+image named by it; without one a screen reader skips it.
+
+### AiProviderIcon
+
+Takes `provider`, the key, matched without regard to case, and `type`, `size` (default `24`), `shape` and `label`,
+which it hands to `BrandMark`. A key that resolves to no mark draws a sparkle.
+
+## Differences from the web
+
+The web's are in [Icons](/docs/packages/icons).
+
+- The web paints `mono` and `combine` in the text colour through a CSS mask, which React Native lacks; expo-image
+  tints them the foreground colour instead.
+- The web's ambient style provider and `setBrandMarkBase` are not ported: a mark names its own variant
+  and takes its own `base`.
+- `AiProviderIcon` takes no `extra` mappings, and neither part takes a `className` or a `style`.
+- `size` is a number of pixels; the web's also takes a CSS length, and `BrandMark`'s defaults to `1em`.
+- A key the CDN serves no mark for draws the letter, as on the web, without a request where the manifest lists no
+  file.
