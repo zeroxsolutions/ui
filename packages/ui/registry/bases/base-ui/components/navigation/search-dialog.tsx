@@ -67,9 +67,9 @@ interface SearchDialogMessages {
 }
 
 const DEFAULT_SEARCH_DIALOG_MESSAGES: Readonly<SearchDialogMessages> = {
-  title: 'Search documentation',
+  title: 'Search',
   description: 'Find a page or a heading.',
-  placeholder: 'Search documentation...',
+  placeholder: 'Search...',
   prompt: 'Type to search.',
   searching: 'Searching...',
   empty: 'No results found.',
@@ -150,9 +150,9 @@ interface SearchDialogProps extends ComponentProps<'div'> {
 }
 
 /**
- * The docs search, opened by its trigger, by Ctrl+K or Cmd+K, or by `/` outside a field. It fetches nothing: the host
- * answers each query through `onSearch`, and a result picked opens through the host's router. Closing it drops the
- * query. Given no children it draws a trigger and a dialog of the results. It fills the width of the slot it is in.
+ * A search, opened by its trigger, by Ctrl+K or Cmd+K, or by `/` outside a field. It fetches nothing: the host answers
+ * each query through `onSearch`, and a result picked opens through the host's router. Closing it drops the query. Given
+ * no children it draws a trigger and a dialog of the results. It fills the width of the slot it is in.
  */
 function SearchDialog({ onSearch, messages, className, children, ...props }: SearchDialogProps): ReactNode {
   const [open, setOpen] = useState(false);
@@ -208,7 +208,7 @@ function SearchDialogTrigger({ className, children, ...props }: ComponentProps<'
   return (
     <div data-slot="search-dialog-trigger" className={cn('@container flex justify-end', className)} {...props}>
       {/* No step of the container scale is this narrow: below it, the words leave no room for the hint. */}
-      <div className="hidden w-full min-w-0 @min-[10rem]:grid">
+      <div className="hidden w-full min-w-0 grid-cols-1 @min-[10rem]:grid">
         <Button variant="outline" onClick={() => onOpenChange(true)}>
           <span className="min-w-0 flex-1 truncate text-left">{label}</span>
           <KbdGroup aria-hidden>

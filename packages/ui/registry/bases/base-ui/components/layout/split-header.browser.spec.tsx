@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import '../../../../../test/nova-style.css';
+import { drawnControls, layOutAt, outOfReach } from '../../../../../test/reach';
+import '../../../../../test/visual.css';
+import { PLATFORM_STYLES } from '../../../../../src/site/constants/platform-styles';
 import { TestHost } from '../../../../../src/test/test-host';
 
 import { SearchIcon } from '../../icons/lucide/search-icon';
 import { Button } from '../../ui/button';
 import { SidebarProvider } from '../../ui/sidebar';
+import { LinkNav } from '../navigation/link-nav';
 import { ThemeToggle } from '../general/theme-toggle';
 import {
   NavSheet,
@@ -74,7 +77,7 @@ describe('SplitHeader on a narrow phone', () => {
 
   async function renderAt(width: number, { menuLabel, action }: { menuLabel: ReactNode; action: string }) {
     document.documentElement.classList.add('style-nova');
-    await page.viewport(width, 640);
+    await layOutAt(width);
     await render(
       <TestHost setTheme={setTheme}>
         <SidebarProvider>
@@ -134,5 +137,165 @@ describe('SplitHeader on a narrow phone', () => {
 
     await expect.element(brand.getByText('Harbor', { exact: true })).toBeInViewport();
     await expect.element(menu.getByText('Menu', { exact: true })).not.toBeInViewport();
+  });
+});
+
+const pressed = vi.fn<(name: string) => void>();
+const icon = (name: string): ReactNode => (
+  <Button variant="ghost" size="icon" aria-label={name} onClick={() => pressed(name)}>
+    <SearchIcon aria-hidden />
+  </Button>
+);
+const word = (name: string): ReactNode => (
+  <Button variant="ghost" size="sm" onClick={() => pressed(name)}>
+    {name}
+  </Button>
+);
+const brand = (name: string, mark: ReactNode = <SearchIcon aria-hidden />): ReactNode => (
+  <SplitHeaderBrand href="/" onClick={() => pressed(name)}>
+    {mark}
+    <SplitHeaderLabel>{name}</SplitHeaderLabel>
+  </SplitHeaderBrand>
+);
+const menu = (
+  <div>
+    <Button variant="ghost" onClick={() => pressed('Menu')}>
+      <SearchIcon aria-hidden />
+      <SplitHeaderLabel>Menu</SplitHeaderLabel>
+    </Button>
+  </div>
+);
+
+/** Headers whose controls fit a 320px phone in every style once their words have given way. */
+const HEADERS: Record<string, ReactNode> = {
+  'two controls in the nav and two actions': (
+    <>
+      {brand('Harbor')}
+      <SplitHeaderNav>
+        {menu}
+        {word('Blog')}
+      </SplitHeaderNav>
+      <SplitHeaderActions>
+        {icon('Search')}
+        {icon('Account')}
+      </SplitHeaderActions>
+    </>
+  ),
+  'a menu after the plain control, in a nav of three': (
+    <>
+      {brand('Harbor')}
+      <SplitHeaderNav>
+        {icon('Back')}
+        {menu}
+        {menu}
+      </SplitHeaderNav>
+      <SplitHeaderActions>{icon('Search')}</SplitHeaderActions>
+    </>
+  ),
+  'a wide mark and a rigid action': (
+    <>
+      {brand('Harbor', <span aria-hidden className="block size-16 shrink-0" />)}
+      <SplitHeaderActions>
+        {word('Sign in')}
+        {icon('Search')}
+      </SplitHeaderActions>
+    </>
+  ),
+  'a long name and several actions': (
+    <>
+      {brand('Harbor Shipping Records of the North')}
+      <SplitHeaderActions>
+        {word('Log in')}
+        {icon('Search')}
+        {icon('Help')}
+      </SplitHeaderActions>
+    </>
+  ),
+  'a menu sheet beside a rigid control': (
+    <>
+      {brand('Harbor')}
+      <SplitHeaderNav>
+        <NavSheet items={[]}>
+          <NavSheetTrigger>
+            <SplitHeaderLabel>Menu</SplitHeaderLabel>
+          </NavSheetTrigger>
+        </NavSheet>
+        {word('Blog')}
+      </SplitHeaderNav>
+      <SplitHeaderActions>
+        {icon('Search')}
+        {icon('Account')}
+      </SplitHeaderActions>
+    </>
+  ),
+};
+
+/** The bar and its controls in `children`, at `width` in `style`. */
+async function bar(children: ReactNode, style: string): Promise<Element> {
+  document.documentElement.classList.add(`style-${style}`);
+  await render(
+    <TestHost>
+      <SidebarProvider>
+        <SplitHeader>{children}</SplitHeader>
+      </SidebarProvider>
+    </TestHost>,
+  );
+  const row = page.getByRole('banner').element().firstElementChild;
+  if (!row) throw new Error('the header has no row');
+  return row;
+}
+
+// A font that lands after the first measure changes every width.
+beforeAll(async () => {
+  await document.fonts.load('16px "Geist Variable"');
+});
+
+describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => {
+  const { innerWidth, innerHeight } = window;
+
+  afterEach(async () => {
+    document.documentElement.classList.remove(`style-${style}`);
+    pressed.mockClear();
+    await page.viewport(innerWidth, innerHeight);
+  });
+
+  it.each(Object.entries(HEADERS))('keeps every control of %s in reach', { timeout: 60_000 }, async (_, children) => {
+    const row = await bar(children, style);
+    const wrong: string[] = [];
+    for (const width of [320, 340, 360, 375, 400, 480, 560, 640, 1280]) {
+      await layOutAt(width);
+      wrong.push(...(await outOfReach(row)).map((each) => `${width}: ${each}`));
+    }
+    expect(wrong).toEqual([]);
+
+    await layOutAt(320);
+    const controls = drawnControls(row).filter((each) => each.dataset.slot !== 'nav-sheet-trigger');
+    for (const control of controls) await userEvent.click(control);
+    expect(pressed).toHaveBeenCalledTimes(controls.length);
+  });
+
+  it.each([320, 640, 1280])('scrolls by itself at %ipx when nothing more can give way', async (width) => {
+    await layOutAt(width);
+    const row = await bar(
+      <>
+        {brand('Harbor')}
+        <SplitHeaderNav>
+          {menu}
+          <LinkNav items={Array.from({ length: 24 }, (_, index) => ({ name: `Part ${index}`, url: `/${index}` }))} />
+        </SplitHeaderNav>
+        <SplitHeaderActions>{word('Sign in')}</SplitHeaderActions>
+      </>,
+      style,
+    );
+
+    await expect
+      .poll(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      .toBeLessThanOrEqual(0);
+    await expect.element(page.getByText('Menu', { exact: true })).not.toBeInViewport();
+    for (const name of ['Harbor', 'Menu', 'Sign in']) {
+      await userEvent.click(page.getByRole('button', { name }).or(page.getByRole('link', { name })).first());
+    }
+    expect(pressed.mock.calls.flat()).toEqual(['Harbor', 'Menu', 'Sign in']);
+    expect(drawnControls(row)).toHaveLength(27);
   });
 });

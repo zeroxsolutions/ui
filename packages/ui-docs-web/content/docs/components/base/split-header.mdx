@@ -1,6 +1,6 @@
 ---
 title: Split Header
-description: 'The bar across the top of a site: its brand, its nav, and its actions at the end.'
+description: 'A bar across the top: its brand, its nav, and its actions at the end.'
 ---
 
 <ExamplePreview name="split-header-demo" />
@@ -76,9 +76,10 @@ import {
 The bar is as tall as `--header-height`, 56px where the page sets none. Its brand is the host's link, so render it
 under a [`HostProvider`](/docs/host-provider).
 
-A word that may give way on a phone goes in a `SplitHeaderLabel` beside an icon, in the brand or in a control of the
-nav. The nav's goes first, then the brand's. Actions wider than the phone
-still overflow it.
+A word that may give way goes in a `SplitHeaderLabel` beside an icon, in the brand or in a control of the nav. The
+nav's goes first, then the brand's. Every other word, icon and gap keeps its width, and the actions keep theirs. The
+limit is the sum of those: where a bar is narrower than it, the bar scrolls sideways by itself, its controls in their
+order and none over another, and the page does not scroll.
 
 ## API reference
 
@@ -92,8 +93,8 @@ Renders the host's link and takes every prop an `a` takes. It sets `data-slot="s
 
 ### SplitHeaderLabel
 
-Renders a `span` and takes every prop a `span` takes. Below 640px, where the row has no room for its word, the word is
-out of sight and still names the control. It sets `data-slot="split-header-label"`.
+Renders a `span` and takes every prop a `span` takes. Where the bar has no room for its word, the word is out of sight
+and still names the control. It sets `data-slot="split-header-label"`.
 
 ### SplitHeaderNav
 

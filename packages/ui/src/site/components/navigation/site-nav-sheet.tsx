@@ -37,7 +37,7 @@ function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
 
   return (
     <NavSheet data-slot="site-nav-sheet" items={sections} current={current} {...props}>
-      <NavSheetTrigger>
+      <NavSheetTrigger className="max-w-full">
         <SplitHeaderLabel>Menu</SplitHeaderLabel>
       </NavSheetTrigger>
       <NavSheetContent>

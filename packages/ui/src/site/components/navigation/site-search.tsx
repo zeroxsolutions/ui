@@ -39,6 +39,7 @@ function SiteSearch({ docs, onSearch, ...props }: SiteSearchProps): ReactNode {
           results: found.results.map((result) => ({ ...result, url: nav.withEngine(result.url, engine) })),
         };
       }}
+      messages={{ title: 'Search documentation', placeholder: 'Search documentation...' }}
       {...props}
     >
       <SearchDialogTrigger>

@@ -31,25 +31,28 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
   const { platform } = useSiteSections();
   return (
     <SplitHeader data-slot="zui-header" {...props}>
-      <SiteHomeLink>
+      {/* On a phone the menu's word gives way first, then the name's, then the platforms' padding. The factors are so
+          far apart because a word gives way whole at the first fraction of a pixel it lacks. */}
+      <SiteHomeLink className="max-sm:min-w-9 sm:shrink-0">
         <SiteLogo />
         <SplitHeaderLabel>ZUI</SplitHeaderLabel>
       </SiteHomeLink>
-      <SplitHeaderNav className="lg:hidden">
+      <div className="max-sm:min-w-13 max-sm:shrink-99999 sm:shrink-0 lg:hidden">
         <SiteNavSheet docs={docs} />
-      </SplitHeaderNav>
+      </div>
       <div className="hidden lg:block">
         <SplitHeaderNav>
           <SiteLinkNav />
         </SplitHeaderNav>
       </div>
-      <SplitHeaderActions>
+      <SplitHeaderActions className="min-w-0 shrink">
         <PlatformSwitch className="max-sm:min-w-0 max-sm:*:data-[slot=link-tabs-list]:min-w-0" />
         <div className="hidden md:block">
           <StylePicker platform={platform} />
         </div>
-        {/* It gives up its width before the header overflows, as a style's wider type leaves less of it. */}
-        <div className="w-10 min-w-10 md:w-48 xl:w-64">{children}</div>
+        {/* It gives up its width, down to what it holds, before the header overflows, as a style's wider type leaves
+            less of it. */}
+        <div className="w-10 min-w-min md:w-48 xl:w-64">{children}</div>
         <div className="hidden self-stretch lg:flex">
           <Separator orientation="vertical" />
         </div>

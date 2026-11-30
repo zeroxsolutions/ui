@@ -7,6 +7,7 @@ import { render } from 'vitest-browser-react';
 
 import { CommandGroup } from '@/registry/bases/base-ui/ui/command';
 
+import { outOfReach } from '../../../../../test/reach';
 import { TestHost } from '../../../../../src/test/test-host';
 
 import {
@@ -40,7 +41,7 @@ function search(props: Partial<SearchDialogProps> = {}) {
   );
 }
 
-const field = () => page.getByRole('combobox', { name: 'Search documentation' });
+const field = () => page.getByRole('combobox', { name: 'Search' });
 const option = (name: string) => page.getByRole('option', { name });
 /** What the search says it is doing, which a screen reader announces as it changes. */
 const status = () => page.getByRole('dialog').getByRole('status');
@@ -404,13 +405,13 @@ describe('SearchDialog', () => {
   it('closes on Escape, and hands the focus back', async () => {
     await search();
     const other = page.getByRole('textbox', { name: 'Other field' });
-    await userEvent.click(page.getByRole('button', { name: 'Search documentation' }));
+    await userEvent.click(page.getByRole('button', { name: 'Search' }));
     await expect.element(field()).toHaveFocus();
 
     await userEvent.keyboard('{Escape}');
 
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
-    await expect.element(page.getByRole('button', { name: 'Search documentation' })).toHaveFocus();
+    await expect.element(page.getByRole('button', { name: 'Search' })).toHaveFocus();
     await expect.element(other).not.toHaveFocus();
   });
 
@@ -659,7 +660,7 @@ describe('SearchDialog', () => {
 });
 
 describe('SearchDialogTrigger', () => {
-  const trigger = () => page.getByRole('button', { name: 'Search documentation' });
+  const trigger = () => page.getByRole('button', { name: 'Search' });
   const userAgent = navigator.userAgent;
   const asOn = (system: string) => cdp().send('Emulation.setUserAgentOverride', { userAgent: system });
 
@@ -686,6 +687,25 @@ describe('SearchDialogTrigger', () => {
     await userEvent.click(trigger());
 
     await expect.element(field()).toBeVisible();
+  });
+
+  it('cuts words its slot has no room for, clear of the control beside it', async () => {
+    await render(
+      <TestHost push={push}>
+        <div style={{ display: 'flex', width: 360 }}>
+          <div style={{ width: 256 }}>
+            <SearchDialog onSearch={onSearch}>
+              <SearchDialogTrigger>Search every page of the handbook and its appendix</SearchDialogTrigger>
+            </SearchDialog>
+          </div>
+          <button type="button">Account</button>
+        </div>
+      </TestHost>,
+    );
+
+    const row = page.getByRole('button', { name: 'Account' }).element().parentElement;
+    if (!row) throw new Error('the button has no row');
+    expect(await outOfReach(row)).toEqual([]);
   });
 
   it('is one button with the shortcut in a wider slot, which opens the search', async () => {
