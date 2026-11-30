@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
+import { SplitHeaderLabel } from '../../../../registry/bases/base-ui/components/layout/split-header';
 import {
   GroupedSidebarSection,
   GroupedSidebarSectionContent,
@@ -16,8 +17,6 @@ import {
   NavSheetTrigger,
 } from '../../../../registry/bases/base-ui/components/navigation/nav-sheet';
 import { useSitePages, useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
-
-import { SiteLabel } from '../general/site-label';
 
 import { SiteSidebar } from './site-sidebar';
 import { StylePicker } from './style-picker';
@@ -38,8 +37,8 @@ function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
 
   return (
     <NavSheet data-slot="site-nav-sheet" items={sections} current={current} {...props}>
-      <NavSheetTrigger className="max-w-full">
-        <SiteLabel>Menu</SiteLabel>
+      <NavSheetTrigger>
+        <SplitHeaderLabel>Menu</SplitHeaderLabel>
       </NavSheetTrigger>
       <NavSheetContent>
         <NavSheetHeader>

@@ -47,13 +47,22 @@ pnpm dlx shadcn@latest add button utils @zui/host-provider
 ## Usage
 
 ```tsx
-import { SplitHeader, SplitHeaderBrand, SplitHeaderNav, SplitHeaderActions } from '@/components/layout/split-header';
+import {
+  SplitHeader,
+  SplitHeaderBrand,
+  SplitHeaderLabel,
+  SplitHeaderNav,
+  SplitHeaderActions,
+} from '@/components/layout/split-header';
 ```
 
 ```tsx
 <div className="sticky top-0 z-50">
   <SplitHeader>
-    <SplitHeaderBrand href="/">Harbor</SplitHeaderBrand>
+    <SplitHeaderBrand href="/">
+      <AnchorIcon aria-hidden />
+      <SplitHeaderLabel>Harbor</SplitHeaderLabel>
+    </SplitHeaderBrand>
     <SplitHeaderNav>
       <LinkNav items={sections} />
     </SplitHeaderNav>
@@ -67,6 +76,10 @@ import { SplitHeader, SplitHeaderBrand, SplitHeaderNav, SplitHeaderActions } fro
 The bar is as tall as `--header-height`, 56px where the page sets none. Its brand is the host's link, so render it
 under a [`HostProvider`](/docs/host-provider).
 
+A word that may give way on a phone goes in a `SplitHeaderLabel` beside an icon, in the brand or in a control of the
+nav. The nav's goes first, then the brand's. Whatever else the row holds keeps its width, so actions wider than the
+phone still overflow it.
+
 ## API reference
 
 ### SplitHeader
@@ -76,6 +89,11 @@ Renders a `header` and takes every prop a `header` takes. It sets `data-slot="sp
 ### SplitHeaderBrand
 
 Renders the host's link and takes every prop an `a` takes. It sets `data-slot="split-header-brand"`.
+
+### SplitHeaderLabel
+
+Renders a `span` and takes every prop a `span` takes. Below 640px, where the row has no room for its word, the word is
+out of sight and still names the control. It sets `data-slot="split-header-label"`.
 
 ### SplitHeaderNav
 

@@ -8,6 +8,7 @@ import {
   SplitHeader,
   SplitHeaderActions,
   SplitHeaderBrand,
+  SplitHeaderLabel,
   SplitHeaderNav,
 } from '@/registry/bases/base-ui/components/layout/split-header';
 import { LinkNav } from '@/registry/bases/base-ui/components/navigation/link-nav';
@@ -22,7 +23,7 @@ function SplitHeaderDemo(): ReactNode {
       <SplitHeader>
         <SplitHeaderBrand href="/">
           <AnchorIcon aria-hidden />
-          Harbor
+          <SplitHeaderLabel>Harbor</SplitHeaderLabel>
         </SplitHeaderBrand>
         <SplitHeaderNav>
           <LinkNav
