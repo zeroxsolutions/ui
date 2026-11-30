@@ -9,44 +9,44 @@ import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
 import { Progress, ProgressLabel, ProgressValue } from '@/registry/bases/base-ui/ui/progress';
 
 /** How strong the password is, from the caller's own check. */
-type PasswordStrengthValue = 'weak' | 'fair' | 'strong';
+type PasswordStrengthCardValue = 'weak' | 'fair' | 'strong';
 
-/** The meter's step for each strength, out of `PASSWORD_STRENGTH_STEPS`. */
-const PASSWORD_STRENGTH_STEP: Record<PasswordStrengthValue, number> = { weak: 1, fair: 2, strong: 3 };
-const PASSWORD_STRENGTH_STEPS = 3;
+/** The meter's step for each strength, out of `PASSWORD_STRENGTH_CARD_STEPS`. */
+const PASSWORD_STRENGTH_CARD_STEP: Record<PasswordStrengthCardValue, number> = { weak: 1, fair: 2, strong: 3 };
+const PASSWORD_STRENGTH_CARD_STEPS = 3;
 
-const PasswordStrengthContext = React.createContext<PasswordStrengthValue | null>(null);
+const PasswordStrengthCardContext = React.createContext<PasswordStrengthCardValue | null>(null);
 
-function usePasswordStrength(): PasswordStrengthValue {
-  const strength = React.useContext(PasswordStrengthContext);
-  if (strength === null) throw new Error('PasswordStrength parts must be used within <PasswordStrength>');
+function usePasswordStrengthCard(): PasswordStrengthCardValue {
+  const strength = React.useContext(PasswordStrengthCardContext);
+  if (strength === null) throw new Error('PasswordStrengthCard parts must be used within <PasswordStrengthCard>');
   return strength;
 }
 
-interface PasswordStrengthProps extends React.ComponentProps<typeof Card> {
-  strength: PasswordStrengthValue;
+interface PasswordStrengthCardProps extends React.ComponentProps<typeof Card> {
+  strength: PasswordStrengthCardValue;
 }
 
 /**
  * How strong a password is and which of its requirements it meets, in a small `Card`. The caller
  * rates the password and owns every word; the root carries `strength` as `data-strength`:
  *
- *   <PasswordStrength strength="fair">
- *     <PasswordStrengthMeter valueText="Fair">Password strength</PasswordStrengthMeter>
- *     <PasswordStrengthRequirements>
- *       <PasswordStrengthRequirement met>At least 15 characters</PasswordStrengthRequirement>
- *     </PasswordStrengthRequirements>
- *   </PasswordStrength>
+ *   <PasswordStrengthCard strength="fair">
+ *     <PasswordStrengthCardMeter valueText="Fair">Password strength</PasswordStrengthCardMeter>
+ *     <PasswordStrengthCardRequirements>
+ *       <PasswordStrengthCardRequirement met>At least 15 characters</PasswordStrengthCardRequirement>
+ *     </PasswordStrengthCardRequirements>
+ *   </PasswordStrengthCard>
  */
-function PasswordStrength({ strength, size = 'sm', ...props }: PasswordStrengthProps): React.ReactNode {
+function PasswordStrengthCard({ strength, size = 'sm', ...props }: PasswordStrengthCardProps): React.ReactNode {
   return (
-    <PasswordStrengthContext.Provider value={strength}>
-      <Card data-slot="password-strength" data-strength={strength} size={size} {...props} />
-    </PasswordStrengthContext.Provider>
+    <PasswordStrengthCardContext.Provider value={strength}>
+      <Card data-slot="password-strength-card" data-strength={strength} size={size} {...props} />
+    </PasswordStrengthCardContext.Provider>
   );
 }
 
-interface PasswordStrengthMeterProps extends Omit<
+interface PasswordStrengthCardMeterProps extends Omit<
   React.ComponentProps<typeof Progress>,
   'value' | 'min' | 'max' | 'getAriaValueText' | 'children'
 > {
@@ -62,20 +62,20 @@ interface PasswordStrengthMeterProps extends Omit<
  * polite live region beside the bar reads `valueText` out each time it changes, which a progressbar's
  * own value text does not.
  */
-function PasswordStrengthMeter({
+function PasswordStrengthCardMeter({
   children,
   valueText,
   className,
   ...props
-}: PasswordStrengthMeterProps): React.ReactNode {
-  const strength = usePasswordStrength();
+}: PasswordStrengthCardMeterProps): React.ReactNode {
+  const strength = usePasswordStrengthCard();
   return (
     <CardContent>
       <Progress
-        data-slot="password-strength-meter"
-        value={PASSWORD_STRENGTH_STEP[strength]}
+        data-slot="password-strength-card-meter"
+        value={PASSWORD_STRENGTH_CARD_STEP[strength]}
         min={0}
-        max={PASSWORD_STRENGTH_STEPS}
+        max={PASSWORD_STRENGTH_CARD_STEPS}
         getAriaValueText={() => valueText}
         className={className}
         {...props}
@@ -91,16 +91,16 @@ function PasswordStrengthMeter({
   );
 }
 
-/** The list of requirements, one `PasswordStrengthRequirement` each. */
-function PasswordStrengthRequirements({ className, ...props }: React.ComponentProps<'ul'>): React.ReactNode {
+/** The list of requirements, one `PasswordStrengthCardRequirement` each. */
+function PasswordStrengthCardRequirements({ className, ...props }: React.ComponentProps<'ul'>): React.ReactNode {
   return (
     <CardContent>
-      <ul data-slot="password-strength-requirements" className={cn('flex flex-col gap-1', className)} {...props} />
+      <ul data-slot="password-strength-card-requirements" className={cn('flex flex-col gap-1', className)} {...props} />
     </CardContent>
   );
 }
 
-interface PasswordStrengthRequirementProps extends React.ComponentProps<'li'> {
+interface PasswordStrengthCardRequirementProps extends React.ComponentProps<'li'> {
   /** Whether the password meets it; carried as `data-met`. */
   met?: boolean;
   /**
@@ -121,14 +121,14 @@ interface PasswordStrengthRequirementProps extends React.ComponentProps<'li'> {
  * instead. The icons stay still under the pointer; the circle-check draws itself in once each time
  * `met` turns true after the first render.
  */
-function PasswordStrengthRequirement({
+function PasswordStrengthCardRequirement({
   met = false,
   metLabel = 'Met',
   unmetLabel = 'Not met',
   className,
   children,
   ...props
-}: PasswordStrengthRequirementProps): React.ReactNode {
+}: PasswordStrengthCardRequirementProps): React.ReactNode {
   // Holding a ref turns each icon's own hover animation off.
   const metIconRef = React.useRef<CircleCheckIconHandle>(null);
   const unmetIconRef = React.useRef<CircleIconHandle>(null);
@@ -141,7 +141,7 @@ function PasswordStrengthRequirement({
 
   return (
     <li
-      data-slot="password-strength-requirement"
+      data-slot="password-strength-card-requirement"
       data-met={met || undefined}
       className={cn('flex items-center gap-2 text-muted-foreground data-met:text-foreground', className)}
       {...props}
@@ -159,5 +159,10 @@ function PasswordStrengthRequirement({
   );
 }
 
-export { PasswordStrength, PasswordStrengthMeter, PasswordStrengthRequirements, PasswordStrengthRequirement };
-export type { PasswordStrengthValue };
+export {
+  PasswordStrengthCard,
+  PasswordStrengthCardMeter,
+  PasswordStrengthCardRequirements,
+  PasswordStrengthCardRequirement,
+};
+export type { PasswordStrengthCardValue };

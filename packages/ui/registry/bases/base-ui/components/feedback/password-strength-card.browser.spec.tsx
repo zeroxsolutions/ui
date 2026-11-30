@@ -5,37 +5,37 @@ import { render } from 'vitest-browser-react';
 
 import { drawingsIn, expectStill, playMotion, settled } from '../../../../../test/motion';
 import {
-  PasswordStrength,
-  PasswordStrengthMeter,
-  PasswordStrengthRequirement,
-  PasswordStrengthRequirements,
-} from './password-strength';
+  PasswordStrengthCard,
+  PasswordStrengthCardMeter,
+  PasswordStrengthCardRequirement,
+  PasswordStrengthCardRequirements,
+} from './password-strength-card';
 
 const WORDS = { weak: 'Weak', fair: 'Fair', strong: 'Strong' } as const;
 
 function strengthOf(strength: keyof typeof WORDS): ReactNode {
   return (
-    <PasswordStrength strength={strength}>
-      <PasswordStrengthMeter valueText={WORDS[strength]}>Password strength</PasswordStrengthMeter>
-      <PasswordStrengthRequirements>
-        <PasswordStrengthRequirement met>At least 15 characters</PasswordStrengthRequirement>
-      </PasswordStrengthRequirements>
-    </PasswordStrength>
+    <PasswordStrengthCard strength={strength}>
+      <PasswordStrengthCardMeter valueText={WORDS[strength]}>Password strength</PasswordStrengthCardMeter>
+      <PasswordStrengthCardRequirements>
+        <PasswordStrengthCardRequirement met>At least 15 characters</PasswordStrengthCardRequirement>
+      </PasswordStrengthCardRequirements>
+    </PasswordStrengthCard>
   );
 }
 
 function requirements(): ReactNode {
   return (
-    <PasswordStrengthRequirements>
-      <PasswordStrengthRequirement met>At least 15 characters</PasswordStrengthRequirement>
-      <PasswordStrengthRequirement met={false}>Not your name or email</PasswordStrengthRequirement>
-    </PasswordStrengthRequirements>
+    <PasswordStrengthCardRequirements>
+      <PasswordStrengthCardRequirement met>At least 15 characters</PasswordStrengthCardRequirement>
+      <PasswordStrengthCardRequirement met={false}>Not your name or email</PasswordStrengthCardRequirement>
+    </PasswordStrengthCardRequirements>
   );
 }
 
 const items = () => [page.getByRole('listitem').nth(0), page.getByRole('listitem').nth(1)] as const;
 
-describe('PasswordStrength', () => {
+describe('PasswordStrengthCard', () => {
   it.each([
     ['weak', 1],
     ['fair', 2],
@@ -80,14 +80,14 @@ describe('PasswordStrength', () => {
 
   it('says it in the words the caller passes', async () => {
     await render(
-      <PasswordStrengthRequirements>
-        <PasswordStrengthRequirement met metLabel="Erfuellt" unmetLabel="Nicht erfuellt">
+      <PasswordStrengthCardRequirements>
+        <PasswordStrengthCardRequirement met metLabel="Erfuellt" unmetLabel="Nicht erfuellt">
           Mindestens 15 Zeichen
-        </PasswordStrengthRequirement>
-        <PasswordStrengthRequirement met={false} metLabel="Erfuellt" unmetLabel="Nicht erfuellt">
+        </PasswordStrengthCardRequirement>
+        <PasswordStrengthCardRequirement met={false} metLabel="Erfuellt" unmetLabel="Nicht erfuellt">
           Nicht Ihr Name
-        </PasswordStrengthRequirement>
-      </PasswordStrengthRequirements>,
+        </PasswordStrengthCardRequirement>
+      </PasswordStrengthCardRequirements>,
     );
     const [met, unmet] = items();
 
@@ -96,7 +96,7 @@ describe('PasswordStrength', () => {
   });
 });
 
-describe('PasswordStrengthRequirement icon', () => {
+describe('PasswordStrengthCardRequirement icon', () => {
   playMotion();
 
   it('stays still when the pointer crosses a requirement', async () => {
@@ -111,9 +111,9 @@ describe('PasswordStrengthRequirement icon', () => {
 
   it('draws the circle-check in once when the requirement becomes met', async () => {
     const requirement = (met: boolean) => (
-      <PasswordStrengthRequirements>
-        <PasswordStrengthRequirement met={met}>At least 15 characters</PasswordStrengthRequirement>
-      </PasswordStrengthRequirements>
+      <PasswordStrengthCardRequirements>
+        <PasswordStrengthCardRequirement met={met}>At least 15 characters</PasswordStrengthCardRequirement>
+      </PasswordStrengthCardRequirements>
     );
     const screen = await render(requirement(false));
 

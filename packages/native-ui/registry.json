@@ -8642,9 +8642,9 @@
       ]
     },
     {
-      "name": "password-strength",
+      "name": "password-strength-card",
       "type": "registry:component",
-      "title": "Password strength",
+      "title": "Password strength card",
       "description": "How strong a password is, as a three-step meter announced when it changes, and which of its requirements it meets, in a small card.",
       "categories": ["feedback"],
       "registryDependencies": [
@@ -8659,9 +8659,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/feedback/password-strength.tsx",
+          "path": "src/registry/components/feedback/password-strength-card.tsx",
           "type": "registry:component",
-          "target": "@components/feedback/password-strength.tsx"
+          "target": "@components/feedback/password-strength-card.tsx"
         }
       ]
     },

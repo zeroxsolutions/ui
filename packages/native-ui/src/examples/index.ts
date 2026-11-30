@@ -86,7 +86,7 @@ import { PanelFieldGroupDemo } from './panel-field-group-demo';
 import { PanelHeaderDemo } from './panel-header-demo';
 import { PanelRowDemo } from './panel-row-demo';
 import { PasswordInputDemo } from './password-input-demo';
-import { PasswordStrengthDemo } from './password-strength-demo';
+import { PasswordStrengthCardDemo } from './password-strength-card-demo';
 import { PermissionCardDemo } from './permission-card-demo';
 import { PopoverDemo } from './popover-demo';
 import { PressableCardDemo } from './pressable-card-demo';
@@ -207,7 +207,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'panel-header-demo': PanelHeaderDemo,
   'panel-row-demo': PanelRowDemo,
   'password-input-demo': PasswordInputDemo,
-  'password-strength-demo': PasswordStrengthDemo,
+  'password-strength-card-demo': PasswordStrengthCardDemo,
   'permission-card-demo': PermissionCardDemo,
   'popover-demo': PopoverDemo,
   'pressable-card-demo': PressableCardDemo,

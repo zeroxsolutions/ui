@@ -530,9 +530,9 @@
       ]
     },
     {
-      "name": "password-strength",
+      "name": "password-strength-card",
       "type": "registry:component",
-      "title": "Password Strength",
+      "title": "Password Strength Card",
       "description": "How strong a password is, as a three-step meter announced on change, and which of its requirements it meets, in a small card.",
       "categories": ["feedback"],
       "registryDependencies": [
@@ -544,9 +544,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/feedback/password-strength.tsx",
+          "path": "registry/bases/base-ui/components/feedback/password-strength-card.tsx",
           "type": "registry:component",
-          "target": "@components/feedback/password-strength.tsx"
+          "target": "@components/feedback/password-strength-card.tsx"
         }
       ]
     },
@@ -2464,17 +2464,22 @@
       ]
     },
     {
-      "name": "password-strength-demo",
+      "name": "password-strength-card-demo",
       "type": "registry:example",
-      "title": "Password Strength Demo",
+      "title": "Password Strength Card Demo",
       "description": "A new password field whose strength and requirements follow what is typed, checked by length and against the person's name and email.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/field", "@shadcn/input-group", "@zui/password-input", "@zui/password-strength"],
+      "registryDependencies": [
+        "@shadcn/field",
+        "@shadcn/input-group",
+        "@zui/password-input",
+        "@zui/password-strength-card"
+      ],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/password-strength-demo.tsx",
+          "path": "registry/bases/base-ui/examples/password-strength-card-demo.tsx",
           "type": "registry:example",
-          "target": "@components/password-strength-demo.tsx"
+          "target": "@components/password-strength-card-demo.tsx"
         }
       ]
     },

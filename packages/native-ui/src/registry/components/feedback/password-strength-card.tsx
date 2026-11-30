@@ -10,43 +10,43 @@ import { Text } from '../../ui/text';
 import { cn } from '../../lib/utils';
 
 /** How strong the password is, from the caller's own check. */
-type PasswordStrengthValue = 'weak' | 'fair' | 'strong';
+type PasswordStrengthCardValue = 'weak' | 'fair' | 'strong';
 
 /** The meter's fill for each strength, out of 100: one step of three, two or three. */
-const PASSWORD_STRENGTH_FILL: Record<PasswordStrengthValue, number> = { weak: 33, fair: 67, strong: 100 };
+const PASSWORD_STRENGTH_CARD_FILL: Record<PasswordStrengthCardValue, number> = { weak: 33, fair: 67, strong: 100 };
 
-const PasswordStrengthContext = createContext<PasswordStrengthValue | null>(null);
+const PasswordStrengthCardContext = createContext<PasswordStrengthCardValue | null>(null);
 
-function usePasswordStrength(): PasswordStrengthValue {
-  const strength = useContext(PasswordStrengthContext);
-  if (strength === null) throw new Error('PasswordStrength parts must be used within <PasswordStrength>');
+function usePasswordStrengthCard(): PasswordStrengthCardValue {
+  const strength = useContext(PasswordStrengthCardContext);
+  if (strength === null) throw new Error('PasswordStrengthCard parts must be used within <PasswordStrengthCard>');
   return strength;
 }
 
-type PasswordStrengthProps = ComponentProps<typeof Card> & {
-  strength: PasswordStrengthValue;
+type PasswordStrengthCardProps = ComponentProps<typeof Card> & {
+  strength: PasswordStrengthCardValue;
 };
 
 /**
  * How strong a password is and which of its requirements it meets, in a small Card. The caller rates
  * the password and owns every word:
  *
- *   <PasswordStrength strength="fair">
- *     <PasswordStrengthMeter valueText="Fair">Password strength</PasswordStrengthMeter>
- *     <PasswordStrengthRequirements>
- *       <PasswordStrengthRequirement met>At least 15 characters</PasswordStrengthRequirement>
- *     </PasswordStrengthRequirements>
- *   </PasswordStrength>
+ *   <PasswordStrengthCard strength="fair">
+ *     <PasswordStrengthCardMeter valueText="Fair">Password strength</PasswordStrengthCardMeter>
+ *     <PasswordStrengthCardRequirements>
+ *       <PasswordStrengthCardRequirement met>At least 15 characters</PasswordStrengthCardRequirement>
+ *     </PasswordStrengthCardRequirements>
+ *   </PasswordStrengthCard>
  */
-function PasswordStrength({ strength, size = 'sm', ...props }: PasswordStrengthProps): ReactNode {
+function PasswordStrengthCard({ strength, size = 'sm', ...props }: PasswordStrengthCardProps): ReactNode {
   return (
-    <PasswordStrengthContext.Provider value={strength}>
+    <PasswordStrengthCardContext.Provider value={strength}>
       <Card size={size} {...props} />
-    </PasswordStrengthContext.Provider>
+    </PasswordStrengthCardContext.Provider>
   );
 }
 
-type PasswordStrengthMeterProps = Omit<ComponentProps<typeof CardContent>, 'children'> & {
+type PasswordStrengthCardMeterProps = Omit<ComponentProps<typeof CardContent>, 'children'> & {
   /** The meter's name: shown above the bar and what a screen reader calls the bar. */
   children: string;
   /** The strength in words, such as `Fair`: shown beside the name, read as the bar's value and announced when it changes. */
@@ -58,10 +58,15 @@ type PasswordStrengthMeterProps = Omit<ComponentProps<typeof CardContent>, 'chil
  * and `valueText` above it. `valueText` is the bar's value text and sits in a polite live region,
  * which Android reads out when it changes. On iOS, where the live region is not read, a change after
  * the first render is announced with AccessibilityInfo instead, so each platform speaks it once.
- * @throws {Error} when rendered outside a PasswordStrength
+ * @throws {Error} when rendered outside a PasswordStrengthCard
  */
-function PasswordStrengthMeter({ children, valueText, className, ...props }: PasswordStrengthMeterProps): ReactNode {
-  const strength = usePasswordStrength();
+function PasswordStrengthCardMeter({
+  children,
+  valueText,
+  className,
+  ...props
+}: PasswordStrengthCardMeterProps): ReactNode {
+  const strength = usePasswordStrengthCard();
   const announced = useRef(valueText);
 
   useEffect(() => {
@@ -79,17 +84,17 @@ function PasswordStrengthMeter({ children, valueText, className, ...props }: Pas
           {valueText}
         </Text>
       </View>
-      <Progress aria-label={children} value={PASSWORD_STRENGTH_FILL[strength]} getValueLabel={() => valueText} />
+      <Progress aria-label={children} value={PASSWORD_STRENGTH_CARD_FILL[strength]} getValueLabel={() => valueText} />
     </CardContent>
   );
 }
 
-/** The list of requirements, one PasswordStrengthRequirement each. */
-function PasswordStrengthRequirements({ className, ...props }: ComponentProps<typeof CardContent>): ReactNode {
+/** The list of requirements, one PasswordStrengthCardRequirement each. */
+function PasswordStrengthCardRequirements({ className, ...props }: ComponentProps<typeof CardContent>): ReactNode {
   return <CardContent className={cn('gap-1', className)} {...props} />;
 }
 
-type PasswordStrengthRequirementProps = ComponentProps<typeof View> & {
+type PasswordStrengthCardRequirementProps = ComponentProps<typeof View> & {
   /** Whether the password meets it. */
   met?: boolean;
   /** Read after the requirement while it is met. A string, because a screen reader reads it and the app translates it. */
@@ -106,14 +111,14 @@ type PasswordStrengthRequirementProps = ComponentProps<typeof View> & {
  * for a screen reader, whose value text is `metLabel` or `unmetLabel`, so the state is heard after the
  * requirement.
  */
-function PasswordStrengthRequirement({
+function PasswordStrengthCardRequirement({
   met = false,
   metLabel = 'Met',
   unmetLabel = 'Not met',
   className,
   children,
   ...props
-}: PasswordStrengthRequirementProps): ReactNode {
+}: PasswordStrengthCardRequirementProps): ReactNode {
   const icon = useRef<IconHandle>(null);
   usePlayOnReach(icon, met);
   return (
@@ -129,10 +134,15 @@ function PasswordStrengthRequirement({
   );
 }
 
-export { PasswordStrength, PasswordStrengthMeter, PasswordStrengthRequirement, PasswordStrengthRequirements };
+export {
+  PasswordStrengthCard,
+  PasswordStrengthCardMeter,
+  PasswordStrengthCardRequirement,
+  PasswordStrengthCardRequirements,
+};
 export type {
-  PasswordStrengthMeterProps,
-  PasswordStrengthProps,
-  PasswordStrengthRequirementProps,
-  PasswordStrengthValue,
+  PasswordStrengthCardMeterProps,
+  PasswordStrengthCardProps,
+  PasswordStrengthCardRequirementProps,
+  PasswordStrengthCardValue,
 };

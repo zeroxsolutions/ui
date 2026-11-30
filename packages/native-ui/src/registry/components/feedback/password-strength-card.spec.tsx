@@ -1,22 +1,22 @@
 import { render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 import {
-  PasswordStrength,
-  PasswordStrengthMeter,
-  PasswordStrengthRequirement,
-  PasswordStrengthRequirements,
-  type PasswordStrengthValue,
-} from './password-strength';
+  PasswordStrengthCard,
+  PasswordStrengthCardMeter,
+  PasswordStrengthCardRequirement,
+  PasswordStrengthCardRequirements,
+  type PasswordStrengthCardValue,
+} from './password-strength-card';
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-function Example({ strength }: { strength: PasswordStrengthValue }) {
+function Example({ strength }: { strength: PasswordStrengthCardValue }) {
   return (
-    <PasswordStrength strength={strength}>
-      <PasswordStrengthMeter valueText={strength}>Password strength</PasswordStrengthMeter>
-    </PasswordStrength>
+    <PasswordStrengthCard strength={strength}>
+      <PasswordStrengthCardMeter valueText={strength}>Password strength</PasswordStrengthCardMeter>
+    </PasswordStrengthCard>
   );
 }
 
@@ -35,7 +35,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('PasswordStrengthMeter', () => {
+describe('PasswordStrengthCardMeter', () => {
   it.each([
     ['weak', 33],
     ['fair', 67],
@@ -91,55 +91,57 @@ describe('PasswordStrengthMeter', () => {
     expect(screen.getByText('fair').props.accessibilityLiveRegion).toBe('polite');
   });
 
-  it('throws when a part is rendered outside PasswordStrength', async () => {
+  it('throws when a part is rendered outside PasswordStrengthCard', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await expect(
-      render(<PasswordStrengthMeter valueText="weak">Password strength</PasswordStrengthMeter>),
-    ).rejects.toThrow('PasswordStrength parts must be used within <PasswordStrength>');
+      render(<PasswordStrengthCardMeter valueText="weak">Password strength</PasswordStrengthCardMeter>),
+    ).rejects.toThrow('PasswordStrengthCard parts must be used within <PasswordStrengthCard>');
   });
 });
 
-describe('PasswordStrengthRequirement', () => {
+describe('PasswordStrengthCardRequirement', () => {
   it('says Met while met', async () => {
     await render(
-      <PasswordStrengthRequirement met testID="row">
+      <PasswordStrengthCardRequirement met testID="row">
         At least 15 characters
-      </PasswordStrengthRequirement>,
+      </PasswordStrengthCardRequirement>,
     );
 
     expect(screen.getByTestId('row').props.accessibilityValue).toEqual({ text: 'Met' });
   });
 
   it('says Not met while unmet', async () => {
-    await render(<PasswordStrengthRequirement testID="row">At least 15 characters</PasswordStrengthRequirement>);
+    await render(
+      <PasswordStrengthCardRequirement testID="row">At least 15 characters</PasswordStrengthCardRequirement>,
+    );
 
     expect(screen.getByTestId('row').props.accessibilityValue).toEqual({ text: 'Not met' });
   });
 
   it("says the caller's words for each state", async () => {
     const { rerender } = await render(
-      <PasswordStrengthRequirement met metLabel="Rempli" unmetLabel="Non rempli" testID="row">
+      <PasswordStrengthCardRequirement met metLabel="Rempli" unmetLabel="Non rempli" testID="row">
         Au moins 15 caracteres
-      </PasswordStrengthRequirement>,
+      </PasswordStrengthCardRequirement>,
     );
     expect(screen.getByTestId('row').props.accessibilityValue).toEqual({ text: 'Rempli' });
 
     await rerender(
-      <PasswordStrengthRequirement metLabel="Rempli" unmetLabel="Non rempli" testID="row">
+      <PasswordStrengthCardRequirement metLabel="Rempli" unmetLabel="Non rempli" testID="row">
         Au moins 15 caracteres
-      </PasswordStrengthRequirement>,
+      </PasswordStrengthCardRequirement>,
     );
     expect(screen.getByTestId('row').props.accessibilityValue).toEqual({ text: 'Non rempli' });
   });
 
   it('is one element for a screen reader, so the text and its state are read together', async () => {
     await render(
-      <PasswordStrength strength="weak">
-        <PasswordStrengthRequirements>
-          <PasswordStrengthRequirement testID="row">At least 15 characters</PasswordStrengthRequirement>
-        </PasswordStrengthRequirements>
-      </PasswordStrength>,
+      <PasswordStrengthCard strength="weak">
+        <PasswordStrengthCardRequirements>
+          <PasswordStrengthCardRequirement testID="row">At least 15 characters</PasswordStrengthCardRequirement>
+        </PasswordStrengthCardRequirements>
+      </PasswordStrengthCard>,
     );
 
     expect(screen.getByTestId('row').props.accessible).toBe(true);
