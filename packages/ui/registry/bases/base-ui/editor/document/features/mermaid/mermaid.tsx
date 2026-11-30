@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { WorkflowIcon } from '@/registry/bases/base-ui/icons/lucide/workflow-icon';
@@ -64,6 +64,9 @@ const MermaidTypeIcon = codeLanguageIcon('mermaid');
 
 function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>): ReactNode {
   const type = detectDiagramType(attrs.source);
+  // A freshly inserted (empty) block opens on the Edit tab; an existing diagram opens as a picture. Read once,
+  // because Base UI owns the active tab from there and reports a default that changes as the source is typed.
+  const [initialTab] = useState(() => (attrs.source.trim() === '' ? 'edit' : 'view'));
 
   // Read-only Viewer: the diagram framed by the design-system Card, no header, no
   // edit affordance.
@@ -76,11 +79,6 @@ function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<
       </Card>
     );
   }
-
-  // A freshly inserted (empty) block opens on the Edit tab; an existing diagram
-  // opens as a picture. The active tab is uncontrolled view-state (Base UI Tabs
-  // owns it and mounts only the active panel) — never written to the document.
-  const initialTab = attrs.source.trim() === '' ? 'edit' : 'view';
 
   // The header + body come from the shared `CollapsibleCard` compound in its `muted`
   // variant — the same borderless muted chrome the read-only code card composes,

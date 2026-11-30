@@ -1,6 +1,6 @@
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { mountDocumentEditor } from '../../../../../../../src/test/document-editor';
 import { DocumentViewer } from '../../react/document-viewer';
@@ -29,10 +29,14 @@ describe('a mermaid block in the Document Editor', () => {
   });
 
   it('opens an empty block on its source, and writes what is typed there to its source', async () => {
+    const error = vi.spyOn(console, 'error');
+    onTestFinished(() => error.mockRestore());
     const editor = await mountDocumentEditor(features, docOf(''));
     await userEvent.click(sourcePane());
     await userEvent.keyboard('graph LR');
     await vi.waitFor(() => expect(sourceOf(editor)).toBe('graph LR'));
+    await expect.element(sourcePane()).toHaveTextContent('graph LR');
+    expect(error).not.toHaveBeenCalled();
   });
 
   it('copies its source from its copy button', async () => {
