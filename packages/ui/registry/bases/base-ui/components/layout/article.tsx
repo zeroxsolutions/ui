@@ -6,7 +6,7 @@ import { CopyButton } from '@/registry/bases/base-ui/components/feedback/copy-bu
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
 /**
- * One page of a docs site, an `article`. Compose its header, its body and its footer:
+ * A page, an `article`. Compose its header, its body and its footer:
  *
  *   <Article>
  *     <ArticleHeader>

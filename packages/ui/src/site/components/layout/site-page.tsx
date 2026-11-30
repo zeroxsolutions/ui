@@ -28,7 +28,7 @@ interface SitePageProps extends ComponentProps<typeof ThreeColumnLayout> {
 }
 
 /**
- * One docs page, an article beside its headings. Compose a `ArticleHeader` and a `ArticleBody`, then a
+ * One docs page, an article beside its headings. Compose an `ArticleHeader` and an `ArticleBody`, then a
  * `SitePagePager`. Every docs page renders through it, whichever platform's.
  */
 function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {

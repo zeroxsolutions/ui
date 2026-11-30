@@ -1078,7 +1078,7 @@
       "name": "article",
       "type": "registry:component",
       "title": "Article",
-      "description": "One page of a docs site: its title, lede and actions, its body, and its foot.",
+      "description": "A page as an article: its title, lede and actions, its body, and its foot.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils", "@zui/copy-button"],
       "files": [
@@ -1108,7 +1108,7 @@
       "name": "grouped-sidebar",
       "type": "registry:component",
       "title": "Grouped Sidebar",
-      "description": "The pages of a docs site as a list of links, grouped by folder, with the one being read marked.",
+      "description": "A tree of pages as a list of links, grouped by folder, with the one being read marked.",
       "categories": ["navigation"],
       "registryDependencies": ["@shadcn/sidebar", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
       "files": [
@@ -1128,7 +1128,7 @@
       "name": "search-dialog",
       "type": "registry:component",
       "title": "Search Dialog",
-      "description": "A search of a docs site in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.",
+      "description": "A search in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.",
       "categories": ["navigation"],
       "dependencies": ["cmdk"],
       "registryDependencies": [
@@ -1172,7 +1172,7 @@
       "name": "three-column-layout",
       "type": "registry:component",
       "title": "Three-Column Layout",
-      "description": "The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.",
+      "description": "A page between two columns, such as a page list and its headings, each shown where the window has room.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
@@ -1213,7 +1213,7 @@
       "name": "link-nav",
       "type": "registry:component",
       "title": "Link Nav",
-      "description": "The sections of a site in a row of links, with the one the page is in marked.",
+      "description": "Sections in a row of links, with the one the page is in marked.",
       "categories": ["navigation"],
       "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
       "files": [
@@ -1233,7 +1233,7 @@
       "name": "split-header",
       "type": "registry:component",
       "title": "Split Header",
-      "description": "The bar across the top of a site: its brand, its nav, and its actions at the end.",
+      "description": "A bar across the top: its brand, its nav, and its actions at the end.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/host-provider"],
       "files": [
@@ -1248,7 +1248,7 @@
       "name": "centered-footer",
       "type": "registry:component",
       "title": "Centered Footer",
-      "description": "The strip across the foot of a site, a line of small text whose links it underlines.",
+      "description": "A strip across the foot, a line of small text whose links it underlines.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
@@ -1263,7 +1263,7 @@
       "name": "nav-sheet",
       "type": "registry:component",
       "title": "Nav Sheet",
-      "description": "The nav of a site on a narrow screen: a button that opens a sheet of its sections, which following a link closes.",
+      "description": "A nav for a narrow screen: a button that opens a sheet of sections, which following a link closes.",
       "categories": ["navigation"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
@@ -1489,7 +1489,7 @@
       "name": "host-provider",
       "type": "registry:lib",
       "title": "Host Provider",
-      "description": "The link, the router and the theme a docs block reads from the app that renders it, handed down by a provider.",
+      "description": "The link, the router and the theme a block reads from the app that renders it, handed down by a provider.",
       "files": [
         {
           "path": "registry/bases/base-ui/lib/host-provider.tsx",

@@ -13,7 +13,7 @@ import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/registry/bases/base-ui/ui/sheet';
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/registry/bases/base-ui/ui/sidebar';
 
-/** A section of the site. */
+/** A section, a page and those under it. */
 interface NavSheetSection {
   name: string;
   url: string;
@@ -28,17 +28,17 @@ interface NavSheetContextValue {
 const [NavSheetProvider, useNavSheet] = createFamilyContext<NavSheetContextValue>('NavSheet');
 
 interface NavSheetProps extends ComponentProps<'div'> {
-  /** The site's sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
+  /** The sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
   items: readonly NavSheetSection[];
   /** The url of the section marked current, or `null` to mark none, where a path does not say which holds the page. */
   current?: string | null;
 }
 
 /**
- * The site's nav for a screen too narrow for a row of links: a button that opens a sheet from the left, which
- * following a link in it closes. Given no children it draws the trigger and a sheet listing the sections; a host that
- * lists more, such as a `GroupedSidebar`, composes the content. It renders in the page's
- * `SidebarProvider`, as every sidebar does. Which widths show it is the host's wrapper's.
+ * A nav for a screen too narrow for a row of links: a button that opens a sheet from the left, which following a link
+ * in it closes. Given no children it draws the trigger and a sheet listing the sections; a host that lists more, such
+ * as a `GroupedSidebar`, composes the content. It renders in the page's `SidebarProvider`, as every sidebar does. Which
+ * widths show it is the host's wrapper's.
  */
 function NavSheet({ items, current, children, ...props }: NavSheetProps): ReactNode {
   const [open, setOpen] = useState(false);
@@ -119,7 +119,7 @@ function NavSheetTitle(props: ComponentProps<typeof SheetTitle>): ReactNode {
   return <SheetTitle data-slot="nav-sheet-title" {...props} />;
 }
 
-/** The site's sections, a `nav` named `Main` unless `aria-label` names it. Given no children it draws an item per section, and nothing for a site with none. */
+/** The sections, a `nav` named `Main` unless `aria-label` names it. Given no children it draws an item per section, and nothing where there is none. */
 function NavSheetList({ children, className, ...props }: ComponentProps<'nav'>): ReactNode {
   const { items } = useNavSheet('NavSheetList');
   if (items.length === 0 && children === undefined) return null;

@@ -72,6 +72,19 @@ describe('text pager', () => {
     expect(onPointerEnter).toHaveBeenCalled();
   });
 
+  it("is named by the host's label, which tells two on a page apart", async () => {
+    await render(
+      <TestHost>
+        <TextPager previous={previous} aria-label="Neighbouring pages" />
+        <TextPager next={next} />
+      </TestHost>,
+    );
+
+    const named = page.getByRole('navigation', { name: 'Neighbouring pages' });
+    await userEvent.click(named.getByRole('link', { name: 'Previous: Install' }));
+    await expect.element(page.getByRole('navigation', { name: 'Pager', exact: true })).toBeVisible();
+  });
+
   it('draws nothing for a page with no neighbour', async () => {
     const { container } = await render(
       <TestHost>

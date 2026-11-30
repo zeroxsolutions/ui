@@ -51,7 +51,7 @@ describe('GroupedSidebar', () => {
       </>,
     );
 
-    await expect.element(page.getByRole('navigation', { name: 'Docs' })).toBeVisible();
+    await expect.element(page.getByRole('navigation', { name: 'Pages' })).toBeVisible();
     await expect.element(page.getByRole('navigation', { name: 'Chapters' })).toBeVisible();
   });
 

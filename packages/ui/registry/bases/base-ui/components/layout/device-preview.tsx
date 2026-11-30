@@ -18,19 +18,19 @@ import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
 
 /** The width a demo is drawn at: the stage's, 768px or 375px. */
-type DevicePreviewDeviceName = 'desktop' | 'tablet' | 'mobile';
+type DevicePreviewItemValue = 'desktop' | 'tablet' | 'mobile';
 
 type DevicePreviewThemeName = 'light' | 'dark';
 
-const DEVICE_ICONS: Readonly<Record<DevicePreviewDeviceName, LucideIcon>> = {
+const DEVICE_ICONS: Readonly<Record<DevicePreviewItemValue, LucideIcon>> = {
   desktop: MonitorIcon,
   tablet: TabletIcon,
   mobile: SmartphoneIcon,
 };
 
 interface DevicePreviewContextValue {
-  device: DevicePreviewDeviceName;
-  setDevice: (device: DevicePreviewDeviceName) => void;
+  device: DevicePreviewItemValue;
+  setDevice: (device: DevicePreviewItemValue) => void;
   theme: DevicePreviewThemeName | undefined;
   setTheme: ((theme: DevicePreviewThemeName) => void) | undefined;
 }
@@ -39,9 +39,9 @@ const [DevicePreviewProvider, useDevicePreview] = createFamilyContext<DevicePrev
 
 interface DevicePreviewProps extends ComponentProps<'div'> {
   /** The width the demo is drawn at; the preview keeps its own where omitted, starting at `desktop`. */
-  device?: DevicePreviewDeviceName;
+  device?: DevicePreviewItemValue;
   /** Called with the width a reader picks. */
-  onDeviceChange?: (device: DevicePreviewDeviceName) => void;
+  onDeviceChange?: (device: DevicePreviewItemValue) => void;
   /** The theme the host draws the demo in; `undefined` while it is not known. */
   theme?: DevicePreviewThemeName;
   /** Called with the theme a reader picks. With none, the toolbar offers no theme, as the host draws it. */
@@ -63,7 +63,7 @@ function DevicePreview({
   className,
   ...props
 }: DevicePreviewProps): ReactNode {
-  const [drawn, setDevice] = useControllableState<DevicePreviewDeviceName>({
+  const [drawn, setDevice] = useControllableState<DevicePreviewItemValue>({
     prop: device,
     defaultProp: 'desktop',
     onChange: onDeviceChange,
@@ -172,7 +172,7 @@ function DevicePreviewToolbar({
 
 interface DevicePreviewItemProps extends Omit<ComponentProps<typeof Toggle>, 'value' | 'pressed'> {
   /** The device it draws the demo at. */
-  value: DevicePreviewDeviceName;
+  value: DevicePreviewItemValue;
 }
 
 /** The choice of one device, pressed while the demo is drawn at it; its children name it, in its tooltip too. */
@@ -275,7 +275,7 @@ export {
   DevicePreviewCode,
 };
 export type {
-  DevicePreviewDeviceName,
+  DevicePreviewItemValue,
   DevicePreviewThemeName,
   DevicePreviewProps,
   DevicePreviewStageProps,

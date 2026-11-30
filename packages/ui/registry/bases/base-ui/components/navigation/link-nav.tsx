@@ -8,7 +8,7 @@ import { useHost, type Host } from '@/registry/bases/base-ui/lib/host-provider';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { buttonVariants } from '@/registry/bases/base-ui/ui/button';
 
-/** A section of the site. */
+/** A section, a page and those under it. */
 interface LinkNavSection {
   name: string;
   url: string;
@@ -17,15 +17,15 @@ interface LinkNavSection {
 const [LinkNavProvider, useLinkNav] = createFamilyContext<{ current: string | undefined }>('LinkNav');
 
 interface LinkNavProps extends ComponentProps<'nav'> {
-  /** The site's sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
+  /** The sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
   items: readonly LinkNavSection[];
   /** The url of the section marked current, or `null` to mark none, where a path does not say which holds the page. */
   current?: string | null;
 }
 
 /**
- * The site's sections in a row of links, a `nav` named `Main` unless `aria-label` names it. Given no children it
- * draws an item per section, and nothing for a site with none.
+ * Sections in a row of links, a `nav` named `Main` unless `aria-label` names it. Given no children it draws an item per
+ * section, and nothing where there is none.
  */
 function LinkNav({ items, current, className, children, ...props }: LinkNavProps): ReactNode {
   const holding = currentSection(

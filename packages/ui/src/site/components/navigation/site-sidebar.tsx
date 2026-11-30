@@ -29,7 +29,7 @@ function SiteSidebar({ groups, activeViewTransition = true, children, ...props }
   const pathname = useHost().usePathname();
 
   return (
-    <GroupedSidebar data-slot="site-sidebar" tree={[]} {...props}>
+    <GroupedSidebar data-slot="site-sidebar" aria-label="Docs" tree={[]} {...props}>
       {children}
       {groups.map((group) => (
         <GroupedSidebarSection key={group.pages[0]?.url}>

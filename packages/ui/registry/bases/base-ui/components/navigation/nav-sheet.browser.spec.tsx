@@ -223,7 +223,7 @@ describe('NavSheet', () => {
     await userEvent.click(trigger());
     await expect.element(page.getByRole('dialog', { name: 'Browse' })).toBeVisible();
 
-    await userEvent.click(page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'Install' }));
+    await userEvent.click(page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Install' }));
     await expect.element(sheet()).not.toBeInTheDocument();
     await userEvent.click(trigger());
     await userEvent.click(page.getByRole('link', { name: 'The guide' }));

@@ -14,8 +14,8 @@ interface HostTheme {
 }
 
 /**
- * What the docs blocks need from the app that renders them: a link element, the router and the theme. They read
- * it here because none of them may import a framework's router or a theme library.
+ * What a block that links or navigates needs from the app that renders it: a link element, the router and the theme. It
+ * reads it here because no block may import a framework's router or a theme library.
  */
 interface Host {
   /** Renders an anchor to `href`, client-side routed where the host can. */

@@ -12,7 +12,7 @@ interface MemoryHostOptions {
 }
 
 /**
- * A host that keeps its address and its theme to itself, for docs blocks drawn inside a page that is not theirs, such
+ * A host that keeps its address and its theme to itself, for blocks drawn inside a page that is not theirs, such
  * as a demo. Following a link changes the path `usePathname` answers and leaves the page where it is. Build one per
  * mount, in state, so that two requests a server renders share none.
  * @example

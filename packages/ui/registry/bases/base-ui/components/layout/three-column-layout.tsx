@@ -5,10 +5,10 @@ import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
 /**
- * A docs page's columns, each `--sidebar-width` wide but the page's own: the page list from the large breakpoint, the
- * page, and what stands beside it from the extra large one. A column left out takes no width. The columns are as tall
- * as the page, so a host makes one's content stay by wrapping it in an element that is `sticky`. A `GroupedSidebar` in
- * it reads the page's own `SidebarProvider`, which this renders none of.
+ * A page between two columns, each `--sidebar-width` wide: a page list from the large breakpoint, the page, and what
+ * stands beside it from the extra large one. A column left out takes no width. The columns are as tall as the page, so
+ * a host makes one's content stay by wrapping it in an element that is `sticky`. A `GroupedSidebar` in it reads the
+ * page's own `SidebarProvider`, which this renders none of.
  */
 function ThreeColumnLayout({ className, style, ...props }: ComponentProps<'div'>): ReactNode {
   return (
@@ -31,7 +31,7 @@ function ThreeColumnLayoutSidebar({ className, ...props }: ComponentProps<'div'>
   );
 }
 
-/** The column for the page, such as a `Article`. It is no landmark: the host's page has its own `main`. */
+/** The column for the page, such as an `Article`. It is no landmark: the host's page has its own `main`. */
 function ThreeColumnLayoutMain({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return <div data-slot="three-column-layout-main" className={cn('min-w-0', className)} {...props} />;
 }

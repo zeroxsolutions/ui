@@ -17,7 +17,7 @@ import {
   SidebarMenuItem,
 } from '@/registry/bases/base-ui/ui/sidebar';
 
-/** A page of the docs, or a folder of them. */
+/** A page, or a folder of them. */
 interface GroupedSidebarNode {
   name: string;
   /** The page it links to; a folder with none only groups its children. */
@@ -56,12 +56,12 @@ const [GroupedSidebarProvider, useGroupedSidebar] =
   createFamilyContext<readonly GroupedSidebarNode[]>('GroupedSidebar');
 
 interface GroupedSidebarProps extends ComponentProps<typeof Sidebar> {
-  /** The docs' pages and folders, in reading order. */
+  /** The pages and folders, in reading order. */
   tree: readonly GroupedSidebarNode[];
 }
 
 /**
- * The docs' page list, a `nav` named `Docs` unless `aria-label` names it, with the page being read marked. Given no
+ * A page list, a `nav` named `Pages` unless `aria-label` names it, with the page being read marked. Given no
  * children it draws a `GroupedSidebarTree`, and nothing for a tree with no page; a host that adds groups of its own
  * composes them around one. Its list scrolls on its own and ends any scroll chain. It renders in the page's
  * `SidebarProvider`, as every sidebar does; where it sits and how tall it is are the host's.
@@ -70,7 +70,7 @@ function GroupedSidebar({ tree, children, ...props }: GroupedSidebarProps): Reac
   if (children === undefined && groupedSidebarRuns(tree).length === 0) return null;
   return (
     <GroupedSidebarProvider value={tree}>
-      <Sidebar data-slot="grouped-sidebar" role="navigation" aria-label="Docs" collapsible="none" {...props}>
+      <Sidebar data-slot="grouped-sidebar" role="navigation" aria-label="Pages" collapsible="none" {...props}>
         <SidebarContent className="overscroll-none">{children ?? <GroupedSidebarTree />}</SidebarContent>
       </Sidebar>
     </GroupedSidebarProvider>
