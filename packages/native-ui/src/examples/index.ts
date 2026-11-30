@@ -55,7 +55,6 @@ import { FileTypeIconDemo } from './file-type-icon-demo';
 import { FloatingToolbarDemo } from './floating-toolbar-demo';
 import { FontPreviewDemo } from './font-preview-demo';
 import { FormDemo } from './form-demo';
-import { FrontmatterFormDemo } from './frontmatter-form-demo';
 import { HoverCardDemo } from './hover-card-demo';
 import { IconDemo } from './icon-demo';
 import { IconGalleryDemo } from './icon-gallery-demo';
@@ -94,6 +93,7 @@ import { QuestionnaireDemo } from './questionnaire-demo';
 import { QuestionnaireReviewDemo } from './questionnaire-review-demo';
 import { RadioGroupDemo } from './radio-group-demo';
 import { ReasoningCollapsibleDemo } from './reasoning-collapsible-demo';
+import { RecordFieldGroupDemo } from './record-field-group-demo';
 import { ResizableDemo } from './resizable-demo';
 import { ResponsiveGridDemo } from './responsive-grid-demo';
 import { ScrollableListDemo } from './scrollable-list-demo';
@@ -176,7 +176,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'floating-toolbar-demo': FloatingToolbarDemo,
   'font-preview-demo': FontPreviewDemo,
   'form-demo': FormDemo,
-  'frontmatter-form-demo': FrontmatterFormDemo,
   'hover-card-demo': HoverCardDemo,
   'icon-demo': IconDemo,
   'icon-gallery-demo': IconGalleryDemo,
@@ -215,6 +214,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'questionnaire-review-demo': QuestionnaireReviewDemo,
   'radio-group-demo': RadioGroupDemo,
   'reasoning-collapsible-demo': ReasoningCollapsibleDemo,
+  'record-field-group-demo': RecordFieldGroupDemo,
   'resizable-demo': ResizableDemo,
   'responsive-grid-demo': ResponsiveGridDemo,
   'scrollable-list-demo': ScrollableListDemo,

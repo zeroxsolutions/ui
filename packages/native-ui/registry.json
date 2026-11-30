@@ -9317,17 +9317,17 @@
       ]
     },
     {
-      "name": "frontmatter-form",
+      "name": "record-field-group",
       "type": "registry:component",
-      "title": "Frontmatter form",
-      "description": "A frontmatter (YAML metadata) editor over Field: the caller composes one field per key, each control named by its label and bound to its value, and an invalid field's error shown and given to the control as its hint.",
+      "title": "Record field group",
+      "description": "A field group bound to one record: the caller composes one field per key, each control named by its label and bound to its value, and an invalid field's error shown and given to the control as its hint.",
       "categories": ["data-entry"],
       "registryDependencies": ["@zui/field"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/frontmatter-form.tsx",
+          "path": "src/registry/components/data-entry/record-field-group.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/frontmatter-form.tsx"
+          "target": "@components/data-entry/record-field-group.tsx"
         }
       ]
     },

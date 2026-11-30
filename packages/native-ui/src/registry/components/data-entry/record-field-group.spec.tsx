@@ -4,14 +4,14 @@ import { FieldDescription } from '../../ui/field';
 import { Input } from '../../ui/input';
 import { Text } from '../../ui/text';
 import {
-  FrontmatterForm,
-  FrontmatterFormField,
-  FrontmatterFormFieldControl,
-  FrontmatterFormFieldError,
-  FrontmatterFormFieldLabel,
-  useFrontmatterFormField,
-  type FrontmatterFormValue,
-} from './frontmatter-form';
+  RecordFieldGroup,
+  RecordFieldGroupField,
+  RecordFieldGroupFieldControl,
+  RecordFieldGroupFieldError,
+  RecordFieldGroupFieldLabel,
+  useRecordFieldGroupField,
+  type RecordFieldGroupValue,
+} from './record-field-group';
 
 /** One name field, as the demo composes it. */
 function NameEditor({
@@ -20,24 +20,24 @@ function NameEditor({
   errors,
   control = <Input />,
 }: {
-  value: FrontmatterFormValue;
-  onValueChange?: (value: FrontmatterFormValue) => void;
+  value: RecordFieldGroupValue;
+  onValueChange?: (value: RecordFieldGroupValue) => void;
   errors?: Record<string, string>;
-  control?: Parameters<typeof FrontmatterFormFieldControl>[0]['render'];
+  control?: Parameters<typeof RecordFieldGroupFieldControl>[0]['render'];
 }) {
   return (
-    <FrontmatterForm value={value} onValueChange={onValueChange} errors={errors}>
-      <FrontmatterFormField name="name">
-        <FrontmatterFormFieldLabel>Name</FrontmatterFormFieldLabel>
-        <FrontmatterFormFieldControl render={control} />
+    <RecordFieldGroup value={value} onValueChange={onValueChange} errors={errors}>
+      <RecordFieldGroupField name="name">
+        <RecordFieldGroupFieldLabel>Name</RecordFieldGroupFieldLabel>
+        <RecordFieldGroupFieldControl render={control} />
         <FieldDescription>Lowercase, dash-separated.</FieldDescription>
-        <FrontmatterFormFieldError />
-      </FrontmatterFormField>
-    </FrontmatterForm>
+        <RecordFieldGroupFieldError />
+      </RecordFieldGroupField>
+    </RecordFieldGroup>
   );
 }
 
-describe('FrontmatterForm', () => {
+describe('RecordFieldGroup', () => {
   it("names the control by its field's label and shows the field's value", async () => {
     await render(<NameEditor value={{ name: 'pdf-toolkit' }} />);
 
@@ -46,23 +46,23 @@ describe('FrontmatterForm', () => {
 
   it('shows a value that is not a string as its text, and a missing one as empty', async () => {
     await render(
-      <FrontmatterForm value={{ version: 2 }} onValueChange={() => undefined}>
-        <FrontmatterFormField name="version">
-          <FrontmatterFormFieldLabel>Version</FrontmatterFormFieldLabel>
-          <FrontmatterFormFieldControl render={<Input />} />
-        </FrontmatterFormField>
-        <FrontmatterFormField name="license">
-          <FrontmatterFormFieldLabel>License</FrontmatterFormFieldLabel>
-          <FrontmatterFormFieldControl render={<Input />} />
-        </FrontmatterFormField>
-      </FrontmatterForm>,
+      <RecordFieldGroup value={{ version: 2 }} onValueChange={() => undefined}>
+        <RecordFieldGroupField name="version">
+          <RecordFieldGroupFieldLabel>Version</RecordFieldGroupFieldLabel>
+          <RecordFieldGroupFieldControl render={<Input />} />
+        </RecordFieldGroupField>
+        <RecordFieldGroupField name="license">
+          <RecordFieldGroupFieldLabel>License</RecordFieldGroupFieldLabel>
+          <RecordFieldGroupFieldControl render={<Input />} />
+        </RecordFieldGroupField>
+      </RecordFieldGroup>,
     );
 
     expect(screen.getByLabelText('Version')).toHaveDisplayValue('2');
     expect(screen.getByLabelText('License')).toHaveDisplayValue('');
   });
 
-  it('reports the whole document with the typed field changed', async () => {
+  it('reports the whole record with the typed field changed', async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
     await render(<NameEditor value={{ name: 'a', description: 'keep' }} onValueChange={onValueChange} />);
@@ -121,12 +121,12 @@ describe('FrontmatterForm', () => {
     expect(screen.getByText('Lowercase, dash-separated.')).toBeOnTheScreen();
   });
 
-  it('binds a control of its own through useFrontmatterFormField', async () => {
+  it('binds a control of its own through useRecordFieldGroupField', async () => {
     const user = userEvent.setup();
     const onValueChange = jest.fn();
 
     function NetworkSwitch() {
-      const field = useFrontmatterFormField();
+      const field = useRecordFieldGroupField();
       return (
         <Pressable role="switch" aria-checked={field.value === true} onPress={() => field.setValue(!field.value)}>
           <Text>Network</Text>
@@ -135,11 +135,11 @@ describe('FrontmatterForm', () => {
     }
 
     await render(
-      <FrontmatterForm value={{ network: false, name: 'a' }} onValueChange={onValueChange}>
-        <FrontmatterFormField name="network">
+      <RecordFieldGroup value={{ network: false, name: 'a' }} onValueChange={onValueChange}>
+        <RecordFieldGroupField name="network">
           <NetworkSwitch />
-        </FrontmatterFormField>
-      </FrontmatterForm>,
+        </RecordFieldGroupField>
+      </RecordFieldGroup>,
     );
 
     await user.press(screen.getByRole('switch', { name: 'Network' }));
@@ -147,14 +147,14 @@ describe('FrontmatterForm', () => {
     expect(onValueChange.mock.calls).toEqual([[{ network: true, name: 'a' }]]);
   });
 
-  it('throws when a field part is outside a FrontmatterFormField, or a field outside a FrontmatterForm', async () => {
+  it('throws when a field part is outside a RecordFieldGroupField, or a field outside a RecordFieldGroup', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(render(<FrontmatterFormFieldLabel>Name</FrontmatterFormFieldLabel>)).rejects.toThrow(
-      'useFrontmatterFormField / FrontmatterFormField parts must be used within <FrontmatterFormField>',
+    await expect(render(<RecordFieldGroupFieldLabel>Name</RecordFieldGroupFieldLabel>)).rejects.toThrow(
+      'useRecordFieldGroupField / RecordFieldGroupField parts must be used within <RecordFieldGroupField>',
     );
-    await expect(render(<FrontmatterFormField name="name" />)).rejects.toThrow(
-      'FrontmatterForm parts must be used within <FrontmatterForm>',
+    await expect(render(<RecordFieldGroupField name="name" />)).rejects.toThrow(
+      'RecordFieldGroup parts must be used within <RecordFieldGroup>',
     );
     jest.restoreAllMocks();
   });

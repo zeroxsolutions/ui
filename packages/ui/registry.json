@@ -819,17 +819,17 @@
       ]
     },
     {
-      "name": "frontmatter-form",
+      "name": "record-field-group",
       "type": "registry:component",
-      "title": "Frontmatter Form",
-      "description": "A frontmatter editor whose root holds the document and field setters for the consumer's composed fields.",
+      "title": "Record Field Group",
+      "description": "A field group bound to one record, whose root holds the record and the setters the composed fields use.",
       "categories": ["data-entry"],
       "registryDependencies": ["@shadcn/field", "@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-entry/frontmatter-form.tsx",
+          "path": "registry/bases/base-ui/components/data-entry/record-field-group.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/frontmatter-form.tsx"
+          "target": "@components/data-entry/record-field-group.tsx"
         }
       ]
     },
@@ -2696,32 +2696,32 @@
       ]
     },
     {
-      "name": "frontmatter-form-demo",
+      "name": "record-field-group-demo",
       "type": "registry:example",
-      "title": "Frontmatter Form Demo",
-      "description": "A skill's frontmatter, a name and its description, each bound through FrontmatterFormFieldControl.",
+      "title": "Record Field Group Demo",
+      "description": "A skill's metadata, a name and its description, each bound through RecordFieldGroupFieldControl.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/field", "@shadcn/input", "@zui/frontmatter-form"],
+      "registryDependencies": ["@shadcn/field", "@shadcn/input", "@zui/record-field-group"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/frontmatter-form-demo.tsx",
+          "path": "registry/bases/base-ui/examples/record-field-group-demo.tsx",
           "type": "registry:example",
-          "target": "@components/frontmatter-form-demo.tsx"
+          "target": "@components/record-field-group-demo.tsx"
         }
       ]
     },
     {
-      "name": "frontmatter-form-invalid",
+      "name": "record-field-group-invalid",
       "type": "registry:example",
-      "title": "Frontmatter Form Invalid",
-      "description": "A frontmatter form with its name field left blank, showing the invalid state.",
+      "title": "Record Field Group Invalid",
+      "description": "A skill's metadata with its name left blank, showing the invalid state.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/field", "@shadcn/input", "@zui/frontmatter-form"],
+      "registryDependencies": ["@shadcn/field", "@shadcn/input", "@zui/record-field-group"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/frontmatter-form-invalid.tsx",
+          "path": "registry/bases/base-ui/examples/record-field-group-invalid.tsx",
           "type": "registry:example",
-          "target": "@components/frontmatter-form-invalid.tsx"
+          "target": "@components/record-field-group-invalid.tsx"
         }
       ]
     },
