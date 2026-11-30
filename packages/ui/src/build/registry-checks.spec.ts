@@ -40,13 +40,13 @@ const TREE: Record<string, string> = {
     "import { ToggleGroup } from '@/registry/bases/base-ui/ui/toggle-group';",
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
   ].join('\n'),
-  [`${BASE}/components/data-display/pressable-card.tsx`]: '',
-  [`${BASE}/components/layout/responsive-grid.tsx`]: [
-    "import { OpenAI } from '@zeroxsolutions/icons';",
+  [`${BASE}/components/data-display/pressable-card.tsx`]: [
+    "import { StatusIndicator } from '@/registry/bases/base-ui/components/feedback/status-indicator';",
     "import { Card } from '@/registry/bases/base-ui/ui/card';",
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
-    "import { PressableCard } from '@/registry/bases/base-ui/components/data-display/pressable-card';",
+    "import type { StatusTone } from '@/registry/bases/base-ui/types/status-tone';",
   ].join('\n'),
+  [`${BASE}/components/layout/responsive-grid.tsx`]: "import { cn } from '@/registry/bases/base-ui/lib/utils';\n",
   [`${BASE}/components/feedback/copy-button.tsx`]: [
     "import { Button } from '@/registry/bases/base-ui/ui/button';",
     "import { CopyIcon } from '@/registry/bases/base-ui/icons/lucide/copy-icon';",
@@ -138,9 +138,18 @@ const emojiAppearanceToggleGroup: RegistryItem = {
 const responsiveGrid: RegistryItem = {
   name: 'responsive-grid',
   type: 'registry:component',
-  dependencies: ['@zeroxsolutions/icons'],
-  registryDependencies: ['@shadcn/card', '@shadcn/utils', `${ITEM_PREFIX}pressable-card`],
+  registryDependencies: ['@shadcn/utils'],
   files: [component('components/layout/responsive-grid.tsx')],
+};
+
+const pressableCard: RegistryItem = {
+  name: 'pressable-card',
+  type: 'registry:component',
+  registryDependencies: ['@shadcn/card', '@shadcn/utils', `${ITEM_PREFIX}status-indicator`],
+  files: [
+    component('components/data-display/pressable-card.tsx'),
+    { path: `${BASE}/types/status-tone.ts`, type: 'registry:lib' },
+  ],
 };
 
 const icon = (name: string): RegistryItem => ({
@@ -248,8 +257,8 @@ describe('declarationProblems', () => {
   });
 
   it('names the item that ships a component file by its @zui name', () => {
-    const owners = new Map([[`${BASE}/components/data-display/pressable-card.tsx`, 'pressable-card']]);
-    expect(declarationProblems(responsiveGrid, owners)).toEqual([]);
+    const owners = new Map([[`${BASE}/components/feedback/status-indicator.tsx`, 'status-indicator']]);
+    expect(declarationProblems(pressableCard, owners)).toEqual([]);
   });
 
   it('requires a document editor feature to name document-editor, which none of its files imports', () => {
@@ -279,8 +288,8 @@ describe('declarationProblems', () => {
   });
 
   it('reports a component file the item imports that no item ships', () => {
-    expect(declarationProblems(responsiveGrid, ICON_OWNERS)).toEqual([
-      'responsive-grid: registry/bases/base-ui/components/layout/responsive-grid.tsx imports @/registry/bases/base-ui/components/data-display/pressable-card, which no registry item ships',
+    expect(declarationProblems(pressableCard, ICON_OWNERS)).toEqual([
+      'pressable-card: registry/bases/base-ui/components/data-display/pressable-card.tsx imports @/registry/bases/base-ui/components/feedback/status-indicator, which no registry item ships',
     ]);
   });
 });
@@ -402,16 +411,11 @@ describe('cssProblems', () => {
   });
 });
 
-const FAMILIES = [`${BASE}/blocks/responsive-grid.tsx`, `${BASE}/components/data-display/tree-item.tsx`];
+const FAMILIES = [`${BASE}/components/layout/responsive-grid.tsx`, `${BASE}/components/data-display/tree-item.tsx`];
 
 const familyItems: RegistryItem[] = [
   { ...treeItem, categories: ['data-display'] },
-  {
-    ...responsiveGrid,
-    type: 'registry:block',
-    categories: ['blocks'],
-    files: [{ path: FAMILIES[0], type: 'registry:block' }],
-  },
+  { ...responsiveGrid, categories: ['layout'] },
 ];
 
 const example = (name: string, file = name): RegistryItem => ({
@@ -426,6 +430,18 @@ const responsiveGridDemo = example('responsive-grid-demo');
 describe('familyProblems', () => {
   it('reports nothing for items named and categorised after their family files', () => {
     expect(familyProblems([...familyItems, treeItemDemo], FAMILIES)).toEqual([]);
+  });
+
+  it('categorises a block under blocks, the folder its file is in', () => {
+    const path = `${BASE}/blocks/pricing-page.tsx`;
+    const block = (category: string): RegistryItem => ({
+      name: 'pricing-page',
+      type: 'registry:block',
+      categories: [category],
+      files: [{ path, type: 'registry:block' }],
+    });
+    expect(familyProblems([block('blocks')], [path])).toEqual([]);
+    expect(familyProblems([block('layout')], [path])).toEqual(['pricing-page: categories should be ["blocks"]']);
   });
 
   it('reports a family file no item publishes', () => {
