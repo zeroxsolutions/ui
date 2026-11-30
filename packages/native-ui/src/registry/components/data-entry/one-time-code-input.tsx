@@ -10,25 +10,28 @@ import {
 } from '../../ui/input-otp';
 
 /** How the six characters are grouped: one group of six, or two groups of three. */
-type CodeInputPattern = '6' | '3-3';
+type OneTimeCodeInputPattern = '6' | '3-3';
 
 /** The first slot index of each group, and how many slots it holds, for each pattern. */
-const CODE_INPUT_GROUPS: Record<CodeInputPattern, readonly (readonly [start: number, length: number])[]> = {
+const ONE_TIME_CODE_INPUT_GROUPS: Record<
+  OneTimeCodeInputPattern,
+  readonly (readonly [start: number, length: number])[]
+> = {
   '6': [[0, 6]],
   '3-3': [
     [0, 3],
     [3, 3],
   ],
 };
-const CODE_INPUT_LENGTH = 6;
+const ONE_TIME_CODE_INPUT_LENGTH = 6;
 
-type CodeInputProps = Omit<
+type OneTimeCodeInputProps = Omit<
   ComponentProps<typeof InputOTP>,
   'maxLength' | 'pattern' | 'children' | 'containerClassName' | keyof InputOTPLabelProps
 > &
   InputOTPLabelProps & {
     /** `6` (the default) draws one group of six slots; `3-3` two groups of three, for a code read off a message. */
-    pattern?: CodeInputPattern;
+    pattern?: OneTimeCodeInputPattern;
     /**
      * What the whole code must match for a change to be taken, as the `pattern` of InputOTP, such as
      * `REGEXP_ONLY_DIGITS_AND_CHARS`; digits when omitted. A change that does not match is refused. Pass
@@ -44,20 +47,20 @@ type CodeInputProps = Omit<
  * A `testID` goes to the field and names the parts as `<testID>-group-<n>`, `<testID>-separator` and
  * `<testID>-slot-<index>`:
  *
- *   <CodeInput aria-label="Verification code" pattern="3-3" value={code} onChange={setCode} />
+ *   <OneTimeCodeInput aria-label="Verification code" pattern="3-3" value={code} onChange={setCode} />
  */
-function CodeInput({
+function OneTimeCodeInput({
   pattern = '6',
   allowedCharacters = REGEXP_ONLY_DIGITS,
   testID,
   ...props
-}: CodeInputProps): ReactNode {
-  const groups = CODE_INPUT_GROUPS[pattern];
+}: OneTimeCodeInputProps): ReactNode {
+  const groups = ONE_TIME_CODE_INPUT_GROUPS[pattern];
   const part = (name: string): string | undefined => (testID === undefined ? undefined : `${testID}-${name}`);
 
   return (
     <InputOTP
-      maxLength={CODE_INPUT_LENGTH}
+      maxLength={ONE_TIME_CODE_INPUT_LENGTH}
       pattern={allowedCharacters}
       containerClassName="w-full gap-2"
       testID={testID}
@@ -68,7 +71,11 @@ function CodeInput({
           {groupIndex > 0 ? <InputOTPSeparator testID={part('separator')} /> : null}
           <InputOTPGroup className="flex-1" testID={part(`group-${groupIndex}`)}>
             {Array.from({ length }, (_, offset) => (
-              <CodeInputSlot key={start + offset} index={start + offset} testID={part(`slot-${start + offset}`)} />
+              <OneTimeCodeInputSlot
+                key={start + offset}
+                index={start + offset}
+                testID={part(`slot-${start + offset}`)}
+              />
             ))}
           </InputOTPGroup>
         </Fragment>
@@ -80,17 +87,17 @@ function CodeInput({
 /**
  * One character of the code: an InputOTPSlot 48 high, its digit in large semibold text, that shares its
  * group's width with its siblings.
- * CodeInput renders these itself.
+ * OneTimeCodeInput renders these itself.
  */
-function CodeInputSlot({ className, textClassName, ...props }: ComponentProps<typeof InputOTPSlot>): ReactNode {
+function OneTimeCodeInputSlot({ className, textClassName, ...props }: ComponentProps<typeof InputOTPSlot>): ReactNode {
   return (
     <InputOTPSlot
-      className={cn('cn-code-input-slot flex-1', className)}
-      textClassName={cn('cn-code-input-slot/text', textClassName)}
+      className={cn('cn-one-time-code-input-slot flex-1', className)}
+      textClassName={cn('cn-one-time-code-input-slot/text', textClassName)}
       {...props}
     />
   );
 }
 
-export { CodeInput, CodeInputSlot };
-export type { CodeInputPattern, CodeInputProps };
+export { OneTimeCodeInput, OneTimeCodeInputSlot };
+export type { OneTimeCodeInputPattern, OneTimeCodeInputProps };

@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react';
 
 import '../../../../../test/nova-style.css';
 
-import { CodeInput } from './code-input';
+import { OneTimeCodeInput } from './one-time-code-input';
 
 /** Draws `code` in a style, whose slots give the code's one real input the size a reader presses on. */
 function inStyle(code: ReactNode) {
@@ -15,7 +15,7 @@ function inStyle(code: ReactNode) {
 const groups = () => page.getByTestId('input-otp-group').elements();
 const slotTexts = () =>
   page
-    .getByTestId('code-input-slot')
+    .getByTestId('one-time-code-input-slot')
     .elements()
     .map((slot) => slot.textContent);
 const input = () => page.getByRole('textbox', { name: 'Verification code' });
@@ -26,28 +26,30 @@ async function copyFrom(label: string): Promise<void> {
   await userEvent.copy();
 }
 
-describe('CodeInput', () => {
+describe('OneTimeCodeInput', () => {
   it('renders one group of six slots and one input for the pattern "6"', async () => {
-    await inStyle(<CodeInput aria-label="Verification code" />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" />);
 
     await expect.element(input()).toBeInTheDocument();
     expect(groups()).toHaveLength(1);
-    expect(groups()[0]?.querySelectorAll('[data-slot=code-input-slot]')).toHaveLength(6);
+    expect(groups()[0]?.querySelectorAll('[data-slot=one-time-code-input-slot]')).toHaveLength(6);
     expect(page.getByTestId('input-otp-separator').elements()).toHaveLength(0);
     expect(page.getByRole('textbox').elements()).toHaveLength(1);
   });
 
   it('renders two groups of three with a separator and one input for the pattern "3-3"', async () => {
-    await inStyle(<CodeInput aria-label="Verification code" pattern="3-3" />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" pattern="3-3" />);
 
     await expect.element(input()).toBeInTheDocument();
-    expect(groups().map((group) => group.querySelectorAll('[data-slot=code-input-slot]').length)).toEqual([3, 3]);
+    expect(groups().map((group) => group.querySelectorAll('[data-slot=one-time-code-input-slot]').length)).toEqual([
+      3, 3,
+    ]);
     expect(page.getByTestId('input-otp-separator').elements()).toHaveLength(1);
     expect(page.getByRole('textbox').elements()).toHaveLength(1);
   });
 
   it('keeps the separator between the groups out of what a screen reader reads', async () => {
-    await inStyle(<CodeInput aria-label="Verification code" pattern="3-3" />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" pattern="3-3" />);
 
     await expect.element(input()).toBeInTheDocument();
     expect(page.getByRole('separator').elements()).toEqual([]);
@@ -55,7 +57,7 @@ describe('CodeInput', () => {
 
   it('fills the slots left to right as the code is typed', async () => {
     const onChange = vi.fn();
-    await inStyle(<CodeInput aria-label="Verification code" onChange={onChange} />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" onChange={onChange} />);
 
     await userEvent.type(input(), '12');
 
@@ -64,7 +66,7 @@ describe('CodeInput', () => {
   });
 
   it('fills every slot when the whole code arrives at once', async () => {
-    await inStyle(<CodeInput aria-label="Verification code" pattern="3-3" />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" pattern="3-3" />);
 
     await userEvent.fill(input(), '482913');
 
@@ -76,7 +78,7 @@ describe('CodeInput', () => {
     await inStyle(
       <>
         <input aria-label="Message" defaultValue="482913" />
-        <CodeInput aria-label="Verification code" pattern="3-3" onChange={onChange} />
+        <OneTimeCodeInput aria-label="Verification code" pattern="3-3" onChange={onChange} />
       </>,
     );
     await copyFrom('Message');
@@ -92,7 +94,7 @@ describe('CodeInput', () => {
     await inStyle(
       <>
         <input aria-label="Message" defaultValue="48a913" />
-        <CodeInput aria-label="Verification code" />
+        <OneTimeCodeInput aria-label="Verification code" />
       </>,
     );
     await copyFrom('Message');
@@ -105,7 +107,7 @@ describe('CodeInput', () => {
   });
 
   it('refuses a character outside the code', async () => {
-    await inStyle(<CodeInput aria-label="Verification code" />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" />);
 
     await userEvent.type(input(), 'a');
 
@@ -114,7 +116,7 @@ describe('CodeInput', () => {
   });
 
   it('marks the input invalid when the code is', async () => {
-    await inStyle(<CodeInput aria-label="Verification code" aria-invalid />);
+    await inStyle(<OneTimeCodeInput aria-label="Verification code" aria-invalid />);
 
     await expect.element(input()).toHaveAttribute('aria-invalid', 'true');
   });

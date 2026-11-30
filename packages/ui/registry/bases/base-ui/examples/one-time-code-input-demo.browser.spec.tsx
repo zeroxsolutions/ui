@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { CodeInputDemo } from './code-input-demo';
+import { OneTimeCodeInputDemo } from './one-time-code-input-demo';
 
-describe('CodeInputDemo', () => {
+describe('OneTimeCodeInputDemo', () => {
   it('fills the code as it is typed, and offers Verify only once all six digits are in', async () => {
-    await render(<CodeInputDemo />);
+    await render(<OneTimeCodeInputDemo />);
     const code = page.getByLabelText('Verification code');
     const verify = page.getByRole('button', { name: 'Verify' });
 

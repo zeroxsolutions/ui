@@ -25,7 +25,7 @@
     "input-otp",
     "password-input",
     "password-strength-card",
-    "code-input",
+    "one-time-code-input",
     "number-field",
     "tag-input",
     "textarea",

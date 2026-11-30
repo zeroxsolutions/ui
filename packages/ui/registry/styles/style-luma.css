@@ -180,9 +180,9 @@
     @apply enabled:hover:bg-muted active:bg-muted;
   }
 
-  /* MARK: Code Input */
+  /* MARK: One-Time Code Input */
   /* cn-input-otp-slot a size up, its active slot drawing all four borders */
-  .cn-code-input-slot {
+  .cn-one-time-code-input-slot {
     @apply h-12 text-lg font-semibold data-[active=true]:border-l [&:has(+[data-active=true])]:border-r-0;
   }
 

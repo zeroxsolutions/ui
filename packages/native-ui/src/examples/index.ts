@@ -30,7 +30,6 @@ import { CheckboxDemo } from './checkbox-demo';
 import { ClosableTabDemo } from './closable-tab-demo';
 import { CodeBlockDemo } from './code-block-demo';
 import { CodeCardDemo } from './code-card-demo';
-import { CodeInputDemo } from './code-input-demo';
 import { CollapsibleCardDemo } from './collapsible-card-demo';
 import { CollapsibleDemo } from './collapsible-demo';
 import { ComboboxDemo } from './combobox-demo';
@@ -78,6 +77,7 @@ import { MeteorsDemo } from './meteors-demo';
 import { NativeSelectDemo } from './native-select-demo';
 import { NavigationMenuDemo } from './navigation-menu-demo';
 import { NumberFieldDemo } from './number-field-demo';
+import { OneTimeCodeInputDemo } from './one-time-code-input-demo';
 import { PageContainerDemo } from './page-container-demo';
 import { PaginationDemo } from './pagination-demo';
 import { PanelFieldGroupDemo } from './panel-field-group-demo';
@@ -151,7 +151,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'closable-tab-demo': ClosableTabDemo,
   'code-block-demo': CodeBlockDemo,
   'code-card-demo': CodeCardDemo,
-  'code-input-demo': CodeInputDemo,
   'collapsible-card-demo': CollapsibleCardDemo,
   'collapsible-demo': CollapsibleDemo,
   'combobox-demo': ComboboxDemo,
@@ -199,6 +198,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'native-select-demo': NativeSelectDemo,
   'navigation-menu-demo': NavigationMenuDemo,
   'number-field-demo': NumberFieldDemo,
+  'one-time-code-input-demo': OneTimeCodeInputDemo,
   'page-container-demo': PageContainerDemo,
   'pagination-demo': PaginationDemo,
   'panel-field-group-demo': PanelFieldGroupDemo,

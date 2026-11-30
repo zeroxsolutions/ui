@@ -7,24 +7,27 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@/registry/bases/base-ui/ui/input-otp';
 
 /** How the six characters are grouped: one group of six, or two groups of three. */
-type CodeInputPattern = '6' | '3-3';
+type OneTimeCodeInputPattern = '6' | '3-3';
 
 /** The first slot index of each group, and how many slots it holds, for each pattern. */
-const CODE_INPUT_GROUPS: Record<CodeInputPattern, readonly (readonly [start: number, length: number])[]> = {
+const ONE_TIME_CODE_INPUT_GROUPS: Record<
+  OneTimeCodeInputPattern,
+  readonly (readonly [start: number, length: number])[]
+> = {
   '6': [[0, 6]],
   '3-3': [
     [0, 3],
     [3, 3],
   ],
 };
-const CODE_INPUT_LENGTH = 6;
+const ONE_TIME_CODE_INPUT_LENGTH = 6;
 
-type CodeInputProps = Omit<
+type OneTimeCodeInputProps = Omit<
   React.ComponentProps<typeof InputOTP>,
   'maxLength' | 'pattern' | 'render' | 'children' | 'containerClassName'
 > & {
   /** `6` (the default) draws one group of six slots; `3-3` two groups of three, for a code read off a message. */
-  pattern?: CodeInputPattern;
+  pattern?: OneTimeCodeInputPattern;
   /**
    * The characters the code may hold, as a regular expression's source that each character is tested
    * against; digits when omitted. A character outside it is refused as it is typed or pasted.
@@ -38,24 +41,24 @@ type CodeInputProps = Omit<
  * code invalid (and draws each slot in the destructive tone), `value` and `onChange` take the code as
  * a string, and `autoComplete` stays `one-time-code` unless the caller says otherwise:
  *
- *   <CodeInput id="code" pattern="3-3" value={code} onChange={setCode} />
+ *   <OneTimeCodeInput id="code" pattern="3-3" value={code} onChange={setCode} />
  *
- * `className` and the root's `data-slot="code-input"` and `data-pattern` land on that input, since
+ * `className` and the root's `data-slot="one-time-code-input"` and `data-pattern` land on that input, since
  * upstream's container takes only `containerClassName`, which this component sets.
  */
-function CodeInput({
+function OneTimeCodeInput({
   pattern = '6',
   allowedCharacters = REGEXP_ONLY_DIGITS,
   autoComplete = 'one-time-code',
   'aria-invalid': ariaInvalid,
   ...props
-}: CodeInputProps): React.ReactNode {
-  const groups = CODE_INPUT_GROUPS[pattern];
+}: OneTimeCodeInputProps): React.ReactNode {
+  const groups = ONE_TIME_CODE_INPUT_GROUPS[pattern];
   return (
     <InputOTP
-      data-slot="code-input"
+      data-slot="one-time-code-input"
       data-pattern={pattern}
-      maxLength={CODE_INPUT_LENGTH}
+      maxLength={ONE_TIME_CODE_INPUT_LENGTH}
       pattern={allowedCharacters}
       autoComplete={autoComplete}
       aria-invalid={ariaInvalid}
@@ -67,7 +70,7 @@ function CodeInput({
           {groupIndex > 0 && <InputOTPSeparator role="presentation" aria-hidden />}
           <InputOTPGroup className={cn('w-full', groups.length > 1 && 'flex-1')}>
             {Array.from({ length }, (_, offset) => (
-              <CodeInputSlot key={start + offset} index={start + offset} aria-invalid={ariaInvalid} />
+              <OneTimeCodeInputSlot key={start + offset} index={start + offset} aria-invalid={ariaInvalid} />
             ))}
           </InputOTPGroup>
         </React.Fragment>
@@ -79,12 +82,18 @@ function CodeInput({
 /**
  * One character of the code: upstream's `InputOTPSlot`, 48px tall and sharing its group's width with
  * its siblings. The active slot draws all four of its borders, where upstream leaves its left edge to
- * the slot before it. `CodeInput` renders these itself; compose them inside upstream's `InputOTP` and
+ * the slot before it. `OneTimeCodeInput` renders these itself; compose them inside upstream's `InputOTP` and
  * `InputOTPGroup` only for a grouping neither pattern draws.
  */
-function CodeInputSlot({ className, ...props }: React.ComponentProps<typeof InputOTPSlot>): React.ReactNode {
-  return <InputOTPSlot data-slot="code-input-slot" className={cn('cn-code-input-slot flex-1', className)} {...props} />;
+function OneTimeCodeInputSlot({ className, ...props }: React.ComponentProps<typeof InputOTPSlot>): React.ReactNode {
+  return (
+    <InputOTPSlot
+      data-slot="one-time-code-input-slot"
+      className={cn('cn-one-time-code-input-slot flex-1', className)}
+      {...props}
+    />
+  );
 }
 
-export { CodeInput, CodeInputSlot };
-export type { CodeInputPattern };
+export { OneTimeCodeInput, OneTimeCodeInputSlot };
+export type { OneTimeCodeInputPattern };

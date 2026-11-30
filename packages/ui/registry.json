@@ -272,18 +272,18 @@
       ]
     },
     {
-      "name": "code-input",
+      "name": "one-time-code-input",
       "type": "registry:component",
-      "title": "Code Input",
+      "title": "One-Time Code Input",
       "description": "A six-character one-time code over upstream InputOTP, in one group of six or two of three, whose slots fill the container's width.",
       "categories": ["data-entry"],
       "dependencies": ["input-otp"],
       "registryDependencies": ["@shadcn/input-otp", "@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-entry/code-input.tsx",
+          "path": "registry/bases/base-ui/components/data-entry/one-time-code-input.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/code-input.tsx"
+          "target": "@components/data-entry/one-time-code-input.tsx"
         }
       ]
     },
@@ -2248,17 +2248,17 @@
       ]
     },
     {
-      "name": "code-input-demo",
+      "name": "one-time-code-input-demo",
       "type": "registry:example",
-      "title": "Code Input Demo",
+      "title": "One-Time Code Input Demo",
       "description": "A labelled six-digit sign-in code in two groups of three, above a verify button that spans the form.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/button", "@shadcn/field", "@zui/code-input"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/field", "@zui/one-time-code-input"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/code-input-demo.tsx",
+          "path": "registry/bases/base-ui/examples/one-time-code-input-demo.tsx",
           "type": "registry:example",
-          "target": "@components/code-input-demo.tsx"
+          "target": "@components/one-time-code-input-demo.tsx"
         }
       ]
     },
