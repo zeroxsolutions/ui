@@ -241,18 +241,18 @@
       ]
     },
     {
-      "name": "model-info-card",
+      "name": "detail-card",
       "type": "registry:component",
-      "title": "Model Info Card",
-      "description": "The detail panel for one model: an identity header composed from Item parts over titled sections.",
+      "title": "Detail Card",
+      "description": "The details of one thing: an identity header composed from Item parts over titled sections.",
       "categories": ["data-display"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-display/model-info-card.tsx",
+          "path": "registry/bases/base-ui/components/data-display/detail-card.tsx",
           "type": "registry:component",
-          "target": "@components/data-display/model-info-card.tsx"
+          "target": "@components/data-display/detail-card.tsx"
         }
       ]
     },
@@ -2210,18 +2210,18 @@
       ]
     },
     {
-      "name": "model-info-card-demo",
+      "name": "detail-card-demo",
       "type": "registry:example",
-      "title": "Model Info Card Demo",
-      "description": "The identity header for one model over two detail sections: context length and pricing.",
+      "title": "Detail Card Demo",
+      "description": "The details of one AI model: its identity header over two sections, context length and pricing.",
       "categories": ["examples"],
       "dependencies": ["@zeroxsolutions/icons"],
-      "registryDependencies": ["@shadcn/item", "@zui/model-info-card"],
+      "registryDependencies": ["@shadcn/item", "@zui/detail-card"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/model-info-card-demo.tsx",
+          "path": "registry/bases/base-ui/examples/detail-card-demo.tsx",
           "type": "registry:example",
-          "target": "@components/model-info-card-demo.tsx"
+          "target": "@components/detail-card-demo.tsx"
         }
       ]
     },

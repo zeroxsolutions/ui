@@ -10,55 +10,55 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@/registry/bases/base-ui/ui/item';
-import { ModelInfoCard, ModelInfoCardIndicator, ModelInfoCardSection } from './model-info-card';
+import { DetailCard, DetailCardIndicator, DetailCardSection } from './detail-card';
 
 afterEach(cleanup);
 
-describe('ModelInfoCard', () => {
-  it('renders the composed identity header - media, name, vendor, modelId - over the body', () => {
+describe('DetailCard', () => {
+  it('renders the composed identity header - media, name, line, id - over the body', () => {
     render(
-      <ModelInfoCard>
+      <DetailCard>
         <Item size="xs">
           <ItemMedia>
             <span data-testid="logo" />
           </ItemMedia>
           <ItemContent>
-            <ItemTitle>GPT-4o</ItemTitle>
-            <ItemDescription>OpenAI</ItemDescription>
+            <ItemTitle>Ada Lovelace</ItemTitle>
+            <ItemDescription>Analyst</ItemDescription>
           </ItemContent>
-          <ItemFooter>gpt-4o</ItemFooter>
+          <ItemFooter>ada@example.com</ItemFooter>
         </Item>
         <div data-testid="body" />
-      </ModelInfoCard>,
+      </DetailCard>,
     );
 
     expect(screen.getByTestId('logo')).toBeTruthy();
-    expect(screen.getByText('GPT-4o')).toBeTruthy();
-    expect(screen.getByText('OpenAI')).toBeTruthy();
-    expect(screen.getByText('gpt-4o')).toBeTruthy();
+    expect(screen.getByText('Ada Lovelace')).toBeTruthy();
+    expect(screen.getByText('Analyst')).toBeTruthy();
+    expect(screen.getByText('ada@example.com')).toBeTruthy();
     expect(screen.getByTestId('body')).toBeTruthy();
   });
 });
 
-describe('ModelInfoCardSection', () => {
+describe('DetailCardSection', () => {
   it('renders the title, value and children it composes', () => {
     render(
-      <ModelInfoCardSection>
+      <DetailCardSection>
         <Item size="xs">
           <ItemMedia>
-            <ModelInfoCardIndicator />
+            <DetailCardIndicator />
           </ItemMedia>
           <ItemContent>
-            <ItemTitle>Context length</ItemTitle>
+            <ItemTitle>Time zone</ItemTitle>
           </ItemContent>
-          <ItemActions>128K tokens</ItemActions>
+          <ItemActions>UTC+1</ItemActions>
         </Item>
         <div data-testid="line" />
-      </ModelInfoCardSection>,
+      </DetailCardSection>,
     );
 
-    expect(screen.getByText('Context length')).toBeTruthy();
-    expect(screen.getByText('128K tokens')).toBeTruthy();
+    expect(screen.getByText('Time zone')).toBeTruthy();
+    expect(screen.getByText('UTC+1')).toBeTruthy();
     expect(screen.getByTestId('line')).toBeTruthy();
   });
 });

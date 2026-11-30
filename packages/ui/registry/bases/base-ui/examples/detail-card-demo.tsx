@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import {
-  ModelInfoCard,
-  ModelInfoCardIndicator,
-  ModelInfoCardSection,
-} from '@/registry/bases/base-ui/components/data-display/model-info-card';
+  DetailCard,
+  DetailCardIndicator,
+  DetailCardSection,
+} from '@/registry/bases/base-ui/components/data-display/detail-card';
 import {
   Item,
   ItemActions,
@@ -16,10 +16,10 @@ import {
 } from '@/registry/bases/base-ui/ui/item';
 import { AiProviderIcon } from '@zeroxsolutions/icons/ai-provider-icon';
 
-/** The identity header for one model over two detail sections: context length and pricing. */
-function ModelInfoCardDemo(): ReactNode {
+/** The details of one AI model: its identity header over two sections, context length and pricing. */
+function DetailCardDemo(): ReactNode {
   return (
-    <ModelInfoCard className="w-full max-w-sm">
+    <DetailCard className="w-full max-w-sm">
       <Item size="xs">
         <ItemMedia>
           <AiProviderIcon provider="openai" type="avatar" size={32} />
@@ -32,30 +32,30 @@ function ModelInfoCardDemo(): ReactNode {
           <code className="text-muted-foreground text-xs">gpt-4o</code>
         </ItemFooter>
       </Item>
-      <ModelInfoCardSection>
+      <DetailCardSection>
         <Item size="xs">
           <ItemMedia>
-            <ModelInfoCardIndicator tone="chart-2" />
+            <DetailCardIndicator tone="chart-2" />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Context length</ItemTitle>
           </ItemContent>
           <ItemActions>128K tokens</ItemActions>
         </Item>
-      </ModelInfoCardSection>
-      <ModelInfoCardSection>
+      </DetailCardSection>
+      <DetailCardSection>
         <Item size="xs">
           <ItemMedia>
-            <ModelInfoCardIndicator tone="chart-3" />
+            <DetailCardIndicator tone="chart-3" />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Pricing</ItemTitle>
           </ItemContent>
           <ItemActions>$5.00 / 1M tokens</ItemActions>
         </Item>
-      </ModelInfoCardSection>
-    </ModelInfoCard>
+      </DetailCardSection>
+    </DetailCard>
   );
 }
 
-export { ModelInfoCardDemo };
+export { DetailCardDemo };

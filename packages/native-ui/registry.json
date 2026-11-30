@@ -9058,18 +9058,18 @@
       ]
     },
     {
-      "name": "model-info-card",
+      "name": "detail-card",
       "type": "registry:component",
-      "title": "Model info card",
-      "description": "The detail panel for one model: an identity header composed from Item parts over titled sections, each marked by an accent bar in a chart colour.",
+      "title": "Detail card",
+      "description": "The details of one thing: an identity header composed from Item parts over titled sections, each marked by an accent bar in a chart colour.",
       "categories": ["data-display"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-display/model-info-card.tsx",
+          "path": "src/registry/components/data-display/detail-card.tsx",
           "type": "registry:component",
-          "target": "@components/data-display/model-info-card.tsx"
+          "target": "@components/data-display/detail-card.tsx"
         }
       ]
     },

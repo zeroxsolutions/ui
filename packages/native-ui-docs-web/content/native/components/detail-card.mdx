@@ -1,71 +1,71 @@
 ---
-title: Model info card
-description: The detail panel for one model, an identity header composed from Item parts over titled sections.
+title: Detail card
+description: 'The details of one thing: an identity header composed from Item parts over titled sections.'
 ---
 
-<NativePreview name="model-info-card-demo" />
+<NativePreview name="detail-card-demo" />
 
 ## Installation
 
-<AddCommand name="model-info-card" />
+<AddCommand name="detail-card" />
 
-The CLI writes `components/data-display/model-info-card.tsx`, installs Utils, and adds
+The CLI writes `components/data-display/detail-card.tsx`, installs Utils, and adds
 `class-variance-authority`.
 
 ## Usage
 
 ```tsx
-import { ModelInfoCard, ModelInfoCardIndicator, ModelInfoCardSection } from '@/components/data-display/model-info-card';
+import { DetailCard, DetailCardIndicator, DetailCardSection } from '@/components/data-display/detail-card';
 ```
 
 ```tsx
-<ModelInfoCard>
+<DetailCard>
   <Item size="xs">
     <ItemMedia>
-      <ProviderLogo />
+      <Avatar />
     </ItemMedia>
     <ItemContent>
-      <ItemTitle>GPT-4o</ItemTitle>
-      <ItemDescription>OpenAI</ItemDescription>
+      <ItemTitle>Ada Lovelace</ItemTitle>
+      <ItemDescription>Analyst</ItemDescription>
     </ItemContent>
     <ItemFooter>
-      <Text className="text-muted-foreground font-mono text-xs">gpt-4o</Text>
+      <Text className="text-muted-foreground font-mono text-xs">ada@example.com</Text>
     </ItemFooter>
   </Item>
-  <ModelInfoCardSection>
+  <DetailCardSection>
     <Item size="xs">
       <ItemMedia>
-        <ModelInfoCardIndicator tone="chart-2" />
+        <DetailCardIndicator tone="chart-2" />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>Context length</ItemTitle>
+        <ItemTitle>Time zone</ItemTitle>
       </ItemContent>
       <ItemActions>
-        <Text>128K tokens</Text>
+        <Text>UTC+1</Text>
       </ItemActions>
     </Item>
-  </ModelInfoCardSection>
-</ModelInfoCard>
+  </DetailCardSection>
+</DetailCard>
 ```
 
-Use it for the detail panel of one model, such as inside a
+Use it for what one person, product or model is, such as inside a
 [Hover card](/native/components/nativewind/hover-card)'s content. Compose the header and each section's heading
 row from [Item](/native/components/nativewind/item) parts.
 
 ## Composition
 
 ```text
-ModelInfoCard
+DetailCard
 |-- Item
 |   |-- ItemMedia
 |   |-- ItemContent
 |   |   |-- ItemTitle
 |   |   `-- ItemDescription
 |   `-- ItemFooter
-`-- ModelInfoCardSection
+`-- DetailCardSection
     `-- Item
         |-- ItemMedia
-        |   `-- ModelInfoCardIndicator
+        |   `-- DetailCardIndicator
         |-- ItemContent
         |   `-- ItemTitle
         `-- ItemActions
@@ -73,15 +73,15 @@ ModelInfoCard
 
 ## API reference
 
-### ModelInfoCard
+### DetailCard
 
 Takes every prop of React Native's `View`: a column of the header and the sections, 12px apart.
 
-### ModelInfoCardSection
+### DetailCardSection
 
 Takes every prop of React Native's `View`: a titled section, its heading row over its detail lines, 6px apart.
 
-### ModelInfoCardIndicator
+### DetailCardIndicator
 
 Takes every prop of React Native's `View`, plus:
 
