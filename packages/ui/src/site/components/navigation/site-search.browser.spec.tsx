@@ -57,6 +57,21 @@ afterEach(() => {
 });
 
 describe('SiteSearch', () => {
+  it('keeps its other words where the app sets one of them', async () => {
+    await render(
+      <TestHost push={push}>
+        <SiteNavProvider nav={nav}>
+          <SiteSearch docs={docs} onSearch={() => Promise.resolve([])} messages={{ empty: 'Nothing here.' }} />
+        </SiteNavProvider>
+      </TestHost>,
+    );
+    await userEvent.keyboard('{Control>}k{/Control}');
+
+    await userEvent.fill(page.getByRole('combobox', { name: 'Search documentation' }), 'zebra');
+
+    await expect.element(page.getByRole('dialog').getByRole('status')).toHaveTextContent('Nothing here.');
+  });
+
   it("lists the site's sections and the docs' pages before a query", async () => {
     await openSearch();
 

@@ -23,7 +23,7 @@ interface SiteSearchProps extends Omit<ComponentProps<typeof SearchDialog>, 'chi
  * lists each component page under the default engine, so a result opens under the engine the page is on. Reads the
  * host and a `SiteNavProvider`.
  */
-function SiteSearch({ docs, onSearch, ...props }: SiteSearchProps): ReactNode {
+function SiteSearch({ docs, onSearch, messages, ...props }: SiteSearchProps): ReactNode {
   const nav = useSiteNav();
   const { engine, sections } = useSiteSections();
   const groups = useSitePages(docs);
@@ -39,7 +39,7 @@ function SiteSearch({ docs, onSearch, ...props }: SiteSearchProps): ReactNode {
           results: found.results.map((result) => ({ ...result, url: nav.withEngine(result.url, engine) })),
         };
       }}
-      messages={{ title: 'Search documentation', placeholder: 'Search documentation...' }}
+      messages={{ title: 'Search documentation', placeholder: 'Search documentation...', ...messages }}
       {...props}
     >
       <SearchDialogTrigger>
