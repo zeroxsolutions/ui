@@ -4,19 +4,24 @@ import { render } from 'vitest-browser-react';
 
 import { SidebarProvider, SidebarTrigger } from '@/registry/bases/base-ui/ui/sidebar';
 
-import { DocsLayout, DocsLayoutAside, DocsLayoutMain, DocsLayoutSidebar } from './docs-layout';
+import {
+  ThreeColumnLayout,
+  ThreeColumnLayoutAside,
+  ThreeColumnLayoutMain,
+  ThreeColumnLayoutSidebar,
+} from './three-column-layout';
 
 afterEach(() => page.viewport(414, 896));
 
 const layout = (
-  <DocsLayout>
-    <DocsLayoutSidebar>Pages</DocsLayoutSidebar>
-    <DocsLayoutMain>Page</DocsLayoutMain>
-    <DocsLayoutAside>Headings</DocsLayoutAside>
-  </DocsLayout>
+  <ThreeColumnLayout>
+    <ThreeColumnLayoutSidebar>Pages</ThreeColumnLayoutSidebar>
+    <ThreeColumnLayoutMain>Page</ThreeColumnLayoutMain>
+    <ThreeColumnLayoutAside>Headings</ThreeColumnLayoutAside>
+  </ThreeColumnLayout>
 );
 
-describe('DocsLayout', () => {
+describe('ThreeColumnLayout', () => {
   it.each([
     { width: 375, shown: ['Page'], hidden: ['Pages', 'Headings'] },
     { width: 1100, shown: ['Pages', 'Page'], hidden: ['Headings'] },
@@ -34,11 +39,11 @@ describe('DocsLayout', () => {
     const onOpenChange = vi.fn();
     await render(
       <SidebarProvider onOpenChange={onOpenChange}>
-        <DocsLayout>
-          <DocsLayoutMain>
+        <ThreeColumnLayout>
+          <ThreeColumnLayoutMain>
             <SidebarTrigger />
-          </DocsLayoutMain>
-        </DocsLayout>
+          </ThreeColumnLayoutMain>
+        </ThreeColumnLayout>
       </SidebarProvider>,
     );
 

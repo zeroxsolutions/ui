@@ -1143,17 +1143,17 @@
       ]
     },
     {
-      "name": "docs-layout",
+      "name": "three-column-layout",
       "type": "registry:component",
-      "title": "Docs Layout",
+      "title": "Three Column Layout",
       "description": "The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/docs-layout.tsx",
+          "path": "registry/bases/base-ui/components/layout/three-column-layout.tsx",
           "type": "registry:component",
-          "target": "@components/layout/docs-layout.tsx"
+          "target": "@components/layout/three-column-layout.tsx"
         }
       ]
     },
@@ -5363,24 +5363,24 @@
       ]
     },
     {
-      "name": "docs-layout-demo",
+      "name": "three-column-layout-demo",
       "type": "registry:example",
-      "title": "Docs Layout Demo",
+      "title": "Three Column Layout Demo",
       "description": "A guide's page between its page list and its headings.",
       "categories": ["examples"],
       "registryDependencies": [
         "@shadcn/sidebar",
         "@zui/article",
-        "@zui/docs-layout",
+        "@zui/three-column-layout",
         "@zui/grouped-sidebar",
         "@zui/marker-table-of-contents",
         "@zui/host-provider"
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/docs-layout-demo.tsx",
+          "path": "registry/bases/base-ui/examples/three-column-layout-demo.tsx",
           "type": "registry:example",
-          "target": "@components/docs-layout-demo.tsx"
+          "target": "@components/three-column-layout-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",

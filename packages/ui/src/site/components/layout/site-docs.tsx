@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import {
-  DocsLayout,
-  DocsLayoutMain,
-  DocsLayoutSidebar,
-} from '../../../../registry/bases/base-ui/components/layout/docs-layout';
+  ThreeColumnLayout,
+  ThreeColumnLayoutMain,
+  ThreeColumnLayoutSidebar,
+} from '../../../../registry/bases/base-ui/components/layout/three-column-layout';
 import type { DocsPageGroup } from '../../lib/docs-pages';
 import { SiteSidebar } from '../navigation/site-sidebar';
 
@@ -19,14 +19,14 @@ interface SiteDocsProps {
 function SiteDocs({ groups, children }: SiteDocsProps): ReactNode {
   return (
     <div data-slot="site-docs" className="grid grid-cols-1 px-2">
-      <DocsLayout>
-        <DocsLayoutSidebar>
+      <ThreeColumnLayout>
+        <ThreeColumnLayoutSidebar>
           <div className="site-rail flex">
             <SiteSidebar groups={groups} />
           </div>
-        </DocsLayoutSidebar>
-        <DocsLayoutMain className="grid grid-cols-1">{children}</DocsLayoutMain>
-      </DocsLayout>
+        </ThreeColumnLayoutSidebar>
+        <ThreeColumnLayoutMain className="grid grid-cols-1">{children}</ThreeColumnLayoutMain>
+      </ThreeColumnLayout>
     </div>
   );
 }

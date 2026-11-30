@@ -1,9 +1,9 @@
 ---
-title: Docs Layout
+title: Three Column Layout
 description: 'The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.'
 ---
 
-<ComponentPreview name="docs-layout-demo" />
+<ComponentPreview name="three-column-layout-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: 'The columns of a docs page: the page list, the page, and what stan
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/docs-layout
+pnpm dlx shadcn@latest add @zui/three-column-layout
 ```
 
 </TabsContent>
@@ -32,9 +32,9 @@ pnpm dlx shadcn@latest add @zui/docs-layout
 pnpm dlx shadcn@latest add utils
 ```
 
-<Step>Copy the component into `components/layout/docs-layout.tsx`.</Step>
+<Step>Copy the component into `components/layout/three-column-layout.tsx`.</Step>
 
-<ComponentSource name="docs-layout" title="components/layout/docs-layout.tsx" />
+<ComponentSource name="three-column-layout" title="components/layout/three-column-layout.tsx" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -47,26 +47,31 @@ pnpm dlx shadcn@latest add utils
 ## Usage
 
 ```tsx
-import { DocsLayout, DocsLayoutSidebar, DocsLayoutMain, DocsLayoutAside } from '@/components/layout/docs-layout';
+import {
+  ThreeColumnLayout,
+  ThreeColumnLayoutSidebar,
+  ThreeColumnLayoutMain,
+  ThreeColumnLayoutAside,
+} from '@/components/layout/three-column-layout';
 ```
 
 ```tsx
 <SidebarProvider>
-  <DocsLayout>
-    <DocsLayoutSidebar>
+  <ThreeColumnLayout>
+    <ThreeColumnLayoutSidebar>
       <div className="sticky top-(--header-height) h-[calc(100svh-var(--header-height))]">
         <GroupedSidebar tree={tree} />
       </div>
-    </DocsLayoutSidebar>
-    <DocsLayoutMain>
+    </ThreeColumnLayoutSidebar>
+    <ThreeColumnLayoutMain>
       <Article>{page}</Article>
-    </DocsLayoutMain>
-    <DocsLayoutAside>
+    </ThreeColumnLayoutMain>
+    <ThreeColumnLayoutAside>
       <div className="sticky top-(--header-height)">
         <MarkerTableOfContents items={headings} />
       </div>
-    </DocsLayoutAside>
-  </DocsLayout>
+    </ThreeColumnLayoutAside>
+  </ThreeColumnLayout>
 </SidebarProvider>
 ```
 
@@ -76,20 +81,20 @@ from the `lg` breakpoint and the aside from `xl`. A column you leave out takes n
 
 ## API reference
 
-### DocsLayout
+### ThreeColumnLayout
 
 Renders a `div` and takes every prop a `div` takes. Wrap the page, its header included, in shadcn's `SidebarProvider`
-for the sidebar it holds; the sidebar's links need a [`HostProvider`](/docs/host-provider). It sets `data-slot="docs-layout"`.
+for the sidebar it holds; the sidebar's links need a [`HostProvider`](/docs/host-provider). It sets `data-slot="three-column-layout"`.
 
-### DocsLayoutSidebar
+### ThreeColumnLayoutSidebar
 
-Renders a `div` and takes every prop a `div` takes. It sets `data-slot="docs-layout-sidebar"`.
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="three-column-layout-sidebar"`.
 
-### DocsLayoutMain
+### ThreeColumnLayoutMain
 
 Renders a `div` and takes every prop a `div` takes. It is no landmark, so wrap the page in the app's own `main`. It
-sets `data-slot="docs-layout-main"`.
+sets `data-slot="three-column-layout-main"`.
 
-### DocsLayoutAside
+### ThreeColumnLayoutAside
 
-Renders a `div` and takes every prop a `div` takes. It sets `data-slot="docs-layout-aside"`.
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="three-column-layout-aside"`.

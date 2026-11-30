@@ -3,10 +3,10 @@ import { ViewTransition, type ComponentProps, type ReactNode } from 'react';
 
 import { Article, ArticleFooter } from '../../../../registry/bases/base-ui/components/layout/article';
 import {
-  DocsLayout,
-  DocsLayoutAside,
-  DocsLayoutMain,
-} from '../../../../registry/bases/base-ui/components/layout/docs-layout';
+  ThreeColumnLayout,
+  ThreeColumnLayoutAside,
+  ThreeColumnLayoutMain,
+} from '../../../../registry/bases/base-ui/components/layout/three-column-layout';
 import {
   DocsPager,
   DocsPagerNext,
@@ -21,7 +21,7 @@ import { ScrollArea } from '../../../../registry/bases/base-ui/ui/scroll-area';
 import type { DocsPageSteps } from '../../lib/docs-pages';
 import { nodeText } from '../../lib/node-text';
 
-interface SitePageProps extends ComponentProps<typeof DocsLayout> {
+interface SitePageProps extends ComponentProps<typeof ThreeColumnLayout> {
   /** The page's headings, listed in the column beside it. */
   toc: TableOfContents;
 }
@@ -32,8 +32,8 @@ interface SitePageProps extends ComponentProps<typeof DocsLayout> {
  */
 function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
   return (
-    <DocsLayout data-slot="site-page" data-site-page="" {...props}>
-      <DocsLayoutMain className="flex justify-center">
+    <ThreeColumnLayout data-slot="site-page" data-site-page="" {...props}>
+      <ThreeColumnLayoutMain className="flex justify-center">
         {/* `enter`/`exit` are "none" because this name has no partner on a page without a docs column
             (such as home or blocks): unpaired, the browser would otherwise fade the column in or out
             over the page it is leaving or arriving on. Paired with another docs page's, `share` (left
@@ -41,9 +41,9 @@ function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
         <ViewTransition name="docs-content" enter="none" exit="none">
           <Article>{children}</Article>
         </ViewTransition>
-      </DocsLayoutMain>
+      </ThreeColumnLayoutMain>
       {/* Drawn on a page with no heading too, so every page's article is centred in the same column. */}
-      <DocsLayoutAside>
+      <ThreeColumnLayoutAside>
         {toc.length > 0 ? (
           <div className="site-rail z-30 flex flex-col overflow-hidden py-6 lg:py-8">
             <ScrollArea className="min-h-0 **:data-[slot=scroll-area-viewport]:overscroll-none">
@@ -60,8 +60,8 @@ function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
             </ScrollArea>
           </div>
         ) : null}
-      </DocsLayoutAside>
-    </DocsLayout>
+      </ThreeColumnLayoutAside>
+    </ThreeColumnLayout>
   );
 }
 
