@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { WorkflowIcon } from '@/registry/bases/base-ui/icons/lucide/workflow-icon';
@@ -62,11 +62,20 @@ type MermaidAttrs = z.infer<typeof mermaidAttrs>;
 // icon, so the two headers read identically (a brand mark, not a lucide glyph).
 const MermaidTypeIcon = codeLanguageIcon('mermaid');
 
+interface MermaidBlockTabsProps extends Omit<ComponentProps<typeof Tabs>, 'defaultValue'> {
+  /** The diagram's source as the tabs open: an empty one opens on Edit, any other on View. */
+  source: string;
+}
+
+/** The editable block's View and Edit tabs. The tab they open on does not follow `source` after that. */
+function MermaidBlockTabs({ source, ...props }: MermaidBlockTabsProps): ReactNode {
+  // Base UI reports a default that changes as the source is typed.
+  const [initialTab] = useState(() => (source.trim() === '' ? 'edit' : 'view'));
+  return <Tabs defaultValue={initialTab} {...props} />;
+}
+
 function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>): ReactNode {
   const type = detectDiagramType(attrs.source);
-  // A freshly inserted (empty) block opens on the Edit tab; an existing diagram opens as a picture. Read once,
-  // because Base UI owns the active tab from there and reports a default that changes as the source is typed.
-  const [initialTab] = useState(() => (attrs.source.trim() === '' ? 'edit' : 'view'));
 
   // Read-only Viewer: the diagram framed by the design-system Card, no header, no
   // edit affordance.
@@ -103,7 +112,7 @@ function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<
       data-selected={selected ? '' : undefined}
       className="cn-editor-selection my-4"
     >
-      <Tabs defaultValue={initialTab} className="contents">
+      <MermaidBlockTabs source={attrs.source} className="contents">
         <CollapsibleCardHeader>
           <CollapsibleCardTitle>
             <MermaidTypeIcon className="shrink-0" />
@@ -140,7 +149,7 @@ function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<
             />
           </TabsContent>
         </CollapsibleCardContent>
-      </Tabs>
+      </MermaidBlockTabs>
     </CollapsibleCard>
   );
 }

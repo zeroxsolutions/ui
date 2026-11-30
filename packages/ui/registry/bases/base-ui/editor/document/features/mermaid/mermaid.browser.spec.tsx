@@ -39,6 +39,21 @@ describe('a mermaid block in the Document Editor', () => {
     expect(error).not.toHaveBeenCalled();
   });
 
+  it('opens as a picture once a diagram typed into it was read-only and can be edited again', async () => {
+    const editor = await mountDocumentEditor(features, docOf(''));
+    await userEvent.click(sourcePane());
+    await userEvent.keyboard('graph LR');
+    await vi.waitFor(() => expect(sourceOf(editor)).toBe('graph LR'));
+    const tab = (name: string) => page.getByRole('tab', { name });
+
+    editor.setEditable(false);
+    await expect.element(tab('View'), { timeout: 3_000 }).not.toBeInTheDocument();
+    editor.setEditable(true);
+
+    await expect.element(tab('View'), { timeout: 3_000 }).toHaveAttribute('aria-selected', 'true');
+    expect(sourcePane().query()).toBeNull();
+  });
+
   it('copies its source from its copy button', async () => {
     await mountDocumentEditor(features, docOf(FLOWCHART));
     await userEvent.click(page.getByRole('button', { name: 'Copy source' }));
