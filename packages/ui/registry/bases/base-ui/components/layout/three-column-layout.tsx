@@ -6,9 +6,9 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 
 /**
  * A docs page's columns, each `--sidebar-width` wide but the page's own: the page list from the large breakpoint, the
- * page, and what stands beside it from the extra large one. A column left out takes no width. The columns are as
- * tall as the page, so a host makes one's content stay by wrapping it in an element that is `sticky`. A `GroupedSidebar`
- * in it reads the page's own `SidebarProvider`, which this renders none of.
+ * page, and what stands beside it from the extra large one. A column left out takes no width. The columns are as tall
+ * as the page, so a host makes one's content stay by wrapping it in an element that is `sticky`. A `GroupedSidebar` in
+ * it reads the page's own `SidebarProvider`, which this renders none of.
  */
 function ThreeColumnLayout({ className, style, ...props }: ComponentProps<'div'>): ReactNode {
   return (

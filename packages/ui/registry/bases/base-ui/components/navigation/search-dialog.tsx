@@ -242,10 +242,10 @@ function movesMark(event: KeyboardEvent): boolean {
 }
 
 /**
- * The dialog the search opens in: its field, then its children, such as a `SearchDialogGroup` of `SearchDialogItem`s the
- * query filters and the `SearchDialogResults`, which it draws alone when it has no children. They stay in the order they
- * are composed in, and Enter opens the first listed until the reader moves the mark. A status says what the search is
- * doing.
+ * The dialog the search opens in: its field, then its children, such as a `SearchDialogGroup` of `SearchDialogItem`s
+ * the query filters and the `SearchDialogResults`, which it draws alone when it has no children. They stay in the
+ * order they are composed in, and Enter opens the first listed until the reader moves the mark. A status says what the
+ * search is doing.
  */
 function SearchDialogContent({
   children,

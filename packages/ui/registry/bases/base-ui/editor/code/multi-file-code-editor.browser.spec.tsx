@@ -2,11 +2,7 @@ import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  MultiFileCodeEditor,
-  MultiFileCodeEditorContent,
-  useMultiFileMultiFileCodeEditor,
-} from './multi-file-code-editor';
+import { MultiFileCodeEditor, MultiFileCodeEditorContent, useMultiFileCodeEditor } from './multi-file-code-editor';
 import type { RoutedFile } from './file-content';
 
 const FILES: RoutedFile[] = [
@@ -16,7 +12,7 @@ const FILES: RoutedFile[] = [
 
 /** A control a host draws inside the editor that opens the guide through the editor's context. */
 function OpenGuide() {
-  const { setActivePath } = useMultiFileMultiFileCodeEditor();
+  const { setActivePath } = useMultiFileCodeEditor();
   return (
     <button type="button" onClick={() => setActivePath('GUIDE.md')}>
       open guide

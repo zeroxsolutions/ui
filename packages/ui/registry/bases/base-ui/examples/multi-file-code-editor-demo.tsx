@@ -6,7 +6,7 @@ import {
   MultiFileCodeEditor,
   MultiFileCodeEditorContent,
   MultiFileCodeEditorEmpty,
-  useMultiFileMultiFileCodeEditor,
+  useMultiFileCodeEditor,
   type RoutedFile,
 } from '@/registry/bases/base-ui/editor/code';
 import { FileTree, FileTreeItem, FileTreeLabel } from '@/registry/bases/base-ui/components/data-display/file-tree';
@@ -22,7 +22,7 @@ const initial: RoutedFile[] = [
 ];
 
 function MultiFileCodeEditorDemoTree(): ReactNode {
-  const { files, activePath, setActivePath } = useMultiFileMultiFileCodeEditor();
+  const { files, activePath, setActivePath } = useMultiFileCodeEditor();
   return (
     <FileTree aria-label="Files" value={activePath} onValueChange={setActivePath} className="w-40 shrink-0">
       {files.map((file) => (

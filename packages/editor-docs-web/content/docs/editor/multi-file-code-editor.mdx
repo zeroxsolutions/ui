@@ -79,7 +79,7 @@ function Project({ files }: { files: RoutedFile[] }) {
 }
 ```
 
-`MultiFileCodeEditor` holds the open files and the active path and draws one `div`, which takes every other prop; lay out a tree, a menu and `MultiFileCodeEditorContent` inside it, and read the selection with `useMultiFileMultiFileCodeEditor`. `MultiFileCodeEditorContent` draws the active file, or its children while there is none. `MultiFileCodeEditorEmpty` is what to say then, and draws nothing once a file is active. Given no children, the editor draws `MultiFileCodeEditorContent` alone. It keeps no text of its own, so the host stores each file and reacts to `onFileTextChange`. A file's `view` says how it is shown: `code`, `markdown`, `image`, `font` or `binary`, and `fileView` classifies a path by its extension.
+`MultiFileCodeEditor` holds the open files and the active path and draws one `div`, which takes every other prop; lay out a tree, a menu and `MultiFileCodeEditorContent` inside it, and read the selection with `useMultiFileCodeEditor`. `MultiFileCodeEditorContent` draws the active file, or its children while there is none. `MultiFileCodeEditorEmpty` is what to say then, and draws nothing once a file is active. Given no children, the editor draws `MultiFileCodeEditorContent` alone. It keeps no text of its own, so the host stores each file and reacts to `onFileTextChange`. A file's `view` says how it is shown: `code`, `markdown`, `image`, `font` or `binary`, and `fileView` classifies a path by its extension.
 
 ## API reference
 

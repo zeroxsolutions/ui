@@ -124,9 +124,10 @@ interface MarkerTableOfContentsProps extends ComponentProps<'nav'> {
 }
 
 /**
- * The page's headings as links into it, with the one being read marked: a `nav` named by its `MarkerTableOfContentsTitle`, or by
- * the `aria-label` a list with no title takes. Given no children it draws `On this page` over an item per heading,
- * and nothing for a page with no heading. Where it sits, and what scrolls it, is the host's.
+ * The page's headings as links into it, with the one being read marked: a `nav` named by its
+ * `MarkerTableOfContentsTitle`, or by the `aria-label` a list with no title takes. Given no children it draws `On this
+ * page` over an item per heading, and nothing for a page with no heading. Where it sits, and what scrolls it, is the
+ * host's.
  */
 function MarkerTableOfContents({ items, className, children, ref, ...props }: MarkerTableOfContentsProps): ReactNode {
   const marked = useMarkedHeading(items);

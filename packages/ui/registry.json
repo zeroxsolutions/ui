@@ -1066,7 +1066,7 @@
     {
       "name": "marker-table-of-contents",
       "type": "registry:component",
-      "title": "Docs TOC",
+      "title": "Marker Table of Contents",
       "description": "The headings of a page as links into it, with the one being read marked, in a landmark named by its title.",
       "categories": ["navigation"],
       "registryDependencies": ["@shadcn/utils", "@zui/family-context"],
@@ -1145,7 +1145,7 @@
     {
       "name": "three-column-layout",
       "type": "registry:component",
-      "title": "Three Column Layout",
+      "title": "Three-Column Layout",
       "description": "The columns of a docs page: the page list, the page, and what stands beside it, each shown where the window has room.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
@@ -5310,7 +5310,7 @@
     {
       "name": "marker-table-of-contents-demo",
       "type": "registry:example",
-      "title": "Docs TOC Demo",
+      "title": "Marker Table of Contents Demo",
       "description": "A page that scrolls in an area of its own, with its headings beside it.",
       "categories": ["examples"],
       "registryDependencies": ["@zui/marker-table-of-contents"],
@@ -5365,7 +5365,7 @@
     {
       "name": "three-column-layout-demo",
       "type": "registry:example",
-      "title": "Three Column Layout Demo",
+      "title": "Three-Column Layout Demo",
       "description": "A guide's page between its page list and its headings.",
       "categories": ["examples"],
       "registryDependencies": [

@@ -5,7 +5,7 @@ import {
   MultiFileCodeEditor,
   MultiFileCodeEditorContent,
   MultiFileCodeEditorEmpty,
-  useMultiFileMultiFileCodeEditor,
+  useMultiFileCodeEditor,
 } from './multi-file-code-editor';
 import type { RoutedFile } from './file-content';
 
@@ -26,15 +26,15 @@ const FILES: RoutedFile[] = [
   { path: 'GUIDE.md', view: 'markdown', text: '# Guide' },
 ];
 
-describe('useMultiFileMultiFileCodeEditor', () => {
+describe('useMultiFileCodeEditor', () => {
   it('throws outside a <MultiFileCodeEditor>', () => {
     function Orphan() {
-      useMultiFileMultiFileCodeEditor();
+      useMultiFileCodeEditor();
       return null;
     }
     // React logs the thrown error; the assertion is what matters.
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<Orphan />)).toThrow('useMultiFileMultiFileCodeEditor must be inside MultiFileCodeEditor');
+    expect(() => render(<Orphan />)).toThrow('useMultiFileCodeEditor must be inside MultiFileCodeEditor');
     vi.restoreAllMocks();
   });
 });

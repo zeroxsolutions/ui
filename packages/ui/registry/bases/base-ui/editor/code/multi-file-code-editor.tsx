@@ -16,7 +16,7 @@ interface MultiFileCodeEditorState {
   onFileTextChange?: (path: string, text: string) => void;
 }
 
-const [MultiFileCodeEditorProvider, useMultiFileMultiFileCodeEditorPart] =
+const [MultiFileCodeEditorProvider, useMultiFileCodeEditorPart] =
   createFamilyContext<MultiFileCodeEditorState>('MultiFileCodeEditor');
 
 /**
@@ -24,8 +24,8 @@ const [MultiFileCodeEditorProvider, useMultiFileMultiFileCodeEditorPart] =
  * `FileTree` (`value`/`onValueChange`) or a `CommandMenu`, so each tracks the one selection the content pane draws.
  * @throws {Error} outside a `MultiFileCodeEditor`
  */
-function useMultiFileMultiFileCodeEditor(): MultiFileCodeEditorState {
-  return useMultiFileMultiFileCodeEditorPart('useMultiFileMultiFileCodeEditor');
+function useMultiFileCodeEditor(): MultiFileCodeEditorState {
+  return useMultiFileCodeEditorPart('useMultiFileCodeEditor');
 }
 
 function useControllableState<T>(
@@ -64,8 +64,8 @@ interface MultiFileCodeEditorProps extends Omit<React.ComponentProps<'div'>, 'de
 }
 
 /**
- * A multi-file code editor: it holds the open files and the active one, and leaves the layout inside it to the
- * host, which reads them with {@link useMultiFileMultiFileCodeEditor}. It keeps no text and no dirty state; the host owns the files
+ * A multi-file code editor: it holds the open files and the active one, and leaves the layout inside it to the host,
+ * which reads them with {@link useMultiFileCodeEditor}. It keeps no text and no dirty state; the host owns the files
  * and reacts to `onFileTextChange`.
  */
 function MultiFileCodeEditor({
@@ -104,7 +104,7 @@ function MultiFileCodeEditorContent({
   children,
   ...props
 }: MultiFileCodeEditorContentProps): React.ReactNode {
-  const { activeFile, readOnly, onFileTextChange } = useMultiFileMultiFileCodeEditorPart('MultiFileCodeEditorContent');
+  const { activeFile, readOnly, onFileTextChange } = useMultiFileCodeEditorPart('MultiFileCodeEditorContent');
   if (!activeFile) {
     return (
       <div data-slot="multi-file-code-editor-content" className={cn('size-full', className)} {...props}>
@@ -126,7 +126,7 @@ function MultiFileCodeEditorContent({
 
 /** What the editor says while no file is active, in its children; it draws nothing once one is. */
 function MultiFileCodeEditorEmpty({ children, ...props }: React.ComponentProps<typeof Empty>): React.ReactNode {
-  const { activeFile } = useMultiFileMultiFileCodeEditorPart('MultiFileCodeEditorEmpty');
+  const { activeFile } = useMultiFileCodeEditorPart('MultiFileCodeEditorEmpty');
   if (activeFile) return null;
   return (
     <Empty data-slot="multi-file-code-editor-empty" {...props}>
@@ -137,5 +137,5 @@ function MultiFileCodeEditorEmpty({ children, ...props }: React.ComponentProps<t
   );
 }
 
-export { MultiFileCodeEditor, MultiFileCodeEditorContent, MultiFileCodeEditorEmpty, useMultiFileMultiFileCodeEditor };
+export { MultiFileCodeEditor, MultiFileCodeEditorContent, MultiFileCodeEditorEmpty, useMultiFileCodeEditor };
 export type { MultiFileCodeEditorContentProps, MultiFileCodeEditorProps };
