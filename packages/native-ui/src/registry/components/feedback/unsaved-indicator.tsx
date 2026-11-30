@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
 /**
- * The unsaved-changes dot an editor shows on a tab. It is announced as an image named "Unsaved changes";
+ * A dot that marks unsaved changes, such as on a tab. It is announced as an image named "Unsaved changes";
  * pass `aria-label` to name it in another language.
  */
 function UnsavedIndicator({ className, ...props }: ComponentProps<typeof View>): ReactNode {
