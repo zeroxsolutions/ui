@@ -3,7 +3,6 @@
   "pages": [
     "index",
     "---Data display---",
-    "ai-provider-card",
     "chat-message",
     "code-card",
     "data-table",
@@ -14,6 +13,7 @@
     "image-preview",
     "markdown-view",
     "model-info-card",
+    "pressable-card",
     "shadcn-cli-tabs",
     "tree-item",
     "---Data entry---",

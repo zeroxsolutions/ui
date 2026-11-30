@@ -376,7 +376,7 @@ const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = 
   ],
   ['cn-tree-item-focus-ring', focusRingAsBorder('focus-visible')],
   ['cn-file-tree-item-focus-ring', focusRingAsBorder('group-focus-visible/file-tree-item')],
-  ['cn-ai-provider-card-trigger-focus-ring', focusRingAsBorder('focus-visible', 'inset-ring')],
+  ['cn-pressable-card-trigger-focus-ring', focusRingAsBorder('focus-visible', 'inset-ring')],
   ['cn-avatar-picker-color-focus-ring', focusRingAsBorder('focus-visible')],
   ['cn-tab-bar-item-focus-ring', focusRingAsBorder('focus-visible')],
   ['cn-tab-bar-indicator-focus-ring', focusRingAsBorder('group-focus-visible/tab-bar-item')],

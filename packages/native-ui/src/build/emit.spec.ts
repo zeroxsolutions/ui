@@ -198,7 +198,7 @@ describe('aliasImports', () => {
   it("points a composed component's import of another at the consumer's components alias", () => {
     const source = "import { StatusIndicator } from '../feedback/status-indicator';";
 
-    expect(aliasImports(source, 'components/data-display/ai-provider-card.tsx')).toBe(
+    expect(aliasImports(source, 'components/data-display/pressable-card.tsx')).toBe(
       "import { StatusIndicator } from '@/components/feedback/status-indicator';",
     );
   });

@@ -3,12 +3,12 @@
 import { useState, type ReactNode } from 'react';
 
 import {
-  AiProviderCard,
-  AiProviderCardAction,
-  AiProviderCardDescription,
-  AiProviderCardLabel,
-  AiProviderCardTrigger,
-} from '@/registry/bases/base-ui/components/data-display/ai-provider-card';
+  PressableCard,
+  PressableCardAction,
+  PressableCardDescription,
+  PressableCardLabel,
+  PressableCardTrigger,
+} from '@/registry/bases/base-ui/components/data-display/pressable-card';
 import { CardFooter, CardHeader, CardTitle } from '@/registry/bases/base-ui/ui/card';
 import { Switch } from '@/registry/bases/base-ui/ui/switch';
 
@@ -27,8 +27,8 @@ const PROVIDERS = [
   },
 ];
 
-/** Two AiProviderCard tiles - one online, one idle - each toggled independently and reporting the last selection. */
-function AiProviderCardDemo(): ReactNode {
+/** Two AI providers as cards - one online, one idle - each toggled independently and reporting the last one pressed. */
+function PressableCardDemo(): ReactNode {
   const [selected, setSelected] = useState<string | null>(null);
   const [enabled, setEnabled] = useState<Record<string, boolean>>({ OpenAI: true, 'Local model': false });
 
@@ -36,24 +36,24 @@ function AiProviderCardDemo(): ReactNode {
     <div className="flex w-full flex-col gap-3">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {PROVIDERS.map((provider) => (
-          <AiProviderCard key={provider.name}>
+          <PressableCard key={provider.name}>
             <CardHeader>
               <CardTitle>{provider.name}</CardTitle>
-              <AiProviderCardDescription>{provider.description}</AiProviderCardDescription>
+              <PressableCardDescription>{provider.description}</PressableCardDescription>
             </CardHeader>
             <CardFooter className="mt-auto justify-between">
-              <AiProviderCardLabel tone={provider.status}>{provider.note}</AiProviderCardLabel>
-              <AiProviderCardAction>
+              <PressableCardLabel tone={provider.status}>{provider.note}</PressableCardLabel>
+              <PressableCardAction>
                 <Switch
                   size="sm"
                   aria-label={`Enable ${provider.name}`}
                   checked={enabled[provider.name]}
                   onCheckedChange={(checked) => setEnabled((current) => ({ ...current, [provider.name]: checked }))}
                 />
-              </AiProviderCardAction>
+              </PressableCardAction>
             </CardFooter>
-            <AiProviderCardTrigger aria-label={`Select ${provider.name}`} onClick={() => setSelected(provider.name)} />
-          </AiProviderCard>
+            <PressableCardTrigger aria-label={`Select ${provider.name}`} onClick={() => setSelected(provider.name)} />
+          </PressableCard>
         ))}
       </div>
       <p className="text-muted-foreground text-sm">{selected ? `Selected: ${selected}` : 'No provider selected'}</p>
@@ -61,4 +61,4 @@ function AiProviderCardDemo(): ReactNode {
   );
 }
 
-export { AiProviderCardDemo };
+export { PressableCardDemo };

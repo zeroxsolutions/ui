@@ -1447,7 +1447,7 @@ describe("translateClasses for zui's keyboard focus rings", () => {
       ['border-ring/30', 'border-2'],
     ],
     [
-      'cn-ai-provider-card-trigger-focus-ring',
+      'cn-pressable-card-trigger-focus-ring',
       ['focus-visible:inset-ring-ring/50', 'focus-visible:inset-ring-3'],
       ['border-ring/50', 'border-[3px]'],
     ],

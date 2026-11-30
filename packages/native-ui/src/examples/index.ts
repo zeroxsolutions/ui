@@ -7,7 +7,6 @@
 import type { ComponentType } from 'react';
 
 import { AccordionDemo } from './accordion-demo';
-import { AiProviderCardDemo } from './ai-provider-card-demo';
 import { AlertDemo } from './alert-demo';
 import { AlertDialogDemo } from './alert-dialog-demo';
 import { AnimatedGridPatternDemo } from './animated-grid-pattern-demo';
@@ -90,6 +89,7 @@ import { PasswordInputDemo } from './password-input-demo';
 import { PasswordStrengthDemo } from './password-strength-demo';
 import { PermissionCardDemo } from './permission-card-demo';
 import { PopoverDemo } from './popover-demo';
+import { PressableCardDemo } from './pressable-card-demo';
 import { ProgressDemo } from './progress-demo';
 import { QuestionnaireDemo } from './questionnaire-demo';
 import { QuestionnaireReviewDemo } from './questionnaire-review-demo';
@@ -128,7 +128,6 @@ import { UnsavedIndicatorDemo } from './unsaved-indicator-demo';
 /** Each demo by its name, the file's name without `.tsx`, such as `button-demo`. */
 const demos: Readonly<Record<string, ComponentType>> = {
   'accordion-demo': AccordionDemo,
-  'ai-provider-card-demo': AiProviderCardDemo,
   'alert-demo': AlertDemo,
   'alert-dialog-demo': AlertDialogDemo,
   'animated-grid-pattern-demo': AnimatedGridPatternDemo,
@@ -211,6 +210,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'password-strength-demo': PasswordStrengthDemo,
   'permission-card-demo': PermissionCardDemo,
   'popover-demo': PopoverDemo,
+  'pressable-card-demo': PressableCardDemo,
   'progress-demo': ProgressDemo,
   'questionnaire-demo': QuestionnaireDemo,
   'questionnaire-review-demo': QuestionnaireReviewDemo,

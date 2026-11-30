@@ -9043,17 +9043,17 @@
       ]
     },
     {
-      "name": "ai-provider-card",
+      "name": "pressable-card",
       "type": "registry:component",
-      "title": "AI provider card",
-      "description": "A small card for one AI provider in an overview grid, whose footer note carries a status dot and whose trigger, a button under its content, selects it on a press anywhere but its action.",
+      "title": "Pressable card",
+      "description": "A small card pressed as one button, whose footer note carries a status dot and whose trigger, a button under its content, takes a press anywhere but on its action.",
       "categories": ["data-display"],
       "registryDependencies": ["@zui/card", "@zui/focus-visible", "@zui/status-indicator", "@zui/text", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-display/ai-provider-card.tsx",
+          "path": "src/registry/components/data-display/pressable-card.tsx",
           "type": "registry:component",
-          "target": "@components/data-display/ai-provider-card.tsx"
+          "target": "@components/data-display/pressable-card.tsx"
         }
       ]
     },

@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import {
-  AiProviderCard,
-  AiProviderCardDescription,
-  AiProviderCardLabel,
-  AiProviderCardTrigger,
-} from '@/components/data-display/ai-provider-card';
+  PressableCard,
+  PressableCardDescription,
+  PressableCardLabel,
+  PressableCardTrigger,
+} from '@/components/data-display/pressable-card';
 import { ResponsiveGrid } from '@/components/layout/responsive-grid';
 import { CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { AiProviderIcon } from '@/lib/ai-provider-icon';
@@ -56,7 +56,7 @@ function ResponsiveGridDemo(): ReactNode {
     <View className="w-full">
       <ResponsiveGrid>
         {RESPONSIVE_GRID_DEMO_ENTRIES.map((entry) => (
-          <AiProviderCard key={entry.provider} className="grow">
+          <PressableCard key={entry.provider} className="grow">
             <CardHeader>
               <View className="flex-row items-center gap-2.5">
                 <AiProviderIcon provider={entry.provider} type="avatar" size={32} />
@@ -64,13 +64,13 @@ function ResponsiveGridDemo(): ReactNode {
                   {entry.name}
                 </CardTitle>
               </View>
-              <AiProviderCardDescription>{entry.description}</AiProviderCardDescription>
+              <PressableCardDescription>{entry.description}</PressableCardDescription>
             </CardHeader>
             <CardFooter className="mt-auto">
-              <AiProviderCardLabel>{entry.meta}</AiProviderCardLabel>
+              <PressableCardLabel>{entry.meta}</PressableCardLabel>
             </CardFooter>
-            <AiProviderCardTrigger aria-label={`Select ${entry.name}`} />
-          </AiProviderCard>
+            <PressableCardTrigger aria-label={`Select ${entry.name}`} />
+          </PressableCard>
         ))}
       </ResponsiveGrid>
     </View>

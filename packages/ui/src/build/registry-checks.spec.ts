@@ -40,12 +40,12 @@ const TREE: Record<string, string> = {
     "import { ToggleGroup } from '@/registry/bases/base-ui/ui/toggle-group';",
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
   ].join('\n'),
-  [`${BASE}/components/data-display/ai-provider-card.tsx`]: '',
+  [`${BASE}/components/data-display/pressable-card.tsx`]: '',
   [`${BASE}/components/layout/responsive-grid.tsx`]: [
     "import { OpenAI } from '@zeroxsolutions/icons';",
     "import { Card } from '@/registry/bases/base-ui/ui/card';",
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
-    "import { AiProviderCard } from '@/registry/bases/base-ui/components/data-display/ai-provider-card';",
+    "import { PressableCard } from '@/registry/bases/base-ui/components/data-display/pressable-card';",
   ].join('\n'),
   [`${BASE}/components/feedback/copy-button.tsx`]: [
     "import { Button } from '@/registry/bases/base-ui/ui/button';",
@@ -139,7 +139,7 @@ const responsiveGrid: RegistryItem = {
   name: 'responsive-grid',
   type: 'registry:component',
   dependencies: ['@zeroxsolutions/icons'],
-  registryDependencies: ['@shadcn/card', '@shadcn/utils', `${ITEM_PREFIX}ai-provider-card`],
+  registryDependencies: ['@shadcn/card', '@shadcn/utils', `${ITEM_PREFIX}pressable-card`],
   files: [component('components/layout/responsive-grid.tsx')],
 };
 
@@ -248,7 +248,7 @@ describe('declarationProblems', () => {
   });
 
   it('names the item that ships a component file by its @zui name', () => {
-    const owners = new Map([[`${BASE}/components/data-display/ai-provider-card.tsx`, 'ai-provider-card']]);
+    const owners = new Map([[`${BASE}/components/data-display/pressable-card.tsx`, 'pressable-card']]);
     expect(declarationProblems(responsiveGrid, owners)).toEqual([]);
   });
 
@@ -280,7 +280,7 @@ describe('declarationProblems', () => {
 
   it('reports a component file the item imports that no item ships', () => {
     expect(declarationProblems(responsiveGrid, ICON_OWNERS)).toEqual([
-      'responsive-grid: registry/bases/base-ui/components/layout/responsive-grid.tsx imports @/registry/bases/base-ui/components/data-display/ai-provider-card, which no registry item ships',
+      'responsive-grid: registry/bases/base-ui/components/layout/responsive-grid.tsx imports @/registry/bases/base-ui/components/data-display/pressable-card, which no registry item ships',
     ]);
   });
 });

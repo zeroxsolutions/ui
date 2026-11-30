@@ -19,7 +19,7 @@ const RELATIVE_IMPORT = /(from\s+)(['"])(\.{1,2}\/[^'"]+)\2/g;
 
 /**
  * The consumer's alias for each folder of `src/registry`, as shadcn rewrites it on `add`. A composed component
- * that draws another, such as AI provider card's status indicator, imports it from `components`.
+ * that draws another, such as the pressable card's status indicator, imports it from `components`.
  */
 const FOLDER_ALIASES: ReadonlyMap<string, string> = new Map([
   ['ui', '@/components/ui'],

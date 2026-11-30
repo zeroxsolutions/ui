@@ -16,23 +16,23 @@ import { Text, TextClassContext } from '../../ui/text';
 import { StatusIndicator, type StatusTone } from '../feedback/status-indicator';
 
 /** Whether a press on the card outside its trigger is down, which the trigger draws as its own. */
-const AiProviderCardPressedContext = createContext(false);
+const PressableCardPressedContext = createContext(false);
 
 /**
- * A tile for one AI provider in an overview grid, the small Card unless given another `size`. Compose a
- * `CardHeader` holding `CardTitle` and an `AiProviderCardDescription`, a `CardFooter` holding an
- * `AiProviderCardLabel` and an `AiProviderCardAction`, and, when the tile selects, an `AiProviderCardTrigger`
- * as its direct child. A press anywhere on the card selects it, but on a control inside an
- * `AiProviderCardAction`, which takes the press itself.
+ * A card pressed as one button, with room for controls of its own, the small Card unless given another `size`.
+ * Compose a `CardHeader` holding `CardTitle` and a `PressableCardDescription`, a `CardFooter` holding a
+ * `PressableCardLabel` and a `PressableCardAction`, and, when the card is pressed, a `PressableCardTrigger` as its
+ * direct child. A press anywhere on the card runs the trigger's `onPress`, but on a control inside a
+ * `PressableCardAction`, which takes the press itself.
  */
-function AiProviderCard({ size = 'sm', className, children, ...props }: ComponentProps<typeof Card>): ReactNode {
+function PressableCard({ size = 'sm', className, children, ...props }: ComponentProps<typeof Card>): ReactNode {
   const [pressed, setPressed] = useState(false);
   const trigger = Children.toArray(children).find(
-    (child): child is ReactElement<AiProviderCardTriggerProps> =>
-      isValidElement(child) && child.type === AiProviderCardTrigger,
+    (child): child is ReactElement<PressableCardTriggerProps> =>
+      isValidElement(child) && child.type === PressableCardTrigger,
   );
-  // No h-full, unlike the web twin. A row of tiles stretches each to the tallest by default, and in a column a
-  // percentage height reads the screen's height and stretches every tile to it.
+  // No h-full, unlike the web twin. A row of cards stretches each to the tallest by default, and in a column a
+  // percentage height reads the screen's height and stretches every card to it.
   const card = (
     <Card size={size} className={cn('relative', className)} {...props}>
       {children}
@@ -47,7 +47,7 @@ function AiProviderCard({ size = 'sm', className, children, ...props }: Componen
   // It grows into a box taller than the card, such as a grid cell stretched to its row, so a card given
   // `grow` can fill the cell.
   return (
-    <AiProviderCardPressedContext.Provider value={pressed}>
+    <PressableCardPressedContext.Provider value={pressed}>
       <Pressable
         accessible={false}
         className="grow"
@@ -58,26 +58,26 @@ function AiProviderCard({ size = 'sm', className, children, ...props }: Componen
       >
         {card}
       </Pressable>
-    </AiProviderCardPressedContext.Provider>
+    </PressableCardPressedContext.Provider>
   );
 }
 
-/** The provider blurb, on at most two lines. */
-function AiProviderCardDescription(props: ComponentProps<typeof CardDescription>): ReactNode {
+/** The card's text, on at most two lines. */
+function PressableCardDescription(props: ComponentProps<typeof CardDescription>): ReactNode {
   return <CardDescription numberOfLines={2} {...props} />;
 }
 
-type AiProviderCardLabelProps = ComponentProps<typeof View> & {
+type PressableCardLabelProps = ComponentProps<typeof View> & {
   /** The status a dot before the note reports; omit for a note with no dot. */
   tone?: StatusTone;
 };
 
 /**
- * The footer note, such as a model count or an attention message, in small muted text on one line. Given a
+ * The footer note, such as a count or an attention message, in small muted text on one line. Given a
  * `tone`, a `StatusIndicator` before it carries the status, so the note reads the same at any tone. A string
  * child is set in a Text.
  */
-function AiProviderCardLabel({ tone, className, children, ...props }: AiProviderCardLabelProps): ReactNode {
+function PressableCardLabel({ tone, className, children, ...props }: PressableCardLabelProps): ReactNode {
   const textClass = useContext(TextClassContext);
   return (
     <TextClassContext.Provider value={cn(textClass, 'text-muted-foreground text-xs')}>
@@ -95,36 +95,36 @@ function AiProviderCardLabel({ tone, className, children, ...props }: AiProvider
   );
 }
 
-/** A control inside the card, such as a `Switch`, which takes a press itself, so pressing it does not select the card. */
-function AiProviderCardAction({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+/** A control inside the card, such as a `Switch`, which takes a press itself, so pressing it does not press the card. */
+function PressableCardAction({ className, ...props }: ComponentProps<typeof View>): ReactNode {
   return <View className={cn('relative z-20', className)} {...props} />;
 }
 
-type AiProviderCardTriggerProps = ComponentProps<typeof Pressable>;
+type PressableCardTriggerProps = ComponentProps<typeof Pressable>;
 
 /**
- * The button that selects the card, covering it under its content, so a screen reader and a keyboard reach the
- * card as one button; give it an `aria-label` naming the provider. Pressing the card draws a hairline inside its
- * edge, and keyboard focus a wider ring.
+ * The button that presses the card, covering it under its content, so a screen reader and a keyboard reach the
+ * card as one button; give it an `aria-label` saying what a press does. Pressing the card draws a hairline
+ * inside its edge, and keyboard focus a wider ring.
  */
-function AiProviderCardTrigger({
+function PressableCardTrigger({
   className,
   onPressIn,
   onPressOut,
   onFocus,
   onBlur,
   ...props
-}: AiProviderCardTriggerProps): ReactNode {
-  const cardPressed = useContext(AiProviderCardPressedContext);
+}: PressableCardTriggerProps): ReactNode {
+  const cardPressed = useContext(PressableCardPressedContext);
   const [pressed, setPressed] = useState(false);
   const focus = useFocusVisible();
   return (
     <Pressable
       role="button"
       className={cn(
-        'cn-ai-provider-card-trigger absolute inset-0 -z-10',
+        'cn-pressable-card-trigger absolute inset-0 -z-10',
         (pressed || cardPressed) && 'border-foreground/20 border',
-        focus.focusVisible && 'cn-ai-provider-card-trigger-focus-ring@focused',
+        focus.focusVisible && 'cn-pressable-card-trigger-focus-ring@focused',
         className,
       )}
       onPressIn={(event) => {
@@ -148,5 +148,5 @@ function AiProviderCardTrigger({
   );
 }
 
-export { AiProviderCard, AiProviderCardAction, AiProviderCardDescription, AiProviderCardLabel, AiProviderCardTrigger };
-export type { AiProviderCardLabelProps, AiProviderCardTriggerProps };
+export { PressableCard, PressableCardAction, PressableCardDescription, PressableCardLabel, PressableCardTrigger };
+export type { PressableCardLabelProps, PressableCardTriggerProps };

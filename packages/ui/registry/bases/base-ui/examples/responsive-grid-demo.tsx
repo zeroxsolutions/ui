@@ -2,11 +2,11 @@ import { AiProviderIcon } from '@zeroxsolutions/icons/ai-provider-icon';
 import type { ReactNode } from 'react';
 
 import {
-  AiProviderCard,
-  AiProviderCardDescription,
-  AiProviderCardLabel,
-  AiProviderCardTrigger,
-} from '@/registry/bases/base-ui/components/data-display/ai-provider-card';
+  PressableCard,
+  PressableCardDescription,
+  PressableCardLabel,
+  PressableCardTrigger,
+} from '@/registry/bases/base-ui/components/data-display/pressable-card';
 import { ResponsiveGrid } from '@/registry/bases/base-ui/components/layout/responsive-grid';
 import { CardFooter, CardHeader, CardTitle } from '@/registry/bases/base-ui/ui/card';
 
@@ -55,7 +55,7 @@ function ResponsiveGridDemo(): ReactNode {
     <div className="w-full">
       <ResponsiveGrid>
         {RESPONSIVE_GRID_DEMO_ENTRIES.map((entry) => (
-          <AiProviderCard key={entry.provider}>
+          <PressableCard key={entry.provider}>
             <CardHeader>
               <CardTitle>
                 <span className="flex items-center gap-2.5">
@@ -63,13 +63,13 @@ function ResponsiveGridDemo(): ReactNode {
                   <span className="min-w-0 flex-1 truncate">{entry.name}</span>
                 </span>
               </CardTitle>
-              <AiProviderCardDescription>{entry.description}</AiProviderCardDescription>
+              <PressableCardDescription>{entry.description}</PressableCardDescription>
             </CardHeader>
             <CardFooter className="mt-auto">
-              <AiProviderCardLabel>{entry.meta}</AiProviderCardLabel>
+              <PressableCardLabel>{entry.meta}</PressableCardLabel>
             </CardFooter>
-            <AiProviderCardTrigger aria-label={`Select ${entry.name}`} />
-          </AiProviderCard>
+            <PressableCardTrigger aria-label={`Select ${entry.name}`} />
+          </PressableCard>
         ))}
       </ResponsiveGrid>
     </div>

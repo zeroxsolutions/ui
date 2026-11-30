@@ -47,7 +47,7 @@
     "avatar",
     "badge",
     "card",
-    "ai-provider-card",
+    "pressable-card",
     "model-info-card",
     "model-list",
     "empty",

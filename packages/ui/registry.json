@@ -4,17 +4,17 @@
   "homepage": "https://ui.zeroxsolutions.com",
   "items": [
     {
-      "name": "ai-provider-card",
+      "name": "pressable-card",
       "type": "registry:component",
-      "title": "AI Provider Card",
-      "description": "A small card for one AI provider in an overview grid, whose footer note carries a status dot and whose covering trigger selects it.",
+      "title": "Pressable Card",
+      "description": "A small card pressed as one button, whose footer note carries a status dot and whose covering trigger takes the press.",
       "categories": ["data-display"],
       "registryDependencies": ["@shadcn/card", "@shadcn/utils", "@zui/status-indicator"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/data-display/ai-provider-card.tsx",
+          "path": "registry/bases/base-ui/components/data-display/pressable-card.tsx",
           "type": "registry:component",
-          "target": "@components/data-display/ai-provider-card.tsx"
+          "target": "@components/data-display/pressable-card.tsx"
         },
         {
           "path": "registry/bases/base-ui/types/status-tone.ts",
@@ -2086,17 +2086,17 @@
       }
     },
     {
-      "name": "ai-provider-card-demo",
+      "name": "pressable-card-demo",
       "type": "registry:example",
-      "title": "AI Provider Card Demo",
-      "description": "Two AiProviderCard tiles - one online, one idle - each toggled independently and reporting the last selection.",
+      "title": "Pressable Card Demo",
+      "description": "Two AI providers as cards - one online, one idle - each toggled independently and reporting the last one pressed.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/card", "@shadcn/switch", "@zui/ai-provider-card"],
+      "registryDependencies": ["@shadcn/card", "@shadcn/switch", "@zui/pressable-card"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/ai-provider-card-demo.tsx",
+          "path": "registry/bases/base-ui/examples/pressable-card-demo.tsx",
           "type": "registry:example",
-          "target": "@components/ai-provider-card-demo.tsx"
+          "target": "@components/pressable-card-demo.tsx"
         }
       ]
     },
@@ -2910,7 +2910,7 @@
       "description": "A ResponsiveGrid of one card per AI provider, each with the provider's mark beside its name.",
       "categories": ["examples"],
       "dependencies": ["@zeroxsolutions/icons"],
-      "registryDependencies": ["@shadcn/card", "@zui/ai-provider-card", "@zui/responsive-grid"],
+      "registryDependencies": ["@shadcn/card", "@zui/pressable-card", "@zui/responsive-grid"],
       "files": [
         {
           "path": "registry/bases/base-ui/examples/responsive-grid-demo.tsx",

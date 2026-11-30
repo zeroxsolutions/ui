@@ -27,9 +27,9 @@
     @apply h-8;
   }
 
-  /* MARK: AI Provider Card */
+  /* MARK: Pressable Card */
   /* cn-card's radius, the card it covers */
-  .cn-ai-provider-card-trigger {
+  .cn-pressable-card-trigger {
     @apply rounded-[min(var(--radius-4xl),24px)];
   }
 
@@ -92,7 +92,7 @@
   }
 
   /* cn-button's focus ring, inset on the card the trigger covers */
-  .cn-ai-provider-card-trigger-focus-ring {
+  .cn-pressable-card-trigger-focus-ring {
     @apply focus-visible:inset-ring-ring/30 focus-visible:inset-ring-3;
   }
 
