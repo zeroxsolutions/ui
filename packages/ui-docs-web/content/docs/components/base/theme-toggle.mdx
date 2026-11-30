@@ -1,9 +1,9 @@
 ---
-title: Mode Switcher
+title: Theme Toggle
 description: A button that switches the page between its light and dark theme, which the host holds.
 ---
 
-<ComponentPreview name="mode-switcher-demo" />
+<ComponentPreview name="theme-toggle-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: A button that switches the page between its light and dark theme, w
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/mode-switcher
+pnpm dlx shadcn@latest add @zui/theme-toggle
 ```
 
 </TabsContent>
@@ -40,16 +40,16 @@ pnpm dlx shadcn@latest add button @zui/host-provider @zui/lucide-sun-moon-icon
 
 <Step>Copy the component and the files it imports.</Step>
 
-<ComponentSource name="mode-switcher" title="components/general/mode-switcher.tsx" />
+<ComponentSource name="theme-toggle" title="components/general/theme-toggle.tsx" />
 
 <ComponentSource
-  name="mode-switcher"
+  name="theme-toggle"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
 />
 
 <ComponentSource
-  name="mode-switcher"
+  name="theme-toggle"
   file="registry/bases/base-ui/hooks/use-hydrated.ts"
   title="hooks/use-hydrated.ts"
 />
@@ -65,11 +65,11 @@ pnpm dlx shadcn@latest add button @zui/host-provider @zui/lucide-sun-moon-icon
 ## Usage
 
 ```tsx
-import { ModeSwitcher } from '@/components/general/mode-switcher';
+import { ThemeToggle } from '@/components/general/theme-toggle';
 ```
 
 ```tsx
-<ModeSwitcher />
+<ThemeToggle />
 ```
 
 The theme is the host's, so render it under a [`HostProvider`](/docs/host-provider), whose page writes a host for
@@ -80,8 +80,8 @@ known only in the browser.
 
 ## API reference
 
-### ModeSwitcher
+### ThemeToggle
 
 Renders shadcn's [`Button`](https://ui.shadcn.com/docs/components/base/button) and takes every prop it takes. Its
 children are its name, "Toggle theme" by default, drawn for a screen reader alone. An `onClick` that calls
-`preventDefault` keeps the theme. It sets `data-slot="mode-switcher"`.
+`preventDefault` keeps the theme. It sets `data-slot="theme-toggle"`.

@@ -7,11 +7,11 @@ import { render } from 'vitest-browser-react';
 
 import { TestHost } from '../../../../../src/test/test-host';
 
-import { ModeSwitcher } from './mode-switcher';
+import { ThemeToggle } from './theme-toggle';
 
 const button = () => page.getByRole('button');
 
-describe('ModeSwitcher', () => {
+describe('ThemeToggle', () => {
   it.each([
     { from: 'light', to: 'dark' },
     { from: 'dark', to: 'light' },
@@ -19,7 +19,7 @@ describe('ModeSwitcher', () => {
     const setTheme = vi.fn();
     await render(
       <TestHost theme={from} setTheme={setTheme}>
-        <ModeSwitcher />
+        <ThemeToggle />
       </TestHost>,
     );
 
@@ -33,9 +33,9 @@ describe('ModeSwitcher', () => {
     const ref = createRef<HTMLButtonElement>();
     await render(
       <TestHost setTheme={setTheme}>
-        <ModeSwitcher ref={ref} onClick={(event) => event.preventDefault()}>
+        <ThemeToggle ref={ref} onClick={(event) => event.preventDefault()}>
           Changer de theme
-        </ModeSwitcher>
+        </ThemeToggle>
       </TestHost>,
     );
 
@@ -50,7 +50,7 @@ describe('ModeSwitcher', () => {
     const container = document.body.appendChild(document.createElement('div'));
     container.innerHTML = renderToString(
       <TestHost theme="dark">
-        <ModeSwitcher />
+        <ThemeToggle />
       </TestHost>,
     );
     expect(container.querySelector('button')?.disabled).toBe(true);
@@ -58,7 +58,7 @@ describe('ModeSwitcher', () => {
     const root = hydrateRoot(
       container,
       <TestHost theme="light">
-        <ModeSwitcher />
+        <ThemeToggle />
       </TestHost>,
       { onRecoverableError },
     );
@@ -72,7 +72,7 @@ describe('ModeSwitcher', () => {
   it('stays disabled while the host knows no theme', async () => {
     await render(
       <TestHost theme={null}>
-        <ModeSwitcher />
+        <ThemeToggle />
       </TestHost>,
     );
 

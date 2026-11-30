@@ -1158,18 +1158,18 @@
       ]
     },
     {
-      "name": "mode-switcher",
+      "name": "theme-toggle",
       "type": "registry:component",
-      "title": "Mode Switcher",
+      "title": "Theme Toggle",
       "description": "A button that switches the page between its light and dark theme, which the host holds.",
       "categories": ["general"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": ["@shadcn/button", "@zui/host-provider", "@zui/lucide-sun-moon-icon"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/general/mode-switcher.tsx",
+          "path": "registry/bases/base-ui/components/general/theme-toggle.tsx",
           "type": "registry:component",
-          "target": "@components/general/mode-switcher.tsx"
+          "target": "@components/general/theme-toggle.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -5390,17 +5390,17 @@
       ]
     },
     {
-      "name": "mode-switcher-demo",
+      "name": "theme-toggle-demo",
       "type": "registry:example",
-      "title": "Mode Switcher Demo",
+      "title": "Theme Toggle Demo",
       "description": "The theme switch over a host of the demo's own.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/host-provider", "@zui/mode-switcher"],
+      "registryDependencies": ["@zui/host-provider", "@zui/theme-toggle"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/mode-switcher-demo.tsx",
+          "path": "registry/bases/base-ui/examples/theme-toggle-demo.tsx",
           "type": "registry:example",
-          "target": "@components/mode-switcher-demo.tsx"
+          "target": "@components/theme-toggle-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
@@ -5436,7 +5436,7 @@
       "description": "The bar of an invented product's site, with its sections and the theme switch.",
       "categories": ["examples"],
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@zui/host-provider", "@zui/link-nav", "@zui/mode-switcher", "@zui/split-header"],
+      "registryDependencies": ["@zui/host-provider", "@zui/link-nav", "@zui/theme-toggle", "@zui/split-header"],
       "files": [
         {
           "path": "registry/bases/base-ui/examples/split-header-demo.tsx",

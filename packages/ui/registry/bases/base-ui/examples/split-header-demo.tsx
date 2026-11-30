@@ -3,7 +3,7 @@
 import { AnchorIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { ModeSwitcher } from '@/registry/bases/base-ui/components/general/mode-switcher';
+import { ThemeToggle } from '@/registry/bases/base-ui/components/general/theme-toggle';
 import {
   SplitHeader,
   SplitHeaderActions,
@@ -33,7 +33,7 @@ function SplitHeaderDemo(): ReactNode {
           />
         </SplitHeaderNav>
         <SplitHeaderActions>
-          <ModeSwitcher />
+          <ThemeToggle />
         </SplitHeaderActions>
       </SplitHeader>
     </HostProvider>

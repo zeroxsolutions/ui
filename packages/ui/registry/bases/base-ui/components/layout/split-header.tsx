@@ -37,7 +37,7 @@ function SplitHeaderNav({ className, ...props }: ComponentProps<'div'>): ReactNo
   return <div data-slot="split-header-nav" className={cn('flex items-center', className)} {...props} />;
 }
 
-/** The controls at the bar's end, such as a `SearchDialog` and a `ModeSwitcher`. */
+/** The controls at the bar's end, such as a `SearchDialog` and a `ThemeToggle`. */
 function SplitHeaderActions({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
     <div

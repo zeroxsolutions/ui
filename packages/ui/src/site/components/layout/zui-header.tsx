@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { ModeSwitcher } from '../../../../registry/bases/base-ui/components/general/mode-switcher';
+import { ThemeToggle } from '../../../../registry/bases/base-ui/components/general/theme-toggle';
 import {
   SplitHeader,
   SplitHeaderActions,
@@ -55,7 +55,7 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
         <div className="hidden self-stretch lg:flex">
           <Separator orientation="vertical" />
         </div>
-        <ModeSwitcher />
+        <ThemeToggle />
       </SplitHeaderActions>
     </SplitHeader>
   );

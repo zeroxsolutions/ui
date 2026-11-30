@@ -120,7 +120,7 @@ function ExamplePreviewToolbarDevice({ value, children }: ExamplePreviewToolbarD
 }
 
 /**
- * The preview's theme toggle, drawn as the site header's `ModeSwitcher`: pressed while the demo is dark, named and
+ * The preview's theme toggle, drawn as the site header's `ThemeToggle`: pressed while the demo is dark, named and
  * tipped by its children. Its icon plays on the button's hover or focus.
  */
 function ExamplePreviewToolbarTheme({ children }: { children: string }): ReactNode {

@@ -1,4 +1,4 @@
-import { ModeSwitcher } from '@zeroxsolutions/ui/registry/bases/base-ui/components/general/mode-switcher';
+import { ThemeToggle } from '@zeroxsolutions/ui/registry/bases/base-ui/components/general/theme-toggle';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -22,10 +22,10 @@ afterEach(() => {
 const colorScheme = (): string => document.documentElement.style.colorScheme;
 
 describe('AppProviders', () => {
-  it('lets the ModeSwitcher switch the page from the system theme to dark, and back', async () => {
+  it('lets the ThemeToggle switch the page from the system theme to dark, and back', async () => {
     await render(
       <AppProviders>
-        <ModeSwitcher />
+        <ThemeToggle />
       </AppProviders>,
     );
     const toggle = page.getByRole('button', { name: 'Toggle theme' });

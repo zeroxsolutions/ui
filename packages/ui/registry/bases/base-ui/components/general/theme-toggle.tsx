@@ -15,7 +15,7 @@ import { Button } from '@/registry/bases/base-ui/ui/button';
  * the theme, as a click before then would not know which to switch to. Its children are its name, `Toggle theme` when
  * it has none, kept for assistive technology. Its icon plays on hover or focus.
  */
-function ModeSwitcher({
+function ThemeToggle({
   children = 'Toggle theme',
   disabled = false,
   ...props
@@ -25,7 +25,7 @@ function ModeSwitcher({
   const icon = useAnimatedIcon();
   return (
     <Button
-      data-slot="mode-switcher"
+      data-slot="theme-toggle"
       variant="ghost"
       size="icon"
       disabled={disabled || !known}
@@ -41,4 +41,4 @@ function ModeSwitcher({
   );
 }
 
-export { ModeSwitcher };
+export { ThemeToggle };
