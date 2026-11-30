@@ -1,7 +1,7 @@
 'use client';
 
 import { AiProviderIcon } from '@zeroxsolutions/icons/ai-provider-icon';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 import {
   ScrollableList,
@@ -77,29 +77,48 @@ function ScrollableListDemoSkeleton({ count }: ScrollableListDemoSkeletonProps):
   );
 }
 
-/** A list of three AI models, one unavailable, each toggleable and removable; its header shows the list as it loads. */
+/**
+ * A list of three AI models, one unavailable, each toggleable and removable; its header shows the list as it loads. A
+ * removed row hands its focus to the next row's button, else the previous row's, else the title.
+ */
 function ScrollableListDemo(): ReactNode {
   const [models, setModels] = useState(INITIAL_MODELS);
   const [loading, setLoading] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const removeButtons = useRef(new Map<string, HTMLElement>());
+
+  const remove = (index: number): void => {
+    const neighbour = models[index + 1] ?? models[index - 1];
+    const next = neighbour && removeButtons.current.get(neighbour.id);
+    (next ?? title.current)?.focus();
+    setModels(models.filter((_, position) => position !== index));
+  };
+  const total = models.length === 1 ? '1 model' : `${models.length} models`;
 
   return (
     <Card className="h-72 w-full">
       <ScrollableList className="flex-1">
         <ScrollableListHeader>
-          <ScrollableListTitle>Models</ScrollableListTitle>
+          <ScrollableListTitle ref={title} tabIndex={-1}>
+            Models
+          </ScrollableListTitle>
           <ScrollableListAction>
-            <span className="text-muted-foreground text-xs">{models.length} models</span>
+            <span role="status" className="text-muted-foreground text-xs">
+              {loading ? 'Loading models' : total}
+            </span>
             <Button variant="ghost" size="xs" onClick={() => setLoading((current) => !current)}>
               {loading ? 'Show models' : 'Show loading'}
             </Button>
           </ScrollableListAction>
         </ScrollableListHeader>
-        <ScrollableListContent>
+        <ScrollableListContent aria-busy={loading}>
           {loading ? (
-            <ScrollableListDemoSkeleton count={models.length} />
+            <ScrollableListDemoSkeleton count={INITIAL_MODELS.length} />
+          ) : models.length === 0 ? (
+            <p className="text-muted-foreground px-3 text-sm">No models</p>
           ) : (
             <ItemGroup>
-              {models.map((model) => (
+              {models.map((model, index) => (
                 <Item key={model.id} size="sm" className={model.enabled ? undefined : 'opacity-50'}>
                   <ItemMedia>
                     <AiProviderIcon provider={model.provider} type="avatar" size={24} />
@@ -120,7 +139,13 @@ function ScrollableListDemo(): ReactNode {
                     />
                     <ScrollableListDemoRemoveButton
                       aria-label={`Remove ${model.title}`}
-                      onClick={() => setModels((current) => current.filter((entry) => entry.id !== model.id))}
+                      ref={(button: HTMLElement | null) => {
+                        if (button) removeButtons.current.set(model.id, button);
+                        return () => {
+                          removeButtons.current.delete(model.id);
+                        };
+                      }}
+                      onClick={() => remove(index)}
                     />
                   </ItemActions>
                 </Item>

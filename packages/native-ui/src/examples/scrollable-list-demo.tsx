@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react-native';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, Platform, View, type HostInstance } from 'react-native';
 
 import { TrashIcon } from '@/components/general/lucide/trash-icon';
 import {
@@ -31,6 +31,12 @@ const INITIAL_MODELS: ModelEntry[] = [
   { id: 'claude-opus', title: 'Claude Opus', description: 'claude-opus-4-5', enabled: true },
   { id: 'gemini-pro', title: 'Gemini Pro', description: 'gemini-2.5-pro', enabled: false },
 ];
+
+/** What the header reads while the list loads, shown and announced. */
+const LOADING_TEXT = 'Loading models';
+
+/** Lets script focus a Text on the web; a screen reader reaches one without it on iOS and Android. */
+const SCRIPT_FOCUSABLE = Platform.OS === 'web' ? { tabIndex: -1 } : {};
 
 /** The ghost button that removes one row, named by its `aria-label`; its trash plays as it is pressed in or focused. */
 function ScrollableListDemoRemoveButton(props: Omit<ComponentProps<typeof Button>, 'children'>): ReactNode {
@@ -69,29 +75,60 @@ function ScrollableListDemoSkeleton({ count }: ScrollableListDemoSkeletonProps):
   );
 }
 
-/** A list of three AI models, one unavailable, each toggleable and removable; its header shows the list as it loads. */
+/** Moves a screen reader's focus to an element; on the web, which has one focus for both, the keyboard's. */
+function focusOn(element: HostInstance | null | undefined): void {
+  if (!element) return;
+  if (Platform.OS === 'web') element.focus();
+  else AccessibilityInfo.sendAccessibilityEvent(element, 'focus');
+}
+
+/**
+ * A list of three AI models, one unavailable, each toggleable and removable; its header shows the list as it loads. A
+ * removed row hands its focus to the next row's button, else the previous row's, else the title.
+ */
 function ScrollableListDemo(): ReactNode {
   const [models, setModels] = useState(INITIAL_MODELS);
   const [loading, setLoading] = useState(false);
+  const title = useRef<HostInstance>(null);
+  const removeButtons = useRef(new Map<string, HostInstance>());
+
+  const remove = (index: number): void => {
+    const neighbour = models[index + 1] ?? models[index - 1];
+    focusOn((neighbour && removeButtons.current.get(neighbour.id)) ?? title.current);
+    setModels(models.filter((_, position) => position !== index));
+  };
+
+  const total = models.length === 1 ? '1 model' : `${models.length} models`;
+  const toggleLoading = (): void => {
+    setLoading(!loading);
+    // A live region is Android's and the web's alone; iOS announces only what it is told to.
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(loading ? total : LOADING_TEXT);
+  };
 
   return (
     <Card className="h-72 w-full">
       <ScrollableList className="flex-1">
         <ScrollableListHeader>
-          <ScrollableListTitle>Models</ScrollableListTitle>
+          <ScrollableListTitle ref={title} {...SCRIPT_FOCUSABLE}>
+            Models
+          </ScrollableListTitle>
           <ScrollableListAction>
-            <Text className="text-muted-foreground text-xs">{`${models.length} models`}</Text>
-            <Button variant="ghost" size="xs" onPress={() => setLoading((current) => !current)}>
+            <Text accessibilityLiveRegion="polite" className="text-muted-foreground text-xs">
+              {loading ? LOADING_TEXT : total}
+            </Text>
+            <Button variant="ghost" size="xs" onPress={toggleLoading}>
               <Text>{loading ? 'Show models' : 'Show loading'}</Text>
             </Button>
           </ScrollableListAction>
         </ScrollableListHeader>
-        <ScrollableListContent>
+        <ScrollableListContent testID="content" aria-busy={loading}>
           {loading ? (
-            <ScrollableListDemoSkeleton count={models.length} />
+            <ScrollableListDemoSkeleton count={INITIAL_MODELS.length} />
+          ) : models.length === 0 ? (
+            <Text className="text-muted-foreground px-3 text-sm">No models</Text>
           ) : (
             <ItemGroup>
-              {models.map((model) => (
+              {models.map((model, index) => (
                 <Item key={model.id} size="sm" className={model.enabled ? undefined : 'opacity-50'}>
                   <ItemMedia variant="icon">
                     <Icon as={Sparkles} />
@@ -112,7 +149,13 @@ function ScrollableListDemo(): ReactNode {
                     />
                     <ScrollableListDemoRemoveButton
                       aria-label={`Remove ${model.title}`}
-                      onPress={() => setModels((current) => current.filter((entry) => entry.id !== model.id))}
+                      ref={(button) => {
+                        if (button) removeButtons.current.set(model.id, button);
+                        return () => {
+                          removeButtons.current.delete(model.id);
+                        };
+                      }}
+                      onPress={() => remove(index)}
                     />
                   </ItemActions>
                 </Item>
