@@ -192,10 +192,10 @@
     @apply has-data-[slot=permission-card-actions]:pb-0 has-data-[slot=permission-card-resolved]:pb-0 data-[size=sm]:has-data-[slot=permission-card-actions]:pb-0 data-[size=sm]:has-data-[slot=permission-card-resolved]:pb-0;
   }
 
-  /* MARK: Editor Tab */
+  /* MARK: Closable Tab */
   /* cn-tabs-trigger's colour, a document's name muted until its tab is active */
-  .cn-editor-tab-title {
-    @apply text-muted-foreground group-data-active/editor-tab:text-foreground;
+  .cn-closable-tab-title {
+    @apply text-muted-foreground group-data-active/closable-tab:text-foreground;
   }
 
   /* MARK: Editor */

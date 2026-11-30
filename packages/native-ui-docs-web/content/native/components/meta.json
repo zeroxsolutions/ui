@@ -121,7 +121,7 @@
     "---Navigation---",
     "tabs",
     "tab-bar",
-    "editor-tab",
+    "closable-tab",
     "navigation-menu",
     "sidebar",
     "breadcrumb",

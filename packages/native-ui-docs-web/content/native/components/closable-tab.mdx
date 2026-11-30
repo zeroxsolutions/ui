@@ -1,38 +1,38 @@
 ---
-title: Editor tab
-description: One tab in an editor's tab strip, muted until active, whose close button shows at all times.
+title: Closable tab
+description: One tab of a strip, muted until active, whose close button shows at all times.
 ---
 
-<NativePreview name="editor-tab-demo" />
+<NativePreview name="closable-tab-demo" />
 
 ## Installation
 
-<AddCommand name="editor-tab" />
+<AddCommand name="closable-tab" />
 
-The CLI writes `components/navigation/editor-tab.tsx`, installs [Button](/native/components/nativewind/button),
+The CLI writes `components/navigation/closable-tab.tsx`, installs [Button](/native/components/nativewind/button),
 [Icon](/native/components/nativewind/icon), [Item](/native/components/nativewind/item),
 [Unsaved indicator](/native/components/nativewind/unsaved-indicator) and Utils, and adds `lucide-react-native`.
 
 ## Usage
 
 ```tsx
-import { EditorTab, EditorTabCloseButton, EditorTabTitle } from '@/components/navigation/editor-tab';
+import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle } from '@/components/navigation/closable-tab';
 ```
 
 ```tsx
-<EditorTab active dirty>
+<ClosableTab active dirty>
   <ItemContent>
-    <EditorTabTitle>page.tsx</EditorTabTitle>
+    <ClosableTabTitle>page.tsx</ClosableTabTitle>
   </ItemContent>
   <ItemActions>
-    <EditorTabCloseButton aria-label="Close page.tsx" onPress={close} />
+    <ClosableTabCloseButton aria-label="Close page.tsx" onPress={close} />
   </ItemActions>
-</EditorTab>
+</ClosableTab>
 ```
 
 Compose the parts inside [Item](/native/components/nativewind/item)'s `ItemContent` and `ItemActions`. Use it for
-one tab in an editor's tab strip; give it `active` for the document on show and `dirty` while that document has
-unsaved changes.
+one tab of a strip whose tabs close, such as a strip of open files; give it `active` while its content is on show and
+`dirty` while that content has unsaved changes.
 
 To make a tab pressable, give it `asChild` and a `Pressable` with `role="tab"` and `aria-selected`, as the demo
 does. A press on the close button does not reach that Pressable.
@@ -40,16 +40,16 @@ does. A press on the close button does not reach that Pressable.
 ## Composition
 
 ```text
-EditorTab
+ClosableTab
 |-- ItemContent
-|   `-- EditorTabTitle
+|   `-- ClosableTabTitle
 `-- ItemActions
-    `-- EditorTabCloseButton
+    `-- ClosableTabCloseButton
 ```
 
 ## API reference
 
-### EditorTab
+### ClosableTab
 
 Takes every prop of [Item](/native/components/nativewind/item) except `variant` and `size`, which it fixes to
 `outline` and `xs`, plus:
@@ -61,11 +61,11 @@ Takes every prop of [Item](/native/components/nativewind/item) except `variant` 
 
 It is as wide as its content.
 
-### EditorTabTitle
+### ClosableTabTitle
 
 Takes every prop of `ItemTitle`. It is muted until its tab is active.
 
-### EditorTabCloseButton
+### ClosableTabCloseButton
 
 Takes every prop of [Button](/native/components/nativewind/button) except `children`, which it supplies: a ghost
 extra-small icon button with an X, named "Close" unless given its own `aria-label`. On a dirty tab that is not

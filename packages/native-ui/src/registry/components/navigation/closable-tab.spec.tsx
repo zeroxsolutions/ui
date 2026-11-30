@@ -1,25 +1,25 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { ItemActions, ItemContent } from '../../ui/item';
-import { EditorTab, EditorTabCloseButton, EditorTabTitle, type EditorTabProps } from './editor-tab';
+import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle, type ClosableTabProps } from './closable-tab';
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-function Example({ onClose, ...props }: EditorTabProps & { onClose?: () => void }) {
+function Example({ onClose, ...props }: ClosableTabProps & { onClose?: () => void }) {
   return (
-    <EditorTab {...props}>
+    <ClosableTab {...props}>
       <ItemContent>
-        <EditorTabTitle>page.tsx</EditorTabTitle>
+        <ClosableTabTitle>page.tsx</ClosableTabTitle>
       </ItemContent>
       <ItemActions>
-        <EditorTabCloseButton aria-label="Close page.tsx" onPress={onClose} />
+        <ClosableTabCloseButton aria-label="Close page.tsx" onPress={onClose} />
       </ItemActions>
-    </EditorTab>
+    </ClosableTab>
   );
 }
 
-describe('EditorTab', () => {
+describe('ClosableTab', () => {
   it('shows the close button at all times', async () => {
     await render(<Example />);
     expect(screen.getByRole('button', { name: 'Close page.tsx' })).toBeOnTheScreen();
@@ -43,9 +43,9 @@ describe('EditorTab', () => {
     const user = userEvent.setup();
     const onClose = jest.fn();
     await render(
-      <EditorTab>
-        <EditorTabCloseButton onPress={onClose} />
-      </EditorTab>,
+      <ClosableTab>
+        <ClosableTabCloseButton onPress={onClose} />
+      </ClosableTab>,
     );
 
     await user.press(screen.getByRole('button', { name: 'Close' }));
@@ -54,15 +54,15 @@ describe('EditorTab', () => {
   });
 });
 
-describe('EditorTabCloseButton handlers', () => {
+describe('ClosableTabCloseButton handlers', () => {
   it('runs its own press-in handler', async () => {
     const onPressIn = jest.fn();
     await render(
-      <EditorTab>
+      <ClosableTab>
         <ItemActions>
-          <EditorTabCloseButton aria-label="Close page.tsx" onPressIn={onPressIn} />
+          <ClosableTabCloseButton aria-label="Close page.tsx" onPressIn={onPressIn} />
         </ItemActions>
-      </EditorTab>,
+      </ClosableTab>,
     );
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Close page.tsx' }));

@@ -969,10 +969,10 @@
       ]
     },
     {
-      "name": "editor-tab",
+      "name": "closable-tab",
       "type": "registry:component",
-      "title": "Editor Tab",
-      "description": "One tab in an editor's tab strip, whose close button shows the unsaved dot until the tab's hover, focus or active state reveals its X.",
+      "title": "Closable Tab",
+      "description": "One tab of a strip, whose close button shows the unsaved dot until the tab's hover, focus or active state reveals its X.",
       "categories": ["navigation"],
       "registryDependencies": [
         "@shadcn/button",
@@ -983,9 +983,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/navigation/editor-tab.tsx",
+          "path": "registry/bases/base-ui/components/navigation/closable-tab.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/editor-tab.tsx"
+          "target": "@components/navigation/closable-tab.tsx"
         }
       ]
     },
@@ -2857,17 +2857,17 @@
       ]
     },
     {
-      "name": "editor-tab-demo",
+      "name": "closable-tab-demo",
       "type": "registry:example",
-      "title": "Editor Tab Demo",
+      "title": "Closable Tab Demo",
       "description": "A tab strip: the active tab, and one with unsaved changes.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/item", "@zui/editor-tab"],
+      "registryDependencies": ["@shadcn/item", "@zui/closable-tab"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/editor-tab-demo.tsx",
+          "path": "registry/bases/base-ui/examples/closable-tab-demo.tsx",
           "type": "registry:example",
-          "target": "@components/editor-tab-demo.tsx"
+          "target": "@components/closable-tab-demo.tsx"
         }
       ]
     },

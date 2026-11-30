@@ -9119,10 +9119,10 @@
       ]
     },
     {
-      "name": "editor-tab",
+      "name": "closable-tab",
       "type": "registry:component",
-      "title": "Editor tab",
-      "description": "One tab in an editor's tab strip, muted until active, whose close button shows at all times, with the unsaved dot before it on a dirty tab that is not active.",
+      "title": "Closable tab",
+      "description": "One tab of a strip, muted until active, whose close button shows at all times, with the unsaved dot before it on a dirty tab that is not active.",
       "categories": ["navigation"],
       "registryDependencies": [
         "@zui/button",
@@ -9135,9 +9135,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/navigation/editor-tab.tsx",
+          "path": "src/registry/components/navigation/closable-tab.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/editor-tab.tsx"
+          "target": "@components/navigation/closable-tab.tsx"
         }
       ]
     },

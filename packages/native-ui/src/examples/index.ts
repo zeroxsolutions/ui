@@ -29,6 +29,7 @@ import { ChartDemo } from './chart-demo';
 import { ChatMessageDemo } from './chat-message-demo';
 import { ChatSuggestionItemDemo } from './chat-suggestion-item-demo';
 import { CheckboxDemo } from './checkbox-demo';
+import { ClosableTabDemo } from './closable-tab-demo';
 import { CodeBlockDemo } from './code-block-demo';
 import { CodeCardDemo } from './code-card-demo';
 import { CodeInputDemo } from './code-input-demo';
@@ -46,7 +47,6 @@ import { DirectionControlsDemo } from './direction-controls-demo';
 import { DirectionDemo } from './direction-demo';
 import { DrawerDemo } from './drawer-demo';
 import { DropdownMenuDemo } from './dropdown-menu-demo';
-import { EditorTabDemo } from './editor-tab-demo';
 import { EmojiAppearanceToggleGroupDemo } from './emoji-appearance-toggle-group-demo';
 import { EmojiPickerDemo } from './emoji-picker-demo';
 import { EmptyDemo } from './empty-demo';
@@ -113,10 +113,10 @@ import { TabBarDemo } from './tab-bar-demo';
 import { TableDemo } from './table-demo';
 import { TabsDemo } from './tabs-demo';
 import { TagInputDemo } from './tag-input-demo';
+import { TextareaDemo } from './textarea-demo';
 import { TextDemo } from './text-demo';
 import { ThemeDemo } from './theme-demo';
 import { ToastDemo } from './toast-demo';
-import { TextareaDemo } from './textarea-demo';
 import { ToggleDemo } from './toggle-demo';
 import { ToggleGroupDemo } from './toggle-group-demo';
 import { TooltipDemo } from './tooltip-demo';
@@ -150,6 +150,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'chat-message-demo': ChatMessageDemo,
   'chat-suggestion-item-demo': ChatSuggestionItemDemo,
   'checkbox-demo': CheckboxDemo,
+  'closable-tab-demo': ClosableTabDemo,
   'code-block-demo': CodeBlockDemo,
   'code-card-demo': CodeCardDemo,
   'code-input-demo': CodeInputDemo,
@@ -167,7 +168,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'direction-demo': DirectionDemo,
   'drawer-demo': DrawerDemo,
   'dropdown-menu-demo': DropdownMenuDemo,
-  'editor-tab-demo': EditorTabDemo,
   'emoji-appearance-toggle-group-demo': EmojiAppearanceToggleGroupDemo,
   'emoji-picker-demo': EmojiPickerDemo,
   'empty-demo': EmptyDemo,
@@ -234,10 +234,10 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'table-demo': TableDemo,
   'tabs-demo': TabsDemo,
   'tag-input-demo': TagInputDemo,
+  'textarea-demo': TextareaDemo,
   'text-demo': TextDemo,
   'theme-demo': ThemeDemo,
   'toast-demo': ToastDemo,
-  'textarea-demo': TextareaDemo,
   'toggle-demo': ToggleDemo,
   'toggle-group-demo': ToggleGroupDemo,
   'tooltip-demo': TooltipDemo,

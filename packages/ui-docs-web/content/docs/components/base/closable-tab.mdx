@@ -1,9 +1,9 @@
 ---
-title: Editor Tab
-description: One tab in an editor's tab strip, whose close button shows the unsaved dot until the tab's hover, focus or active state reveals its X.
+title: Closable Tab
+description: One tab of a strip, whose close button shows the unsaved dot until the tab's hover, focus or active state reveals its X.
 ---
 
-<ExamplePreview name="editor-tab-demo" />
+<ExamplePreview name="closable-tab-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: One tab in an editor's tab strip, whose close button shows the unsa
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/editor-tab
+pnpm dlx shadcn@latest add @zui/closable-tab
 ```
 
 </TabsContent>
@@ -32,9 +32,9 @@ pnpm dlx shadcn@latest add @zui/editor-tab
 pnpm dlx shadcn@latest add button item utils @zui/unsaved-indicator @zui/lucide-x-icon
 ```
 
-<Step>Copy the component into `components/navigation/editor-tab.tsx`.</Step>
+<Step>Copy the component into `components/navigation/closable-tab.tsx`.</Step>
 
-<ComponentSource name="editor-tab" title="components/navigation/editor-tab.tsx" />
+<ComponentSource name="closable-tab" title="components/navigation/closable-tab.tsx" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -47,37 +47,37 @@ pnpm dlx shadcn@latest add button item utils @zui/unsaved-indicator @zui/lucide-
 ## Usage
 
 ```tsx
-import { EditorTab, EditorTabTitle, EditorTabCloseButton } from '@/components/navigation/editor-tab';
+import { ClosableTab, ClosableTabTitle, ClosableTabCloseButton } from '@/components/navigation/closable-tab';
 ```
 
 ```tsx
-<EditorTab active dirty>
+<ClosableTab active dirty>
   <ItemContent>
-    <EditorTabTitle>page.tsx</EditorTabTitle>
+    <ClosableTabTitle>page.tsx</ClosableTabTitle>
   </ItemContent>
   <ItemActions>
-    <EditorTabCloseButton aria-label="Close page.tsx" onClick={close} />
+    <ClosableTabCloseButton aria-label="Close page.tsx" onClick={close} />
   </ItemActions>
-</EditorTab>
+</ClosableTab>
 ```
 
-The consumer composes the parts inside upstream `ItemContent` and `ItemActions`. Use it for one tab in an
-editor's tab strip; give it `active` for the document on show and `dirty` while that document has unsaved
-changes.
+The consumer composes the parts inside upstream `ItemContent` and `ItemActions`. Use it for one tab of a
+strip whose tabs close, such as a strip of open files; give it `active` while its content is on show and `dirty`
+while that content has unsaved changes.
 
 ## Composition
 
 ```text
-EditorTab
+ClosableTab
 |-- ItemContent
-|   `-- EditorTabTitle
+|   `-- ClosableTabTitle
 `-- ItemActions
-    `-- EditorTabCloseButton
+    `-- ClosableTabCloseButton
 ```
 
 ## API reference
 
-### EditorTab
+### ClosableTab
 
 Renders shadcn's [`Item`](https://ui.shadcn.com/docs/components/base/item) and takes every prop it takes
 except `variant` and `size`, which it fixes to `outline` and `xs`, plus:
@@ -87,14 +87,14 @@ except `variant` and `size`, which it fixes to `outline` and `xs`, plus:
 | `active` | `boolean` | `false` |
 | `dirty`  | `boolean` | `false` |
 
-It sets `data-slot="editor-tab"`, `data-active` while active, and `data-dirty` while dirty.
+It sets `data-slot="closable-tab"`, `data-active` while active, and `data-dirty` while dirty.
 
-### EditorTabTitle
+### ClosableTabTitle
 
 Renders shadcn's [`ItemTitle`](https://ui.shadcn.com/docs/components/base/item) and takes every prop it
-takes. It is muted until its tab is active. It sets `data-slot="editor-tab-title"`.
+takes. It is muted until its tab is active. It sets `data-slot="closable-tab-title"`.
 
-### EditorTabCloseButton
+### ClosableTabCloseButton
 
 Renders shadcn's [`Button`](https://ui.shadcn.com/docs/components/base/button) and takes every prop it takes
 except `children`, which it supplies as the [Unsaved Indicator](/docs/components/base/unsaved-indicator) and a
@@ -104,4 +104,4 @@ It is named "Close" unless given its own `aria-label`. On a dirty tab it shows t
 icon takes its place while the tab is hovered or active, or while the button has keyboard focus. The icon
 plays its animation only while the button itself is hovered or focused, not merely while the tab is active.
 A click on it does not reach the tab, so closing a tab does not also activate it. It sets
-`data-slot="editor-tab-close-button"`.
+`data-slot="closable-tab-close-button"`.
