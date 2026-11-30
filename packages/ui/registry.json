@@ -1030,7 +1030,6 @@
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/utils",
-        "@zui/family-context",
         "@zui/host-provider",
         "@zui/lucide-arrow-left-icon",
         "@zui/lucide-arrow-right-icon"
@@ -1058,7 +1057,6 @@
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/utils",
-        "@zui/family-context",
         "@zui/host-provider",
         "@zui/lucide-arrow-left-icon",
         "@zui/lucide-arrow-right-icon"
