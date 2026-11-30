@@ -1234,9 +1234,9 @@
       ]
     },
     {
-      "name": "mobile-nav",
+      "name": "nav-sheet",
       "type": "registry:component",
-      "title": "Mobile Nav",
+      "title": "Nav Sheet",
       "description": "The nav of a site on a narrow screen: a button that opens a sheet of its sections, which following a link closes.",
       "categories": ["navigation"],
       "dependencies": ["@base-ui/react"],
@@ -1251,9 +1251,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/navigation/mobile-nav.tsx",
+          "path": "registry/bases/base-ui/components/navigation/nav-sheet.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/mobile-nav.tsx"
+          "target": "@components/navigation/nav-sheet.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -5466,17 +5466,17 @@
       ]
     },
     {
-      "name": "mobile-nav-demo",
+      "name": "nav-sheet-demo",
       "type": "registry:example",
-      "title": "Mobile Nav Demo",
+      "title": "Nav Sheet Demo",
       "description": "A button that opens a site's sections in a sheet.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/sidebar", "@zui/host-provider", "@zui/mobile-nav"],
+      "registryDependencies": ["@shadcn/sidebar", "@zui/host-provider", "@zui/nav-sheet"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/mobile-nav-demo.tsx",
+          "path": "registry/bases/base-ui/examples/nav-sheet-demo.tsx",
           "type": "registry:example",
-          "target": "@components/mobile-nav-demo.tsx"
+          "target": "@components/nav-sheet-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",

@@ -53,7 +53,7 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['main-nav', DOCS_SITE],
   ['split-header', DOCS_SITE],
   ['centered-footer', DOCS_SITE],
-  ['mobile-nav', DOCS_SITE],
+  ['nav-sheet', DOCS_SITE],
   ['link-tabs', DOCS_SITE],
   ['component-preview', DOCS_SITE],
   ['install-command', DOCS_SITE],

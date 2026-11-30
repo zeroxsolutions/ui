@@ -8,13 +8,13 @@ import {
   GroupedSidebarSectionLabel,
 } from '../../../../registry/bases/base-ui/components/navigation/grouped-sidebar';
 import {
-  MobileNav,
-  MobileNavContent,
-  MobileNavHeader,
-  MobileNavItem,
-  MobileNavTitle,
-  MobileNavTrigger,
-} from '../../../../registry/bases/base-ui/components/navigation/mobile-nav';
+  NavSheet,
+  NavSheetContent,
+  NavSheetHeader,
+  NavSheetItem,
+  NavSheetTitle,
+  NavSheetTrigger,
+} from '../../../../registry/bases/base-ui/components/navigation/nav-sheet';
 import { useSitePages, useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
 
 import { SiteLabel } from '../general/site-label';
@@ -22,7 +22,7 @@ import { SiteLabel } from '../general/site-label';
 import { SiteSidebar } from './site-sidebar';
 import { StylePicker } from './style-picker';
 
-interface SiteMobileNavProps extends Omit<ComponentProps<typeof MobileNav>, 'items' | 'current' | 'children'> {
+interface SiteNavSheetProps extends Omit<ComponentProps<typeof NavSheet>, 'items' | 'current' | 'children'> {
   /** The docs the app serves, listed group by group under the site's sections. */
   docs: SiteDocsPages;
 }
@@ -32,22 +32,22 @@ interface SiteMobileNavProps extends Omit<ComponentProps<typeof MobileNav>, 'ite
  * with the style picker the header hides at that width. Reads the host, a `SiteNavProvider` and the page's
  * `SidebarProvider`.
  */
-function SiteMobileNav({ docs, ...props }: SiteMobileNavProps): ReactNode {
+function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
   const { platform, sections, current } = useSiteSections();
   const groups = useSitePages(docs);
 
   return (
-    <MobileNav data-slot="site-mobile-nav" items={sections} current={current} {...props}>
-      <MobileNavTrigger className="max-w-full">
+    <NavSheet data-slot="site-nav-sheet" items={sections} current={current} {...props}>
+      <NavSheetTrigger className="max-w-full">
         <SiteLabel>Menu</SiteLabel>
-      </MobileNavTrigger>
-      <MobileNavContent>
-        <MobileNavHeader>
-          <MobileNavTitle>Menu</MobileNavTitle>
+      </NavSheetTrigger>
+      <NavSheetContent>
+        <NavSheetHeader>
+          <NavSheetTitle>Menu</NavSheetTitle>
           <div className="flex flex-wrap items-center gap-2">
             <StylePicker platform={platform} />
           </div>
-        </MobileNavHeader>
+        </NavSheetHeader>
         {/* The docs layout's own sidebar keeps the morph's name; this copy can be mounted at the same time,
             below the breakpoint where that sidebar is only CSS-hidden. */}
         <SiteSidebar groups={groups} activeViewTransition={false} className="min-h-0 w-full flex-1">
@@ -55,16 +55,16 @@ function SiteMobileNav({ docs, ...props }: SiteMobileNavProps): ReactNode {
             <GroupedSidebarSectionLabel>Sections</GroupedSidebarSectionLabel>
             <GroupedSidebarSectionContent>
               {sections.map((section) => (
-                <MobileNavItem key={section.url} href={section.url}>
+                <NavSheetItem key={section.url} href={section.url}>
                   {section.name}
-                </MobileNavItem>
+                </NavSheetItem>
               ))}
             </GroupedSidebarSectionContent>
           </GroupedSidebarSection>
         </SiteSidebar>
-      </MobileNavContent>
-    </MobileNav>
+      </NavSheetContent>
+    </NavSheet>
   );
 }
 
-export { SiteMobileNav };
+export { SiteNavSheet };

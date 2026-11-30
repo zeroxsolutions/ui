@@ -23,7 +23,7 @@
     --sidebar: var(--background);
   }
 
-  [data-slot='mobile-nav-content'] {
+  [data-slot='nav-sheet-content'] {
     --sidebar: var(--popover);
   }
 }

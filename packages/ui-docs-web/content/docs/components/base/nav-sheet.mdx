@@ -1,9 +1,9 @@
 ---
-title: Mobile Nav
+title: Nav Sheet
 description: 'The nav of a site on a narrow screen: a button that opens a sheet of its sections, which following a link closes.'
 ---
 
-<ComponentPreview name="mobile-nav-demo" />
+<ComponentPreview name="nav-sheet-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: 'The nav of a site on a narrow screen: a button that opens a sheet 
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/mobile-nav
+pnpm dlx shadcn@latest add @zui/nav-sheet
 ```
 
 </TabsContent>
@@ -40,15 +40,15 @@ pnpm dlx shadcn@latest add button sheet sidebar utils @zui/family-context @zui/h
 
 <Step>Copy the component and the files it imports.</Step>
 
-<ComponentSource name="mobile-nav" title="components/navigation/mobile-nav.tsx" />
+<ComponentSource name="nav-sheet" title="components/navigation/nav-sheet.tsx" />
 
 <ComponentSource
-  name="mobile-nav"
+  name="nav-sheet"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
 />
 
-<ComponentSource name="mobile-nav" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
+<ComponentSource name="nav-sheet" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -62,21 +62,21 @@ pnpm dlx shadcn@latest add button sheet sidebar utils @zui/family-context @zui/h
 
 ```tsx
 import {
-  MobileNav,
-  MobileNavTrigger,
-  MobileNavContent,
-  MobileNavHeader,
-  MobileNavTitle,
-  MobileNavList,
-  MobileNavItem,
-} from '@/components/navigation/mobile-nav';
+  NavSheet,
+  NavSheetTrigger,
+  NavSheetContent,
+  NavSheetHeader,
+  NavSheetTitle,
+  NavSheetList,
+  NavSheetItem,
+} from '@/components/navigation/nav-sheet';
 ```
 
 ```tsx
 <SidebarProvider>
   <div className="flex w-full flex-col">
     <header className="lg:hidden">
-      <MobileNav items={sections} />
+      <NavSheet items={sections} />
     </header>
     <main>{page}</main>
   </div>
@@ -87,16 +87,16 @@ Following a link in the sheet closes it; a link opened in another tab leaves it 
 more than the sections:
 
 ```tsx
-<MobileNav items={sections}>
-  <MobileNavTrigger>Menu</MobileNavTrigger>
-  <MobileNavContent>
-    <MobileNavHeader>
-      <MobileNavTitle>Menu</MobileNavTitle>
-    </MobileNavHeader>
-    <MobileNavList />
+<NavSheet items={sections}>
+  <NavSheetTrigger>Menu</NavSheetTrigger>
+  <NavSheetContent>
+    <NavSheetHeader>
+      <NavSheetTitle>Menu</NavSheetTitle>
+    </NavSheetHeader>
+    <NavSheetList />
     <GroupedSidebar tree={tree} />
-  </MobileNavContent>
-</MobileNav>
+  </NavSheetContent>
+</NavSheet>
 ```
 
 The links and the path are the host's, so render it under a [`HostProvider`](/docs/host-provider). It needs shadcn's `SidebarProvider` above it
@@ -104,7 +104,7 @@ too, one around the whole page.
 
 ## API reference
 
-### MobileNav
+### NavSheet
 
 Renders a `div` inside shadcn's `Sheet` and takes every prop a `div` takes.
 
@@ -113,33 +113,33 @@ Renders a `div` inside shadcn's `Sheet` and takes every prop a `div` takes.
 | `items`   | `{ name: string; url: string }[]` |                    |
 | `current` | `string \| null`                  | read from the path |
 
-The section marked is the deepest whose URL holds the page, unless `current` names one by its `url`, or `null` for none. It sets `data-slot="mobile-nav"`.
+The section marked is the deepest whose URL holds the page, unless `current` names one by its `url`, or `null` for none. It sets `data-slot="nav-sheet"`.
 
-### MobileNavTrigger
+### NavSheetTrigger
 
 Renders shadcn's `SheetTrigger` as a ghost button and takes every prop it takes. Its children default to "Menu". It
-sets `data-slot="mobile-nav-trigger"`.
+sets `data-slot="nav-sheet-trigger"`.
 
-### MobileNavContent
+### NavSheetContent
 
 Renders shadcn's `SheetContent`, from the left, and takes every prop `SheetContent`
-takes. It sets `data-slot="mobile-nav-content"`.
+takes. It sets `data-slot="nav-sheet-content"`.
 
-### MobileNavHeader
+### NavSheetHeader
 
-Renders shadcn's `SheetHeader` and takes every prop it takes. It sets `data-slot="mobile-nav-header"`.
+Renders shadcn's `SheetHeader` and takes every prop it takes. It sets `data-slot="nav-sheet-header"`.
 
-### MobileNavTitle
+### NavSheetTitle
 
 Renders shadcn's `SheetTitle`, which names the sheet, and takes every prop it takes. It sets
-`data-slot="mobile-nav-title"`.
+`data-slot="nav-sheet-title"`.
 
-### MobileNavList
+### NavSheetList
 
 Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it, and with no
-children it draws a `MobileNavItem` per section, or nothing where there is none. It sets `data-slot="mobile-nav-list"`.
+children it draws a `NavSheetItem` per section, or nothing where there is none. It sets `data-slot="nav-sheet-list"`.
 
-### MobileNavItem
+### NavSheetItem
 
 Renders the host's link in a list item and takes every prop an `a` takes. It carries `aria-current="page"` while its
-`href` is the current section's `url`. It sets `data-slot="mobile-nav-item"`.
+`href` is the current section's `url`. It sets `data-slot="nav-sheet-item"`.

@@ -15,7 +15,7 @@ import { SiteLogo } from '../general/site-logo';
 import { PlatformSwitch } from '../navigation/platform-switch';
 import { SiteHomeLink } from '../navigation/site-home-link';
 import { SiteMainNav } from '../navigation/site-main-nav';
-import { SiteMobileNav } from '../navigation/site-mobile-nav';
+import { SiteNavSheet } from '../navigation/site-nav-sheet';
 import { StylePicker } from '../navigation/style-picker';
 
 interface ZuiHeaderProps extends ComponentProps<typeof SplitHeader> {
@@ -38,7 +38,7 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
         <SiteLabel>ZUI</SiteLabel>
       </SiteHomeLink>
       <div className="max-sm:min-w-13 max-sm:shrink-99999 lg:hidden">
-        <SiteMobileNav docs={docs} />
+        <SiteNavSheet docs={docs} />
       </div>
       <div className="hidden lg:block">
         <SplitHeaderNav>

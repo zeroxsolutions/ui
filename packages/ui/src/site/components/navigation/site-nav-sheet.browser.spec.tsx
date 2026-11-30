@@ -10,7 +10,7 @@ import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
 import type { DocsPageGroup } from '../../lib/docs-pages';
 import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider';
 
-import { SiteMobileNav } from './site-mobile-nav';
+import { SiteNavSheet } from './site-nav-sheet';
 
 const groups: DocsPageGroup[] = [{ pages: [{ name: 'Introduction', url: '/docs' }] }];
 
@@ -30,7 +30,7 @@ function renderNav(pathname = '/docs') {
     <TestHost pathname={pathname}>
       <SiteNavProvider nav={nav}>
         <SidebarProvider>
-          <SiteMobileNav docs={{ web: groups }} />
+          <SiteNavSheet docs={{ web: groups }} />
         </SidebarProvider>
       </SiteNavProvider>
     </TestHost>,
@@ -49,7 +49,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('SiteMobileNav', () => {
+describe('SiteNavSheet', () => {
   it("opens a sheet listing the site's sections and the docs' pages, the current one marked", async () => {
     await renderNav();
 
@@ -108,7 +108,7 @@ describe('SiteMobileNav', () => {
   });
 });
 
-describe('SiteMobileNav with motion', () => {
+describe('SiteNavSheet with motion', () => {
   playMotion();
 
   it('plays its icon while the pointer or the focus is on the button', async () => {

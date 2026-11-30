@@ -14,22 +14,22 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/re
 import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/registry/bases/base-ui/ui/sidebar';
 
 /** A section of the site. */
-interface MobileNavSection {
+interface NavSheetSection {
   name: string;
   url: string;
 }
 
-interface MobileNavContextValue {
-  items: readonly MobileNavSection[];
+interface NavSheetContextValue {
+  items: readonly NavSheetSection[];
   current: string | undefined;
   close: () => void;
 }
 
-const [MobileNavProvider, useMobileNav] = createFamilyContext<MobileNavContextValue>('MobileNav');
+const [NavSheetProvider, useNavSheet] = createFamilyContext<NavSheetContextValue>('NavSheet');
 
-interface MobileNavProps extends ComponentProps<'div'> {
+interface NavSheetProps extends ComponentProps<'div'> {
   /** The site's sections. The deepest that holds the page is the current one, and `/` holds the home page alone. */
-  items: readonly MobileNavSection[];
+  items: readonly NavSheetSection[];
   /** The url of the section marked current, or `null` to mark none, where a path does not say which holds the page. */
   current?: string | null;
 }
@@ -40,7 +40,7 @@ interface MobileNavProps extends ComponentProps<'div'> {
  * lists more, such as a `GroupedSidebar`, composes the content. It renders in the page's
  * `SidebarProvider`, as every sidebar does. Which widths show it is the host's wrapper's.
  */
-function MobileNav({ items, current, children, ...props }: MobileNavProps): ReactNode {
+function NavSheet({ items, current, children, ...props }: NavSheetProps): ReactNode {
   const [open, setOpen] = useState(false);
   const holding = currentSection(
     items.map((item) => item.url),
@@ -48,32 +48,32 @@ function MobileNav({ items, current, children, ...props }: MobileNavProps): Reac
   );
   const marked = current === undefined ? holding : (current ?? undefined);
   return (
-    <MobileNavProvider value={{ items, current: marked, close: () => setOpen(false) }}>
+    <NavSheetProvider value={{ items, current: marked, close: () => setOpen(false) }}>
       <Sheet open={open} onOpenChange={setOpen}>
-        <div data-slot="mobile-nav" {...props}>
+        <div data-slot="nav-sheet" {...props}>
           {children ?? (
             <>
-              <MobileNavTrigger />
-              <MobileNavContent>
-                <MobileNavHeader>
-                  <MobileNavTitle>Menu</MobileNavTitle>
-                </MobileNavHeader>
-                <MobileNavList />
-              </MobileNavContent>
+              <NavSheetTrigger />
+              <NavSheetContent>
+                <NavSheetHeader>
+                  <NavSheetTitle>Menu</NavSheetTitle>
+                </NavSheetHeader>
+                <NavSheetList />
+              </NavSheetContent>
             </>
           )}
         </div>
       </Sheet>
-    </MobileNavProvider>
+    </NavSheetProvider>
   );
 }
 
 /** The button that opens the sheet; `Menu` when it has no children. Its icon plays on hover or focus. */
-function MobileNavTrigger({ children = 'Menu', ...props }: ComponentProps<typeof SheetTrigger>): ReactNode {
+function NavSheetTrigger({ children = 'Menu', ...props }: ComponentProps<typeof SheetTrigger>): ReactNode {
   const icon = useAnimatedIcon();
   return (
     <SheetTrigger
-      data-slot="mobile-nav-trigger"
+      data-slot="nav-sheet-trigger"
       render={<Button variant="ghost" />}
       {...mergeProps<typeof SheetTrigger>(icon.handlers, props)}
     >
@@ -92,11 +92,11 @@ function followsLink(event: MouseEvent<HTMLElement>): boolean {
   );
 }
 
-/** The sheet, from the left unless `side` says otherwise. Compose a `MobileNavTitle`, which names it, and what it lists. */
-function MobileNavContent({ children, ...props }: ComponentProps<typeof SheetContent>): ReactNode {
-  const { close } = useMobileNav('MobileNavContent');
+/** The sheet, from the left unless `side` says otherwise. Compose a `NavSheetTitle`, which names it, and what it lists. */
+function NavSheetContent({ children, ...props }: ComponentProps<typeof SheetContent>): ReactNode {
+  const { close } = useNavSheet('NavSheetContent');
   return (
-    <SheetContent data-slot="mobile-nav-content" side="left" {...props}>
+    <SheetContent data-slot="nav-sheet-content" side="left" {...props}>
       <div
         className="flex min-h-0 w-full flex-1 flex-col"
         onClick={(event) => {
@@ -110,28 +110,28 @@ function MobileNavContent({ children, ...props }: ComponentProps<typeof SheetCon
 }
 
 /** The sheet's head, around its title. */
-function MobileNavHeader(props: ComponentProps<typeof SheetHeader>): ReactNode {
-  return <SheetHeader data-slot="mobile-nav-header" {...props} />;
+function NavSheetHeader(props: ComponentProps<typeof SheetHeader>): ReactNode {
+  return <SheetHeader data-slot="nav-sheet-header" {...props} />;
 }
 
 /** The sheet's name. */
-function MobileNavTitle(props: ComponentProps<typeof SheetTitle>): ReactNode {
-  return <SheetTitle data-slot="mobile-nav-title" {...props} />;
+function NavSheetTitle(props: ComponentProps<typeof SheetTitle>): ReactNode {
+  return <SheetTitle data-slot="nav-sheet-title" {...props} />;
 }
 
 /** The site's sections, a `nav` named `Main` unless `aria-label` names it. Given no children it draws an item per section, and nothing for a site with none. */
-function MobileNavList({ children, className, ...props }: ComponentProps<'nav'>): ReactNode {
-  const { items } = useMobileNav('MobileNavList');
+function NavSheetList({ children, className, ...props }: ComponentProps<'nav'>): ReactNode {
+  const { items } = useNavSheet('NavSheetList');
   if (items.length === 0 && children === undefined) return null;
   return (
-    <nav data-slot="mobile-nav-list" aria-label="Main" className={cn('w-full', className)} {...props}>
+    <nav data-slot="nav-sheet-list" aria-label="Main" className={cn('w-full', className)} {...props}>
       <SidebarGroup>
         <SidebarMenu>
           {children ??
             items.map((item) => (
-              <MobileNavItem key={item.url} href={item.url}>
+              <NavSheetItem key={item.url} href={item.url}>
                 {item.name}
-              </MobileNavItem>
+              </NavSheetItem>
             ))}
         </SidebarMenu>
       </SidebarGroup>
@@ -140,15 +140,15 @@ function MobileNavList({ children, className, ...props }: ComponentProps<'nav'>)
 }
 
 /** A section's link, the host's own, `aria-current="page"` while the page is in that section. */
-function MobileNavItem({ className, children, ...props }: ComponentProps<Host['Link']>): ReactNode {
+function NavSheetItem({ className, children, ...props }: ComponentProps<Host['Link']>): ReactNode {
   const { Link } = useHost();
-  const active = useMobileNav('MobileNavItem').current === props.href;
+  const active = useNavSheet('NavSheetItem').current === props.href;
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         isActive={active}
         className={className}
-        render={<Link data-slot="mobile-nav-item" aria-current={active ? 'page' : undefined} {...props} />}
+        render={<Link data-slot="nav-sheet-item" aria-current={active ? 'page' : undefined} {...props} />}
       >
         {/* The recipe cuts the text of its last span; a host's own elements stay as they are composed. */}
         {typeof children === 'string' ? <span>{children}</span> : children}
@@ -157,5 +157,5 @@ function MobileNavItem({ className, children, ...props }: ComponentProps<Host['L
   );
 }
 
-export { MobileNav, MobileNavTrigger, MobileNavContent, MobileNavHeader, MobileNavTitle, MobileNavList, MobileNavItem };
-export type { MobileNavSection, MobileNavProps };
+export { NavSheet, NavSheetTrigger, NavSheetContent, NavSheetHeader, NavSheetTitle, NavSheetList, NavSheetItem };
+export type { NavSheetSection, NavSheetProps };

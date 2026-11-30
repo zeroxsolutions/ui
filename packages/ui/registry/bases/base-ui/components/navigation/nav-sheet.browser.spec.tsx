@@ -10,14 +10,14 @@ import { TestHost } from '../../../../../src/test/test-host';
 
 import { GroupedSidebar } from './grouped-sidebar';
 import {
-  MobileNav,
-  MobileNavContent,
-  MobileNavHeader,
-  MobileNavItem,
-  MobileNavList,
-  MobileNavTitle,
-  MobileNavTrigger,
-} from './mobile-nav';
+  NavSheet,
+  NavSheetContent,
+  NavSheetHeader,
+  NavSheetItem,
+  NavSheetList,
+  NavSheetTitle,
+  NavSheetTrigger,
+} from './nav-sheet';
 
 const items = [
   { name: 'Guide', url: '/guide' },
@@ -39,31 +39,31 @@ function composed(onClick = vi.fn()) {
   return (
     <TestHost pathname="/guide/install">
       <SidebarProvider>
-        <MobileNav items={items}>
-          <MobileNavTrigger>Menu</MobileNavTrigger>
-          <MobileNavContent>
-            <MobileNavHeader>
-              <MobileNavTitle>Browse</MobileNavTitle>
-            </MobileNavHeader>
-            <MobileNavList aria-label="Sections">
-              <MobileNavItem href="/guide" onClick={onClick}>
+        <NavSheet items={items}>
+          <NavSheetTrigger>Menu</NavSheetTrigger>
+          <NavSheetContent>
+            <NavSheetHeader>
+              <NavSheetTitle>Browse</NavSheetTitle>
+            </NavSheetHeader>
+            <NavSheetList aria-label="Sections">
+              <NavSheetItem href="/guide" onClick={onClick}>
                 The guide
-              </MobileNavItem>
-            </MobileNavList>
+              </NavSheetItem>
+            </NavSheetList>
             <GroupedSidebar tree={[{ name: 'Install', url: '/guide/install' }]} />
-          </MobileNavContent>
-        </MobileNav>
+          </NavSheetContent>
+        </NavSheet>
       </SidebarProvider>
     </TestHost>
   );
 }
 
-describe('MobileNav', () => {
+describe('NavSheet', () => {
   it("draws its sheet in the page's own sidebar provider, and adds none", async () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={items} />
+          <NavSheet items={items} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -78,7 +78,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost pathname="/guide/install">
         <SidebarProvider>
-          <MobileNav items={items} current="/blog" />
+          <NavSheet items={items} current="/blog" />
         </SidebarProvider>
       </TestHost>,
     );
@@ -93,7 +93,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost pathname="/guide/install">
         <SidebarProvider>
-          <MobileNav items={items} />
+          <NavSheet items={items} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -111,7 +111,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={items} />
+          <NavSheet items={items} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -126,7 +126,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={items} />
+          <NavSheet items={items} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -143,7 +143,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={items} />
+          <NavSheet items={items} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -160,7 +160,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={items} />
+          <NavSheet items={items} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -176,7 +176,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={[{ name, url: '/long' }]} />
+          <NavSheet items={[{ name, url: '/long' }]} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -193,7 +193,7 @@ describe('MobileNav', () => {
     await render(
       <TestHost>
         <SidebarProvider>
-          <MobileNav items={[]} />
+          <NavSheet items={[]} />
         </SidebarProvider>
       </TestHost>,
     );
@@ -207,13 +207,13 @@ describe('MobileNav', () => {
   it('refuses a part outside it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const alone: [string, ReactNode][] = [
-      ['MobileNavContent', <MobileNavContent>Sections</MobileNavContent>],
-      ['MobileNavList', <MobileNavList />],
-      ['MobileNavItem', <MobileNavItem href="/blog">Blog</MobileNavItem>],
+      ['NavSheetContent', <NavSheetContent>Sections</NavSheetContent>],
+      ['NavSheetList', <NavSheetList />],
+      ['NavSheetItem', <NavSheetItem href="/blog">Blog</NavSheetItem>],
     ];
 
     for (const [name, part] of alone) {
-      await expect(render(<TestHost>{part}</TestHost>)).rejects.toThrow(`${name} must be inside MobileNav`);
+      await expect(render(<TestHost>{part}</TestHost>)).rejects.toThrow(`${name} must be inside NavSheet`);
     }
   });
 
