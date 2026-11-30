@@ -1,10 +1,15 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CodeEditor, CodeEditorContent, CodeEditorEmpty, useCodeEditor } from './code-editor';
+import {
+  MultiFileCodeEditor,
+  MultiFileCodeEditorContent,
+  MultiFileCodeEditorEmpty,
+  useMultiFileMultiFileCodeEditor,
+} from './multi-file-code-editor';
 import type { RoutedFile } from './file-content';
 
-// CodeEditorContent's Markdown view renders upstream ScrollArea, which
+// MultiFileCodeEditorContent's Markdown view renders upstream ScrollArea, which
 // measures its viewport in a `queueMicrotask` its layout effect schedules
 // on mount, outside of `render`'s own act() batch — awaiting a no-op act()
 // settles it before the test's assertions run.
@@ -21,27 +26,27 @@ const FILES: RoutedFile[] = [
   { path: 'GUIDE.md', view: 'markdown', text: '# Guide' },
 ];
 
-describe('useCodeEditor', () => {
-  it('throws outside a <CodeEditor>', () => {
+describe('useMultiFileMultiFileCodeEditor', () => {
+  it('throws outside a <MultiFileCodeEditor>', () => {
     function Orphan() {
-      useCodeEditor();
+      useMultiFileMultiFileCodeEditor();
       return null;
     }
     // React logs the thrown error; the assertion is what matters.
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<Orphan />)).toThrow('useCodeEditor must be inside CodeEditor');
+    expect(() => render(<Orphan />)).toThrow('useMultiFileMultiFileCodeEditor must be inside MultiFileCodeEditor');
     vi.restoreAllMocks();
   });
 });
 
-describe('CodeEditor', () => {
+describe('MultiFileCodeEditor', () => {
   it('renders the active file through the content pane', async () => {
     render(
-      <CodeEditor files={FILES} value="README.md">
-        <CodeEditorContent>
+      <MultiFileCodeEditor files={FILES} value="README.md">
+        <MultiFileCodeEditorContent>
           <span>nothing open</span>
-        </CodeEditorContent>
-      </CodeEditor>,
+        </MultiFileCodeEditorContent>
+      </MultiFileCodeEditor>,
     );
     await settle();
     expect(screen.getByRole('heading', { level: 1, name: 'Readme' })).toBeTruthy();
@@ -49,23 +54,23 @@ describe('CodeEditor', () => {
 
   it('shows the empty state when no file is active', () => {
     render(
-      <CodeEditor files={FILES} defaultValue={undefined}>
-        <CodeEditorContent>
+      <MultiFileCodeEditor files={FILES} defaultValue={undefined}>
+        <MultiFileCodeEditorContent>
           <span>nothing open</span>
-        </CodeEditorContent>
-      </CodeEditor>,
+        </MultiFileCodeEditorContent>
+      </MultiFileCodeEditor>,
     );
     expect(screen.getByText('nothing open')).toBeTruthy();
   });
 
   it('shows the empty part the host placed while no file is active, and nothing of it once one is', async () => {
     const editor = (value?: string) => (
-      <CodeEditor key={value} files={FILES} value={value}>
-        <CodeEditorContent>
-          <CodeEditorEmpty>Pick a file.</CodeEditorEmpty>
-        </CodeEditorContent>
-        <CodeEditorEmpty>Nothing is open.</CodeEditorEmpty>
-      </CodeEditor>
+      <MultiFileCodeEditor key={value} files={FILES} value={value}>
+        <MultiFileCodeEditorContent>
+          <MultiFileCodeEditorEmpty>Pick a file.</MultiFileCodeEditorEmpty>
+        </MultiFileCodeEditorContent>
+        <MultiFileCodeEditorEmpty>Nothing is open.</MultiFileCodeEditorEmpty>
+      </MultiFileCodeEditor>
     );
     const { rerender } = render(editor());
     expect(screen.getByText('Pick a file.')).toBeTruthy();
@@ -78,15 +83,15 @@ describe('CodeEditor', () => {
   });
 
   it('draws the content pane when the host places no part', async () => {
-    render(<CodeEditor files={FILES} value="README.md" />);
+    render(<MultiFileCodeEditor files={FILES} value="README.md" />);
     await settle();
     expect(screen.getByRole('heading', { level: 1, name: 'Readme' })).toBeTruthy();
   });
 
   it('refuses a part drawn outside it', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<CodeEditorEmpty>Pick a file.</CodeEditorEmpty>)).toThrow(
-      'CodeEditorEmpty must be inside CodeEditor',
+    expect(() => render(<MultiFileCodeEditorEmpty>Pick a file.</MultiFileCodeEditorEmpty>)).toThrow(
+      'MultiFileCodeEditorEmpty must be inside MultiFileCodeEditor',
     );
     vi.restoreAllMocks();
   });

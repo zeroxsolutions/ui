@@ -7,7 +7,7 @@ import { Empty, EmptyHeader, EmptyTitle } from '@/registry/bases/base-ui/ui/empt
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { FileContent, type FileContentProps, type RoutedFile } from './file-content';
 
-interface CodeEditorState {
+interface MultiFileCodeEditorState {
   files: RoutedFile[];
   activePath: string | undefined;
   setActivePath: (path: string) => void;
@@ -16,15 +16,16 @@ interface CodeEditorState {
   onFileTextChange?: (path: string, text: string) => void;
 }
 
-const [CodeEditorProvider, useCodeEditorPart] = createFamilyContext<CodeEditorState>('CodeEditor');
+const [MultiFileCodeEditorProvider, useMultiFileMultiFileCodeEditorPart] =
+  createFamilyContext<MultiFileCodeEditorState>('MultiFileCodeEditor');
 
 /**
  * The editor's shared state: the open files, which one is active, and the edit callback. Bind the active path to a
  * `FileTree` (`value`/`onValueChange`) or a `CommandMenu`, so each tracks the one selection the content pane draws.
- * @throws {Error} outside a `CodeEditor`
+ * @throws {Error} outside a `MultiFileCodeEditor`
  */
-function useCodeEditor(): CodeEditorState {
-  return useCodeEditorPart('useCodeEditor');
+function useMultiFileMultiFileCodeEditor(): MultiFileCodeEditorState {
+  return useMultiFileMultiFileCodeEditorPart('useMultiFileMultiFileCodeEditor');
 }
 
 function useControllableState<T>(
@@ -45,7 +46,7 @@ function useControllableState<T>(
   return [value, setValue];
 }
 
-interface CodeEditorProps extends Omit<React.ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
+interface MultiFileCodeEditorProps extends Omit<React.ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
   /** The open files, each already classified by `view`. */
   files: RoutedFile[];
   /** Active file path (controlled). */
@@ -58,16 +59,16 @@ interface CodeEditorProps extends Omit<React.ComponentProps<'div'>, 'defaultValu
   onFileTextChange?: (path: string, text: string) => void;
   /** Render every file read-only. */
   readOnly?: boolean;
-  /** The host's layout: a tree, a command menu and `CodeEditorContent`, which is drawn alone given none. */
+  /** The host's layout: a tree, a command menu and `MultiFileCodeEditorContent`, which is drawn alone given none. */
   children?: React.ReactNode;
 }
 
 /**
  * A multi-file code editor: it holds the open files and the active one, and leaves the layout inside it to the
- * host, which reads them with {@link useCodeEditor}. It keeps no text and no dirty state; the host owns the files
+ * host, which reads them with {@link useMultiFileMultiFileCodeEditor}. It keeps no text and no dirty state; the host owns the files
  * and reacts to `onFileTextChange`.
  */
-function CodeEditor({
+function MultiFileCodeEditor({
   files,
   value,
   defaultValue,
@@ -76,38 +77,44 @@ function CodeEditor({
   readOnly = false,
   children,
   ...props
-}: CodeEditorProps): React.ReactNode {
+}: MultiFileCodeEditorProps): React.ReactNode {
   const [activePath, setActivePath] = useControllableState(value, defaultValue, onValueChange);
   const activeFile = React.useMemo(() => files.find((file) => file.path === activePath), [files, activePath]);
-  const state = React.useMemo<CodeEditorState>(
+  const state = React.useMemo<MultiFileCodeEditorState>(
     () => ({ files, activePath, setActivePath, activeFile, readOnly, onFileTextChange }),
     [files, activePath, setActivePath, activeFile, readOnly, onFileTextChange],
   );
   return (
-    <div data-slot="code-editor" {...props}>
-      <CodeEditorProvider value={state}>{children ?? <CodeEditorContent />}</CodeEditorProvider>
+    <div data-slot="multi-file-code-editor" {...props}>
+      <MultiFileCodeEditorProvider value={state}>
+        {children ?? <MultiFileCodeEditorContent />}
+      </MultiFileCodeEditorProvider>
     </div>
   );
 }
 
-interface CodeEditorContentProps extends Omit<FileContentProps, 'file' | 'readOnly' | 'onTextChange'> {
-  /** What the pane shows while no file is active, such as a `CodeEditorEmpty`. */
+interface MultiFileCodeEditorContentProps extends Omit<FileContentProps, 'file' | 'readOnly' | 'onTextChange'> {
+  /** What the pane shows while no file is active, such as a `MultiFileCodeEditorEmpty`. */
   children?: React.ReactNode;
 }
 
 /** The active file in the view it is classified for, its edits handed to `onFileTextChange`. */
-function CodeEditorContent({ className, children, ...props }: CodeEditorContentProps): React.ReactNode {
-  const { activeFile, readOnly, onFileTextChange } = useCodeEditorPart('CodeEditorContent');
+function MultiFileCodeEditorContent({
+  className,
+  children,
+  ...props
+}: MultiFileCodeEditorContentProps): React.ReactNode {
+  const { activeFile, readOnly, onFileTextChange } = useMultiFileMultiFileCodeEditorPart('MultiFileCodeEditorContent');
   if (!activeFile) {
     return (
-      <div data-slot="code-editor-content" className={cn('size-full', className)} {...props}>
+      <div data-slot="multi-file-code-editor-content" className={cn('size-full', className)} {...props}>
         {children}
       </div>
     );
   }
   return (
     <FileContent
-      data-slot="code-editor-content"
+      data-slot="multi-file-code-editor-content"
       className={className}
       {...props}
       file={activeFile}
@@ -118,11 +125,11 @@ function CodeEditorContent({ className, children, ...props }: CodeEditorContentP
 }
 
 /** What the editor says while no file is active, in its children; it draws nothing once one is. */
-function CodeEditorEmpty({ children, ...props }: React.ComponentProps<typeof Empty>): React.ReactNode {
-  const { activeFile } = useCodeEditorPart('CodeEditorEmpty');
+function MultiFileCodeEditorEmpty({ children, ...props }: React.ComponentProps<typeof Empty>): React.ReactNode {
+  const { activeFile } = useMultiFileMultiFileCodeEditorPart('MultiFileCodeEditorEmpty');
   if (activeFile) return null;
   return (
-    <Empty data-slot="code-editor-empty" {...props}>
+    <Empty data-slot="multi-file-code-editor-empty" {...props}>
       <EmptyHeader>
         <EmptyTitle>{children}</EmptyTitle>
       </EmptyHeader>
@@ -130,5 +137,5 @@ function CodeEditorEmpty({ children, ...props }: React.ComponentProps<typeof Emp
   );
 }
 
-export { CodeEditor, CodeEditorContent, CodeEditorEmpty, useCodeEditor };
-export type { CodeEditorContentProps, CodeEditorProps };
+export { MultiFileCodeEditor, MultiFileCodeEditorContent, MultiFileCodeEditorEmpty, useMultiFileMultiFileCodeEditor };
+export type { MultiFileCodeEditorContentProps, MultiFileCodeEditorProps };

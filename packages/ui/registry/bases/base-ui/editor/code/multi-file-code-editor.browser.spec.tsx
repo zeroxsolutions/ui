@@ -2,7 +2,11 @@ import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CodeEditor, CodeEditorContent, useCodeEditor } from './code-editor';
+import {
+  MultiFileCodeEditor,
+  MultiFileCodeEditorContent,
+  useMultiFileMultiFileCodeEditor,
+} from './multi-file-code-editor';
 import type { RoutedFile } from './file-content';
 
 const FILES: RoutedFile[] = [
@@ -12,7 +16,7 @@ const FILES: RoutedFile[] = [
 
 /** A control a host draws inside the editor that opens the guide through the editor's context. */
 function OpenGuide() {
-  const { setActivePath } = useCodeEditor();
+  const { setActivePath } = useMultiFileMultiFileCodeEditor();
   return (
     <button type="button" onClick={() => setActivePath('GUIDE.md')}>
       open guide
@@ -20,13 +24,13 @@ function OpenGuide() {
   );
 }
 
-describe('CodeEditor', () => {
+describe('MultiFileCodeEditor', () => {
   it('shows the file a control inside it opens, when it holds its own active file', async () => {
     await render(
-      <CodeEditor files={FILES} defaultValue="README.md">
+      <MultiFileCodeEditor files={FILES} defaultValue="README.md">
         <OpenGuide />
-        <CodeEditorContent />
-      </CodeEditor>,
+        <MultiFileCodeEditorContent />
+      </MultiFileCodeEditor>,
     );
     await expect.element(page.getByRole('heading', { name: 'Readme' })).toBeVisible();
     await userEvent.click(page.getByRole('button', { name: 'open guide' }));
@@ -36,10 +40,10 @@ describe('CodeEditor', () => {
   it('reports the file a control opens to a host that holds the active file', async () => {
     const onValueChange = vi.fn();
     await render(
-      <CodeEditor files={FILES} value="README.md" onValueChange={onValueChange}>
+      <MultiFileCodeEditor files={FILES} value="README.md" onValueChange={onValueChange}>
         <OpenGuide />
-        <CodeEditorContent />
-      </CodeEditor>,
+        <MultiFileCodeEditorContent />
+      </MultiFileCodeEditor>,
     );
     await userEvent.click(page.getByRole('button', { name: 'open guide' }));
     expect(onValueChange).toHaveBeenCalledWith('GUIDE.md');
@@ -48,7 +52,7 @@ describe('CodeEditor', () => {
 
   it('names the field a code file is edited in by its path', async () => {
     await render(
-      <CodeEditor
+      <MultiFileCodeEditor
         files={[{ path: 'main.ts', view: 'code', text: 'let a = 1', language: 'typescript' }]}
         value="main.ts"
       />,

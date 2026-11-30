@@ -10,7 +10,7 @@ export const editorDocsSections: readonly { title: string; pages: readonly strin
       'document-editor',
       'math-editor',
       'mermaid-editor',
-      'code-editor',
+      'multi-file-code-editor',
       'chat-input',
       'email-editor',
       'sms-editor',

@@ -4766,9 +4766,9 @@
       ]
     },
     {
-      "name": "code-editor",
+      "name": "multi-file-code-editor",
       "type": "registry:component",
-      "title": "Code Editor",
+      "title": "Multi-File Code Editor",
       "description": "A multi-file code editor that keeps the open files and the active one in context, and routes each file to a code, Markdown, image or font view.",
       "categories": ["editor"],
       "registryDependencies": [
@@ -4784,9 +4784,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/editor/code/code-editor.tsx",
+          "path": "registry/bases/base-ui/editor/code/multi-file-code-editor.tsx",
           "type": "registry:component",
-          "target": "@components/editor/code/code-editor.tsx"
+          "target": "@components/editor/code/multi-file-code-editor.tsx"
         },
         {
           "path": "registry/bases/base-ui/editor/code/file-content.tsx",
@@ -4802,18 +4802,18 @@
       "dependencies": []
     },
     {
-      "name": "code-editor-demo",
+      "name": "multi-file-code-editor-demo",
       "type": "registry:example",
-      "title": "Code Editor Demo",
+      "title": "Multi-File Code Editor Demo",
       "description": "Two files beside a tree.",
       "categories": ["examples"],
       "dependencies": [],
-      "registryDependencies": ["@zui/code-editor", "@zui/file-tree"],
+      "registryDependencies": ["@zui/multi-file-code-editor", "@zui/file-tree"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/code-editor-demo.tsx",
+          "path": "registry/bases/base-ui/examples/multi-file-code-editor-demo.tsx",
           "type": "registry:example",
-          "target": "@components/code-editor-demo.tsx"
+          "target": "@components/multi-file-code-editor-demo.tsx"
         }
       ]
     },

@@ -3,10 +3,10 @@
 import { useState, type ReactNode } from 'react';
 
 import {
-  CodeEditor,
-  CodeEditorContent,
-  CodeEditorEmpty,
-  useCodeEditor,
+  MultiFileCodeEditor,
+  MultiFileCodeEditorContent,
+  MultiFileCodeEditorEmpty,
+  useMultiFileMultiFileCodeEditor,
   type RoutedFile,
 } from '@/registry/bases/base-ui/editor/code';
 import { FileTree, FileTreeItem, FileTreeLabel } from '@/registry/bases/base-ui/components/data-display/file-tree';
@@ -21,8 +21,8 @@ const initial: RoutedFile[] = [
   { path: 'README.md', view: 'markdown', text: '# Itinerary\n\nThree stops, ten days.' },
 ];
 
-function CodeEditorDemoTree(): ReactNode {
-  const { files, activePath, setActivePath } = useCodeEditor();
+function MultiFileCodeEditorDemoTree(): ReactNode {
+  const { files, activePath, setActivePath } = useMultiFileMultiFileCodeEditor();
   return (
     <FileTree aria-label="Files" value={activePath} onValueChange={setActivePath} className="w-40 shrink-0">
       {files.map((file) => (
@@ -35,10 +35,10 @@ function CodeEditorDemoTree(): ReactNode {
 }
 
 /** Two files, a tree to pick one and a pane that edits the code and reads the Markdown. */
-function CodeEditorDemo(): ReactNode {
+function MultiFileCodeEditorDemo(): ReactNode {
   const [files, setFiles] = useState(initial);
   return (
-    <CodeEditor
+    <MultiFileCodeEditor
       files={files}
       defaultValue="itinerary.ts"
       onFileTextChange={(path, text) =>
@@ -46,14 +46,14 @@ function CodeEditorDemo(): ReactNode {
       }
       className="flex h-64 w-full max-w-2xl gap-3"
     >
-      <CodeEditorDemoTree />
+      <MultiFileCodeEditorDemoTree />
       <div className="min-w-0 flex-1">
-        <CodeEditorContent>
-          <CodeEditorEmpty>Pick a file.</CodeEditorEmpty>
-        </CodeEditorContent>
+        <MultiFileCodeEditorContent>
+          <MultiFileCodeEditorEmpty>Pick a file.</MultiFileCodeEditorEmpty>
+        </MultiFileCodeEditorContent>
       </div>
-    </CodeEditor>
+    </MultiFileCodeEditor>
   );
 }
 
-export { CodeEditorDemo };
+export { MultiFileCodeEditorDemo };

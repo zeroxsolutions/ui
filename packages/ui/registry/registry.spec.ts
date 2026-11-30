@@ -122,7 +122,7 @@ describe('registry.json', () => {
     expect(editorCssProblems(REGISTRY.items, sheet)).toEqual([]);
   });
 
-  it('reaches KaTeX through no registry dependency of chat-input or code-editor, and ships the typography plugin with neither', () => {
+  it('reaches KaTeX through no registry dependency of chat-input or multi-file-code-editor, and ships the typography plugin with neither', () => {
     const byName = new Map(REGISTRY.items.map((item) => [item.name, item]));
     const closureOf = (name: string): RegistryItem[] => {
       const reached = new Map<string, RegistryItem>();
@@ -139,7 +139,7 @@ describe('registry.json', () => {
       }
       return [...reached.values()];
     };
-    const katex = ['chat-input', 'code-editor'].flatMap((name) =>
+    const katex = ['chat-input', 'multi-file-code-editor'].flatMap((name) =>
       closureOf(name)
         .filter(
           (item) =>
@@ -149,7 +149,7 @@ describe('registry.json', () => {
         .map((item) => `${name} reaches ${item.name}`),
     );
     expect(katex).toEqual([]);
-    const typography = ['chat-input', 'code-editor'].flatMap((name) =>
+    const typography = ['chat-input', 'multi-file-code-editor'].flatMap((name) =>
       Object.keys(byName.get(name)?.css ?? {}).filter((key) => key.includes('typography')),
     );
     expect(typography).toEqual([]);

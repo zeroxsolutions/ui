@@ -39,7 +39,7 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['editor-features', EDITOR],
   ['math-editor', EDITOR],
   ['mermaid-editor', EDITOR],
-  ['code-editor', EDITOR],
+  ['multi-file-code-editor', EDITOR],
   ['chat-input', EDITOR],
   ['email-editor', EDITOR],
   ['sms-editor', EDITOR],

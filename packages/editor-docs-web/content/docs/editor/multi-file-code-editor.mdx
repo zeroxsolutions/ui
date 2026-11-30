@@ -1,9 +1,9 @@
 ---
-title: Code Editor
+title: Multi-File Code Editor
 description: A multi-file code editor that keeps the open files and the active one in context, and routes each file to a code, Markdown, image or font view.
 ---
 
-<ComponentPreview name="code-editor-demo" />
+<ComponentPreview name="multi-file-code-editor-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: A multi-file code editor that keeps the open files and the active o
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/code-editor
+pnpm dlx shadcn@latest add @zui/multi-file-code-editor
 ```
 
 </TabsContent>
@@ -34,16 +34,16 @@ pnpm dlx shadcn@latest add empty scroll-area utils @zui/editor-code-mirror @zui/
 
 <Step>Copy the files into your project.</Step>
 
-<ComponentSource name="code-editor" title="components/editor/code/code-editor.tsx" />
+<ComponentSource name="multi-file-code-editor" title="components/editor/code/multi-file-code-editor.tsx" />
 
 <ComponentSource
-  name="code-editor"
+  name="multi-file-code-editor"
   file="registry/bases/base-ui/editor/code/file-content.tsx"
   title="components/editor/code/file-content.tsx"
 />
 
 <ComponentSource
-  name="code-editor"
+  name="multi-file-code-editor"
   file="registry/bases/base-ui/editor/code/index.ts"
   title="components/editor/code/index.ts"
 />
@@ -59,26 +59,31 @@ pnpm dlx shadcn@latest add empty scroll-area utils @zui/editor-code-mirror @zui/
 ## Usage
 
 ```tsx
-import { CodeEditor, CodeEditorContent, CodeEditorEmpty, type RoutedFile } from '@/components/editor/code';
+import {
+  MultiFileCodeEditor,
+  MultiFileCodeEditorContent,
+  MultiFileCodeEditorEmpty,
+  type RoutedFile,
+} from '@/components/editor/code';
 ```
 
 ```tsx
 function Project({ files }: { files: RoutedFile[] }) {
   return (
-    <CodeEditor files={files} defaultValue="README.md" onFileTextChange={save}>
-      <CodeEditorContent>
-        <CodeEditorEmpty>Pick a file.</CodeEditorEmpty>
-      </CodeEditorContent>
-    </CodeEditor>
+    <MultiFileCodeEditor files={files} defaultValue="README.md" onFileTextChange={save}>
+      <MultiFileCodeEditorContent>
+        <MultiFileCodeEditorEmpty>Pick a file.</MultiFileCodeEditorEmpty>
+      </MultiFileCodeEditorContent>
+    </MultiFileCodeEditor>
   );
 }
 ```
 
-`CodeEditor` holds the open files and the active path and draws one `div`, which takes every other prop; lay out a tree, a menu and `CodeEditorContent` inside it, and read the selection with `useCodeEditor`. `CodeEditorContent` draws the active file, or its children while there is none. `CodeEditorEmpty` is what to say then, and draws nothing once a file is active. Given no children, the editor draws `CodeEditorContent` alone. It keeps no text of its own, so the host stores each file and reacts to `onFileTextChange`. A file's `view` says how it is shown: `code`, `markdown`, `image`, `font` or `binary`, and `fileView` classifies a path by its extension.
+`MultiFileCodeEditor` holds the open files and the active path and draws one `div`, which takes every other prop; lay out a tree, a menu and `MultiFileCodeEditorContent` inside it, and read the selection with `useMultiFileMultiFileCodeEditor`. `MultiFileCodeEditorContent` draws the active file, or its children while there is none. `MultiFileCodeEditorEmpty` is what to say then, and draws nothing once a file is active. Given no children, the editor draws `MultiFileCodeEditorContent` alone. It keeps no text of its own, so the host stores each file and reacts to `onFileTextChange`. A file's `view` says how it is shown: `code`, `markdown`, `image`, `font` or `binary`, and `fileView` classifies a path by its extension.
 
 ## API reference
 
-### CodeEditor
+### MultiFileCodeEditor
 
 | Prop               | Type                                   | Default |
 | ------------------ | -------------------------------------- | ------- |

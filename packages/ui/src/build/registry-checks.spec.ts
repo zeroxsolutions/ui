@@ -57,7 +57,7 @@ const TREE: Record<string, string> = {
     "const TONES = { ok: 'bg-success', slow: 'text-warning' };",
   ].join('\n'),
   [`${BASE}/editor/document/features/mention/mention.tsx`]: '',
-  [`${BASE}/editor/code/code-editor.tsx`]: '',
+  [`${BASE}/editor/code/multi-file-code-editor.tsx`]: '',
   [`${BASE}/editor/x.tsx`]: '',
   [`${BASE}/editor/x.spec.tsx`]: '',
   [`${BASE}/styles.css`]: [
@@ -267,14 +267,14 @@ describe('declarationProblems', () => {
   });
 
   it('requires document-editor of no editor item outside a feature folder', () => {
-    const codeEditor: RegistryItem = {
-      name: 'code-editor',
+    const multiFileCodeEditor: RegistryItem = {
+      name: 'multi-file-code-editor',
       type: 'registry:component',
       registryDependencies: [`${ITEM_PREFIX}document-editor`],
-      files: [component('editor/code/code-editor.tsx')],
+      files: [component('editor/code/multi-file-code-editor.tsx')],
     };
-    expect(declarationProblems(codeEditor, new Map())).toEqual([
-      'code-editor: registryDependencies declares @zui/document-editor, which its files do not import',
+    expect(declarationProblems(multiFileCodeEditor, new Map())).toEqual([
+      'multi-file-code-editor: registryDependencies declares @zui/document-editor, which its files do not import',
     ]);
   });
 
@@ -596,7 +596,7 @@ const editorItem = (name: string, overrides: Partial<RegistryItem> = {}): Regist
 describe('editorFiles', () => {
   it('lists the editor sources, sorted, with no spec or stylesheet', () => {
     expect(editorFiles()).toEqual([
-      `${BASE}/editor/code/code-editor.tsx`,
+      `${BASE}/editor/code/multi-file-code-editor.tsx`,
       `${BASE}/editor/document/features/mention/mention.tsx`,
       `${BASE}/editor/x.tsx`,
     ]);
