@@ -19,8 +19,8 @@ describe('appPath', () => {
   });
 
   it('puts a block straight under components, where shadcn writes a registry:block file', () => {
-    expect(appPath({ path: 'registry/blocks/ai-provider-picker.tsx', type: 'registry:block' })).toBe(
-      'components/ai-provider-picker.tsx',
+    expect(appPath({ path: 'registry/blocks/responsive-grid.tsx', type: 'registry:block' })).toBe(
+      'components/responsive-grid.tsx',
     );
   });
 

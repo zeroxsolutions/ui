@@ -8,7 +8,6 @@ import type { ComponentType } from 'react';
 
 import { AccordionDemo } from './accordion-demo';
 import { AiProviderCardDemo } from './ai-provider-card-demo';
-import { AiProviderPickerDemo } from './ai-provider-picker-demo';
 import { AlertDemo } from './alert-demo';
 import { AlertDialogDemo } from './alert-dialog-demo';
 import { AnimatedGridPatternDemo } from './animated-grid-pattern-demo';
@@ -98,6 +97,7 @@ import { RadioGroupDemo } from './radio-group-demo';
 import { ReasoningCollapsibleDemo } from './reasoning-collapsible-demo';
 import { ResizableDemo } from './resizable-demo';
 import { ResizeHandleDemo } from './resize-handle-demo';
+import { ResponsiveGridDemo } from './responsive-grid-demo';
 import { ScrollAreaDemo } from './scroll-area-demo';
 import { SelectDemo } from './select-demo';
 import { SeparatorDemo } from './separator-demo';
@@ -129,7 +129,6 @@ import { UnsavedIndicatorDemo } from './unsaved-indicator-demo';
 const demos: Readonly<Record<string, ComponentType>> = {
   'accordion-demo': AccordionDemo,
   'ai-provider-card-demo': AiProviderCardDemo,
-  'ai-provider-picker-demo': AiProviderPickerDemo,
   'alert-demo': AlertDemo,
   'alert-dialog-demo': AlertDialogDemo,
   'animated-grid-pattern-demo': AnimatedGridPatternDemo,
@@ -219,6 +218,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'reasoning-collapsible-demo': ReasoningCollapsibleDemo,
   'resizable-demo': ResizableDemo,
   'resize-handle-demo': ResizeHandleDemo,
+  'responsive-grid-demo': ResponsiveGridDemo,
   'scroll-area-demo': ScrollAreaDemo,
   'select-demo': SelectDemo,
   'separator-demo': SeparatorDemo,

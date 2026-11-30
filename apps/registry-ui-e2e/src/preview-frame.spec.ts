@@ -5,7 +5,7 @@ for (const [device, width] of [
   ['Mobile', 375],
 ] as const) {
   test(`${device} frames the demo in a window ${width}px wide, which its breakpoints read`, async ({ page }) => {
-    await page.goto('/docs/components/base/ai-provider-picker');
+    await page.goto('/docs/components/base/responsive-grid');
     const toggle = page
       .getByRole('group', { name: 'Device' })
       .first()
@@ -15,7 +15,7 @@ for (const [device, width] of [
 
     await toggle.click();
 
-    const frame = page.getByTitle(new RegExp(`^ai-provider-picker-demo, ${device.toLowerCase()}, `));
+    const frame = page.getByTitle(new RegExp(`^responsive-grid-demo, ${device.toLowerCase()}, `));
     const body = frame.contentFrame().locator('body');
     await expect(frame.contentFrame().getByRole('button', { name: 'Select OpenAI' })).toBeVisible();
     expect(

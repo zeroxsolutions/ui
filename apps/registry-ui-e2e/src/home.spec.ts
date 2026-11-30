@@ -28,10 +28,10 @@ test('/ says what the registry is, shows its items live, and links on', async ({
   await expect.poll(() => page.evaluate('window.__copiedText')).toBe(ADD_COMMAND);
   for (const item of ITEMS) await expect(main.getByText(item, { exact: true })).toBeVisible();
   // The featured component draws in place under its own heading, with a link to its page.
-  const featured = main.getByRole('region', { name: 'AI Provider Picker' });
+  const featured = main.getByRole('region', { name: 'Responsive Grid' });
   await expect(featured.getByRole('link', { name: 'See the component' })).toHaveAttribute(
     'href',
-    /\/docs\/components\/base\/ai-provider-picker$/,
+    /\/docs\/components\/base\/responsive-grid$/,
   );
 
   const browse = main.getByRole('link', { name: 'Browse components' });

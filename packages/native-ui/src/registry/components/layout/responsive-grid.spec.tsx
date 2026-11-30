@@ -1,0 +1,26 @@
+import { render, screen, userEvent } from '@testing-library/react-native';
+import { Button } from '../../ui/button';
+import { Text } from '../../ui/text';
+import { ResponsiveGrid } from './responsive-grid';
+
+describe('ResponsiveGrid', () => {
+  it('draws the controls composed in it, each taking a press, and no other', async () => {
+    const user = userEvent.setup();
+    const onPick = jest.fn();
+    await render(
+      <ResponsiveGrid>
+        {['Starter', 'Team'].map((name) => (
+          <Button key={name} onPress={() => onPick(name)}>
+            <Text>{name}</Text>
+          </Button>
+        ))}
+      </ResponsiveGrid>,
+    );
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+
+    await user.press(screen.getByRole('button', { name: 'Team' }));
+
+    expect(onPick).toHaveBeenCalledTimes(1);
+    expect(onPick).toHaveBeenCalledWith('Team');
+  });
+});

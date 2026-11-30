@@ -9662,16 +9662,16 @@
       ]
     },
     {
-      "name": "ai-provider-picker",
+      "name": "responsive-grid",
       "type": "registry:component",
-      "title": "AI provider picker",
-      "description": "A responsive grid of the AI provider cards composed in it, each of which can pick its provider.",
+      "title": "Responsive grid",
+      "description": "A grid of the elements composed in it, in one, two or three columns as the screen widens.",
       "categories": ["layout"],
       "files": [
         {
-          "path": "src/registry/components/layout/ai-provider-picker.tsx",
+          "path": "src/registry/components/layout/responsive-grid.tsx",
           "type": "registry:component",
-          "target": "@components/layout/ai-provider-picker.tsx"
+          "target": "@components/layout/responsive-grid.tsx"
         }
       ]
     }

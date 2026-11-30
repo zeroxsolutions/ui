@@ -22,7 +22,7 @@ import { componentRoute, componentsRoute, docsPageRoute } from '../routes';
 const HOME_ITEMS = ['chat-message', 'code-card', 'file-tree', 'tag-input', 'password-input', 'status-indicator'];
 
 /** The item the home page shows live across its full width, under its own heading. */
-const HOME_FEATURED_ITEM = 'ai-provider-picker';
+const HOME_FEATURED_ITEM = 'responsive-grid';
 
 /** The shadcn CLI command that installs one registry item through the app's `@zui` registry entry. */
 function homePageAddCommand(name: string): string {

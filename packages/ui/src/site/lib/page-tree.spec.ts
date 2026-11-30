@@ -53,13 +53,13 @@ describe('pageTreeGroups', () => {
         {
           type: 'folder',
           name: 'Blocks',
-          children: [page('Blocks', '/docs/blocks'), page('AI Provider Picker', '/docs/blocks/ai-provider-picker')],
+          children: [page('Blocks', '/docs/blocks'), page('Responsive Grid', '/docs/blocks/responsive-grid')],
         },
       ],
     };
 
     expect(pageTreeGroups(tree)).toEqual([
-      { name: 'Blocks', pages: [page('AI Provider Picker', '/docs/blocks/ai-provider-picker')] },
+      { name: 'Blocks', pages: [page('Responsive Grid', '/docs/blocks/responsive-grid')] },
     ]);
   });
 

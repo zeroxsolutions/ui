@@ -12,7 +12,7 @@ test('a page the native tree lacks answers 404 with its section index', async ({
     '/native/components/nativewind/button',
   );
 
-  response = await page.goto('/native/docs/blocks/ai-provider-picker');
+  response = await page.goto('/native/docs/blocks/responsive-grid');
 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();

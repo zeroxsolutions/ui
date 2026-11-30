@@ -1006,17 +1006,17 @@
       ]
     },
     {
-      "name": "ai-provider-picker",
+      "name": "responsive-grid",
       "type": "registry:component",
-      "title": "AI Provider Picker",
-      "description": "A responsive grid of the AI provider cards composed in it, each of which can pick its provider.",
+      "title": "Responsive Grid",
+      "description": "A grid of the elements composed in it, in one, two or three columns as the screen widens.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/ai-provider-picker.tsx",
+          "path": "registry/bases/base-ui/components/layout/responsive-grid.tsx",
           "type": "registry:component",
-          "target": "@components/layout/ai-provider-picker.tsx"
+          "target": "@components/layout/responsive-grid.tsx"
         }
       ]
     },
@@ -2904,18 +2904,18 @@
       ]
     },
     {
-      "name": "ai-provider-picker-demo",
+      "name": "responsive-grid-demo",
       "type": "registry:example",
-      "title": "AI Provider Picker Demo",
-      "description": "The AiProviderPicker over a card per provider, each with the provider's mark beside its name.",
+      "title": "Responsive Grid Demo",
+      "description": "A ResponsiveGrid of one card per AI provider, each with the provider's mark beside its name.",
       "categories": ["examples"],
       "dependencies": ["@zeroxsolutions/icons"],
-      "registryDependencies": ["@shadcn/card", "@zui/ai-provider-card", "@zui/ai-provider-picker"],
+      "registryDependencies": ["@shadcn/card", "@zui/ai-provider-card", "@zui/responsive-grid"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/ai-provider-picker-demo.tsx",
+          "path": "registry/bases/base-ui/examples/responsive-grid-demo.tsx",
           "type": "registry:example",
-          "target": "@components/ai-provider-picker-demo.tsx"
+          "target": "@components/responsive-grid-demo.tsx"
         }
       ]
     },

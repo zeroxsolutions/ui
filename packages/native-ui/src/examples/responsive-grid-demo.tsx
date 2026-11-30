@@ -7,11 +7,11 @@ import {
   AiProviderCardLabel,
   AiProviderCardTrigger,
 } from '@/components/data-display/ai-provider-card';
-import { AiProviderPicker } from '@/components/layout/ai-provider-picker';
+import { ResponsiveGrid } from '@/components/layout/responsive-grid';
 import { CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { AiProviderIcon } from '@/lib/ai-provider-icon';
 
-const AI_PROVIDER_PICKER_DEMO_ENTRIES = [
+const RESPONSIVE_GRID_DEMO_ENTRIES = [
   {
     provider: 'openai',
     name: 'OpenAI',
@@ -50,12 +50,12 @@ const AI_PROVIDER_PICKER_DEMO_ENTRIES = [
   },
 ];
 
-/** The AiProviderPicker over a card per provider, each with the provider's mark beside its name. */
-function AiProviderPickerDemo(): ReactNode {
+/** A ResponsiveGrid of one card per AI provider, each with the provider's mark beside its name. */
+function ResponsiveGridDemo(): ReactNode {
   return (
     <View className="w-full">
-      <AiProviderPicker>
-        {AI_PROVIDER_PICKER_DEMO_ENTRIES.map((entry) => (
+      <ResponsiveGrid>
+        {RESPONSIVE_GRID_DEMO_ENTRIES.map((entry) => (
           <AiProviderCard key={entry.provider} className="grow">
             <CardHeader>
               <View className="flex-row items-center gap-2.5">
@@ -72,9 +72,9 @@ function AiProviderPickerDemo(): ReactNode {
             <AiProviderCardTrigger aria-label={`Select ${entry.name}`} />
           </AiProviderCard>
         ))}
-      </AiProviderPicker>
+      </ResponsiveGrid>
     </View>
   );
 }
 
-export { AiProviderPickerDemo };
+export { ResponsiveGridDemo };

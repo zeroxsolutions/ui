@@ -56,10 +56,10 @@ describe('docsPageSteps', () => {
       children: [
         { type: 'page', name: 'Button', url: '/docs/components/button' },
         { type: 'page', name: 'Badge', url: 'https://ui.shadcn.com/docs/components/base/badge' },
-        { type: 'page', name: 'AI Provider Picker', url: '/docs/blocks/ai-provider-picker' },
+        { type: 'page', name: 'Responsive Grid', url: '/docs/blocks/responsive-grid' },
       ],
     };
 
-    expect(docsPageSteps(linked, '/docs/components/button').next?.name).toBe('AI Provider Picker');
+    expect(docsPageSteps(linked, '/docs/components/button').next?.name).toBe('Responsive Grid');
   });
 });

@@ -41,7 +41,7 @@ const TREE: Record<string, string> = {
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
   ].join('\n'),
   [`${BASE}/components/data-display/ai-provider-card.tsx`]: '',
-  [`${BASE}/components/layout/ai-provider-picker.tsx`]: [
+  [`${BASE}/components/layout/responsive-grid.tsx`]: [
     "import { OpenAI } from '@zeroxsolutions/icons';",
     "import { Card } from '@/registry/bases/base-ui/ui/card';",
     "import { cn } from '@/registry/bases/base-ui/lib/utils';",
@@ -135,12 +135,12 @@ const emojiAppearanceToggleGroup: RegistryItem = {
   files: [component('components/data-entry/emoji-appearance-toggle-group.tsx')],
 };
 
-const aiProviderPicker: RegistryItem = {
-  name: 'ai-provider-picker',
+const responsiveGrid: RegistryItem = {
+  name: 'responsive-grid',
   type: 'registry:component',
   dependencies: ['@zeroxsolutions/icons'],
   registryDependencies: ['@shadcn/card', '@shadcn/utils', `${ITEM_PREFIX}ai-provider-card`],
-  files: [component('components/layout/ai-provider-picker.tsx')],
+  files: [component('components/layout/responsive-grid.tsx')],
 };
 
 const icon = (name: string): RegistryItem => ({
@@ -249,7 +249,7 @@ describe('declarationProblems', () => {
 
   it('names the item that ships a component file by its @zui name', () => {
     const owners = new Map([[`${BASE}/components/data-display/ai-provider-card.tsx`, 'ai-provider-card']]);
-    expect(declarationProblems(aiProviderPicker, owners)).toEqual([]);
+    expect(declarationProblems(responsiveGrid, owners)).toEqual([]);
   });
 
   it('requires a document editor feature to name document-editor, which none of its files imports', () => {
@@ -279,8 +279,8 @@ describe('declarationProblems', () => {
   });
 
   it('reports a component file the item imports that no item ships', () => {
-    expect(declarationProblems(aiProviderPicker, ICON_OWNERS)).toEqual([
-      'ai-provider-picker: registry/bases/base-ui/components/layout/ai-provider-picker.tsx imports @/registry/bases/base-ui/components/data-display/ai-provider-card, which no registry item ships',
+    expect(declarationProblems(responsiveGrid, ICON_OWNERS)).toEqual([
+      'responsive-grid: registry/bases/base-ui/components/layout/responsive-grid.tsx imports @/registry/bases/base-ui/components/data-display/ai-provider-card, which no registry item ships',
     ]);
   });
 });
@@ -402,12 +402,12 @@ describe('cssProblems', () => {
   });
 });
 
-const FAMILIES = [`${BASE}/blocks/ai-provider-picker.tsx`, `${BASE}/components/data-display/tree-item.tsx`];
+const FAMILIES = [`${BASE}/blocks/responsive-grid.tsx`, `${BASE}/components/data-display/tree-item.tsx`];
 
 const familyItems: RegistryItem[] = [
   { ...treeItem, categories: ['data-display'] },
   {
-    ...aiProviderPicker,
+    ...responsiveGrid,
     type: 'registry:block',
     categories: ['blocks'],
     files: [{ path: FAMILIES[0], type: 'registry:block' }],
@@ -421,7 +421,7 @@ const example = (name: string, file = name): RegistryItem => ({
 });
 
 const treeItemDemo = example('tree-item-demo');
-const aiProviderPickerDemo = example('ai-provider-picker-demo');
+const responsiveGridDemo = example('responsive-grid-demo');
 
 describe('familyProblems', () => {
   it('reports nothing for items named and categorised after their family files', () => {
@@ -445,9 +445,9 @@ describe('familyProblems', () => {
   it('reports a family file two items ship as a part', () => {
     const part = { path: FAMILIES[1], type: 'registry:component' };
     const first = { ...familyItems[1], files: [...familyItems[1].files, part] };
-    const second = { ...first, name: 'ai-provider-grid' };
+    const second = { ...first, name: 'card-grid' };
     expect(familyProblems([first, second], FAMILIES)).toContain(
-      'registry/bases/base-ui/components/data-display/tree-item.tsx: is a part of ai-provider-picker and ai-provider-grid',
+      'registry/bases/base-ui/components/data-display/tree-item.tsx: is a part of responsive-grid and card-grid',
     );
   });
 
@@ -496,35 +496,33 @@ describe('familyProblems', () => {
 
 describe('demoProblems', () => {
   it('reports nothing when each item has one demo and each example is a demo', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, aiProviderPickerDemo])).toEqual([]);
+    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo])).toEqual([]);
   });
 
   it('accepts a further <name>-<state> example for a state the demo never reaches', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, aiProviderPickerDemo, example('tree-item-expanded')])).toEqual(
-      [],
-    );
+    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, example('tree-item-expanded')])).toEqual([]);
   });
 
   it('reports an item with no demo', () => {
     expect(demoProblems([...familyItems, treeItemDemo])).toEqual([
-      'ai-provider-picker: has no ai-provider-picker-demo example',
+      'responsive-grid: has no responsive-grid-demo example',
     ]);
   });
 
   it('reports an item with two demos', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, treeItemDemo, aiProviderPickerDemo])).toEqual([
+    expect(demoProblems([...familyItems, treeItemDemo, treeItemDemo, responsiveGridDemo])).toEqual([
       'tree-item: has 2 tree-item-demo examples',
     ]);
   });
 
   it('reports an example that is the demo of no item', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, aiProviderPickerDemo, example('button-demo')])).toEqual([
+    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, example('button-demo')])).toEqual([
       'button-demo: is the demo of no item',
     ]);
   });
 
   it('reports a demo whose files[0] names another file', () => {
-    expect(demoProblems([...familyItems, example('tree-item-demo', 'button-demo'), aiProviderPickerDemo])).toEqual([
+    expect(demoProblems([...familyItems, example('tree-item-demo', 'button-demo'), responsiveGridDemo])).toEqual([
       `tree-item-demo: files[0] should be ${JSON.stringify({
         path: `${BASE}/examples/tree-item-demo.tsx`,
         type: 'registry:example',

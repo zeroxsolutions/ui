@@ -15,8 +15,8 @@ describe('web routes', () => {
   });
 
   it('builds a view path its own pattern reads the name back from', () => {
-    expect(webRoutes.viewRoute.matcher(webRoutes.viewRoute.build({ name: 'ai-provider-picker' }))).toMatchObject({
-      params: { name: 'ai-provider-picker' },
+    expect(webRoutes.viewRoute.matcher(webRoutes.viewRoute.build({ name: 'responsive-grid' }))).toMatchObject({
+      params: { name: 'responsive-grid' },
     });
   });
 
@@ -43,9 +43,9 @@ describe('web routes', () => {
   });
 
   it('builds a web docs page from its slug, and reads the segments back', () => {
-    const built = webRoutes.docsPageRoute.build({ slug: 'blocks/ai-provider-picker' });
+    const built = webRoutes.docsPageRoute.build({ slug: 'blocks/responsive-grid' });
     expect(webRoutes.docsPageRoute.matcher(built)).toMatchObject({
-      params: { slug: ['blocks', 'ai-provider-picker'] },
+      params: { slug: ['blocks', 'responsive-grid'] },
     });
   });
 
