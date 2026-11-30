@@ -3,10 +3,10 @@
 import type { ComponentProps, ReactNode } from 'react';
 
 import {
-  DocsSidebarGroup,
-  DocsSidebarGroupContent,
-  DocsSidebarGroupLabel,
-} from '../../../../registry/bases/base-ui/components/navigation/docs-sidebar';
+  GroupedSidebarSection,
+  GroupedSidebarSectionContent,
+  GroupedSidebarSectionLabel,
+} from '../../../../registry/bases/base-ui/components/navigation/grouped-sidebar';
 import {
   MobileNav,
   MobileNavContent,
@@ -51,16 +51,16 @@ function SiteMobileNav({ docs, ...props }: SiteMobileNavProps): ReactNode {
         {/* The docs layout's own sidebar keeps the morph's name; this copy can be mounted at the same time,
             below the breakpoint where that sidebar is only CSS-hidden. */}
         <SiteSidebar groups={groups} activeViewTransition={false} className="min-h-0 w-full flex-1">
-          <DocsSidebarGroup>
-            <DocsSidebarGroupLabel>Sections</DocsSidebarGroupLabel>
-            <DocsSidebarGroupContent>
+          <GroupedSidebarSection>
+            <GroupedSidebarSectionLabel>Sections</GroupedSidebarSectionLabel>
+            <GroupedSidebarSectionContent>
               {sections.map((section) => (
                 <MobileNavItem key={section.url} href={section.url}>
                   {section.name}
                 </MobileNavItem>
               ))}
-            </DocsSidebarGroupContent>
-          </DocsSidebarGroup>
+            </GroupedSidebarSectionContent>
+          </GroupedSidebarSection>
         </SiteSidebar>
       </MobileNavContent>
     </MobileNav>

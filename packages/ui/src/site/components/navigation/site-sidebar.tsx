@@ -3,17 +3,17 @@
 import { ViewTransition, type ComponentProps, type ReactNode } from 'react';
 
 import {
-  DocsSidebar,
-  DocsSidebarGroup,
-  DocsSidebarGroupContent,
-  DocsSidebarGroupLabel,
-  DocsSidebarItem,
-} from '../../../../registry/bases/base-ui/components/navigation/docs-sidebar';
+  GroupedSidebar,
+  GroupedSidebarSection,
+  GroupedSidebarSectionContent,
+  GroupedSidebarSectionLabel,
+  GroupedSidebarItem,
+} from '../../../../registry/bases/base-ui/components/navigation/grouped-sidebar';
 import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { isCurrentPage } from '../../../../registry/bases/base-ui/lib/current-page';
 import type { DocsPageGroup } from '../../lib/docs-pages';
 
-interface SiteSidebarProps extends Omit<ComponentProps<typeof DocsSidebar>, 'tree'> {
+interface SiteSidebarProps extends Omit<ComponentProps<typeof GroupedSidebar>, 'tree'> {
   /** The docs' pages, in reading order. */
   groups: readonly DocsPageGroup[];
   /**
@@ -29,17 +29,17 @@ function SiteSidebar({ groups, activeViewTransition = true, children, ...props }
   const pathname = useHost().usePathname();
 
   return (
-    <DocsSidebar data-slot="site-sidebar" tree={[]} {...props}>
+    <GroupedSidebar data-slot="site-sidebar" tree={[]} {...props}>
       {children}
       {groups.map((group) => (
-        <DocsSidebarGroup key={group.pages[0]?.url}>
-          {group.name ? <DocsSidebarGroupLabel>{group.name}</DocsSidebarGroupLabel> : null}
-          <DocsSidebarGroupContent>
+        <GroupedSidebarSection key={group.pages[0]?.url}>
+          {group.name ? <GroupedSidebarSectionLabel>{group.name}</GroupedSidebarSectionLabel> : null}
+          <GroupedSidebarSectionContent>
             {group.pages.map((page) => {
               const item = (
-                <DocsSidebarItem key={page.url} href={page.url}>
+                <GroupedSidebarItem key={page.url} href={page.url}>
                   {page.name}
-                </DocsSidebarItem>
+                </GroupedSidebarItem>
               );
               // Wrapping only the current item means it remounts when a page becomes current; a route
               // change already moves focus to the new page, so losing it here costs nothing.
@@ -48,17 +48,17 @@ function SiteSidebar({ groups, activeViewTransition = true, children, ...props }
                 // as navigating to "/" or "/blocks/base"), the browser would otherwise fade this
                 // highlight in or out over a page that never had one. Paired with another page's,
                 // `share` (left at its default) still morphs between them.
-                <ViewTransition key={page.url} name="docs-sidebar-active" enter="none" exit="none">
+                <ViewTransition key={page.url} name="site-sidebar-active" enter="none" exit="none">
                   {item}
                 </ViewTransition>
               ) : (
                 item
               );
             })}
-          </DocsSidebarGroupContent>
-        </DocsSidebarGroup>
+          </GroupedSidebarSectionContent>
+        </GroupedSidebarSection>
       ))}
-    </DocsSidebar>
+    </GroupedSidebar>
   );
 }
 

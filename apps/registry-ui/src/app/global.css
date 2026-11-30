@@ -55,9 +55,9 @@
 
 ::view-transition-old(docs-content),
 ::view-transition-new(docs-content),
-::view-transition-group(docs-sidebar-active),
-::view-transition-old(docs-sidebar-active),
-::view-transition-new(docs-sidebar-active) {
+::view-transition-group(site-sidebar-active),
+::view-transition-old(site-sidebar-active),
+::view-transition-new(site-sidebar-active) {
   animation-duration: 200ms;
   animation-timing-function: ease-out;
 }

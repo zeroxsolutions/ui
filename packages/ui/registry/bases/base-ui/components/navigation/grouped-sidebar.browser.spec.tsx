@@ -8,16 +8,16 @@ import { SidebarProvider } from '@/registry/bases/base-ui/ui/sidebar';
 import { TestHost } from '../../../../../src/test/test-host';
 
 import {
-  DocsSidebar,
-  DocsSidebarGroup,
-  DocsSidebarGroupContent,
-  DocsSidebarGroupLabel,
-  DocsSidebarItem,
-  DocsSidebarTree,
-  type DocsTreeNode,
-} from './docs-sidebar';
+  GroupedSidebar,
+  GroupedSidebarSection,
+  GroupedSidebarSectionContent,
+  GroupedSidebarSectionLabel,
+  GroupedSidebarItem,
+  GroupedSidebarTree,
+  type GroupedSidebarNode,
+} from './grouped-sidebar';
 
-const tree: DocsTreeNode[] = [
+const tree: GroupedSidebarNode[] = [
   { name: 'Introduction', url: '/guide' },
   {
     name: 'Server',
@@ -41,13 +41,13 @@ function at(pathname: string, sidebar: ReactNode) {
 
 const link = (name: string) => page.getByRole('link', { name });
 
-describe('DocsSidebar', () => {
+describe('GroupedSidebar', () => {
   it('is a landmark named Docs, or by the name a host gives it', async () => {
     await at(
       '/guide',
       <>
-        <DocsSidebar tree={tree} />
-        <DocsSidebar tree={tree} aria-label="Chapters" />
+        <GroupedSidebar tree={tree} />
+        <GroupedSidebar tree={tree} aria-label="Chapters" />
       </>,
     );
 
@@ -56,7 +56,7 @@ describe('DocsSidebar', () => {
   });
 
   it('marks the page being read, and no other', async () => {
-    await at('/guide', <DocsSidebar tree={tree} />);
+    await at('/guide', <GroupedSidebar tree={tree} />);
 
     await expect.element(link('Introduction')).toHaveAttribute('aria-current', 'page');
     expect(
@@ -68,14 +68,14 @@ describe('DocsSidebar', () => {
   });
 
   it("never marks another site's page, whose path may match", async () => {
-    await at('/guide', <DocsSidebar tree={tree} />);
+    await at('/guide', <GroupedSidebar tree={tree} />);
 
     await expect.element(link('Changelog')).toHaveAttribute('href', 'https://example.com/guide');
     await expect.element(link('Changelog')).not.toHaveAttribute('aria-current');
   });
 
   it("lists a folder's own page first in its group, then the folders inside it, and no empty one", async () => {
-    await at('/', <DocsSidebar tree={tree} />);
+    await at('/', <GroupedSidebar tree={tree} />);
 
     expect(
       page
@@ -89,7 +89,7 @@ describe('DocsSidebar', () => {
 
   it('cuts a title longer than the list, and names the link by all of it', async () => {
     const name = 'A page whose title is far longer than the list that holds it is wide, by a whole sentence';
-    await at('/', <DocsSidebar tree={[{ name, url: '/long' }]} />);
+    await at('/', <GroupedSidebar tree={[{ name, url: '/long' }]} />);
 
     const text = link(name).getByText(name, { exact: true }).element();
 
@@ -98,13 +98,13 @@ describe('DocsSidebar', () => {
   });
 
   it("marks a folder's own page while it is read", async () => {
-    await at('/guide/server', <DocsSidebar tree={tree} />);
+    await at('/guide/server', <GroupedSidebar tree={tree} />);
 
     await expect.element(link('Server')).toHaveAttribute('aria-current', 'page');
   });
 
   it('draws nothing for a tree with no page', async () => {
-    await at('/', <DocsSidebar tree={[{ name: 'Empty', children: [] }]} />);
+    await at('/', <GroupedSidebar tree={[{ name: 'Empty', children: [] }]} />);
 
     await expect.element(page.getByRole('navigation')).not.toBeInTheDocument();
   });
@@ -112,31 +112,31 @@ describe('DocsSidebar', () => {
   it('refuses a tree outside it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(at('/', <DocsSidebarTree />)).rejects.toThrow('DocsSidebarTree must be inside DocsSidebar');
+    await expect(at('/', <GroupedSidebarTree />)).rejects.toThrow('GroupedSidebarTree must be inside GroupedSidebar');
   });
 
   it("draws the groups a host composes beside the tree's own, and runs their handlers", async () => {
     const onClick = vi.fn();
     await at(
       '/blog',
-      <DocsSidebar tree={tree}>
-        <DocsSidebarGroup>
-          <DocsSidebarGroupLabel>Sections</DocsSidebarGroupLabel>
-          <DocsSidebarGroupContent>
-            <DocsSidebarItem href="/blog" onClick={onClick}>
+      <GroupedSidebar tree={tree}>
+        <GroupedSidebarSection>
+          <GroupedSidebarSectionLabel>Sections</GroupedSidebarSectionLabel>
+          <GroupedSidebarSectionContent>
+            <GroupedSidebarItem href="/blog" onClick={onClick}>
               Blog
-            </DocsSidebarItem>
-          </DocsSidebarGroupContent>
-        </DocsSidebarGroup>
-        <DocsSidebarTree />
-      </DocsSidebar>,
+            </GroupedSidebarItem>
+          </GroupedSidebarSectionContent>
+        </GroupedSidebarSection>
+        <GroupedSidebarTree />
+      </GroupedSidebar>,
     );
 
     await userEvent.click(link('Blog'));
 
     expect(onClick).toHaveBeenCalledTimes(1);
     await expect.element(link('Blog')).toHaveAttribute('aria-current', 'page');
-    await expect.element(page.getByTestId('docs-sidebar-group-label').first()).toHaveTextContent('Sections');
+    await expect.element(page.getByTestId('grouped-sidebar-section-label').first()).toHaveTextContent('Sections');
     await expect.element(link('Introduction')).toBeVisible();
   });
 });

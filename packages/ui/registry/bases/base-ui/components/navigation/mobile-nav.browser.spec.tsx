@@ -8,7 +8,7 @@ import { SidebarProvider } from '@/registry/bases/base-ui/ui/sidebar';
 import '../../../../../test/nova-style.css';
 import { TestHost } from '../../../../../src/test/test-host';
 
-import { DocsSidebar } from './docs-sidebar';
+import { GroupedSidebar } from './grouped-sidebar';
 import {
   MobileNav,
   MobileNavContent,
@@ -50,7 +50,7 @@ function composed(onClick = vi.fn()) {
                 The guide
               </MobileNavItem>
             </MobileNavList>
-            <DocsSidebar tree={[{ name: 'Install', url: '/guide/install' }]} />
+            <GroupedSidebar tree={[{ name: 'Install', url: '/guide/install' }]} />
           </MobileNavContent>
         </MobileNav>
       </SidebarProvider>

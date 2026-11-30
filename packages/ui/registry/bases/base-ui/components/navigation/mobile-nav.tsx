@@ -37,7 +37,7 @@ interface MobileNavProps extends ComponentProps<'div'> {
 /**
  * The site's nav for a screen too narrow for a row of links: a button that opens a sheet from the left, which
  * following a link in it closes. Given no children it draws the trigger and a sheet listing the sections; a host that
- * lists more, such as a `DocsSidebar`, composes the content. It renders in the page's
+ * lists more, such as a `GroupedSidebar`, composes the content. It renders in the page's
  * `SidebarProvider`, as every sidebar does. Which widths show it is the host's wrapper's.
  */
 function MobileNav({ items, current, children, ...props }: MobileNavProps): ReactNode {

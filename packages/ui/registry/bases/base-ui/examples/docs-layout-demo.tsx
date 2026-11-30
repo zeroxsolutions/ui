@@ -15,7 +15,7 @@ import {
   DocsLayoutMain,
   DocsLayoutSidebar,
 } from '@/registry/bases/base-ui/components/layout/docs-layout';
-import { DocsSidebar } from '@/registry/bases/base-ui/components/navigation/docs-sidebar';
+import { GroupedSidebar } from '@/registry/bases/base-ui/components/navigation/grouped-sidebar';
 import { MarkerTableOfContents } from '@/registry/bases/base-ui/components/navigation/marker-table-of-contents';
 import { HostProvider } from '@/registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '@/registry/bases/base-ui/lib/memory-host';
@@ -32,7 +32,7 @@ function DocsLayoutDemo(): ReactNode {
       <SidebarProvider>
         <DocsLayout style={{ '--sidebar-width': '11rem' } as CSSProperties}>
           <DocsLayoutSidebar>
-            <DocsSidebar
+            <GroupedSidebar
               tree={[
                 { name: 'Introduction', url: '/guide' },
                 { name: 'Install', url: '/guide/install' },
