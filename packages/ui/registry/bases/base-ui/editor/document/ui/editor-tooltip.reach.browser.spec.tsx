@@ -945,6 +945,26 @@ describe("a tooltip the keyboard's focus opened", () => {
     },
   );
 
+  it.each<[Side, number]>([
+    ['top', 310],
+    ['top', 290],
+    ['bottom', 310],
+    ['bottom', 290],
+  ])('is drawn clear of another on its %s, the control at %s beside one at 300', async (side, top) => {
+    await render(
+      <Stage>
+        <Control name="Alpha" at={ALPHA} side={side} tip={wide('Alpha')} />
+        <Control name="Beta" at={fixed(502, top, 100, 40)} side={side} tip={wide('Beta')} />
+      </Stage>,
+    );
+    await tabTo('Alpha');
+    await hover('Beta');
+
+    const [alpha, beta] = [boxOf('About Alpha'), boxOf('About Beta')];
+
+    expect(side === 'top' ? beta.bottom < alpha.top : beta.top > alpha.bottom).toBe(true);
+  });
+
   it('opens beside its control again once no other is in its way', async () => {
     await render(two);
     await hover('Beta');
