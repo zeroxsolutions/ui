@@ -260,6 +260,8 @@ describe('SearchDialog', () => {
       });
       await toggle();
       await expect.element(option('Client notes')).toHaveAttribute('aria-selected', 'true');
+      // The mark is set a frame before the field has focus, and a key pressed in between is lost.
+      await expect.element(field()).toHaveFocus();
       await move();
       await expect.element(option('Client list')).toHaveAttribute('aria-selected', 'true');
 
