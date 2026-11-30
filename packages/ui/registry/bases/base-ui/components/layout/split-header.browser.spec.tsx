@@ -10,6 +10,7 @@ import { TestHost } from '../../../../../src/test/test-host';
 
 import { SearchIcon } from '../../icons/lucide/search-icon';
 import { Button } from '../../ui/button';
+import { Input } from '../../ui/input';
 import { SidebarProvider } from '../../ui/sidebar';
 import { LinkNav } from '../navigation/link-nav';
 import { ThemeToggle } from '../general/theme-toggle';
@@ -252,6 +253,13 @@ const HEADERS: Record<string, ReactNode> = {
   ),
 };
 
+const parts = (
+  <LinkNav items={Array.from({ length: 5 }, (_, index) => ({ name: `Part ${index}`, url: `/${index}` }))} />
+);
+
+/** Resolves once what the last input scrolled, if anything, is drawn. */
+const twoFrames = () => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)));
+
 /** The bar and its controls in `children`, at `width` in `style`. */
 async function bar(children: ReactNode, style: string): Promise<Element> {
   document.documentElement.classList.add(`style-${style}`);
@@ -322,37 +330,74 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
     expect(drawnControls(row)).toHaveLength(27);
   });
 
-  it.each(['ltr', 'rtl'] as const)(
-    'keeps the page still and brings each control a reader tabs to whole into view, in %s',
-    async (dir) => {
+  it.each(['ltr', 'rtl'] as const)('keeps the page still beside a control with hidden words, in %s', async (dir) => {
+    document.documentElement.dir = dir;
+    await layOutAt(320);
+    const row = await bar(
+      <>
+        {brand('Harbor')}
+        <SplitHeaderNav>{parts}</SplitHeaderNav>
+        <SplitHeaderActions>
+          <ThemeToggle />
+        </SplitHeaderActions>
+      </>,
+      style,
+    );
+
+    await expect
+      .poll(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      .toBeLessThanOrEqual(0);
+    expect(drawnControls(row)).toHaveLength(7);
+  });
+
+  describe.each(['ltr', 'rtl'] as const)('scrolled to a field and a control wholly in view, in %s', (dir) => {
+    const field = page.getByRole('textbox', { name: 'Find' });
+    const help = page.getByRole('button', { name: 'Help' });
+
+    async function scrolledBar(): Promise<Element> {
       document.documentElement.dir = dir;
       await layOutAt(320);
       const row = await bar(
         <>
           {brand('Harbor')}
-          <SplitHeaderNav>
-            <LinkNav items={Array.from({ length: 5 }, (_, index) => ({ name: `Part ${index}`, url: `/${index}` }))} />
-          </SplitHeaderNav>
+          <SplitHeaderNav>{parts}</SplitHeaderNav>
           <SplitHeaderActions>
+            {icon('Help')}
+            <Input aria-label="Find" className="w-40 shrink-0" />
             <ThemeToggle />
+            {word('Sign in')}
           </SplitHeaderActions>
         </>,
         style,
       );
+      field.element().scrollIntoView({ inline: 'center' });
+      await expect.element(field).toBeInViewport({ ratio: 0.98 });
+      await expect.element(help).toBeInViewport({ ratio: 0.98 });
+      expect(row.scrollLeft).not.toBe(0);
+      return row;
+    }
 
-      await expect
-        .poll(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-        .toBeLessThanOrEqual(0);
-      const controls = drawnControls(row);
-      expect(controls).toHaveLength(7);
-      for (const key of ['{Tab}', '{Shift>}{Tab}{/Shift}']) {
-        const order = key === '{Tab}' ? controls : controls.slice(0, -1).reverse();
-        for (const control of order) {
-          await userEvent.keyboard(key);
-          await expect.element(control).toHaveFocus();
-          await expect.element(control).toBeInViewport({ ratio: 0.98 });
-        }
-      }
-    },
-  );
+    it('stays where it is while a reader types in the field', async () => {
+      const row = await scrolledBar();
+      const { scrollLeft } = row;
+
+      await userEvent.click(field);
+      await userEvent.keyboard('harbor shipping');
+
+      await expect.element(field).toHaveValue('harbor shipping');
+      await twoFrames();
+      expect(row.scrollLeft).toBe(scrollLeft);
+    });
+
+    it('stays where it is when a script focuses the control', async () => {
+      const row = await scrolledBar();
+      const { scrollLeft } = row;
+
+      (help.element() as HTMLElement).focus();
+
+      await expect.element(help).toHaveFocus();
+      await twoFrames();
+      expect(row.scrollLeft).toBe(scrollLeft);
+    });
+  });
 });

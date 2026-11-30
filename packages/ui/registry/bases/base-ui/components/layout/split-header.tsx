@@ -19,8 +19,6 @@ function SplitHeader({ className, children, ...props }: ComponentProps<'header'>
         className={cn(
           // Positioned, so that what a control hides by placing it off the flow scrolls with the bar, not the page.
           'relative flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden px-4 sm:gap-2 sm:px-6',
-          // A browser leaves a focused control that shows in part where it is; no control is ever in view within this.
-          'scroll-px-[50%]',
           // An item of no width holds the height, so that a scrollbar is added to it and a taller control is not cut.
           'before:-me-1 before:h-[var(--header-height,calc(var(--spacing)*14))] sm:before:-me-2',
           '*:data-[slot=split-header-actions]:ml-auto',
