@@ -253,7 +253,8 @@ describe("a toolbar's tooltip over the text", () => {
     const other = document.createElement('button');
     const pressed = vi.fn();
     other.textContent = 'Other';
-    other.style.cssText = `position:fixed;top:${box.top}px;left:${box.left + box.width / 2}px;height:${box.height}px;width:200px`;
+    const left = box.left + box.width / 2;
+    other.style.cssText = `position:fixed;top:${box.top}px;left:${left}px;height:${box.height}px;width:200px`;
     other.addEventListener('click', pressed);
     document.body.append(other);
     const middle = box.top + box.height / 2;

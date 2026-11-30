@@ -160,6 +160,7 @@ describe('a press on a tooltip over text', () => {
   it.each([
     ['a button', <button key="it" id="it" type="button" style={at} />],
     ['a checkbox', <input key="it" id="it" type="checkbox" style={at} />],
+    ['a radio button', <input key="it" id="it" type="radio" style={at} />],
     [
       'a select',
       <select key="it" id="it" style={at}>
@@ -614,7 +615,7 @@ describe('what a tooltip keeps from what is under it', () => {
 
 describe('a control a tooltip closed by Escape uncovers', () => {
   // A mouse event reads whole pixels where a pointer event reads parts of one, and the tooltip's centre is at neither.
-  it.each([0.25])('opens none of its own under a pointer that has not moved, %s of a pixel in', async (part) => {
+  it.each([0.25, 0.75])('opens none of its own under a pointer that has not moved, %s of a pixel in', async (part) => {
     await render(
       <Stage>
         <Control name="Beta" at={fixed(400, 346, 100, 50)} />
