@@ -1,9 +1,9 @@
 ---
-title: Docs Pager
-description: The links to the page before and the page after the one being read, as names at its foot or arrows beside its title.
+title: Icon Pager
+description: The links to the page before and the page after the one being read, as arrows that keep the names for a screen reader.
 ---
 
-<ExamplePreview name="docs-pager-demo" />
+<ExamplePreview name="icon-pager-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: The links to the page before and the page after the one being read,
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/docs-pager
+pnpm dlx shadcn@latest add @zui/icon-pager
 ```
 
 </TabsContent>
@@ -40,10 +40,10 @@ pnpm dlx shadcn@latest add button utils @zui/family-context @zui/host-provider @
 
 <Step>Copy the component and the files it imports.</Step>
 
-<ComponentSource name="docs-pager" title="components/navigation/docs-pager.tsx" />
+<ComponentSource name="icon-pager" title="components/navigation/icon-pager.tsx" />
 
 <ComponentSource
-  name="docs-pager"
+  name="icon-pager"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
 />
@@ -59,34 +59,33 @@ pnpm dlx shadcn@latest add button utils @zui/family-context @zui/host-provider @
 ## Usage
 
 ```tsx
-import { DocsPager, DocsPagerPrevious, DocsPagerNext } from '@/components/navigation/docs-pager';
+import { IconPager, IconPagerPrevious, IconPagerNext } from '@/components/navigation/icon-pager';
 ```
 
 ```tsx
-<DocsPager previous={{ name: 'Install', url: '/guide/install' }} next={{ name: 'Deploy', url: '/guide/deploy' }} />
+<IconPager previous={{ name: 'Install', url: '/guide/install' }} next={{ name: 'Deploy', url: '/guide/deploy' }} />
 ```
 
 Leave out `previous` on the first page and `next` on the last. The links are the host's, so render the pager under a
-[`HostProvider`](/docs/host-provider). A second pager on the page, such as one in the `icon` variant beside the title, takes an `aria-label`
-of its own.
+[`HostProvider`](/docs/host-provider). A second pager on the page takes an
+`aria-label` of its own. A pager that shows the names is [`TextPager`](/docs/components/base/text-pager).
 
 ## API reference
 
-### DocsPager
+### IconPager
 
 Renders a `nav` and takes every prop a `nav` takes. It is named "Pager" until `aria-label` names it.
 
-| Prop       | Type                            | Default  |
-| ---------- | ------------------------------- | -------- |
-| `previous` | `{ name: string; url: string }` |          |
-| `next`     | `{ name: string; url: string }` |          |
-| `variant`  | `'text' \| 'icon'`              | `'text'` |
+| Prop       | Type                            | Default |
+| ---------- | ------------------------------- | ------- |
+| `previous` | `{ name: string; url: string }` |         |
+| `next`     | `{ name: string; url: string }` |         |
 
-`icon` draws the arrows alone and keeps each page's name for a screen reader. With no children it draws a link per
-page it was given, and nothing when it was given neither. It carries `data-variant` and sets
-`data-slot="docs-pager"`.
+It draws the arrows alone and keeps each page's name for a screen reader. With no children it draws a link per page it
+was given, and nothing when it was given neither. It sets
+`data-slot="icon-pager"`.
 
-### DocsPagerPrevious
+### IconPagerPrevious
 
 Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
 
@@ -94,9 +93,9 @@ Renders the host's link and takes every prop an `a` takes. Its children are the 
 | ------- | -------- | ------------- |
 | `label` | `string` | `'Previous:'` |
 
-A screen reader hears `label` before the name. It sets `rel="prev"` and `data-slot="docs-pager-previous"`.
+A screen reader hears `label` before the name. It sets `rel="prev"` and `data-slot="icon-pager-previous"`.
 
-### DocsPagerNext
+### IconPagerNext
 
 Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
 
@@ -104,4 +103,4 @@ Renders the host's link and takes every prop an `a` takes. Its children are the 
 | ------- | -------- | --------- |
 | `label` | `string` | `'Next:'` |
 
-A screen reader hears `label` before the name. It sets `rel="next"` and `data-slot="docs-pager-next"`.
+A screen reader hears `label` before the name. It sets `rel="next"` and `data-slot="icon-pager-next"`.

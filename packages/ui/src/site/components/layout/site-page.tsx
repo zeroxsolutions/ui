@@ -8,15 +8,16 @@ import {
   ThreeColumnLayoutMain,
 } from '../../../../registry/bases/base-ui/components/layout/three-column-layout';
 import {
-  DocsPager,
-  DocsPagerNext,
-  DocsPagerPrevious,
-} from '../../../../registry/bases/base-ui/components/navigation/docs-pager';
+  IconPager,
+  IconPagerNext,
+  IconPagerPrevious,
+} from '../../../../registry/bases/base-ui/components/navigation/icon-pager';
 import {
   MarkerTableOfContents,
   MarkerTableOfContentsItem,
   MarkerTableOfContentsTitle,
 } from '../../../../registry/bases/base-ui/components/navigation/marker-table-of-contents';
+import { TextPager } from '../../../../registry/bases/base-ui/components/navigation/text-pager';
 import { ScrollArea } from '../../../../registry/bases/base-ui/ui/scroll-area';
 import type { DocsPageSteps } from '../../lib/docs-pages';
 import { nodeText } from '../../lib/node-text';
@@ -69,10 +70,10 @@ function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
 function SitePageSteps({ previous, next }: DocsPageSteps): ReactNode {
   if (!previous && !next) return null;
   return (
-    <DocsPager data-slot="site-page-steps" variant="icon" aria-label="Previous and next pages">
-      {previous && <DocsPagerPrevious href={previous.url} label="Previous page" />}
-      {next && <DocsPagerNext href={next.url} label="Next page" />}
-    </DocsPager>
+    <IconPager data-slot="site-page-steps" aria-label="Previous and next pages">
+      {previous && <IconPagerPrevious href={previous.url} label="Previous page" />}
+      {next && <IconPagerNext href={next.url} label="Next page" />}
+    </IconPager>
   );
 }
 
@@ -81,7 +82,7 @@ function SitePagePager({ previous, next }: DocsPageSteps): ReactNode {
   if (!previous && !next) return null;
   return (
     <ArticleFooter data-slot="site-page-pager" className="hidden h-16 items-center sm:flex">
-      <DocsPager previous={previous} next={next} />
+      <TextPager previous={previous} next={next} />
     </ArticleFooter>
   );
 }

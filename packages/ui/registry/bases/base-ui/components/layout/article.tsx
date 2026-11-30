@@ -15,7 +15,7 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
  *       <ArticleActions><ArticleCopy value={markdown} /></ArticleActions>
  *     </ArticleHeader>
  *     <ArticleBody>{page}</ArticleBody>
- *     <ArticleFooter><DocsPager next={next} /></ArticleFooter>
+ *     <ArticleFooter><TextPager next={next} /></ArticleFooter>
  *   </Article>
  *
  * It is a reading column of at most 640px, which the host's wrapper centres. In a column taller than the page, the
@@ -95,7 +95,7 @@ function ArticleBody({ className, ...props }: ComponentProps<'div'>): ReactNode 
   return <div data-slot="article-body" className={cn('w-full leading-7 wrap-break-word', className)} {...props} />;
 }
 
-/** The foot of the page, such as a `DocsPager`. */
+/** The foot of the page, such as a `TextPager`. */
 function ArticleFooter({ className, ...props }: ComponentProps<'footer'>): ReactNode {
   return <footer data-slot="article-footer" className={cn('w-full', className)} {...props} />;
 }

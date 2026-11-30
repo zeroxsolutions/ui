@@ -1021,10 +1021,10 @@
       ]
     },
     {
-      "name": "docs-pager",
+      "name": "text-pager",
       "type": "registry:component",
-      "title": "Docs Pager",
-      "description": "The links to the page before and the page after the one being read, as names at its foot or arrows beside its title.",
+      "title": "Text Pager",
+      "description": "The links to the page before and the page after the one being read, each by its page's name.",
       "categories": ["navigation"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
@@ -1037,9 +1037,37 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/navigation/docs-pager.tsx",
+          "path": "registry/bases/base-ui/components/navigation/text-pager.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/docs-pager.tsx"
+          "target": "@components/navigation/text-pager.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-animated-icon.ts"
+        }
+      ]
+    },
+    {
+      "name": "icon-pager",
+      "type": "registry:component",
+      "title": "Icon Pager",
+      "description": "The links to the page before and the page after the one being read, as arrows that keep the names for a screen reader.",
+      "categories": ["navigation"],
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/utils",
+        "@zui/family-context",
+        "@zui/host-provider",
+        "@zui/lucide-arrow-left-icon",
+        "@zui/lucide-arrow-right-icon"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/components/navigation/icon-pager.tsx",
+          "type": "registry:component",
+          "target": "@components/navigation/icon-pager.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -5268,17 +5296,37 @@
       "dependencies": ["@zeroxsolutions/editor-core"]
     },
     {
-      "name": "docs-pager-demo",
+      "name": "text-pager-demo",
       "type": "registry:example",
-      "title": "Docs Pager Demo",
-      "description": "Two pagers of a guide: arrows beside a title, and the pages' names at its foot.",
+      "title": "Text Pager Demo",
+      "description": "A pager of a guide, with the pages' names.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/docs-pager", "@zui/host-provider"],
+      "registryDependencies": ["@zui/text-pager", "@zui/host-provider"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/docs-pager-demo.tsx",
+          "path": "registry/bases/base-ui/examples/text-pager-demo.tsx",
           "type": "registry:example",
-          "target": "@components/docs-pager-demo.tsx"
+          "target": "@components/text-pager-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/lib/memory-host.tsx",
+          "type": "registry:lib",
+          "target": "@lib/memory-host.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-pager-demo",
+      "type": "registry:example",
+      "title": "Icon Pager Demo",
+      "description": "A pager of a guide, with arrows alone.",
+      "categories": ["examples"],
+      "registryDependencies": ["@zui/icon-pager", "@zui/host-provider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/icon-pager-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/icon-pager-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
@@ -5293,7 +5341,7 @@
       "title": "Article Demo",
       "description": "A page of a guide with a Copy page button and the next page at its foot.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/article", "@zui/docs-pager", "@zui/host-provider"],
+      "registryDependencies": ["@zui/article", "@zui/host-provider", "@zui/text-pager"],
       "files": [
         {
           "path": "registry/bases/base-ui/examples/article-demo.tsx",

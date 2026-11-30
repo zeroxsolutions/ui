@@ -60,14 +60,15 @@
     "three-column-layout",
     "---Navigation---",
     "command-menu",
-    "docs-pager",
     "editor-tab",
     "grouped-sidebar",
+    "icon-pager",
     "link-nav",
     "link-tabs",
     "marker-table-of-contents",
     "nav-sheet",
     "search-dialog",
-    "tab-bar"
+    "tab-bar",
+    "text-pager"
   ]
 }

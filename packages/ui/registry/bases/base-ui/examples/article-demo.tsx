@@ -12,7 +12,7 @@ import {
   ArticleHeader,
   ArticleTitle,
 } from '@/registry/bases/base-ui/components/layout/article';
-import { DocsPager } from '@/registry/bases/base-ui/components/navigation/docs-pager';
+import { TextPager } from '@/registry/bases/base-ui/components/navigation/text-pager';
 import { HostProvider } from '@/registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '@/registry/bases/base-ui/lib/memory-host';
 
@@ -35,7 +35,7 @@ function ArticleDemo(): ReactNode {
           <p>The client needs Node 22 or later.</p>
         </ArticleBody>
         <ArticleFooter>
-          <DocsPager next={{ name: 'Connect', url: '/guide/connect' }} />
+          <TextPager next={{ name: 'Connect', url: '/guide/connect' }} />
         </ArticleFooter>
       </Article>
     </HostProvider>

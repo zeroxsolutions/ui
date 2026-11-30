@@ -2,18 +2,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
+import '../../../../../test/nova-style.css';
 import { TestHost } from '../../../../../src/test/test-host';
 
-import { DocsPager, DocsPagerNext, DocsPagerPrevious } from './docs-pager';
+import { TextPager, TextPagerNext, TextPagerPrevious } from './text-pager';
 
 const previous = { name: 'Install', url: '/guide/install' };
 const next = { name: 'Deploy', url: '/guide/deploy' };
 
-describe('DocsPager', () => {
+describe('text pager', () => {
   it('links to the page before and the page after, saying which is which', async () => {
     await render(
       <TestHost>
-        <DocsPager previous={previous} next={next} />
+        <TextPager previous={previous} next={next} />
       </TestHost>,
     );
 
@@ -24,28 +25,32 @@ describe('DocsPager', () => {
     await expect.element(pager.getByRole('link', { name: 'Next: Deploy' })).toHaveAttribute('href', '/guide/deploy');
   });
 
+  it('names the neighbour page in text', async () => {
+    const onClick = vi.fn();
+    await render(
+      <TestHost>
+        <TextPager>
+          <TextPagerPrevious href="/guide/install" onClick={onClick}>
+            Install
+          </TextPagerPrevious>
+        </TextPager>
+      </TestHost>,
+    );
+    const link = page.getByRole('link', { name: 'Previous: Install' });
+
+    await userEvent.click(link.getByText('Install', { exact: true }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('links to the one page it has', async () => {
     await render(
       <TestHost>
-        <DocsPager next={next} />
+        <TextPager next={next} />
       </TestHost>,
     );
 
     await expect.poll(() => page.getByRole('link').all()).toHaveLength(1);
-  });
-
-  it('keeps the name of a page it draws as an arrow alone', async () => {
-    await render(
-      <TestHost>
-        <DocsPager variant="icon" previous={previous} aria-label="Neighbouring pages" />
-      </TestHost>,
-    );
-
-    await expect
-      .element(
-        page.getByRole('navigation', { name: 'Neighbouring pages' }).getByRole('link', { name: 'Previous: Install' }),
-      )
-      .toBeVisible();
   });
 
   it("draws the host's own arrangement, in the host's words, and runs its handlers", async () => {
@@ -53,11 +58,11 @@ describe('DocsPager', () => {
     const onPointerEnter = vi.fn();
     await render(
       <TestHost>
-        <DocsPager>
-          <DocsPagerNext href="/guide/deploy" label="Suivant :" onClick={onClick} onPointerEnter={onPointerEnter}>
+        <TextPager>
+          <TextPagerNext href="/guide/deploy" label="Suivant :" onClick={onClick} onPointerEnter={onPointerEnter}>
             Deployer
-          </DocsPagerNext>
-        </DocsPager>
+          </TextPagerNext>
+        </TextPager>
       </TestHost>,
     );
 
@@ -70,22 +75,10 @@ describe('DocsPager', () => {
   it('draws nothing for a page with no neighbour', async () => {
     const { container } = await render(
       <TestHost>
-        <DocsPager />
+        <TextPager />
       </TestHost>,
     );
 
     expect(container.childElementCount).toBe(0);
-  });
-
-  it('refuses a part outside it', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-
-    await expect(
-      render(
-        <TestHost>
-          <DocsPagerPrevious href="/guide">Guide</DocsPagerPrevious>
-        </TestHost>,
-      ),
-    ).rejects.toThrow('DocsPagerPrevious must be inside DocsPager');
   });
 });
