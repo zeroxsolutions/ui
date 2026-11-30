@@ -1,9 +1,9 @@
 ---
-title: Site Header
+title: Split Header
 description: 'The bar across the top of a site: its brand, its nav, and its actions at the end.'
 ---
 
-<ComponentPreview name="site-header-demo" />
+<ComponentPreview name="split-header-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: 'The bar across the top of a site: its brand, its nav, and its acti
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/site-header
+pnpm dlx shadcn@latest add @zui/split-header
 ```
 
 </TabsContent>
@@ -32,9 +32,9 @@ pnpm dlx shadcn@latest add @zui/site-header
 pnpm dlx shadcn@latest add button utils @zui/host-provider
 ```
 
-<Step>Copy the component into `components/layout/site-header.tsx`.</Step>
+<Step>Copy the component into `components/layout/split-header.tsx`.</Step>
 
-<ComponentSource name="site-header" title="components/layout/site-header.tsx" />
+<ComponentSource name="split-header" title="components/layout/split-header.tsx" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -47,20 +47,20 @@ pnpm dlx shadcn@latest add button utils @zui/host-provider
 ## Usage
 
 ```tsx
-import { SiteHeader, SiteHeaderBrand, SiteHeaderNav, SiteHeaderActions } from '@/components/layout/site-header';
+import { SplitHeader, SplitHeaderBrand, SplitHeaderNav, SplitHeaderActions } from '@/components/layout/split-header';
 ```
 
 ```tsx
 <div className="sticky top-0 z-50">
-  <SiteHeader>
-    <SiteHeaderBrand href="/">Harbor</SiteHeaderBrand>
-    <SiteHeaderNav>
+  <SplitHeader>
+    <SplitHeaderBrand href="/">Harbor</SplitHeaderBrand>
+    <SplitHeaderNav>
       <MainNav items={sections} />
-    </SiteHeaderNav>
-    <SiteHeaderActions>
+    </SplitHeaderNav>
+    <SplitHeaderActions>
       <ModeSwitcher />
-    </SiteHeaderActions>
-  </SiteHeader>
+    </SplitHeaderActions>
+  </SplitHeader>
 </div>
 ```
 
@@ -69,19 +69,19 @@ under a [`HostProvider`](/docs/host-provider).
 
 ## API reference
 
-### SiteHeader
+### SplitHeader
 
-Renders a `header` and takes every prop a `header` takes. It sets `data-slot="site-header"`.
+Renders a `header` and takes every prop a `header` takes. It sets `data-slot="split-header"`.
 
-### SiteHeaderBrand
+### SplitHeaderBrand
 
-Renders the host's link and takes every prop an `a` takes. It sets `data-slot="site-header-brand"`.
+Renders the host's link and takes every prop an `a` takes. It sets `data-slot="split-header-brand"`.
 
-### SiteHeaderNav
+### SplitHeaderNav
 
 Renders a `div` and takes every prop a `div` takes. The landmark is the `MainNav` inside it. It sets
-`data-slot="site-header-nav"`.
+`data-slot="split-header-nav"`.
 
-### SiteHeaderActions
+### SplitHeaderActions
 
-Renders a `div` at the bar's end and takes every prop a `div` takes. It sets `data-slot="site-header-actions"`.
+Renders a `div` at the bar's end and takes every prop a `div` takes. It sets `data-slot="split-header-actions"`.

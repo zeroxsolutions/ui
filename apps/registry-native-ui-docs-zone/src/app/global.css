@@ -81,14 +81,14 @@
 
 /* Same reasoning as root above: the header is identical before and after any docs navigation, so its
    pair never needs to fade. */
-::view-transition-old(site-header),
-::view-transition-new(site-header) {
+::view-transition-old(site-layout-header),
+::view-transition-new(site-layout-header) {
   animation: none;
 }
 
 /* A named group with no z-index of its own stacks in document order; the header renders before the
    column, so without this it would stack beneath it instead of over it. */
-::view-transition-group(site-header) {
+::view-transition-group(site-layout-header) {
   z-index: 1;
 }
 

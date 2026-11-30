@@ -1204,17 +1204,17 @@
       ]
     },
     {
-      "name": "site-header",
+      "name": "split-header",
       "type": "registry:component",
-      "title": "Site Header",
+      "title": "Split Header",
       "description": "The bar across the top of a site: its brand, its nav, and its actions at the end.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/host-provider"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/site-header.tsx",
+          "path": "registry/bases/base-ui/components/layout/split-header.tsx",
           "type": "registry:component",
-          "target": "@components/layout/site-header.tsx"
+          "target": "@components/layout/split-header.tsx"
         }
       ]
     },
@@ -5430,18 +5430,18 @@
       ]
     },
     {
-      "name": "site-header-demo",
+      "name": "split-header-demo",
       "type": "registry:example",
-      "title": "Site Header Demo",
+      "title": "Split Header Demo",
       "description": "The bar of an invented product's site, with its sections and the theme switch.",
       "categories": ["examples"],
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@zui/host-provider", "@zui/main-nav", "@zui/mode-switcher", "@zui/site-header"],
+      "registryDependencies": ["@zui/host-provider", "@zui/main-nav", "@zui/mode-switcher", "@zui/split-header"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/site-header-demo.tsx",
+          "path": "registry/bases/base-ui/examples/split-header-demo.tsx",
           "type": "registry:example",
-          "target": "@components/site-header-demo.tsx"
+          "target": "@components/split-header-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",

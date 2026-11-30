@@ -3,7 +3,7 @@ import { waitForHydration } from './test/hydrated';
 
 const STYLES = ['nova', 'luma', 'lyra', 'maia', 'mira', 'rhea', 'sera', 'vega'];
 const PHONES = [320, 360, 375, 390];
-const PAGES = ['/', '/docs', '/docs/components/base/site-header', '/blocks/base', '/icons/base'];
+const PAGES = ['/', '/docs', '/docs/components/base/split-header', '/blocks/base', '/icons/base'];
 
 test('every page fits a phone, the header in reach on it, in every style', async ({ page }) => {
   // A load per page and style, then every phone's width of it, outruns the default deadline.

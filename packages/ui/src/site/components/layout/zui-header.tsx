@@ -4,10 +4,10 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { ModeSwitcher } from '../../../../registry/bases/base-ui/components/general/mode-switcher';
 import {
-  SiteHeader,
-  SiteHeaderActions,
-  SiteHeaderNav,
-} from '../../../../registry/bases/base-ui/components/layout/site-header';
+  SplitHeader,
+  SplitHeaderActions,
+  SplitHeaderNav,
+} from '../../../../registry/bases/base-ui/components/layout/split-header';
 import { Separator } from '../../../../registry/bases/base-ui/ui/separator';
 import { useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
 import { SiteLabel } from '../general/site-label';
@@ -18,7 +18,7 @@ import { SiteMainNav } from '../navigation/site-main-nav';
 import { SiteMobileNav } from '../navigation/site-mobile-nav';
 import { StylePicker } from '../navigation/style-picker';
 
-interface ZuiHeaderProps extends ComponentProps<typeof SiteHeader> {
+interface ZuiHeaderProps extends ComponentProps<typeof SplitHeader> {
   /** The docs the app serves, which the phone's menu lists. */
   docs: SiteDocsPages;
 }
@@ -30,7 +30,7 @@ interface ZuiHeaderProps extends ComponentProps<typeof SiteHeader> {
 function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
   const { platform } = useSiteSections();
   return (
-    <SiteHeader data-slot="zui-header" {...props}>
+    <SplitHeader data-slot="zui-header" {...props}>
       {/* On a phone the menu's word gives way first, then the name's, then the platforms' padding. The factors are so
           far apart because a word gives way whole at the first fraction of a pixel it lacks. */}
       <SiteHomeLink className="max-sm:min-w-9 max-sm:shrink-9">
@@ -41,11 +41,11 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
         <SiteMobileNav docs={docs} />
       </div>
       <div className="hidden lg:block">
-        <SiteHeaderNav>
+        <SplitHeaderNav>
           <SiteMainNav />
-        </SiteHeaderNav>
+        </SplitHeaderNav>
       </div>
-      <SiteHeaderActions>
+      <SplitHeaderActions>
         <PlatformSwitch className="max-sm:min-w-0 max-sm:*:data-[slot=link-tabs-list]:min-w-0" />
         <div className="hidden md:block">
           <StylePicker platform={platform} />
@@ -56,8 +56,8 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
           <Separator orientation="vertical" />
         </div>
         <ModeSwitcher />
-      </SiteHeaderActions>
-    </SiteHeader>
+      </SplitHeaderActions>
+    </SplitHeader>
   );
 }
 

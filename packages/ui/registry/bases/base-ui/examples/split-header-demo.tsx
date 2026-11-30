@@ -5,39 +5,39 @@ import { useState, type ReactNode } from 'react';
 
 import { ModeSwitcher } from '@/registry/bases/base-ui/components/general/mode-switcher';
 import {
-  SiteHeader,
-  SiteHeaderActions,
-  SiteHeaderBrand,
-  SiteHeaderNav,
-} from '@/registry/bases/base-ui/components/layout/site-header';
+  SplitHeader,
+  SplitHeaderActions,
+  SplitHeaderBrand,
+  SplitHeaderNav,
+} from '@/registry/bases/base-ui/components/layout/split-header';
 import { MainNav } from '@/registry/bases/base-ui/components/navigation/main-nav';
 import { HostProvider } from '@/registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '@/registry/bases/base-ui/lib/memory-host';
 
 /** The bar of an invented product's site: its name, its sections and the theme switch, whose theme the demo keeps. */
-function SiteHeaderDemo(): ReactNode {
+function SplitHeaderDemo(): ReactNode {
   const [host] = useState(() => createMemoryHost({ href: '/guide' }));
   return (
     <HostProvider host={host}>
-      <SiteHeader>
-        <SiteHeaderBrand href="/">
+      <SplitHeader>
+        <SplitHeaderBrand href="/">
           <AnchorIcon aria-hidden />
           Harbor
-        </SiteHeaderBrand>
-        <SiteHeaderNav>
+        </SplitHeaderBrand>
+        <SplitHeaderNav>
           <MainNav
             items={[
               { name: 'Guide', url: '/guide' },
               { name: 'Blog', url: '/blog' },
             ]}
           />
-        </SiteHeaderNav>
-        <SiteHeaderActions>
+        </SplitHeaderNav>
+        <SplitHeaderActions>
           <ModeSwitcher />
-        </SiteHeaderActions>
-      </SiteHeader>
+        </SplitHeaderActions>
+      </SplitHeader>
     </HostProvider>
   );
 }
 
-export { SiteHeaderDemo };
+export { SplitHeaderDemo };

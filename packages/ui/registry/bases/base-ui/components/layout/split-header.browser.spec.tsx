@@ -4,24 +4,24 @@ import { render } from 'vitest-browser-react';
 
 import { TestHost } from '../../../../../src/test/test-host';
 
-import { SiteHeader, SiteHeaderActions, SiteHeaderBrand, SiteHeaderNav } from './site-header';
+import { SplitHeader, SplitHeaderActions, SplitHeaderBrand, SplitHeaderNav } from './split-header';
 
-describe('SiteHeader', () => {
+describe('SplitHeader', () => {
   it("is the page's banner, whose brand is the host's own link", async () => {
     const onClick = vi.fn();
     await render(
       <TestHost>
-        <SiteHeader>
-          <SiteHeaderBrand href="/" onClick={onClick}>
+        <SplitHeader>
+          <SplitHeaderBrand href="/" onClick={onClick}>
             Harbor
-          </SiteHeaderBrand>
-          <SiteHeaderNav>
+          </SplitHeaderBrand>
+          <SplitHeaderNav>
             <a href="/guide">Guide</a>
-          </SiteHeaderNav>
-          <SiteHeaderActions>
+          </SplitHeaderNav>
+          <SplitHeaderActions>
             <button type="button">Sign in</button>
-          </SiteHeaderActions>
-        </SiteHeader>
+          </SplitHeaderActions>
+        </SplitHeader>
       </TestHost>,
     );
     const header = page.getByRole('banner');
@@ -36,7 +36,7 @@ describe('SiteHeader', () => {
   it('refuses a brand with no host above it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(render(<SiteHeaderBrand href="/">Harbor</SiteHeaderBrand>)).rejects.toThrow(
+    await expect(render(<SplitHeaderBrand href="/">Harbor</SplitHeaderBrand>)).rejects.toThrow(
       'useHost needs a HostProvider',
     );
   });

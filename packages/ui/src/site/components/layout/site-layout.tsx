@@ -32,7 +32,11 @@ function SiteLayout({ className, ...props }: ComponentProps<'div'>): ReactNode {
  */
 function SiteLayoutHeader({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
-    <div data-slot="site-layout-header" className={cn('[view-transition-name:site-header]', className)} {...props} />
+    <div
+      data-slot="site-layout-header"
+      className={cn('[view-transition-name:site-layout-header]', className)}
+      {...props}
+    />
   );
 }
 

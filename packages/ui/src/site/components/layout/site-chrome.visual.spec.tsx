@@ -43,7 +43,7 @@ function OnTheDocs({ children }: { children: ReactNode }): ReactNode {
   );
 }
 
-const siteHeader = (): ReactNode => (
+const zuiHeader = (): ReactNode => (
   <ZuiHeader docs={{ web: groups }}>
     <SiteSearch docs={{ web: groups }} onSearch={() => Promise.resolve([])} />
   </ZuiHeader>
@@ -53,7 +53,7 @@ const siteHeader = (): ReactNode => (
 const header = (): ReactNode => (
   <OnTheDocs>
     <SidebarProvider className="min-h-0">
-      <div className="w-full">{siteHeader()}</div>
+      <div className="w-full">{zuiHeader()}</div>
     </SidebarProvider>
   </OnTheDocs>
 );
@@ -62,14 +62,14 @@ const header = (): ReactNode => (
 const site = (): ReactNode => (
   <OnTheDocs>
     <SiteLayout>
-      <SiteLayoutHeader>{siteHeader()}</SiteLayoutHeader>
+      <SiteLayoutHeader>{zuiHeader()}</SiteLayoutHeader>
       <SiteLayoutMain />
     </SiteLayout>
   </OnTheDocs>
 );
 
 describeVisual('the docs chrome', [
-  { name: 'site-header', widths: [DESKTOP, MOBILE], render: header },
+  { name: 'zui-header', widths: [DESKTOP, MOBILE], render: header },
   {
     name: 'style-picker-open',
     window: true,
