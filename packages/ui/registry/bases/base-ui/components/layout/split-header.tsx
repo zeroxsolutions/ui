@@ -32,7 +32,7 @@ function SplitHeaderBrand({ className, ...props }: ComponentProps<Host['Link']>)
   );
 }
 
-/** Where the site's sections go, such as a `MainNav`, which is the landmark. */
+/** Where the site's sections go, such as a `LinkNav`, which is the landmark. */
 function SplitHeaderNav({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return <div data-slot="split-header-nav" className={cn('flex items-center', className)} {...props} />;
 }

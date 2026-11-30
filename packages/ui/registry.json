@@ -1184,17 +1184,17 @@
       ]
     },
     {
-      "name": "main-nav",
+      "name": "link-nav",
       "type": "registry:component",
-      "title": "Main Nav",
+      "title": "Link Nav",
       "description": "The sections of a site in a row of links, with the one the page is in marked.",
       "categories": ["navigation"],
       "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/navigation/main-nav.tsx",
+          "path": "registry/bases/base-ui/components/navigation/link-nav.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/main-nav.tsx"
+          "target": "@components/navigation/link-nav.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/current-page.ts",
@@ -5410,17 +5410,17 @@
       ]
     },
     {
-      "name": "main-nav-demo",
+      "name": "link-nav-demo",
       "type": "registry:example",
-      "title": "Main Nav Demo",
+      "title": "Link Nav Demo",
       "description": "A site's sections, on a page under the API's.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/host-provider", "@zui/main-nav"],
+      "registryDependencies": ["@zui/host-provider", "@zui/link-nav"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/main-nav-demo.tsx",
+          "path": "registry/bases/base-ui/examples/link-nav-demo.tsx",
           "type": "registry:example",
-          "target": "@components/main-nav-demo.tsx"
+          "target": "@components/link-nav-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",
@@ -5436,7 +5436,7 @@
       "description": "The bar of an invented product's site, with its sections and the theme switch.",
       "categories": ["examples"],
       "dependencies": ["lucide-react"],
-      "registryDependencies": ["@zui/host-provider", "@zui/main-nav", "@zui/mode-switcher", "@zui/split-header"],
+      "registryDependencies": ["@zui/host-provider", "@zui/link-nav", "@zui/mode-switcher", "@zui/split-header"],
       "files": [
         {
           "path": "registry/bases/base-ui/examples/split-header-demo.tsx",

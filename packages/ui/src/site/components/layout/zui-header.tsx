@@ -14,7 +14,7 @@ import { SiteLabel } from '../general/site-label';
 import { SiteLogo } from '../general/site-logo';
 import { PlatformSwitch } from '../navigation/platform-switch';
 import { SiteHomeLink } from '../navigation/site-home-link';
-import { SiteMainNav } from '../navigation/site-main-nav';
+import { SiteLinkNav } from '../navigation/site-link-nav';
 import { SiteNavSheet } from '../navigation/site-nav-sheet';
 import { StylePicker } from '../navigation/style-picker';
 
@@ -42,7 +42,7 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
       </div>
       <div className="hidden lg:block">
         <SplitHeaderNav>
-          <SiteMainNav />
+          <SiteLinkNav />
         </SplitHeaderNav>
       </div>
       <SplitHeaderActions>

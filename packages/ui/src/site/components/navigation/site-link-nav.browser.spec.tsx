@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react';
 import { TestHost } from '../../../test/test-host';
 import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider';
 
-import { SiteMainNav } from './site-main-nav';
+import { SiteLinkNav } from './site-link-nav';
 
 const nav: SiteNav = {
   locate: () => ({ platform: 'web' }),
@@ -24,7 +24,7 @@ async function sectionsAt(pathname: string): Promise<(string | null)[][]> {
   await render(
     <TestHost pathname={pathname}>
       <SiteNavProvider nav={nav}>
-        <SiteMainNav />
+        <SiteLinkNav />
       </SiteNavProvider>
     </TestHost>,
   );
@@ -34,7 +34,7 @@ async function sectionsAt(pathname: string): Promise<(string | null)[][]> {
     .map((link) => [link.textContent, link.getAttribute('aria-current')]);
 }
 
-describe('SiteMainNav', () => {
+describe('SiteLinkNav', () => {
   it("marks the section whose pages the page is one of, where the section's own link is no part of its path", async () => {
     const sections = await sectionsAt('/docs/components/radix/button');
 

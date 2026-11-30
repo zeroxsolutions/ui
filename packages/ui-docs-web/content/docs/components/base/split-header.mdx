@@ -55,7 +55,7 @@ import { SplitHeader, SplitHeaderBrand, SplitHeaderNav, SplitHeaderActions } fro
   <SplitHeader>
     <SplitHeaderBrand href="/">Harbor</SplitHeaderBrand>
     <SplitHeaderNav>
-      <MainNav items={sections} />
+      <LinkNav items={sections} />
     </SplitHeaderNav>
     <SplitHeaderActions>
       <ModeSwitcher />
@@ -79,7 +79,7 @@ Renders the host's link and takes every prop an `a` takes. It sets `data-slot="s
 
 ### SplitHeaderNav
 
-Renders a `div` and takes every prop a `div` takes. The landmark is the `MainNav` inside it. It sets
+Renders a `div` and takes every prop a `div` takes. The landmark is the `LinkNav` inside it. It sets
 `data-slot="split-header-nav"`.
 
 ### SplitHeaderActions

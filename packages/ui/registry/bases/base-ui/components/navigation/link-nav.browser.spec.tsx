@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react';
 
 import { TestHost } from '../../../../../src/test/test-host';
 
-import { MainNav, MainNavItem } from './main-nav';
+import { LinkNav, LinkNavItem } from './link-nav';
 
 const items = [
   { name: 'Guide', url: '/guide' },
@@ -14,11 +14,11 @@ const items = [
 
 const link = (name: string) => page.getByRole('link', { name });
 
-describe('MainNav', () => {
+describe('LinkNav', () => {
   it('links each section, and marks the deepest the page is in', async () => {
     await render(
       <TestHost pathname="/guide/api/client">
-        <MainNav items={items} />
+        <LinkNav items={items} />
       </TestHost>,
     );
 
@@ -31,7 +31,7 @@ describe('MainNav', () => {
   it('marks the section the host names in place of the deepest the page is in, and none for null', async () => {
     const { rerender } = await render(
       <TestHost pathname="/guide/api/client">
-        <MainNav items={items} current="/blog" />
+        <LinkNav items={items} current="/blog" />
       </TestHost>,
     );
     await expect.element(link('Blog')).toHaveAttribute('aria-current', 'page');
@@ -39,7 +39,7 @@ describe('MainNav', () => {
 
     await rerender(
       <TestHost pathname="/guide/api/client">
-        <MainNav items={items} current={null} />
+        <LinkNav items={items} current={null} />
       </TestHost>,
     );
     await expect.element(link('Blog')).not.toHaveAttribute('aria-current');
@@ -49,7 +49,7 @@ describe('MainNav', () => {
   it('draws nothing for a site with no section', async () => {
     await render(
       <TestHost>
-        <MainNav items={[]} />
+        <LinkNav items={[]} />
       </TestHost>,
     );
 
@@ -62,21 +62,21 @@ describe('MainNav', () => {
     await expect(
       render(
         <TestHost>
-          <MainNavItem href="/blog">Blog</MainNavItem>
+          <LinkNavItem href="/blog">Blog</LinkNavItem>
         </TestHost>,
       ),
-    ).rejects.toThrow('MainNavItem must be inside MainNav');
+    ).rejects.toThrow('LinkNavItem must be inside LinkNav');
   });
 
   it("draws the host's own items, marked as its own are, and runs their handlers", async () => {
     const onClick = vi.fn();
     await render(
       <TestHost pathname="/blog/post">
-        <MainNav items={items} aria-label="Sections">
-          <MainNavItem href="/blog" onClick={onClick}>
+        <LinkNav items={items} aria-label="Sections">
+          <LinkNavItem href="/blog" onClick={onClick}>
             News <span>new</span>
-          </MainNavItem>
-        </MainNav>
+          </LinkNavItem>
+        </LinkNav>
       </TestHost>,
     );
 

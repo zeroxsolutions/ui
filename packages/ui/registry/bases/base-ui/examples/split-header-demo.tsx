@@ -10,7 +10,7 @@ import {
   SplitHeaderBrand,
   SplitHeaderNav,
 } from '@/registry/bases/base-ui/components/layout/split-header';
-import { MainNav } from '@/registry/bases/base-ui/components/navigation/main-nav';
+import { LinkNav } from '@/registry/bases/base-ui/components/navigation/link-nav';
 import { HostProvider } from '@/registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '@/registry/bases/base-ui/lib/memory-host';
 
@@ -25,7 +25,7 @@ function SplitHeaderDemo(): ReactNode {
           Harbor
         </SplitHeaderBrand>
         <SplitHeaderNav>
-          <MainNav
+          <LinkNav
             items={[
               { name: 'Guide', url: '/guide' },
               { name: 'Blog', url: '/blog' },
