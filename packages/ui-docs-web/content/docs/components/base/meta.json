@@ -61,13 +61,13 @@
     "---Navigation---",
     "command-menu",
     "docs-pager",
-    "docs-search",
     "editor-tab",
     "grouped-sidebar",
     "link-tabs",
     "main-nav",
     "marker-table-of-contents",
     "mobile-nav",
+    "search-dialog",
     "tab-bar"
   ]
 }

@@ -10,32 +10,32 @@ import { CommandGroup } from '@/registry/bases/base-ui/ui/command';
 import { TestHost } from '../../../../../src/test/test-host';
 
 import {
-  DocsSearch,
-  DocsSearchContent,
-  DocsSearchGroup,
-  DocsSearchItem,
-  DocsSearchResults,
-  DocsSearchTrigger,
-  type DocsSearchProps,
-  type DocsSearchResult,
-} from './docs-search';
+  SearchDialog,
+  SearchDialogContent,
+  SearchDialogGroup,
+  SearchDialogItem,
+  SearchDialogResults,
+  SearchDialogTrigger,
+  type SearchDialogProps,
+  type SearchDialogResult,
+} from './search-dialog';
 
 const push = vi.fn<(href: string) => void>();
 
 const PAGES = [
   { title: 'Install the client', url: '/guide/install', excerpt: 'Add the package to an app.' },
   { title: 'Install the server', url: '/guide/server' },
-] satisfies DocsSearchResult[];
+] satisfies SearchDialogResult[];
 
-const onSearch = vi.fn<DocsSearchProps['onSearch']>();
+const onSearch = vi.fn<SearchDialogProps['onSearch']>();
 
-function search(props: Partial<DocsSearchProps> = {}) {
+function search(props: Partial<SearchDialogProps> = {}) {
   return render(
     <TestHost push={push}>
       <label>
         Other field <input />
       </label>
-      <DocsSearch onSearch={onSearch} {...props} />
+      <SearchDialog onSearch={onSearch} {...props} />
     </TestHost>,
   );
 }
@@ -55,7 +55,7 @@ afterEach(() => {
   onSearch.mockReset();
 });
 
-describe('DocsSearch', () => {
+describe('SearchDialog', () => {
   it('asks the host for what is typed, trimmed, and opens a picked result through its router', async () => {
     await search();
 
@@ -136,18 +136,18 @@ describe('DocsSearch', () => {
         .getByRole('option')
         .elements()
         .map((element) => element.textContent);
-    const hosts = <DocsSearchItem href="/client">Client notes</DocsSearchItem>;
+    const hosts = <SearchDialogItem href="/client">Client notes</SearchDialogItem>;
     const before = (
-      <DocsSearchContent>
+      <SearchDialogContent>
         {hosts}
-        <DocsSearchResults />
-      </DocsSearchContent>
+        <SearchDialogResults />
+      </SearchDialogContent>
     );
     const after = (
-      <DocsSearchContent>
-        <DocsSearchResults />
+      <SearchDialogContent>
+        <SearchDialogResults />
         <CommandGroup heading="Notes">{hosts}</CommandGroup>
-      </DocsSearchContent>
+      </SearchDialogContent>
     );
 
     it.each([
@@ -167,17 +167,17 @@ describe('DocsSearch', () => {
       await expect.poll(() => push.mock.calls).toEqual([[first]]);
     });
 
-    const notes = (props: ComponentProps<typeof DocsSearchContent> = {}): ReactNode => (
-      <DocsSearchContent {...props}>
-        <DocsSearchGroup heading="Notes">
-          <DocsSearchItem href="/client">
+    const notes = (props: ComponentProps<typeof SearchDialogContent> = {}): ReactNode => (
+      <SearchDialogContent {...props}>
+        <SearchDialogGroup heading="Notes">
+          <SearchDialogItem href="/client">
             <span>Client</span> notes
-          </DocsSearchItem>
-          <DocsSearchItem href="/logo" value="badge" keywords={['brand']}>
+          </SearchDialogItem>
+          <SearchDialogItem href="/logo" value="badge" keywords={['brand']}>
             <svg aria-label="Mark" />
-          </DocsSearchItem>
-        </DocsSearchGroup>
-      </DocsSearchContent>
+          </SearchDialogItem>
+        </SearchDialogGroup>
+      </SearchDialogContent>
     );
 
     it.each([
@@ -219,7 +219,7 @@ describe('DocsSearch', () => {
           <label>
             Other field <input />
           </label>
-          <DocsSearch onSearch={onSearch}>{notes({ shouldFilter: false })}</DocsSearch>
+          <SearchDialog onSearch={onSearch}>{notes({ shouldFilter: false })}</SearchDialog>
         </TestHost>,
       );
 
@@ -230,9 +230,9 @@ describe('DocsSearch', () => {
     it('lists for a query typed without its accents the words that have them', async () => {
       await search({
         children: (
-          <DocsSearchContent>
-            <DocsSearchItem href="/sign-in">{'\u0110\u0103ng nh\u1eadp'}</DocsSearchItem>
-          </DocsSearchContent>
+          <SearchDialogContent>
+            <SearchDialogItem href="/sign-in">{'\u0110\u0103ng nh\u1eadp'}</SearchDialogItem>
+          </SearchDialogContent>
         ),
       });
       await toggle();
@@ -249,12 +249,12 @@ describe('DocsSearch', () => {
     ])('opens the first row again in another opening, after the mark was moved by $by', async ({ move }) => {
       await search({
         children: (
-          <DocsSearchContent>
-            <DocsSearchGroup heading="Notes">
+          <SearchDialogContent>
+            <SearchDialogGroup heading="Notes">
               {hosts}
-              <DocsSearchItem href="/clients">Client list</DocsSearchItem>
-            </DocsSearchGroup>
-          </DocsSearchContent>
+              <SearchDialogItem href="/clients">Client list</SearchDialogItem>
+            </SearchDialogGroup>
+          </SearchDialogContent>
         ),
       });
       await toggle();
@@ -275,7 +275,7 @@ describe('DocsSearch', () => {
       function Word(): ReactNode {
         return <span>Drawn</span>;
       }
-      const alone = (item: ReactNode) => search({ children: <DocsSearchContent>{item}</DocsSearchContent> });
+      const alone = (item: ReactNode) => search({ children: <SearchDialogContent>{item}</SearchDialogContent> });
 
       it('is refused where it has no text, value or keywords for the query to match', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -294,9 +294,9 @@ describe('DocsSearch', () => {
         }
         await alone(
           <Catch>
-            <DocsSearchItem href="/drawn">
+            <SearchDialogItem href="/drawn">
               <Word />
-            </DocsSearchItem>
+            </SearchDialogItem>
           </Catch>,
         );
 
@@ -305,29 +305,29 @@ describe('DocsSearch', () => {
         await expect
           .poll(() => caught.mock.calls)
           .toEqual([
-            ['DocsSearchItem "/drawn" needs a value or keywords: its children hold no text a query can match'],
+            ['SearchDialogItem "/drawn" needs a value or keywords: its children hold no text a query can match'],
           ]);
       });
 
       it.each([
-        { what: 'a value', item: <DocsSearchItem href="/drawn" value="drawn" children={<Word />} /> },
-        { what: 'keywords', item: <DocsSearchItem href="/drawn" keywords={['drawn']} children={<Word />} /> },
+        { what: 'a value', item: <SearchDialogItem href="/drawn" value="drawn" children={<Word />} /> },
+        { what: 'keywords', item: <SearchDialogItem href="/drawn" keywords={['drawn']} children={<Word />} /> },
         {
           what: 'a value, as an icon alone',
           item: (
-            <DocsSearchItem href="/drawn" value="drawn">
+            <SearchDialogItem href="/drawn" value="drawn">
               <svg aria-label="Drawn" />
-            </DocsSearchItem>
+            </SearchDialogItem>
           ),
         },
         {
           what: 'a value, inside an element of its own',
           item: (
-            <DocsSearchItem href="/drawn" value="drawn">
+            <SearchDialogItem href="/drawn" value="drawn">
               <p>
                 <Word />
               </p>
-            </DocsSearchItem>
+            </SearchDialogItem>
           ),
         },
       ])('is found by $what', async ({ item }) => {
@@ -343,15 +343,15 @@ describe('DocsSearch', () => {
     });
 
     describe('and the mark moved', () => {
-      let land: (results: DocsSearchResult[]) => void = () => undefined;
+      let land: (results: SearchDialogResult[]) => void = () => undefined;
       const twoNotes = (
-        <DocsSearchContent>
-          <DocsSearchResults />
+        <SearchDialogContent>
+          <SearchDialogResults />
           <CommandGroup heading="Notes">
             {hosts}
-            <DocsSearchItem href="/clients">Client list</DocsSearchItem>
+            <SearchDialogItem href="/clients">Client list</SearchDialogItem>
           </CommandGroup>
-        </DocsSearchContent>
+        </SearchDialogContent>
       );
       beforeEach(async () => {
         onSearch.mockImplementation(
@@ -450,7 +450,7 @@ describe('DocsSearch', () => {
   });
 
   it('drops the answer of a query typed over, whichever lands last', async () => {
-    let answerSlow: (results: DocsSearchResult[]) => void = () => undefined;
+    let answerSlow: (results: SearchDialogResult[]) => void = () => undefined;
     onSearch.mockImplementation((query) =>
       query === 'slow'
         ? new Promise((resolve) => {
@@ -516,10 +516,10 @@ describe('DocsSearch', () => {
     );
     await search({
       children: (
-        <DocsSearchContent>
-          <DocsSearchItem href="/client">Client notes</DocsSearchItem>
-          <DocsSearchResults />
-        </DocsSearchContent>
+        <SearchDialogContent>
+          <SearchDialogItem href="/client">Client notes</SearchDialogItem>
+          <SearchDialogResults />
+        </SearchDialogContent>
       ),
     });
 
@@ -580,14 +580,14 @@ describe('DocsSearch', () => {
   it('refuses a part outside it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const alone: [string, ReactNode][] = [
-      ['DocsSearchTrigger', <DocsSearchTrigger />],
-      ['DocsSearchContent', <DocsSearchContent />],
-      ['DocsSearchResults', <DocsSearchResults />],
-      ['DocsSearchItem', <DocsSearchItem href="/guide">Guide</DocsSearchItem>],
+      ['SearchDialogTrigger', <SearchDialogTrigger />],
+      ['SearchDialogContent', <SearchDialogContent />],
+      ['SearchDialogResults', <SearchDialogResults />],
+      ['SearchDialogItem', <SearchDialogItem href="/guide">Guide</SearchDialogItem>],
     ];
 
     for (const [name, part] of alone) {
-      await expect(render(<TestHost>{part}</TestHost>)).rejects.toThrow(`${name} must be inside DocsSearch`);
+      await expect(render(<TestHost>{part}</TestHost>)).rejects.toThrow(`${name} must be inside SearchDialog`);
     }
   });
 
@@ -636,14 +636,14 @@ describe('DocsSearch', () => {
       messages: { title: 'Rechercher' },
       children: (
         <>
-          <DocsSearchTrigger>Chercher</DocsSearchTrigger>
-          <DocsSearchContent>
+          <SearchDialogTrigger>Chercher</SearchDialogTrigger>
+          <SearchDialogContent>
             <CommandGroup heading="Pages">
-              <DocsSearchItem href="/guide">Guide</DocsSearchItem>
-              <DocsSearchItem href="/client">Client notes</DocsSearchItem>
+              <SearchDialogItem href="/guide">Guide</SearchDialogItem>
+              <SearchDialogItem href="/client">Client notes</SearchDialogItem>
             </CommandGroup>
-            <DocsSearchResults />
-          </DocsSearchContent>
+            <SearchDialogResults />
+          </SearchDialogContent>
         </>
       ),
     });
@@ -658,7 +658,7 @@ describe('DocsSearch', () => {
   });
 });
 
-describe('DocsSearchTrigger', () => {
+describe('SearchDialogTrigger', () => {
   const trigger = () => page.getByRole('button', { name: 'Search documentation' });
   const userAgent = navigator.userAgent;
   const asOn = (system: string) => cdp().send('Emulation.setUserAgentOverride', { userAgent: system });
@@ -672,7 +672,7 @@ describe('DocsSearchTrigger', () => {
     return render(
       <TestHost push={push}>
         <div style={{ width }}>
-          <DocsSearch onSearch={onSearch} />
+          <SearchDialog onSearch={onSearch} />
         </div>
       </TestHost>,
     );
@@ -705,7 +705,7 @@ describe('DocsSearchTrigger', () => {
     const site = (
       <TestHost>
         <div style={{ width: 240 }}>
-          <DocsSearch onSearch={onSearch} />
+          <SearchDialog onSearch={onSearch} />
         </div>
       </TestHost>
     );

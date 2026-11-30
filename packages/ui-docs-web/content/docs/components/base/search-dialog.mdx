@@ -1,9 +1,9 @@
 ---
-title: Docs Search
+title: Search Dialog
 description: A search of a docs site in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.
 ---
 
-<ComponentPreview name="docs-search-demo" />
+<ComponentPreview name="search-dialog-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: A search of a docs site in a dialog, opened by a button or a key, w
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/docs-search
+pnpm dlx shadcn@latest add @zui/search-dialog
 ```
 
 </TabsContent>
@@ -40,23 +40,27 @@ pnpm dlx shadcn@latest add button command kbd utils @zui/family-context @zui/hos
 
 <Step>Copy the component and the files it imports.</Step>
 
-<ComponentSource name="docs-search" title="components/navigation/docs-search.tsx" />
+<ComponentSource name="search-dialog" title="components/navigation/search-dialog.tsx" />
 
 <ComponentSource
-  name="docs-search"
+  name="search-dialog"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
 />
 
 <ComponentSource
-  name="docs-search"
+  name="search-dialog"
   file="registry/bases/base-ui/hooks/use-command-shortcut.ts"
   title="hooks/use-command-shortcut.ts"
 />
 
-<ComponentSource name="docs-search" file="registry/bases/base-ui/hooks/use-hydrated.ts" title="hooks/use-hydrated.ts" />
+<ComponentSource
+  name="search-dialog"
+  file="registry/bases/base-ui/hooks/use-hydrated.ts"
+  title="hooks/use-hydrated.ts"
+/>
 
-<ComponentSource name="docs-search" file="registry/bases/base-ui/lib/folded-filter.ts" title="lib/folded-filter.ts" />
+<ComponentSource name="search-dialog" file="registry/bases/base-ui/lib/folded-filter.ts" title="lib/folded-filter.ts" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -70,17 +74,17 @@ pnpm dlx shadcn@latest add button command kbd utils @zui/family-context @zui/hos
 
 ```tsx
 import {
-  DocsSearch,
-  DocsSearchTrigger,
-  DocsSearchContent,
-  DocsSearchResults,
-  DocsSearchGroup,
-  DocsSearchItem,
-} from '@/components/navigation/docs-search';
+  SearchDialog,
+  SearchDialogTrigger,
+  SearchDialogContent,
+  SearchDialogResults,
+  SearchDialogGroup,
+  SearchDialogItem,
+} from '@/components/navigation/search-dialog';
 ```
 
 ```tsx
-<DocsSearch
+<SearchDialog
   onSearch={async (query) => {
     const pages = await index.search(query);
     return pages.map(({ title, path, text }) => ({ title, url: path, excerpt: text }));
@@ -102,55 +106,55 @@ To list pages of your own above the results, compose the dialog's content. Group
 you compose them in, and the query hides an item it does not match:
 
 ```tsx
-<DocsSearch onSearch={onSearch}>
-  <DocsSearchTrigger />
-  <DocsSearchContent>
-    <DocsSearchGroup heading="Pages">
-      <DocsSearchItem href="/guide">Guide</DocsSearchItem>
-    </DocsSearchGroup>
-    <DocsSearchResults />
-  </DocsSearchContent>
-</DocsSearch>
+<SearchDialog onSearch={onSearch}>
+  <SearchDialogTrigger />
+  <SearchDialogContent>
+    <SearchDialogGroup heading="Pages">
+      <SearchDialogItem href="/guide">Guide</SearchDialogItem>
+    </SearchDialogGroup>
+    <SearchDialogResults />
+  </SearchDialogContent>
+</SearchDialog>
 ```
 
 ## API reference
 
-### DocsSearch
+### SearchDialog
 
 Renders a `div` and takes every prop a `div` takes.
 
-| Prop       | Type                                                                | Default |
-| ---------- | ------------------------------------------------------------------- | ------- |
-| `onSearch` | `(query: string) => Promise<DocsSearchResult[] \| DocsSearchFound>` |         |
-| `messages` | `Partial<DocsSearchMessages>`                                       | English |
+| Prop       | Type                                                                    | Default |
+| ---------- | ----------------------------------------------------------------------- | ------- |
+| `onSearch` | `(query: string) => Promise<SearchDialogResult[] \| SearchDialogFound>` |         |
+| `messages` | `Partial<SearchDialogMessages>`                                         | English |
 
-A `DocsSearchResult` is `{ title: ReactNode; url: string; excerpt?: string }`, and a `DocsSearchFound` is
-`{ results: DocsSearchResult[]; incomplete?: boolean }`. `messages` holds the words it speaks:
+A `SearchDialogResult` is `{ title: ReactNode; url: string; excerpt?: string }`, and a `SearchDialogFound` is
+`{ results: SearchDialogResult[]; incomplete?: boolean }`. `messages` holds the words it speaks:
 `title`, `description`, `placeholder`, `prompt`, `searching`, `empty`, `failed`, `incomplete`, `results`, and `found`, a function of
-how many options are listed, which a screen reader hears and the dialog does not draw. It sets `data-slot="docs-search"`.
+how many options are listed, which a screen reader hears and the dialog does not draw. It sets `data-slot="search-dialog"`.
 
-### DocsSearchTrigger
+### SearchDialogTrigger
 
 Renders the button that opens the search, in a `div`, and takes every prop a `div` takes. Its children are the
 button's words, the `title` message by default. The shortcut's hint reads Ctrl until the page has hydrated on macOS.
-It sets `data-slot="docs-search-trigger"`.
+It sets `data-slot="search-dialog-trigger"`.
 
-### DocsSearchContent
+### SearchDialogContent
 
 Renders the dialog and takes every prop shadcn's `Command` takes. Its children follow the field; with none it draws
-`DocsSearchResults`. It sets `data-slot="docs-search-content"`.
+`SearchDialogResults`. It sets `data-slot="search-dialog-content"`.
 
-### DocsSearchResults
+### SearchDialogResults
 
 Renders shadcn's `CommandGroup` around what the search found, and nothing while it has found nothing. It takes every
-prop `CommandGroup` takes but `heading`, `forceMount` and `children`. It sets `data-slot="docs-search-results"`.
+prop `CommandGroup` takes but `heading`, `forceMount` and `children`. It sets `data-slot="search-dialog-results"`.
 
-### DocsSearchGroup
+### SearchDialogGroup
 
 Renders shadcn's `CommandGroup` and takes every prop it takes. It is hidden while the query matches none of its
-`DocsSearchItem`s. It sets `data-slot="docs-search-group"`.
+`SearchDialogItem`s. It sets `data-slot="search-dialog-group"`.
 
-### DocsSearchItem
+### SearchDialogItem
 
 Renders shadcn's `CommandItem` and takes every prop it takes.
 
@@ -162,4 +166,4 @@ The query is matched against its `value`, or the words among its children, and i
 `filter`, which sets accents aside: `huong dan` finds the Vietnamese for guide. What `onSearch` answers is never
 filtered. An item it does not match is not rendered. Give a `value` to an item whose words a component of yours draws:
 one with no text, `value` or `keywords` throws.
-Picking it runs its `onSelect`, closes the search and opens `href`. It sets `data-slot="docs-search-item"`.
+Picking it runs its `onSelect`, closes the search and opens `href`. It sets `data-slot="search-dialog-item"`.

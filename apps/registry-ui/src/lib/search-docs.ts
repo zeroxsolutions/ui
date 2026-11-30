@@ -1,4 +1,4 @@
-import type { DocsSearchFound } from '@zeroxsolutions/ui/registry/bases/base-ui/components/navigation/docs-search';
+import type { SearchDialogFound } from '@zeroxsolutions/ui/registry/bases/base-ui/components/navigation/search-dialog';
 import { searchIndex } from '@zeroxsolutions/ui/site/lib/search-index';
 import { searchIndexes } from '@zeroxsolutions/ui/site/lib/search-indexes';
 
@@ -11,7 +11,7 @@ const indexes = [
 ];
 
 /** The headings and text of the web docs that match `query`, this app's before the editor zone's. */
-function searchDocs(query: string): Promise<DocsSearchFound> {
+function searchDocs(query: string): Promise<SearchDialogFound> {
   return searchIndexes(indexes, query);
 }
 

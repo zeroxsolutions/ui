@@ -47,7 +47,7 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['article', DOCS_SITE],
   ['marker-table-of-contents', DOCS_SITE],
   ['grouped-sidebar', DOCS_SITE],
-  ['docs-search', DOCS_SITE],
+  ['search-dialog', DOCS_SITE],
   ['docs-layout', DOCS_SITE],
   ['mode-switcher', DOCS_SITE],
   ['main-nav', DOCS_SITE],

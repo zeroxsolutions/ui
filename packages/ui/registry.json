@@ -1099,9 +1099,9 @@
       ]
     },
     {
-      "name": "docs-search",
+      "name": "search-dialog",
       "type": "registry:component",
-      "title": "Docs Search",
+      "title": "Search Dialog",
       "description": "A search of a docs site in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.",
       "categories": ["navigation"],
       "dependencies": ["cmdk"],
@@ -1116,9 +1116,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/navigation/docs-search.tsx",
+          "path": "registry/bases/base-ui/components/navigation/search-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/docs-search.tsx"
+          "target": "@components/navigation/search-dialog.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -5343,17 +5343,17 @@
       ]
     },
     {
-      "name": "docs-search-demo",
+      "name": "search-dialog-demo",
       "type": "registry:example",
-      "title": "Docs Search Demo",
+      "title": "Search Dialog Demo",
       "description": "A guide's search over three pages, whose address the demo keeps.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/docs-search", "@zui/host-provider"],
+      "registryDependencies": ["@zui/search-dialog", "@zui/host-provider"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/docs-search-demo.tsx",
+          "path": "registry/bases/base-ui/examples/search-dialog-demo.tsx",
           "type": "registry:example",
-          "target": "@components/docs-search-demo.tsx"
+          "target": "@components/search-dialog-demo.tsx"
         },
         {
           "path": "registry/bases/base-ui/lib/memory-host.tsx",

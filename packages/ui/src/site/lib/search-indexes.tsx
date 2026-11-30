@@ -1,7 +1,7 @@
 import type { SearchClient } from 'fumadocs-core/search/client';
 import type { ReactNode } from 'react';
 
-import type { DocsSearchFound } from '../../../registry/bases/base-ui/components/navigation/docs-search';
+import type { SearchDialogFound } from '../../../registry/bases/base-ui/components/navigation/search-dialog';
 
 type Found = Awaited<ReturnType<SearchClient['search']>>;
 
@@ -31,7 +31,7 @@ function worthListing(found: Found): Found {
  * that fails is reported, and the rest are listed as incomplete.
  * @throws the first index's failure where every index fails
  */
-async function searchIndexes(indexes: readonly SearchClient[], query: string): Promise<DocsSearchFound> {
+async function searchIndexes(indexes: readonly SearchClient[], query: string): Promise<SearchDialogFound> {
   const answers = await Promise.allSettled(indexes.map((index) => index.search(query)));
   const failures = answers.flatMap((answer) => (answer.status === 'rejected' ? [answer] : []));
   if (failures[0] && failures.length === answers.length) throw failures[0].reason;
