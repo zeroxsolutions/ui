@@ -103,7 +103,7 @@ function PressableCardAction({ className, ...props }: ComponentProps<typeof View
 type PressableCardTriggerProps = ComponentProps<typeof Pressable>;
 
 /**
- * The button that presses the card, covering it under its content, so a screen reader and a keyboard reach the
+ * The card's button, covering it under its content, so a screen reader and a keyboard reach the
  * card as one button; give it an `aria-label` saying what a press does. Pressing the card draws a hairline
  * inside its edge, and keyboard focus a wider ring.
  */

@@ -64,7 +64,7 @@ function PressableCardAction({ className, ...props }: React.ComponentProps<'div'
 }
 
 /**
- * The button that presses the card. It covers the whole card below any
+ * The card's button. It covers the whole card below any
  * `PressableCardAction`, so the card is one keyboard stop, and draws its hover
  * and focus rings inside the card's edge; give it an `aria-label` saying what a press does.
  */
