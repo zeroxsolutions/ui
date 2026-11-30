@@ -14,11 +14,11 @@ import { buttonVariants } from '@/registry/bases/base-ui/ui/button';
  */
 function SplitHeader({ className, children, ...props }: ComponentProps<'header'>): ReactNode {
   return (
-    <header data-slot="split-header" className={cn('bg-background w-full', className)} {...props}>
+    <header data-slot="split-header" className={cn('cn-split-header w-full', className)} {...props}>
       <div
         className={cn(
           // Positioned, so that what a control hides by placing it off the flow scrolls with the bar, not the page.
-          'relative flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden px-4 sm:gap-2 sm:px-6',
+          'cn-split-header-row relative flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden sm:gap-2',
           // An item of no width holds the height, so that a scrollbar is added to it and a taller control is not cut.
           'before:-me-1 before:h-[var(--header-height,calc(var(--spacing)*14))] sm:before:-me-2',
           '*:data-[slot=split-header-actions]:ml-auto',
@@ -83,7 +83,7 @@ function SplitHeaderActions({ className, ...props }: ComponentProps<'div'>): Rea
   return (
     <div
       data-slot="split-header-actions"
-      className={cn('flex shrink-0 items-center gap-1 sm:gap-2', className)}
+      className={cn('cn-split-header-actions flex shrink-0 items-center', className)}
       {...props}
     />
   );

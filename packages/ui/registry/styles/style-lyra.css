@@ -1,5 +1,5 @@
 /* zui's own slots in lyra. Each holds only what a style decides, never a layout, and follows the upstream
- * slot its comment names, as lyra's sheet draws it. */
+ * slot its comment names, if any, as lyra's sheet draws it. */
 .style-lyra {
   /* MARK: Collapsible Card */
   /* cn-card's text size */
@@ -371,6 +371,80 @@
   /* cn-button's focus ring, on a block or a formula while the editor holds it selected */
   .cn-editor-selection {
     @apply data-selected:ring-ring/50 data-selected:ring-1;
+  }
+
+  /* MARK: Split Header */
+  /* The bar's fill */
+  .cn-split-header {
+    @apply bg-background;
+  }
+
+  /* The row's padding. Its gap is the element's, as the item that holds its height gives that gap back. */
+  .cn-split-header-row {
+    @apply px-4 sm:px-6;
+  }
+
+  /* The gap between the controls at the end */
+  .cn-split-header-actions {
+    @apply gap-1 sm:gap-2;
+  }
+
+  /* MARK: Centered Footer */
+  /* The strip's padding, and its height where the page sets none */
+  .cn-centered-footer {
+    @apply min-h-[var(--footer-height,calc(var(--spacing)*14))] px-5 xl:px-7;
+  }
+
+  /* The line's type, and how its links are told from it */
+  .cn-centered-footer-line {
+    @apply text-xs leading-loose sm:text-sm [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4;
+  }
+
+  /* MARK: Article */
+  /* The column's measure, padding and gap */
+  .cn-article {
+    @apply max-w-160 gap-6 px-4 py-6 md:px-0 lg:py-8;
+  }
+
+  /* The gaps between the title, the description and the actions */
+  .cn-article-header {
+    @apply gap-x-4 gap-y-2;
+  }
+
+  /* The heading's type */
+  .cn-article-title {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+
+  /* The gap between the actions */
+  .cn-article-actions {
+    @apply gap-2;
+  }
+
+  /* The page's leading */
+  .cn-article-body {
+    @apply leading-7;
+  }
+
+  /* MARK: Marker Table of Contents */
+  /* The list's padding, gap and type */
+  .cn-marker-table-of-contents {
+    @apply gap-2 px-6 text-sm;
+  }
+
+  /* The marker's width and fill */
+  .cn-marker-table-of-contents-marker {
+    @apply bg-foreground w-px;
+  }
+
+  /* The title's type */
+  .cn-marker-table-of-contents-title {
+    @apply text-xs font-medium;
+  }
+
+  /* How far a heading below level 2 is inset */
+  .cn-marker-table-of-contents-item {
+    @apply data-[depth=3]:pl-4 data-[depth=4]:pl-6;
   }
 
   /* MARK: Docs Site */

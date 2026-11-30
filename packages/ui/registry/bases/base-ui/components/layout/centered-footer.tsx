@@ -10,15 +10,10 @@ function CenteredFooter({ className, children, ...props }: ComponentProps<'foote
   return (
     <footer
       data-slot="centered-footer"
-      className={cn(
-        'flex min-h-[var(--footer-height,calc(var(--spacing)*14))] w-full items-center justify-center px-5 xl:px-7',
-        className,
-      )}
+      className={cn('cn-centered-footer flex w-full items-center justify-center', className)}
       {...props}
     >
-      <div className="text-muted-foreground text-center text-xs leading-loose sm:text-sm [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4">
-        {children}
-      </div>
+      <div className="cn-centered-footer-line text-muted-foreground text-center">{children}</div>
     </footer>
   );
 }

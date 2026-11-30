@@ -158,7 +158,7 @@ function MarkerTableOfContents({ items, className, children, ref, ...props }: Ma
       <nav
         data-slot="marker-table-of-contents"
         aria-labelledby={props['aria-label'] === undefined ? titleId : undefined}
-        className={cn('relative flex flex-col gap-2 px-6 text-sm', className)}
+        className={cn('cn-marker-table-of-contents relative flex flex-col', className)}
         {...props}
         ref={attach}
       >
@@ -176,7 +176,7 @@ function MarkerTableOfContents({ items, className, children, ref, ...props }: Ma
           <span
             aria-hidden
             data-slot="marker-table-of-contents-marker"
-            className="bg-foreground absolute left-3 w-px transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
+            className="cn-marker-table-of-contents-marker absolute left-3 transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
             style={marker}
           />
         )}
@@ -191,7 +191,7 @@ function MarkerTableOfContentsTitle({ className, ...props }: Omit<ComponentProps
   return (
     <p
       data-slot="marker-table-of-contents-title"
-      className={cn('text-muted-foreground text-xs font-medium', className)}
+      className={cn('cn-marker-table-of-contents-title text-muted-foreground', className)}
       {...props}
       id={titleId}
     />
@@ -222,7 +222,7 @@ function MarkerTableOfContentsItem({
       href={href}
       aria-current={active ? 'location' : undefined}
       className={cn(
-        'text-muted-foreground hover:text-foreground data-active:text-foreground data-[depth=3]:pl-4 data-[depth=4]:pl-6',
+        'cn-marker-table-of-contents-item text-muted-foreground hover:text-foreground data-active:text-foreground',
         className,
       )}
       {...props}
