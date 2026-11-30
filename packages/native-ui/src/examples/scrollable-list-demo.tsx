@@ -35,6 +35,14 @@ const INITIAL_MODELS: ModelEntry[] = [
 /** What the header reads while the list loads, shown and announced. */
 const LOADING_TEXT = 'Loading models';
 
+/** What stands in the place of the rows once none is left, shown and announced. */
+const EMPTY_TEXT = 'No models';
+
+/** The number of rows in words. */
+function countText(count: number): string {
+  return count === 1 ? '1 model' : `${count} models`;
+}
+
 /** Lets script focus a Text on the web; a screen reader reaches one without it on iOS and Android. */
 const SCRIPT_FOCUSABLE = Platform.OS === 'web' ? { tabIndex: -1 } : {};
 
@@ -95,10 +103,17 @@ function ScrollableListDemo(): ReactNode {
   const remove = (index: number): void => {
     const neighbour = models[index + 1] ?? models[index - 1];
     focusOn((neighbour && removeButtons.current.get(neighbour.id)) ?? title.current);
-    setModels(models.filter((_, position) => position !== index));
+    const left = models.filter((_, position) => position !== index);
+    setModels(left);
+    // Queued, because VoiceOver cuts a plain announcement off to speak the element the focus moved to.
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibilityWithOptions(left.length === 0 ? EMPTY_TEXT : countText(left.length), {
+        queue: true,
+      });
+    }
   };
 
-  const total = models.length === 1 ? '1 model' : `${models.length} models`;
+  const total = countText(models.length);
   const toggleLoading = (): void => {
     setLoading(!loading);
     // A live region is Android's and the web's alone; iOS announces only what it is told to.
@@ -125,7 +140,7 @@ function ScrollableListDemo(): ReactNode {
           {loading ? (
             <ScrollableListDemoSkeleton count={INITIAL_MODELS.length} />
           ) : models.length === 0 ? (
-            <Text className="text-muted-foreground px-3 text-sm">No models</Text>
+            <Text className="text-muted-foreground px-3 text-sm">{EMPTY_TEXT}</Text>
           ) : (
             <ItemGroup>
               {models.map((model, index) => (

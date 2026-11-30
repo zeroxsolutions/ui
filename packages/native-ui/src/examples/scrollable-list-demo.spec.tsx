@@ -3,15 +3,19 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { ScrollableListDemo } from './scrollable-list-demo';
 
 let announce: jest.SpyInstance;
+let announceQueued: jest.SpyInstance;
 let sendEvent: jest.SpyInstance;
 const initialPlatform = Platform.OS;
 
 beforeEach(() => {
   announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
+  announceQueued = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+    .mockImplementation(() => undefined);
   sendEvent = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => undefined);
 });
 
-// React Native's jest mock makes both one shared mock, so their calls carry over between tests.
+// React Native's jest mock makes each one shared mock, so its calls carry over between tests.
 afterEach(() => {
   Platform.OS = initialPlatform;
   jest.clearAllMocks();
@@ -111,6 +115,36 @@ describe('ScrollableListDemo', () => {
     await user.press(screen.getByRole('button', { name: 'Show models' }));
 
     expect(announce.mock.calls).toEqual(spoken);
+  });
+
+  it('queues what is left for a screen reader on iOS, behind each focus move', async () => {
+    Platform.OS = 'ios';
+    const user = userEvent.setup();
+    await render(<ScrollableListDemo />);
+
+    for (const title of ['GPT-4o', 'Claude Opus', 'Gemini Pro']) await user.press(remove(title));
+
+    expect(announceQueued.mock.calls).toEqual([
+      ['2 models', { queue: true }],
+      ['1 model', { queue: true }],
+      ['No models', { queue: true }],
+    ]);
+    const moves = sendEvent.mock.invocationCallOrder;
+    expect(announceQueued.mock.invocationCallOrder.map((order, index) => order > moves[index])).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it.each(['android', 'web'] as const)('queues nothing on %s, whose live region speaks', async (platform) => {
+    Platform.OS = platform;
+    await render(<ScrollableListDemo />);
+
+    await userEvent.setup().press(remove('Claude Opus'));
+
+    expect(screen.getByText('2 models')).toHaveProp('accessibilityLiveRegion', 'polite');
+    expect(announceQueued).not.toHaveBeenCalled();
   });
 
   it('draws the placeholders of a list that loads with no row left', async () => {
