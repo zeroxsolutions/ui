@@ -92,7 +92,7 @@ describeVisual('the docs chrome', [
     },
   },
   {
-    name: 'site-footer',
+    name: 'zui-footer',
     render: () => (
       <ZuiFooter>
         <ZuiFooterLink href="https://base-ui.com">Base UI</ZuiFooterLink>

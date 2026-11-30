@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { SiteFooter } from './site-footer';
+import { CenteredFooter } from './centered-footer';
 
-describe('SiteFooter', () => {
+describe('CenteredFooter', () => {
   it("is the page's footer, holding the words a host gives it", async () => {
     await render(
-      <SiteFooter>
+      <CenteredFooter>
         Built by the crew of <a href="https://example.com">Harbor</a>.
-      </SiteFooter>,
+      </CenteredFooter>,
     );
 
     const footer = page.getByRole('contentinfo');

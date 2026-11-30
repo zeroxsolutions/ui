@@ -1,9 +1,9 @@
 ---
-title: Site Footer
+title: Centered Footer
 description: The strip across the foot of a site, a line of small text whose links it underlines.
 ---
 
-<ComponentPreview name="site-footer-demo" />
+<ComponentPreview name="centered-footer-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: The strip across the foot of a site, a line of small text whose lin
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/site-footer
+pnpm dlx shadcn@latest add @zui/centered-footer
 ```
 
 </TabsContent>
@@ -32,9 +32,9 @@ pnpm dlx shadcn@latest add @zui/site-footer
 pnpm dlx shadcn@latest add utils
 ```
 
-<Step>Copy the component into `components/layout/site-footer.tsx`.</Step>
+<Step>Copy the component into `components/layout/centered-footer.tsx`.</Step>
 
-<ComponentSource name="site-footer" title="components/layout/site-footer.tsx" />
+<ComponentSource name="centered-footer" title="components/layout/centered-footer.tsx" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -47,20 +47,20 @@ pnpm dlx shadcn@latest add utils
 ## Usage
 
 ```tsx
-import { SiteFooter } from '@/components/layout/site-footer';
+import { CenteredFooter } from '@/components/layout/centered-footer';
 ```
 
 ```tsx
-<SiteFooter>
+<CenteredFooter>
   Built by <a href="https://example.com">Harbor</a>.
-</SiteFooter>
+</CenteredFooter>
 ```
 
 The strip is at least as tall as `--footer-height`, 56px where the page sets none, and grows with a line that wraps.
 
 ## API reference
 
-### SiteFooter
+### CenteredFooter
 
 Renders a `footer` and takes every prop a `footer` takes. It underlines the links in its children. It sets
-`data-slot="site-footer"`.
+`data-slot="centered-footer"`.

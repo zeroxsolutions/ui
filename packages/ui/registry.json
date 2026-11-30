@@ -1219,17 +1219,17 @@
       ]
     },
     {
-      "name": "site-footer",
+      "name": "centered-footer",
       "type": "registry:component",
-      "title": "Site Footer",
+      "title": "Centered Footer",
       "description": "The strip across the foot of a site, a line of small text whose links it underlines.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/site-footer.tsx",
+          "path": "registry/bases/base-ui/components/layout/centered-footer.tsx",
           "type": "registry:component",
-          "target": "@components/layout/site-footer.tsx"
+          "target": "@components/layout/centered-footer.tsx"
         }
       ]
     },
@@ -5451,17 +5451,17 @@
       ]
     },
     {
-      "name": "site-footer-demo",
+      "name": "centered-footer-demo",
       "type": "registry:example",
-      "title": "Site Footer Demo",
+      "title": "Centered Footer Demo",
       "description": "The strip at the foot of an invented product's site, with a link in its line.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/site-footer"],
+      "registryDependencies": ["@zui/centered-footer"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/site-footer-demo.tsx",
+          "path": "registry/bases/base-ui/examples/centered-footer-demo.tsx",
           "type": "registry:example",
-          "target": "@components/site-footer-demo.tsx"
+          "target": "@components/centered-footer-demo.tsx"
         }
       ]
     },

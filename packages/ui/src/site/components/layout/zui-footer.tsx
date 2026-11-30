@@ -1,16 +1,16 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { SiteFooter } from '../../../../registry/bases/base-ui/components/layout/site-footer';
+import { CenteredFooter } from '../../../../registry/bases/base-ui/components/layout/centered-footer';
 
 /**
  * The footer of every zui docs site, which names what the items are composed from. Its children end the sentence
  * with what the platform's items stand on, a `ZuiFooterLink` each.
  */
-function ZuiFooter({ children, ...props }: ComponentProps<typeof SiteFooter>): ReactNode {
+function ZuiFooter({ children, ...props }: ComponentProps<typeof CenteredFooter>): ReactNode {
   return (
-    <SiteFooter data-slot="zui-footer" {...props}>
+    <CenteredFooter data-slot="zui-footer" {...props}>
       Composed from <ZuiFooterLink href="https://ui.shadcn.com">shadcn/ui</ZuiFooterLink> primitives on {children}.
-    </SiteFooter>
+    </CenteredFooter>
   );
 }
 
