@@ -71,7 +71,7 @@ interface MermaidBlockTabsProps extends Omit<ComponentProps<typeof Tabs>, 'defau
 function MermaidBlockTabs({ source, ...props }: MermaidBlockTabsProps): ReactNode {
   // Base UI reports a default that changes as the source is typed.
   const [initialTab] = useState(() => (source.trim() === '' ? 'edit' : 'view'));
-  return <Tabs defaultValue={initialTab} {...props} />;
+  return <Tabs data-slot="mermaid-block-tabs" defaultValue={initialTab} {...props} />;
 }
 
 function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>): ReactNode {
