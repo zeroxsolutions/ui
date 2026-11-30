@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -25,6 +25,20 @@ import {
 import { SplitHeader, SplitHeaderActions, SplitHeaderBrand, SplitHeaderLabel, SplitHeaderNav } from './split-header';
 
 describe('SplitHeader', () => {
+  it('cuts no control that is taller than the height the page sets', async () => {
+    await render(
+      <TestHost>
+        <div style={{ '--header-height': '1rem' } as CSSProperties}>
+          <SplitHeader>
+            <Button>Sign in</Button>
+          </SplitHeader>
+        </div>
+      </TestHost>,
+    );
+
+    await expect.element(page.getByRole('button', { name: 'Sign in' })).toBeInViewport({ ratio: 1 });
+  });
+
   it("is the page's banner, whose brand is the host's own link", async () => {
     const onClick = vi.fn();
     await render(
@@ -263,6 +277,7 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
 
   afterEach(async () => {
     document.documentElement.classList.remove(`style-${style}`);
+    document.documentElement.removeAttribute('dir');
     pressed.mockClear();
     await page.viewport(innerWidth, innerHeight);
   });
@@ -306,4 +321,38 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
     expect(pressed.mock.calls.flat()).toEqual(['Harbor', 'Menu', 'Sign in']);
     expect(drawnControls(row)).toHaveLength(27);
   });
+
+  it.each(['ltr', 'rtl'] as const)(
+    'keeps the page still and brings each control a reader tabs to whole into view, in %s',
+    async (dir) => {
+      document.documentElement.dir = dir;
+      await layOutAt(320);
+      const row = await bar(
+        <>
+          {brand('Harbor')}
+          <SplitHeaderNav>
+            <LinkNav items={Array.from({ length: 5 }, (_, index) => ({ name: `Part ${index}`, url: `/${index}` }))} />
+          </SplitHeaderNav>
+          <SplitHeaderActions>
+            <ThemeToggle />
+          </SplitHeaderActions>
+        </>,
+        style,
+      );
+
+      await expect
+        .poll(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        .toBeLessThanOrEqual(0);
+      const controls = drawnControls(row);
+      expect(controls).toHaveLength(7);
+      for (const key of ['{Tab}', '{Shift>}{Tab}{/Shift}']) {
+        const order = key === '{Tab}' ? controls : controls.slice(0, -1).reverse();
+        for (const control of order) {
+          await userEvent.keyboard(key);
+          await expect.element(control).toHaveFocus();
+          await expect.element(control).toBeInViewport({ ratio: 0.98 });
+        }
+      }
+    },
+  );
 });
