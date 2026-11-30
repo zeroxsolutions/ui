@@ -2,32 +2,32 @@ import type { ReactNode } from 'react';
 
 import { CodeCard, CodeCardCode, CodeCardContent } from '@/registry/bases/base-ui/components/data-display/code-card';
 import {
-  ComponentPreview,
-  ComponentPreviewCode,
-  ComponentPreviewStage,
-  ComponentPreviewToolbar,
-} from '@/registry/bases/base-ui/components/layout/component-preview';
+  DevicePreview,
+  DevicePreviewCode,
+  DevicePreviewStage,
+  DevicePreviewToolbar,
+} from '@/registry/bases/base-ui/components/layout/device-preview';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 
 /** A button shown live at the device picked, over its source. */
-function ComponentPreviewDemo(): ReactNode {
+function DevicePreviewDemo(): ReactNode {
   return (
     <div className="w-full">
-      <ComponentPreview>
-        <ComponentPreviewToolbar />
-        <ComponentPreviewStage>
+      <DevicePreview>
+        <DevicePreviewToolbar />
+        <DevicePreviewStage>
           <Button>Book a berth</Button>
-        </ComponentPreviewStage>
-        <ComponentPreviewCode>
+        </DevicePreviewStage>
+        <DevicePreviewCode>
           <CodeCard variant="plain" code={'<Button>Book a berth</Button>'} language="tsx">
             <CodeCardContent>
               <CodeCardCode />
             </CodeCardContent>
           </CodeCard>
-        </ComponentPreviewCode>
-      </ComponentPreview>
+        </DevicePreviewCode>
+      </DevicePreview>
     </div>
   );
 }
 
-export { ComponentPreviewDemo };
+export { DevicePreviewDemo };

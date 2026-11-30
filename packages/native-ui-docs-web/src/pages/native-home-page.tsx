@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 import {
-  ComponentPreview,
-  ComponentPreviewCaption,
-} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+  DevicePreview,
+  DevicePreviewCaption,
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import { SourceCodeCard } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { HomeGrid } from '@zeroxsolutions/ui/site/components/general/home-grid';
 import { HomeShader } from '@zeroxsolutions/ui/site/components/general/home-shader';
@@ -84,17 +84,17 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
         </h2>
         <HomeGrid>
           {items.map((item) => (
-            <ComponentPreview key={item.name} className="h-full">
+            <DevicePreview key={item.name} className="h-full">
               {/* Takes the row's height, so every caption in a row sits on one line. */}
               <div className="flex-1">
                 <NativePreviewFrame engine={DEFAULT_NATIVE_ENGINE} demo={`${item.name}-demo`} />
               </div>
-              <ComponentPreviewCaption>
+              <DevicePreviewCaption>
                 <NativeEngineLink href={item.url} className="underline underline-offset-4">
                   {item.title}
                 </NativeEngineLink>
-              </ComponentPreviewCaption>
-            </ComponentPreview>
+              </DevicePreviewCaption>
+            </DevicePreview>
           ))}
         </HomeGrid>
       </section>

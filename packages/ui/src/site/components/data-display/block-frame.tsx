@@ -20,7 +20,7 @@ interface BlockFrameProps extends ComponentProps<'iframe'> {
 
 /**
  * A published block on its own page, in a frame as wide as its container, so its breakpoints answer to
- * the frame. It draws no surface; a `ComponentPreview` around it does. The frame's address carries the
+ * the frame. It draws no surface; a `DevicePreview` around it does. The frame's address carries the
  * page's style, so a style the page has only from its own URL reaches the frame too.
  */
 function BlockFrame(props: BlockFrameProps): ReactNode {

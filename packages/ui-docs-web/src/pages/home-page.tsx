@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import {
-  ComponentPreview,
-  ComponentPreviewCaption,
-  ComponentPreviewStage,
-} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+  DevicePreview,
+  DevicePreviewCaption,
+  DevicePreviewStage,
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import { RegistryExample } from '@zeroxsolutions/ui/site/components/data-display/registry-example';
 import { SourceCodeCard } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { HomeGrid } from '@zeroxsolutions/ui/site/components/general/home-grid';
@@ -124,11 +124,11 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
         </h2>
         <HomeGrid>
           {items.map((item) => (
-            <ComponentPreview key={item.name}>
-              <ComponentPreviewStage>
+            <DevicePreview key={item.name}>
+              <DevicePreviewStage>
                 <RegistryExample name={`${item.name}-demo`} />
-              </ComponentPreviewStage>
-              <ComponentPreviewCaption>
+              </DevicePreviewStage>
+              <DevicePreviewCaption>
                 {item.url ? (
                   <HostLink href={item.url} className="underline underline-offset-4">
                     {item.title}
@@ -136,8 +136,8 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
                 ) : (
                   <span>{item.title}</span>
                 )}
-              </ComponentPreviewCaption>
-            </ComponentPreview>
+              </DevicePreviewCaption>
+            </DevicePreview>
           ))}
         </HomeGrid>
       </section>
@@ -154,11 +154,11 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
             See the component
           </HostLink>
         </div>
-        <ComponentPreview>
-          <ComponentPreviewStage className="h-auto">
+        <DevicePreview>
+          <DevicePreviewStage className="h-auto">
             <RegistryExample name={`${featured.name}-demo`} />
-          </ComponentPreviewStage>
-        </ComponentPreview>
+          </DevicePreviewStage>
+        </DevicePreview>
       </section>
 
       <section aria-labelledby="home-install" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6">

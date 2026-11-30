@@ -62,7 +62,7 @@ function MdxComponentsSource({ file, title, ...props }: ComponentProps<typeof Co
  */
 const mdxComponents = {
   ...siteMdxComponents,
-  ComponentPreview: MdxComponentsPreview,
+  ExamplePreview: MdxComponentsPreview,
   ComponentSource: MdxComponentsSource,
 };
 

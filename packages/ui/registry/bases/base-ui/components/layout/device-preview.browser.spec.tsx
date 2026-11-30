@@ -6,26 +6,26 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import {
-  ComponentPreview,
-  ComponentPreviewDevice,
-  ComponentPreviewStage,
-  ComponentPreviewTheme,
-  ComponentPreviewToolbar,
-  type ComponentPreviewProps,
-} from './component-preview';
+  DevicePreview,
+  DevicePreviewItem,
+  DevicePreviewStage,
+  DevicePreviewTheme,
+  DevicePreviewToolbar,
+  type DevicePreviewProps,
+} from './device-preview';
 
 const button = (name: string) => page.getByRole('button', { name });
 
-const preview = (props: Partial<ComponentPreviewProps> = {}) => (
-  <ComponentPreview {...props}>
-    <ComponentPreviewToolbar />
-    <ComponentPreviewStage>
+const preview = (props: Partial<DevicePreviewProps> = {}) => (
+  <DevicePreview {...props}>
+    <DevicePreviewToolbar />
+    <DevicePreviewStage>
       <p>Demo</p>
-    </ComponentPreviewStage>
-  </ComponentPreview>
+    </DevicePreviewStage>
+  </DevicePreview>
 );
 
-describe('ComponentPreview', () => {
+describe('DevicePreview', () => {
   it('draws the demo at the device a reader picks, telling the host', async () => {
     const onDeviceChange = vi.fn();
     await render(preview({ onDeviceChange }));
@@ -36,7 +36,7 @@ describe('ComponentPreview', () => {
 
     await expect.element(button('Tablet')).toHaveAttribute('aria-pressed', 'true');
     await expect.element(button('Desktop')).toHaveAttribute('aria-pressed', 'false');
-    await expect.element(page.getByTestId('component-preview')).toHaveAttribute('data-device', 'tablet');
+    await expect.element(page.getByTestId('device-preview')).toHaveAttribute('data-device', 'tablet');
     expect(onDeviceChange.mock.calls).toEqual([['tablet']]);
   });
 
@@ -75,20 +75,20 @@ describe('ComponentPreview', () => {
   });
 });
 
-describe('a part outside ComponentPreview', () => {
+describe('a part outside DevicePreview', () => {
   it.each([
-    ['ComponentPreviewStage', <ComponentPreviewStage>Demo</ComponentPreviewStage>],
-    ['ComponentPreviewToolbar', <ComponentPreviewToolbar />],
-    ['ComponentPreviewDevice', <ComponentPreviewDevice value="mobile">Phone</ComponentPreviewDevice>],
-    ['ComponentPreviewTheme', <ComponentPreviewTheme>Theme</ComponentPreviewTheme>],
+    ['DevicePreviewStage', <DevicePreviewStage>Demo</DevicePreviewStage>],
+    ['DevicePreviewToolbar', <DevicePreviewToolbar />],
+    ['DevicePreviewItem', <DevicePreviewItem value="mobile">Phone</DevicePreviewItem>],
+    ['DevicePreviewTheme', <DevicePreviewTheme>Theme</DevicePreviewTheme>],
   ])('refuses %s', async (name, part) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(render(part)).rejects.toThrow(`${name} must be inside ComponentPreview`);
+    await expect(render(part)).rejects.toThrow(`${name} must be inside DevicePreview`);
   });
 });
 
-describe('ComponentPreviewToolbar', () => {
+describe('DevicePreviewToolbar', () => {
   it('is one Tab stop whose arrow keys move between its controls', async () => {
     await render(preview({ theme: 'light', onThemeChange: vi.fn() }));
     await expect.element(page.getByRole('toolbar', { name: 'Preview' })).toBeVisible();
@@ -109,12 +109,12 @@ describe('ComponentPreviewToolbar', () => {
     const ref = createRef<HTMLDivElement>();
     const onKeyDown = vi.fn();
     await render(
-      <ComponentPreview>
-        <ComponentPreviewToolbar aria-label="Demo" ref={ref} onKeyDown={onKeyDown}>
-          <ComponentPreviewDevice value="mobile">Phone</ComponentPreviewDevice>
+      <DevicePreview>
+        <DevicePreviewToolbar aria-label="Demo" ref={ref} onKeyDown={onKeyDown}>
+          <DevicePreviewItem value="mobile">Phone</DevicePreviewItem>
           <button type="button">Open</button>
-        </ComponentPreviewToolbar>
-      </ComponentPreview>,
+        </DevicePreviewToolbar>
+      </DevicePreview>,
     );
 
     await userEvent.click(button('Phone'));
@@ -127,13 +127,13 @@ describe('ComponentPreviewToolbar', () => {
 
   it("keeps the device when the host's handler prevents the press", async () => {
     await render(
-      <ComponentPreview>
-        <ComponentPreviewToolbar>
-          <ComponentPreviewDevice value="mobile" onClick={(event) => event.preventDefault()}>
+      <DevicePreview>
+        <DevicePreviewToolbar>
+          <DevicePreviewItem value="mobile" onClick={(event) => event.preventDefault()}>
             Phone
-          </ComponentPreviewDevice>
-        </ComponentPreviewToolbar>
-      </ComponentPreview>,
+          </DevicePreviewItem>
+        </DevicePreviewToolbar>
+      </DevicePreview>,
     );
 
     await userEvent.click(button('Phone'));

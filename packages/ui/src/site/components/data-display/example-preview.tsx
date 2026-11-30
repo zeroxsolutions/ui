@@ -1,16 +1,13 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import {
-  ComponentPreview,
-  ComponentPreviewStage,
-} from '../../../../registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreview, DevicePreviewStage } from '../../../../registry/bases/base-ui/components/layout/device-preview';
 import { RegistryExample } from './registry-example';
 import { Index } from '../../../../registry/bases/base-ui/examples/__index__';
 
 import { ExamplePreviewStage } from './example-preview-stage';
 import { ExampleSource } from './example-source';
 
-interface ExamplePreviewProps extends Omit<ComponentProps<typeof ComponentPreview>, 'children'> {
+interface ExamplePreviewProps extends Omit<ComponentProps<typeof DevicePreview>, 'children'> {
   /** A demo name in the examples index. */
   name: string;
   /**
@@ -28,23 +25,23 @@ interface ExamplePreviewProps extends Omit<ComponentProps<typeof ComponentPrevie
 }
 
 /**
- * A docs page's `<ComponentPreview name>`: the demo live above its source.
+ * A docs page's `<ExamplePreview name>`: the demo live above its source.
  * @throws for a name the index lacks, so the page fails its build
  */
 function ExamplePreview({ name, code, language, lines, viewHref, ...props }: ExamplePreviewProps): ReactNode {
-  if (!Index[name]) throw new Error(`ComponentPreview: "${name}" is not in the examples index`);
+  if (!Index[name]) throw new Error(`ExamplePreview: "${name}" is not in the examples index`);
   const demo = <RegistryExample name={name} />;
   return (
-    <ComponentPreview data-slot="example-preview" {...props}>
+    <DevicePreview data-slot="example-preview" {...props}>
       {viewHref ? (
         <ExamplePreviewStage name={name} viewHref={viewHref}>
           {demo}
         </ExamplePreviewStage>
       ) : (
-        <ComponentPreviewStage>{demo}</ComponentPreviewStage>
+        <DevicePreviewStage>{demo}</DevicePreviewStage>
       )}
       <ExampleSource name={name} code={code} language={language} lines={lines} />
-    </ComponentPreview>
+    </DevicePreview>
   );
 }
 

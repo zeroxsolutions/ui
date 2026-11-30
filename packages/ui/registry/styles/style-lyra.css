@@ -375,7 +375,7 @@
 
   /* MARK: Docs Site */
   /* cn-card's ring, radius and shadow, the frame a demo and its source share */
-  .cn-component-preview {
+  .cn-device-preview {
     @apply ring-foreground/10 rounded-none ring-1;
   }
 

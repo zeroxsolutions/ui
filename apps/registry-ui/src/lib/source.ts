@@ -21,7 +21,7 @@ export function writtenDocsPage(href: string): string | undefined {
 /**
  * The docs as Markdown, for a language model: `index()` is `llms.txt`, `page()` one page, `full()` every
  * page in one file. A page is its title and URL over the Markdown fumadocs-mdx keeps of its body, where
- * a component such as `ComponentPreview` stays as its JSX line.
+ * a component such as `ExamplePreview` stays as its JSX line.
  */
 export const docsLlms = llms(source, { renderPage: pageMarkdown });
 

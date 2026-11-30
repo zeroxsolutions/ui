@@ -1293,9 +1293,9 @@
       ]
     },
     {
-      "name": "component-preview",
+      "name": "device-preview",
       "type": "registry:component",
-      "title": "Component Preview",
+      "title": "Device Preview",
       "description": "A component shown live over its source, under a toolbar that picks the device it is drawn at.",
       "categories": ["layout"],
       "dependencies": ["@base-ui/react", "lucide-react"],
@@ -1311,9 +1311,9 @@
       ],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/component-preview.tsx",
+          "path": "registry/bases/base-ui/components/layout/device-preview.tsx",
           "type": "registry:component",
-          "target": "@components/layout/component-preview.tsx"
+          "target": "@components/layout/device-preview.tsx"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
@@ -5506,17 +5506,17 @@
       ]
     },
     {
-      "name": "component-preview-demo",
+      "name": "device-preview-demo",
       "type": "registry:example",
-      "title": "Component Preview Demo",
+      "title": "Device Preview Demo",
       "description": "A button shown live at the device picked, over its source.",
       "categories": ["examples"],
-      "registryDependencies": ["@shadcn/button", "@zui/code-card", "@zui/component-preview"],
+      "registryDependencies": ["@shadcn/button", "@zui/code-card", "@zui/device-preview"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/component-preview-demo.tsx",
+          "path": "registry/bases/base-ui/examples/device-preview-demo.tsx",
           "type": "registry:example",
-          "target": "@components/component-preview-demo.tsx"
+          "target": "@components/device-preview-demo.tsx"
         }
       ]
     },

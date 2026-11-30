@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ComponentPreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import { HostLink } from '@zeroxsolutions/ui/site/components/navigation/host-link';
 import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 
@@ -49,9 +49,9 @@ function NativeBlocksPage({ engine, componentPage }: NativeBlocksPageProps): Rea
                 </h2>
                 <p className="text-muted-foreground text-sm">{block.description}</p>
               </div>
-              <ComponentPreview>
+              <DevicePreview>
                 <NativePreviewFrame engine={engine} demo={`${block.name}-demo`} />
-              </ComponentPreview>
+              </DevicePreview>
             </section>
           );
         })}

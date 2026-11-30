@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
-import { ComponentPreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import {
   IconGallery,
   IconGalleryInstall,
@@ -53,9 +53,9 @@ function NativeIconGalleryFrame({ engine }: NativeIconGalleryFrameProps): ReactN
   }, []);
 
   return (
-    <ComponentPreview data-slot="native-icon-gallery-frame">
+    <DevicePreview data-slot="native-icon-gallery-frame">
       <NativePreviewFrame ref={frame} engine={engine} demo={ICON_GALLERY_DEMO} onMessage={onMessage} />
-    </ComponentPreview>
+    </DevicePreview>
   );
 }
 

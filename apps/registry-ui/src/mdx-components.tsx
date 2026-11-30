@@ -86,7 +86,7 @@ function MdxComponentsJson(): ReactNode {
  */
 const mdxComponents = {
   ...siteMdxComponents,
-  ComponentPreview: MdxComponentsPreview,
+  ExamplePreview: MdxComponentsPreview,
   BlockPreview: MdxComponentsBlockPreview,
   ComponentSource: MdxComponentsSource,
   ComponentsList: MdxComponentsComponentsList,

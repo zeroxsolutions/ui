@@ -549,16 +549,16 @@ function readElsewhereProblems(
   });
 }
 
-const NAMED_SOURCE = /<(ComponentPreview|BlockPreview|ComponentSource)\b[^>]*?\bname="([^"]+)"/g;
+const NAMED_SOURCE = /<(ExamplePreview|BlockPreview|ComponentSource)\b[^>]*?\bname="([^"]+)"/g;
 
-/** Every `ComponentPreview`, `BlockPreview` or `ComponentSource` name the index lacks, as `<slug>: <name>`. */
+/** Every `ExamplePreview`, `BlockPreview` or `ComponentSource` name the index lacks, as `<slug>: <name>`. */
 function unresolvedNames(sources: Record<string, string>, index: Set<string>): string[] {
   return Object.entries(sources).flatMap(([slug, source]) =>
     [...source.matchAll(NAMED_SOURCE)].filter(([, , name]) => !index.has(name)).map(([, , name]) => `${slug}: ${name}`),
   );
 }
 
-/** Every item page under `components/base/` or `blocks/` whose first `ComponentPreview` or `BlockPreview` is not `<name>-demo`. */
+/** Every item page under `components/base/` or `blocks/` whose first `ExamplePreview` or `BlockPreview` is not `<name>-demo`. */
 function misplacedFirstPreviews(sources: Record<string, string>, items: Set<string>): string[] {
   return Object.entries(sources)
     .filter(([slug]) => ITEM_PAGE.test(slug) && items.has(slug.split('/').pop() ?? ''))
@@ -569,7 +569,7 @@ function misplacedFirstPreviews(sources: Record<string, string>, items: Set<stri
     .map(([slug]) => slug);
 }
 
-/** Every `registry:example` no page's `ComponentPreview` or `BlockPreview` names (a `ComponentSource` aside, which names a file, not an example). */
+/** Every `registry:example` no page's `ExamplePreview` or `BlockPreview` names (a `ComponentSource` aside, which names a file, not an example). */
 function unusedExamples(sources: Record<string, string>, examples: string[]): string[] {
   const named = new Set(
     Object.values(sources).flatMap((source) =>

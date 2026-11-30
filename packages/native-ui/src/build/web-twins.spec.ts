@@ -55,7 +55,7 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['centered-footer', DOCS_SITE],
   ['nav-sheet', DOCS_SITE],
   ['link-tabs', DOCS_SITE],
-  ['component-preview', DOCS_SITE],
+  ['device-preview', DOCS_SITE],
   ['shadcn-cli-tabs', DOCS_SITE],
 ]);
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ComponentPreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import {
   SourceCodeCard,
   SourceCodeCardActions,
@@ -55,9 +55,9 @@ function NativePreview({ engine, name, code, language, lines, className }: Nativ
       </div>
       {/* Kept mounted, so a look at the code and back does not load the frame again. */}
       <TabsContent value="preview" keepMounted className="mt-4">
-        <ComponentPreview>
+        <DevicePreview>
           <NativePreviewPlatform demo={name} engine={engine} />
-        </ComponentPreview>
+        </DevicePreview>
       </TabsContent>
       <TabsContent value="code" className="mt-4">
         <SourceCodeCard code={code} language={language} lines={lines ?? 'null'}>

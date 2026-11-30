@@ -18,70 +18,69 @@ import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
 
 /** The width a demo is drawn at: the stage's, 768px or 375px. */
-type ComponentPreviewDeviceName = 'desktop' | 'tablet' | 'mobile';
+type DevicePreviewDeviceName = 'desktop' | 'tablet' | 'mobile';
 
-type ComponentPreviewThemeName = 'light' | 'dark';
+type DevicePreviewThemeName = 'light' | 'dark';
 
-const DEVICE_ICONS: Readonly<Record<ComponentPreviewDeviceName, LucideIcon>> = {
+const DEVICE_ICONS: Readonly<Record<DevicePreviewDeviceName, LucideIcon>> = {
   desktop: MonitorIcon,
   tablet: TabletIcon,
   mobile: SmartphoneIcon,
 };
 
-interface ComponentPreviewContextValue {
-  device: ComponentPreviewDeviceName;
-  setDevice: (device: ComponentPreviewDeviceName) => void;
-  theme: ComponentPreviewThemeName | undefined;
-  setTheme: ((theme: ComponentPreviewThemeName) => void) | undefined;
+interface DevicePreviewContextValue {
+  device: DevicePreviewDeviceName;
+  setDevice: (device: DevicePreviewDeviceName) => void;
+  theme: DevicePreviewThemeName | undefined;
+  setTheme: ((theme: DevicePreviewThemeName) => void) | undefined;
 }
 
-const [ComponentPreviewProvider, useComponentPreview] =
-  createFamilyContext<ComponentPreviewContextValue>('ComponentPreview');
+const [DevicePreviewProvider, useDevicePreview] = createFamilyContext<DevicePreviewContextValue>('DevicePreview');
 
-interface ComponentPreviewProps extends ComponentProps<'div'> {
+interface DevicePreviewProps extends ComponentProps<'div'> {
   /** The width the demo is drawn at; the preview keeps its own where omitted, starting at `desktop`. */
-  device?: ComponentPreviewDeviceName;
+  device?: DevicePreviewDeviceName;
   /** Called with the width a reader picks. */
-  onDeviceChange?: (device: ComponentPreviewDeviceName) => void;
+  onDeviceChange?: (device: DevicePreviewDeviceName) => void;
   /** The theme the host draws the demo in; `undefined` while it is not known. */
-  theme?: ComponentPreviewThemeName;
+  theme?: DevicePreviewThemeName;
   /** Called with the theme a reader picks. With none, the toolbar offers no theme, as the host draws it. */
-  onThemeChange?: (theme: ComponentPreviewThemeName) => void;
+  onThemeChange?: (theme: DevicePreviewThemeName) => void;
 }
 
 /**
  * A component shown live over its source, in one frame on the card's ring and radius. Compose what it shows: a
- * `ComponentPreviewToolbar`, a `ComponentPreviewStage` holding the demo, then a `ComponentPreviewCode`.
+ * `DevicePreviewToolbar`, a `DevicePreviewStage` holding the demo, then a `DevicePreviewCode`.
  *
  * A theme is a class above the page, which a part of the page cannot set aside, so the preview draws none itself: a
  * host that offers one takes `onThemeChange` and frames the demo in a page of its own.
  */
-function ComponentPreview({
+function DevicePreview({
   device,
   onDeviceChange,
   theme,
   onThemeChange,
   className,
   ...props
-}: ComponentPreviewProps): ReactNode {
-  const [drawn, setDevice] = useControllableState<ComponentPreviewDeviceName>({
+}: DevicePreviewProps): ReactNode {
+  const [drawn, setDevice] = useControllableState<DevicePreviewDeviceName>({
     prop: device,
     defaultProp: 'desktop',
     onChange: onDeviceChange,
   });
   return (
-    <ComponentPreviewProvider value={{ device: drawn, setDevice, theme, setTheme: onThemeChange }}>
+    <DevicePreviewProvider value={{ device: drawn, setDevice, theme, setTheme: onThemeChange }}>
       <div
-        data-slot="component-preview"
+        data-slot="device-preview"
         data-device={drawn}
-        className={cn('cn-component-preview flex flex-col overflow-hidden', className)}
+        className={cn('cn-device-preview flex flex-col overflow-hidden', className)}
         {...props}
       />
-    </ComponentPreviewProvider>
+    </DevicePreviewProvider>
   );
 }
 
-interface ComponentPreviewStageProps extends ComponentProps<typeof ScrollArea> {
+interface DevicePreviewStageProps extends ComponentProps<typeof ScrollArea> {
   /** Where the demo sits on the cross axis; `center` when omitted. */
   align?: 'center' | 'start' | 'end';
 }
@@ -90,15 +89,10 @@ interface ComponentPreviewStageProps extends ComponentProps<typeof ScrollArea> {
  * The area the demo sits in, at the device's width; a demo taller or wider than it scrolls inside. The width is the
  * demo's container's and not the window's, so a demo that answers the window's width is framed by the host instead.
  */
-function ComponentPreviewStage({
-  align = 'center',
-  className,
-  children,
-  ...props
-}: ComponentPreviewStageProps): ReactNode {
-  const { device } = useComponentPreview('ComponentPreviewStage');
+function DevicePreviewStage({ align = 'center', className, children, ...props }: DevicePreviewStageProps): ReactNode {
+  const { device } = useDevicePreview('DevicePreviewStage');
   return (
-    <ScrollArea data-slot="component-preview-stage" className={cn('h-72', className)} {...props}>
+    <ScrollArea data-slot="device-preview-stage" className={cn('h-72', className)} {...props}>
       <div
         data-align={align}
         className="flex min-h-full min-w-fit justify-center p-4 data-[align=center]:items-center data-[align=end]:items-end data-[align=start]:items-start sm:p-10"
@@ -120,7 +114,7 @@ function ComponentPreviewStage({
  * focused last; the Left and Right arrows, Home and End move between its controls, a host's own buttons included.
  * Given no children it draws the three devices, and the theme's toggle where the root has `onThemeChange`.
  */
-function ComponentPreviewToolbar({
+function DevicePreviewToolbar({
   className,
   children,
   ref,
@@ -128,7 +122,7 @@ function ComponentPreviewToolbar({
   onKeyDown,
   ...props
 }: ComponentProps<'div'>): ReactNode {
-  const { setTheme } = useComponentPreview('ComponentPreviewToolbar');
+  const { setTheme } = useDevicePreview('DevicePreviewToolbar');
   const toolbar = useRef<HTMLDivElement>(null);
   const { handlers } = useToolbarKeys(toolbar);
   const attach = useCallback(
@@ -143,7 +137,7 @@ function ComponentPreviewToolbar({
   return (
     <TooltipProvider>
       <div
-        data-slot="component-preview-toolbar"
+        data-slot="device-preview-toolbar"
         role="toolbar"
         aria-label="Preview"
         className={cn('border-foreground/10 flex items-center justify-end gap-1 border-b p-1.5', className)}
@@ -160,13 +154,13 @@ function ComponentPreviewToolbar({
       >
         {children ?? (
           <>
-            <ComponentPreviewDevice value="desktop">Desktop</ComponentPreviewDevice>
-            <ComponentPreviewDevice value="tablet">Tablet</ComponentPreviewDevice>
-            <ComponentPreviewDevice value="mobile">Mobile</ComponentPreviewDevice>
+            <DevicePreviewItem value="desktop">Desktop</DevicePreviewItem>
+            <DevicePreviewItem value="tablet">Tablet</DevicePreviewItem>
+            <DevicePreviewItem value="mobile">Mobile</DevicePreviewItem>
             {setTheme ? (
               <>
                 <Separator orientation="vertical" />
-                <ComponentPreviewTheme>Toggle preview theme</ComponentPreviewTheme>
+                <DevicePreviewTheme>Toggle preview theme</DevicePreviewTheme>
               </>
             ) : null}
           </>
@@ -176,21 +170,21 @@ function ComponentPreviewToolbar({
   );
 }
 
-interface ComponentPreviewDeviceProps extends Omit<ComponentProps<typeof Toggle>, 'value' | 'pressed'> {
+interface DevicePreviewItemProps extends Omit<ComponentProps<typeof Toggle>, 'value' | 'pressed'> {
   /** The device it draws the demo at. */
-  value: ComponentPreviewDeviceName;
+  value: DevicePreviewDeviceName;
 }
 
 /** The choice of one device, pressed while the demo is drawn at it; its children name it, in its tooltip too. */
-function ComponentPreviewDevice({ value, children, onClick, ...props }: ComponentPreviewDeviceProps): ReactNode {
-  const { device, setDevice } = useComponentPreview('ComponentPreviewDevice');
+function DevicePreviewItem({ value, children, onClick, ...props }: DevicePreviewItemProps): ReactNode {
+  const { device, setDevice } = useDevicePreview('DevicePreviewItem');
   const Icon = DEVICE_ICONS[value];
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <Toggle
-            data-slot="component-preview-device"
+            data-slot="device-preview-item"
             size="sm"
             pressed={device === value}
             onClick={(event) => {
@@ -213,8 +207,8 @@ function ComponentPreviewDevice({ value, children, onClick, ...props }: Componen
  * The preview's theme toggle, pressed while the host draws the demo dark, and disabled until the page has hydrated and
  * the root has a `theme`. Its children name it, in its tooltip too. Its icon plays on hover or focus.
  */
-function ComponentPreviewTheme({ children, disabled = false, ...props }: ComponentProps<typeof Button>): ReactNode {
-  const { theme, setTheme } = useComponentPreview('ComponentPreviewTheme');
+function DevicePreviewTheme({ children, disabled = false, ...props }: ComponentProps<typeof Button>): ReactNode {
+  const { theme, setTheme } = useDevicePreview('DevicePreviewTheme');
   const known = useHydrated() && theme !== undefined;
   const icon = useAnimatedIcon();
   return (
@@ -222,7 +216,7 @@ function ComponentPreviewTheme({ children, disabled = false, ...props }: Compone
       <TooltipTrigger
         render={
           <Button
-            data-slot="component-preview-theme"
+            data-slot="device-preview-theme"
             variant="ghost"
             size="icon-sm"
             aria-pressed={known && theme === 'dark'}
@@ -244,10 +238,10 @@ function ComponentPreviewTheme({ children, disabled = false, ...props }: Compone
 }
 
 /** A line under the stage naming what it shows, split from it by a rule. */
-function ComponentPreviewCaption({ className, ...props }: ComponentProps<'div'>): ReactNode {
+function DevicePreviewCaption({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
     <div
-      data-slot="component-preview-caption"
+      data-slot="device-preview-caption"
       className={cn(
         'border-foreground/10 flex items-center justify-between gap-2 border-t px-4 py-3 text-sm',
         className,
@@ -258,10 +252,10 @@ function ComponentPreviewCaption({ className, ...props }: ComponentProps<'div'>)
 }
 
 /** The demo's source, such as a `CodeCard` with `variant="plain"`, split from the stage by a rule and scrolling past 384px. */
-function ComponentPreviewCode({ className, ...props }: ComponentProps<'div'>): ReactNode {
+function DevicePreviewCode({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
     <div
-      data-slot="component-preview-code"
+      data-slot="device-preview-code"
       className={cn(
         'bg-muted dark:bg-card border-foreground/10 border-t **:data-[slot=code-card-viewport]:max-h-96',
         className,
@@ -272,18 +266,18 @@ function ComponentPreviewCode({ className, ...props }: ComponentProps<'div'>): R
 }
 
 export {
-  ComponentPreview,
-  ComponentPreviewStage,
-  ComponentPreviewToolbar,
-  ComponentPreviewDevice,
-  ComponentPreviewTheme,
-  ComponentPreviewCaption,
-  ComponentPreviewCode,
+  DevicePreview,
+  DevicePreviewStage,
+  DevicePreviewToolbar,
+  DevicePreviewItem,
+  DevicePreviewTheme,
+  DevicePreviewCaption,
+  DevicePreviewCode,
 };
 export type {
-  ComponentPreviewDeviceName,
-  ComponentPreviewThemeName,
-  ComponentPreviewProps,
-  ComponentPreviewStageProps,
-  ComponentPreviewDeviceProps,
+  DevicePreviewDeviceName,
+  DevicePreviewThemeName,
+  DevicePreviewProps,
+  DevicePreviewStageProps,
+  DevicePreviewItemProps,
 };

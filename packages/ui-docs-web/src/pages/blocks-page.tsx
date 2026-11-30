@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { BlockFrame } from '@zeroxsolutions/ui/site/components/data-display/block-frame';
-import { ComponentPreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import { HostLink } from '@zeroxsolutions/ui/site/components/navigation/host-link';
 
 import { BaseSwitcher } from '../components/navigation/base-switcher';
@@ -44,9 +44,9 @@ function BlocksPage({ writtenDocsPage }: BlocksPageProps): ReactNode {
                 </h2>
                 <p className="text-muted-foreground text-sm">{block.description}</p>
               </div>
-              <ComponentPreview>
+              <DevicePreview>
                 <BlockFrame src={viewRoute.build({ name: block.name })} title={block.title} />
-              </ComponentPreview>
+              </DevicePreview>
             </section>
           );
         })}

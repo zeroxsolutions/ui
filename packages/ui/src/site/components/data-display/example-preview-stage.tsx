@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes';
 
 import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrated';
 import type { PageTheme } from '../../lib/view-params';
-import { ComponentPreviewStage } from '../../../../registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreviewStage } from '../../../../registry/bases/base-ui/components/layout/device-preview';
 import { ExampleFrame } from './example-frame';
 import { ExamplePreviewToolbar, type ExamplePreviewDevice } from './example-preview-toolbar';
 import { ExampleViewLink } from './example-view-link';
@@ -48,7 +48,7 @@ function ExamplePreviewStage({ name, viewHref, children }: ExamplePreviewStagePr
       {framed ? (
         <ExampleFrame name={name} viewHref={viewHref} device={device} theme={theme} />
       ) : (
-        <ComponentPreviewStage>{children}</ComponentPreviewStage>
+        <DevicePreviewStage>{children}</DevicePreviewStage>
       )}
     </div>
   );

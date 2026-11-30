@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { ComponentPreviewCode } from '../../../../registry/bases/base-ui/components/layout/component-preview';
+import { DevicePreviewCode } from '../../../../registry/bases/base-ui/components/layout/device-preview';
 import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 import { Button } from '../../../../registry/bases/base-ui/ui/button';
 import { CollapsibleTrigger } from '../../../../registry/bases/base-ui/ui/collapsible';
@@ -26,7 +26,7 @@ import {
  */
 const EXCERPT_LINES = 3;
 
-interface ExampleSourceProps extends ComponentProps<typeof ComponentPreviewCode> {
+interface ExampleSourceProps extends ComponentProps<typeof DevicePreviewCode> {
   /** A demo name in the examples index. */
   name: string;
   /**
@@ -46,7 +46,7 @@ interface ExampleSourceProps extends ComponentProps<typeof ComponentPreviewCode>
 function ExampleSource({ name, code, language, lines, className, ...props }: ExampleSourceProps): ReactNode {
   const source = { name, code, language, lines, variant: 'flush' } as const;
   return (
-    <ComponentPreviewCode
+    <DevicePreviewCode
       data-slot="example-source"
       // Measured from the rendered excerpt (its `EXCERPT_LINES` lines plus the code block's own padding)
       // at the default 16px root font size; the open block's panel starts and ends at this height so it
@@ -77,7 +77,7 @@ function ExampleSource({ name, code, language, lines, className, ...props }: Exa
           <SourceCodeCardCode />
         </SourceCodeCardContent>
       </ComponentSource>
-    </ComponentPreviewCode>
+    </DevicePreviewCode>
   );
 }
 
