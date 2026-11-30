@@ -19,7 +19,7 @@ export function nativeInstallItems(name: string, of: NativeInstallOf): { registr
 }
 
 /** The two commands that add the native item `name`, one for each way the CLI names it. */
-export function nativeInstallCommands(name: string, of: NativeInstallOf): { registry: string; url: string } {
+export function nativeAddCommands(name: string, of: NativeInstallOf): { registry: string; url: string } {
   const items = nativeInstallItems(name, of);
   return {
     registry: `pnpm dlx shadcn@latest add ${items.registry}`,

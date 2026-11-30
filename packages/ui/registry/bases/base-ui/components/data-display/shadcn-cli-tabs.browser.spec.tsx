@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { InstallCommand } from './install-command';
+import { ShadcnCliTabs } from './shadcn-cli-tabs';
 
 const tab = (name: string) => page.getByRole('tab', { name, exact: true });
 const panel = () => page.getByRole('tabpanel');
 
-describe('InstallCommand', () => {
+describe('ShadcnCliTabs', () => {
   it('shows the command of the package manager a reader picks, and copies it', async () => {
-    await render(<InstallCommand packages={['@harbor/button', '@harbor/card']} command="add" />);
+    await render(<ShadcnCliTabs packages={['@harbor/button', '@harbor/card']} command="add" />);
     await expect.element(panel()).toHaveTextContent('pnpm dlx shadcn@latest add @harbor/button @harbor/card');
 
     await userEvent.click(tab('npm'));
@@ -21,13 +21,13 @@ describe('InstallCommand', () => {
   });
 
   it('sets an app up, with what follows the items', async () => {
-    await render(<InstallCommand packages={[]} command="init" args={['--preset', 'nova']} defaultValue="bun" />);
+    await render(<ShadcnCliTabs packages={[]} command="init" args={['--preset', 'nova']} defaultValue="bun" />);
 
     await expect.element(panel()).toHaveTextContent('bunx --bun shadcn@latest init --preset nova');
   });
 
   it('quotes an item a shell would read as more than a name', async () => {
-    await render(<InstallCommand packages={["https://example.com/r/it's.json?style=nova&base=ui"]} command="add" />);
+    await render(<ShadcnCliTabs packages={["https://example.com/r/it's.json?style=nova&base=ui"]} command="add" />);
 
     await expect
       .element(panel())
@@ -36,7 +36,7 @@ describe('InstallCommand', () => {
 
   it('shows the package manager the host holds', async () => {
     const onValueChange = vi.fn();
-    await render(<InstallCommand packages={['button']} command="add" value="yarn" onValueChange={onValueChange} />);
+    await render(<ShadcnCliTabs packages={['button']} command="add" value="yarn" onValueChange={onValueChange} />);
 
     await userEvent.click(tab('bun'));
 

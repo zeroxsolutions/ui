@@ -1,9 +1,9 @@
 ---
-title: Install Command
+title: Shadcn CLI Tabs
 description: The shadcn CLI command that adds registry items or sets an app up, under a tab per package manager, with a copy button.
 ---
 
-<ComponentPreview name="install-command-demo" />
+<ComponentPreview name="shadcn-cli-tabs-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: The shadcn CLI command that adds registry items or sets an app up, 
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/install-command
+pnpm dlx shadcn@latest add @zui/shadcn-cli-tabs
 ```
 
 </TabsContent>
@@ -32,9 +32,9 @@ pnpm dlx shadcn@latest add @zui/install-command
 pnpm dlx shadcn@latest add tabs utils @zui/code-card
 ```
 
-<Step>Copy the component into `components/data-display/install-command.tsx`.</Step>
+<Step>Copy the component into `components/data-display/shadcn-cli-tabs.tsx`.</Step>
 
-<ComponentSource name="install-command" title="components/data-display/install-command.tsx" />
+<ComponentSource name="shadcn-cli-tabs" title="components/data-display/shadcn-cli-tabs.tsx" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -47,22 +47,22 @@ pnpm dlx shadcn@latest add tabs utils @zui/code-card
 ## Usage
 
 ```tsx
-import { InstallCommand } from '@/components/data-display/install-command';
+import { ShadcnCliTabs } from '@/components/data-display/shadcn-cli-tabs';
 ```
 
 ```tsx
-<InstallCommand packages={['@harbor/button', '@harbor/card']} command="add" />
+<ShadcnCliTabs packages={['@harbor/button', '@harbor/card']} command="add" />
 ```
 
 ```tsx
-<InstallCommand packages={[]} command="init" args={['--preset', 'nova']} />
+<ShadcnCliTabs packages={[]} command="init" args={['--preset', 'nova']} />
 ```
 
 Each name and argument that holds a character a shell reads, such as a URL's `&`, is quoted in the command.
 
 ## API reference
 
-### InstallCommand
+### ShadcnCliTabs
 
 Renders shadcn's [`Tabs`](https://ui.shadcn.com/docs/components/base/tabs) and takes every prop it takes but
 `children`.
@@ -75,4 +75,4 @@ Renders shadcn's [`Tabs`](https://ui.shadcn.com/docs/components/base/tabs) and t
 | `defaultValue` | `'pnpm' \| 'npm' \| 'yarn' \| 'bun'` | `'pnpm'` |
 
 `defaultValue` is the package manager shown first. Pass `value` and `onValueChange` to hold it in the app. It sets
-`data-slot="install-command"`.
+`data-slot="shadcn-cli-tabs"`.

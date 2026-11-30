@@ -79,9 +79,9 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../native-ui-docs-web/src/components/data-display/components-json.tsx ComponentsJsonFromUrl':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-install-command.tsx NativeInstallCommand':
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-add-command.tsx NativeAddCommand':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-install-command.tsx NativeInstallCommandFromUrl':
+  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-add-command.tsx NativeAddCommandFromUrl':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-frame.tsx NativePreviewFrame':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
@@ -121,7 +121,7 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsEngineTabs':
     'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsInstallCommand':
+  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsAddCommand':
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsJson':
     'draws no element of its own; the component it hands its props to has its own data-slot',

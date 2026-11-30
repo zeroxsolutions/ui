@@ -180,7 +180,7 @@ function unnamedPages(sources: Record<string, string>, items: Map<string, ItemTe
 }
 
 /** The command a page installs its subject with: an item by its `@zui/` name, and a primitive by its name at shadcn. */
-function installCommand(name: string, items: Map<string, ItemText>): string {
+function addCommand(name: string, items: Map<string, ItemText>): string {
   return items.has(name) ? `pnpm dlx shadcn@latest add @zui/${name}` : `pnpm dlx shadcn@latest add ${name}`;
 }
 
@@ -190,15 +190,15 @@ function cliBlock(source: string): string {
 }
 
 /** Every item or primitive page whose CLI tab has no line that is exactly its install command. */
-function missingInstallCommands(sources: Record<string, string>, items: Map<string, ItemText>): string[] {
+function missingAddCommands(sources: Record<string, string>, items: Map<string, ItemText>): string[] {
   return namedPages(sources)
     .filter(
       ([, name, source]) =>
         !cliBlock(source)
           .split('\n')
-          .some((line) => line.trim() === installCommand(name, items)),
+          .some((line) => line.trim() === addCommand(name, items)),
     )
-    .map(([slug, name]) => `${slug}: has no \`${installCommand(name, items)}\``);
+    .map(([slug, name]) => `${slug}: has no \`${addCommand(name, items)}\``);
 }
 
 /** A file an item ships, as `registry.json` lists it. */
@@ -617,7 +617,7 @@ describe('content/docs', () => {
   });
 
   it('installs each item by its @zui name and each primitive by its name at shadcn', () => {
-    expect(missingInstallCommands(readPageSources([CONTENT]), readItems())).toEqual([]);
+    expect(missingAddCommands(readPageSources([CONTENT]), readItems())).toEqual([]);
   });
 
   it('gives every component a page', () => {

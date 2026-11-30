@@ -20,16 +20,16 @@ const RUNNERS = {
   bun: 'bunx --bun',
 } as const satisfies Record<string, string>;
 
-type InstallCommandManager = keyof typeof RUNNERS;
+type ShadcnCliTabsManager = keyof typeof RUNNERS;
 
-const MANAGERS = Object.keys(RUNNERS) as InstallCommandManager[];
+const MANAGERS = Object.keys(RUNNERS) as ShadcnCliTabsManager[];
 
 /** `argument` as a shell takes it whole: quoted where it holds a character a shell reads. */
 function shellArgument(argument: string): string {
   return /^[\w@%+=:,./-]+$/.test(argument) ? argument : `'${argument.replaceAll("'", `'\\''`)}'`;
 }
 
-interface InstallCommandProps extends Omit<ComponentProps<typeof Tabs>, 'children' | 'defaultValue'> {
+interface ShadcnCliTabsProps extends Omit<ComponentProps<typeof Tabs>, 'children' | 'defaultValue'> {
   /** The registry items the command names, by name or URL, in order; `init` may name none. */
   packages: readonly string[];
   /** `add` writes the items into an app, `init` sets one up for them. */
@@ -37,23 +37,23 @@ interface InstallCommandProps extends Omit<ComponentProps<typeof Tabs>, 'childre
   /** What follows the items, such as `['--preset', 'nova']`; nothing when omitted. */
   args?: readonly string[];
   /** The package manager shown first; `pnpm` when omitted. `value` and `onValueChange` hold it in the host instead. */
-  defaultValue?: InstallCommandManager;
+  defaultValue?: ShadcnCliTabsManager;
 }
 
 /**
  * The shadcn CLI command that adds items to an app or sets one up, under a tab per package manager, each with a
  * button that copies it.
  */
-function InstallCommand({
+function ShadcnCliTabs({
   packages,
   command,
   args = [],
   defaultValue = 'pnpm',
   className,
   ...props
-}: InstallCommandProps): ReactNode {
+}: ShadcnCliTabsProps): ReactNode {
   return (
-    <Tabs data-slot="install-command" defaultValue={defaultValue} className={cn('w-full', className)} {...props}>
+    <Tabs data-slot="shadcn-cli-tabs" defaultValue={defaultValue} className={cn('w-full', className)} {...props}>
       <TabsList variant="line" aria-label="Package manager">
         {MANAGERS.map((manager) => (
           <TabsTrigger key={manager} value={manager}>
@@ -80,5 +80,5 @@ function InstallCommand({
   );
 }
 
-export { InstallCommand };
-export type { InstallCommandManager, InstallCommandProps };
+export { ShadcnCliTabs };
+export type { ShadcnCliTabsManager, ShadcnCliTabsProps };

@@ -3,9 +3,9 @@ import { waitForHydration } from './test/hydrated';
 
 const ITEMS = ['Chat Message', 'Code Card', 'File Tree', 'Tag Input', 'Password Input', 'Status Indicator'];
 
-// Mirrors the hero's own `homePageInstallCommand('status-indicator')`; the e2e project does not
+// Mirrors the hero's own `homePageAddCommand('status-indicator')`; the e2e project does not
 // import the app's internals.
-const INSTALL_COMMAND = 'pnpm dlx shadcn@latest add @zui/status-indicator';
+const SHADCN_CLI_TABS = 'pnpm dlx shadcn@latest add @zui/status-indicator';
 
 // WebKit and Firefox under Playwright do not grant clipboard-write permission the way Chromium does,
 // so the real API is replaced with one that records what it was called with on `window`.
@@ -25,7 +25,7 @@ test('/ says what the registry is, shows its items live, and links on', async ({
   const copyButton = main.getByRole('button', { name: 'Copy code' }).first();
   await waitForHydration(page);
   await copyButton.click();
-  await expect.poll(() => page.evaluate('window.__copiedText')).toBe(INSTALL_COMMAND);
+  await expect.poll(() => page.evaluate('window.__copiedText')).toBe(SHADCN_CLI_TABS);
   for (const item of ITEMS) await expect(main.getByText(item, { exact: true })).toBeVisible();
   // The featured component draws in place under its own heading, with a link to its page.
   const featured = main.getByRole('region', { name: 'AI Provider Picker' });

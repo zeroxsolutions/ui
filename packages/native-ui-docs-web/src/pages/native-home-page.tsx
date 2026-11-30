@@ -22,7 +22,7 @@ const NATIVE_HOME_ITEMS = ['button', 'card', 'input-otp', 'switch', 'password-in
 /** The item the hero and the install steps add. */
 const NATIVE_HOME_INSTALL_ITEM = 'password-input';
 
-const NATIVE_HOME_INSTALL_COMMAND = `pnpm dlx shadcn@latest add @zui/${NATIVE_HOME_INSTALL_ITEM}`;
+const NATIVE_HOME_SHADCN_CLI_TABS = `pnpm dlx shadcn@latest add @zui/${NATIVE_HOME_INSTALL_ITEM}`;
 
 interface NativeHomePageProps {
   /** The native component page of the item `name`, under the default engine; `undefined` where none is written. */
@@ -73,7 +73,7 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
             </NativeEngineLink>
           </div>
           <div className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards w-full text-left delay-200 duration-200 ease-out motion-reduce:animate-none">
-            <SourceCodeCard code={NATIVE_HOME_INSTALL_COMMAND} language="bash" />
+            <SourceCodeCard code={NATIVE_HOME_SHADCN_CLI_TABS} language="bash" />
           </div>
         </div>
       </section>
@@ -117,7 +117,7 @@ function NativeHomePage({ componentPage, origin }: NativeHomePageProps): ReactNo
           </li>
           <li className="flex flex-col gap-3">
             <h3 className="font-medium">2. Add an item with the shadcn CLI</h3>
-            <SourceCodeCard code={NATIVE_HOME_INSTALL_COMMAND} language="bash" />
+            <SourceCodeCard code={NATIVE_HOME_SHADCN_CLI_TABS} language="bash" />
           </li>
           <li className="flex flex-col gap-3">
             <h3 className="font-medium">3. The CLI writes it into your app</h3>

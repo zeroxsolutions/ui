@@ -115,7 +115,7 @@ const FEATURE_HOST = '@zui/document-editor';
  * The command a page installs its subject with: an item by its `@zui/` name, after Document Editor for a
  * document feature, and a primitive by its name at shadcn.
  */
-function installCommand(name: string, items: Map<string, ItemText>, features: ReadonlySet<string>): string {
+function addCommand(name: string, items: Map<string, ItemText>, features: ReadonlySet<string>): string {
   if (features.has(name)) return `pnpm dlx shadcn@latest add ${FEATURE_HOST} @zui/${name}`;
   return items.has(name) ? `pnpm dlx shadcn@latest add @zui/${name}` : `pnpm dlx shadcn@latest add ${name}`;
 }
@@ -126,7 +126,7 @@ function cliBlock(source: string): string {
 }
 
 /** Every item or primitive page whose CLI tab has no line that is exactly its install command. */
-function missingInstallCommands(
+function missingAddCommands(
   sources: Record<string, string>,
   items: Map<string, ItemText>,
   features: ReadonlySet<string> = new Set(),
@@ -136,9 +136,9 @@ function missingInstallCommands(
       ([, name, source]) =>
         !cliBlock(source)
           .split('\n')
-          .some((line) => line.trim() === installCommand(name, items, features)),
+          .some((line) => line.trim() === addCommand(name, items, features)),
     )
-    .map(([slug, name]) => `${slug}: has no \`${installCommand(name, items, features)}\``);
+    .map(([slug, name]) => `${slug}: has no \`${addCommand(name, items, features)}\``);
 }
 
 /** A file an item ships, as `registry.json` lists it. */
@@ -393,7 +393,7 @@ describe('content/docs', () => {
         .filter(isFeature)
         .map((item) => item.name),
     );
-    expect(missingInstallCommands(readPageSources([CONTENT]), readItems(), features)).toEqual([]);
+    expect(missingAddCommands(readPageSources([CONTENT]), readItems(), features)).toEqual([]);
   });
 
   it('gives every editor item a page', () => {

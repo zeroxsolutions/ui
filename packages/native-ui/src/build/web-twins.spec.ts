@@ -56,7 +56,7 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['nav-sheet', DOCS_SITE],
   ['link-tabs', DOCS_SITE],
   ['component-preview', DOCS_SITE],
-  ['install-command', DOCS_SITE],
+  ['shadcn-cli-tabs', DOCS_SITE],
 ]);
 
 /** The web items a later wave of the port brings, which the list loses as each wave lands. */

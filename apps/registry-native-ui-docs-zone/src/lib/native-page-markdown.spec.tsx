@@ -19,7 +19,7 @@ function ButtonPageBody(props: { components?: Record<string, ElementType> }): Re
     <>
       <c.NativePreview name="button-demo" code={'export function ButtonDemo() {\n  return null;\n}'} />
       {'## Installation\n\n'}
-      <c.InstallCommand name="button" />
+      <c.AddCommand name="button" />
       {
         'Installs [Text](/native/components/nativewind/text) and [Theme](/native/components/nativewind/theme#tokens), see [Installation](/native/docs/installation).\n\n'
       }

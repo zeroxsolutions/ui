@@ -5,7 +5,7 @@ import { mdxComponents, MdxComponentsLink } from '@zeroxsolutions/ui/site/compon
 import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 import { ComponentsJson } from '@zeroxsolutions/native-ui-docs-web/components/data-display/components-json';
 import { EngineTabs, EngineTabsItem } from '@zeroxsolutions/native-ui-docs-web/components/data-display/engine-tabs';
-import { NativeInstallCommand } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-install-command';
+import { NativeAddCommand } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-add-command';
 import { NativeDocsLink } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-docs-link';
 import { NativePreview } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-preview';
 import { withNativeEngine } from '@zeroxsolutions/native-ui-docs-web/lib/native-location';
@@ -33,10 +33,10 @@ function nativeMdxComponents(engine?: NativeEngine) {
     return <EngineTabs engine={engine} className={engine ? undefined : 'mt-6'} {...props} />;
   }
 
-  function MdxComponentsInstallCommand(
-    props: Omit<ComponentProps<typeof NativeInstallCommand>, 'engine' | 'origin'>,
+  function MdxComponentsAddCommand(
+    props: Omit<ComponentProps<typeof NativeAddCommand>, 'engine' | 'origin'>,
   ): ReactNode {
-    return <NativeInstallCommand engine={engine} origin={registryHomepage} className="mt-6" {...props} />;
+    return <NativeAddCommand engine={engine} origin={registryHomepage} className="mt-6" {...props} />;
   }
 
   function MdxComponentsJson(props: Omit<ComponentProps<typeof ComponentsJson>, 'origin'>): ReactNode {
@@ -52,7 +52,7 @@ function nativeMdxComponents(engine?: NativeEngine) {
     a: MdxComponentsNativeLink,
     EngineTabs: MdxComponentsEngineTabs,
     EngineTab: EngineTabsItem,
-    InstallCommand: MdxComponentsInstallCommand,
+    AddCommand: MdxComponentsAddCommand,
     ComponentsJson: MdxComponentsJson,
     NativePreview: MdxComponentsPreview,
   };

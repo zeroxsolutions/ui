@@ -25,7 +25,7 @@ const HOME_ITEMS = ['chat-message', 'code-card', 'file-tree', 'tag-input', 'pass
 const HOME_FEATURED_ITEM = 'ai-provider-picker';
 
 /** The shadcn CLI command that installs one registry item through the app's `@zui` registry entry. */
-function homePageInstallCommand(name: string): string {
+function homePageAddCommand(name: string): string {
   return `pnpm dlx shadcn@latest add @zui/${name}`;
 }
 
@@ -48,7 +48,7 @@ const INSTALL_STEPS = [
     language: 'json',
     code: '"registries": {\n  "@zui": "https://ui.zeroxsolutions.com/r/styles/{style}/{name}.json"\n}',
   },
-  { title: 'Add an item with the shadcn CLI', language: 'bash', code: homePageInstallCommand('status-indicator') },
+  { title: 'Add an item with the shadcn CLI', language: 'bash', code: homePageAddCommand('status-indicator') },
   {
     title: 'The CLI writes it into your app',
     language: 'text',
@@ -113,7 +113,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
             </HostLink>
           </div>
           <div className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards w-full text-left delay-200 duration-200 ease-out motion-reduce:animate-none">
-            <SourceCodeCard code={homePageInstallCommand('status-indicator')} language="bash" />
+            <SourceCodeCard code={homePageAddCommand('status-indicator')} language="bash" />
           </div>
         </div>
       </section>
