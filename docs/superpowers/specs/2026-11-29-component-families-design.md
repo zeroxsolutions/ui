@@ -102,20 +102,21 @@ it is given.
 The generic parts of `packages/ui/src/site` and of the three docs packages become registry items under `components/`, each a family, with demos
 and docs pages like any item:
 
-| Family                                  | Parts                                                                              |
-| --------------------------------------- | ---------------------------------------------------------------------------------- |
-| `DocsArticle`                           | `…Header`, `…Title`, `…Description`, `…Actions`, `…Body`, `…Footer`                |
-| `DocsToc`                               | `…Item`; it renders its own named `nav`                                            |
-| `DocsPager`                             | `…Previous`, `…Next`                                                               |
-| `DocsSidebar`                           | `…Group`, `…Item`                                                                  |
-| `DocsSearch`                            | `…Trigger`, `…Content`, `…Results`; results come from the host, it fetches nothing |
-| `DocsLayout` (was `DocsColumns`)        | `…Sidebar`, `…Main`, `…Aside`                                                      |
-| `SiteHeader`                            | `…Brand`, `…Nav`, `…Actions`                                                       |
-| `SiteFooter`                            | children only                                                                      |
-| `MainNav`, `MobileNav`                  | `…Item`; `MobileNav` `…Trigger`, `…Content`                                        |
-| `ModeSwitcher`                          | none                                                                               |
-| `LinkTabs` (`LinkSwitch` folds into it) | `…Item`                                                                            |
-| `ComponentPreview`                      | `…Stage`, `…Toolbar`, `…Code`                                                      |
+| Family                                    | Parts                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| `Article`                                 | `…Header`, `…Title`, `…Description`, `…Actions`, `…Body`, `…Footer`                |
+| `MarkerTableOfContents`                   | `…Item`; it renders its own named `nav`                                            |
+| `TextPager`, `IconPager` (two components) | `…Previous`, `…Next`                                                               |
+| `GroupedSidebar`                          | `…Section`, `…Item`                                                                |
+| `SearchDialog`                            | `…Trigger`, `…Content`, `…Results`; results come from the host, it fetches nothing |
+| `ThreeColumnLayout`                       | `…Sidebar`, `…Main`, `…Aside`                                                      |
+| `SplitHeader`                             | `…Brand`, `…Label`, `…Nav`, `…Actions`                                             |
+| `CenteredFooter`                          | children only                                                                      |
+| `LinkNav`, `NavSheet`                     | `…Item`; `NavSheet` `…Trigger`, `…Content`                                         |
+| `ThemeToggle`                             | none                                                                               |
+| `LinkTabs` (`LinkSwitch` folds into it)   | `…Item`                                                                            |
+| `DevicePreview`                           | `…Stage`, `…Toolbar`, `…Item`, `…Code`                                             |
+| `ShadcnCliTabs`                           | as today                                                                           |
 
 They take plain shapes (`{ name, url }`, a heading list) instead of fumadocs' types, and reach links and the router
 through the host provider, so a docs site on any framework can use them. What only the zui site draws stays in
@@ -148,13 +149,56 @@ Open to the owner's review.
 5. **The host provider ships as a registry item** that the docs blocks depend on, so an installed block resolves
    its links and router.
 6. **The three docs packages are in scope.** `ui-docs-web`, `editor-docs-web` and `native-ui-docs-web` take the
-   same fixes. Their generic parts join the docs blocks: `InstallCommand` (with `init-command` folded in), the
-   copy-page button as `DocsArticleActions`' part, and `native-docs-sidebar` folded into `DocsSidebar`. What names
+   same fixes. Their generic parts join the docs blocks: `ShadcnCliTabs` (with `init-command` folded in), the
+   copy-page button as `ArticleActions`' part, and `native-docs-sidebar` folded into `GroupedSidebar`. What names
    zui's own registries (engine switcher, base switcher, components list, `components.json` blocks, native
    preview and QR) stays in its package.
 7. **Native editors.** This work creates no native editor; Task A2 and later build them under these families'
    names. Native `TabBar` and `UnsavedChangesToolbar` lose their placement wrapper with `side`, its `testID`
    included.
+
+## Forms of one role (approved by the owner 2026-11-30)
+
+The site will ship many forms of one role, all drawn by the chosen style. `writing-a-component` and its
+`shipping-several-forms-of-one-role.md` (agent-plugins `fd072379`) govern. Where this section and an earlier name in
+this document differ, this section holds.
+
+- **Names.** What tells a form apart (structure, behaviour, motion) opens the name, then the role:
+  `AnimatedThemeToggle`. Never a place of use, never a word a style decides, never a prop that picks a structure.
+  No alias; a native twin changes in the same task; this adds no new form.
+
+| Was                    | Is                                                                               | Native twin |
+| ---------------------- | -------------------------------------------------------------------------------- | ----------- |
+| `SiteHeader`           | `SplitHeader`                                                                    | no          |
+| `SiteFooter`           | `CenteredFooter`                                                                 | no          |
+| `DocsArticle`          | `Article`                                                                        | no          |
+| `DocsToc`              | `MarkerTableOfContents`                                                          | no          |
+| `DocsPager`            | `TextPager` and `IconPager`, its `variant` gone                                  | no          |
+| `DocsSidebar`          | `GroupedSidebar`                                                                 | no          |
+| `DocsSearch`           | `SearchDialog`                                                                   | no          |
+| `DocsLayout`           | `ThreeColumnLayout`                                                              | no          |
+| `MobileNav`, `MainNav` | `NavSheet`, `LinkNav`                                                            | no          |
+| `InstallCommand`       | `ShadcnCliTabs`                                                                  | no          |
+| `ModeSwitcher`         | `ThemeToggle`                                                                    | no          |
+| `ComponentPreview`     | `DevicePreview`                                                                  | no          |
+| `CodeEditor`           | `MultiFileCodeEditor`                                                            | no          |
+| `EditorTab`            | `ClosableTab`                                                                    | yes         |
+| `AiProviderPicker`     | `ResponsiveGrid`                                                                 | yes         |
+| `AiProviderCard`       | `PressableCard`                                                                  | yes         |
+| `ResizeHandle`         | `WidthHandle`                                                                    | yes         |
+| `PasswordStrength`     | `PasswordStrengthCard`                                                           | yes         |
+| `ModelList`            | `ScrollableList`; its skeleton and remove button leave the family for the caller | yes         |
+| `ModelInfoCard`        | `DetailCard`                                                                     | yes         |
+| `FrontmatterForm`      | `RecordFieldGroup`                                                               | yes         |
+| `CodeInput`            | `OneTimeCodeInput`                                                               | yes         |
+
+- **Kept:** `FloatingToolbar`, `EditorMenu`, `StatusIndicator`, `NumberField`, `Panel*`, the editors that draw a domain.
+- **Looks.** Each class a style could draw otherwise (border, radius, shadow, blur, fill opacity, height, padding, type
+  step) that the element fixes today moves to a `cn-*` slot in all eight sheets, with today's value in each: no drawing
+  changes. `TabBar` loses `surface` and `shape`; its one look is the style's.
+- **Roles.** Each component item carries its role as the second `categories` entry, from one list a spec holds it to.
+  The components lists and the docs pages group siblings by it, on the web and on native.
+- **Header label.** What gives way on a narrow phone is `SplitHeaderLabel`, so every host gets it.
 
 ## Testing
 

@@ -355,6 +355,85 @@ source code card), `packages/ui-docs-web`, `packages/editor-docs-web`, `packages
 - [ ] **Step 2:** Run both packages' full `test` targets; PASS. Lint, typecheck.
 - [ ] **Step 3:** Commit `refactor(ui,native-ui): name the demos' parts for their demo`.
 
+### Tasks 11d-11h: forms of one role
+
+Spec: its "Forms of one role" section holds the whole name table; take every name from there. Evidence per item:
+`.superpowers/sdd/2026-11-29-component-families/naming-audit.md`. Skill text, where the installed gundam is older:
+`.superpowers/sdd/2026-11-29-component-families/skill-fd072379/`. In every one of them:
+
+- A rename reaches the file, root, parts, `data-slot`, `cn-*` slots, context and hook names, `registry.json` item and
+  `registryDependencies`, style sheets, demos and their names, docs pages and `meta.json`, URLs the site links, manual
+  install lists, specs, e2e, and visual subjects (the Linux references themselves are Task 12's).
+- The end check: `git grep -nE` for each old name in its Pascal, kebab and camel spellings over `packages` and `apps`
+  prints nothing outside `CHANGELOG`s, the vendored folders, `registry/icons` and generated files. Put the command and
+  its output in the report; each line left is named with its reason.
+- A specs-only guard never loosens: `component-families.ts` and the slot guards keep their rules.
+
+### Task 11d: Web forms renamed and split
+
+**Files:** rows of the spec's table with native "no", in `packages/ui/registry/bases/base-ui/components`, their users
+in `packages/ui/src/site`, `packages/ui-docs-web`, `packages/editor-docs-web`, `packages/native-ui-docs-web`, `apps/*`.
+**Produces:** the names later tasks use; `SplitHeaderLabel({ children, ...span props })`; `TextPager`/`TextPagerPrevious`/
+`TextPagerNext`, `IconPager`/`IconPagerPrevious`/`IconPagerNext`; the module both pagers import is
+`use-pager.ts` in the hooks folder only if they share logic beyond the vendored primitives.
+
+- [ ] **Step 1:** Rename family by family, one commit each (`refactor(ui): name the split header for its form`).
+- [ ] **Step 2 (red first):** specs `text pager names the neighbour page in text` and `icon pager names it only to
+      assistive tech`, each by role and name through real input; then split `DocsPager`, its `variant` prop gone.
+- [ ] **Step 3 (red first):** move the giving-way label from `src/site` into `SplitHeaderLabel`. Spec in
+      `split-header.browser.spec.tsx`: at 320 px, in a host with no site code, every action of the header can be
+      clicked and the page does not scroll sideways; the brand keeps its accessible name. The site composes the part.
+- [ ] **Step 4:** Parts renamed against a stutter or a word that guesses: `GroupedSidebarSection`, `DevicePreviewItem`.
+- [ ] **Step 5:** The end check, gate R6, report.
+
+### Task 11e: Forms with a native twin, renamed on both sides
+
+**Files:** rows with native "yes", in `packages/ui` and `packages/native-ui` and both docs packages.
+
+- [ ] **Step 1:** Rename each row on web and native in one commit per row.
+
+- [ ] **Step 2 (red first):** `ModelListSkeleton` and `ModelListRemoveButton` leave the family: the skeleton and the
+      button go to the demo that draws the row, on both sides; a spec composes `ScrollableList` with no model in it.
+- [ ] **Step 3:** The end check, gate R6 plus the native tests of both engines, report.
+
+### Task 11f: Slots for the header, footer, article and table of contents
+
+**Files:** `split-header.tsx`, `centered-footer.tsx`, `article.tsx`, `marker-table-of-contents.tsx`, and the eight
+`packages/ui/registry/styles/style-*.css`.
+
+- [ ] **Step 1 (red first):** a build spec that fails when a slot one of these four families names is missing from any
+      of the eight sheets (extend the existing slot guard if one covers it; say which).
+- [ ] **Step 2:** Move each look class of naming-audit section 3 for these four into slots, today's value in all eight
+      sheets. Structure, sticking, insets and the slide of the marker stay. Nothing drawn may change: capture the four
+      families' subjects in one style light and dark before and after and compare the pixels (files in the task's
+      sdd folder); a difference is a defect.
+- [ ] **Step 3:** Gate R6, report.
+
+### Task 11g: The other fixed looks, and TabBar
+
+**Files:** every remaining row of naming-audit section 3 not marked acceptable or exempt, the eight sheets, and the
+native twins of the rows that have one (native styles, same slot names where its build has sheets).
+
+- [ ] **Step 1 (red first):** `TabBar` loses `surface` and `shape` on web and native: a type spec (`@ts-expect-error`)
+      for both props, then slots `cn-tab-bar*` in the eight sheets. The default today (`surface`, `shape` as a childless
+      caller gets them) is what every sheet draws; callers that passed another value are listed in the report.
+- [ ] **Step 2:** The other rows, values unchanged, before/after captures as in 11f.
+- [ ] **Step 3:** Gate R6, report.
+
+### Task 11h: A role per item
+
+**Files:** `packages/ui/registry.json`, native's registry source, `packages/ui-docs-web/src/lib/published-items.ts`,
+`components-list.tsx`, both `meta.json` page lists, build specs of both packages.
+**Produces:** `PublishedItem.role: string`; `ROLES: readonly string[]`, one list per registry, in `src/build/roles.ts`.
+
+- [ ] **Step 1 (red first):** build spec `every component item carries a role from the list, second in categories`.
+- [ ] **Step 2:** Fill every component item (editor features and hooks, libs, demos excluded; the spec names the rule).
+      A role is one lower-case kebab word group, the same on every form: header, footer, nav, sidebar,
+      table-of-contents, pager, theme-control, preview, toolbar, and so on from the items themselves.
+- [ ] **Step 3 (red first):** the components list groups category, then role, forms of one role side by side; the
+      docs sidebar lists keep siblings adjacent; same on native. Spec by headings and link order.
+- [ ] **Step 4:** Gate R6, report.
+
 ### Task 12: References and the native plan
 
 - [ ] **Step 1:** Run `pnpm nx test-visual-linux @zeroxsolutions/ui` (Docker). For each failing capture, open its
