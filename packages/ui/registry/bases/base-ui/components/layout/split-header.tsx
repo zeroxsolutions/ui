@@ -39,7 +39,8 @@ function SplitHeaderBrand({ className, ...props }: ComponentProps<Host['Link']>)
 
 /**
  * The word beside an icon, in the brand or in a control of the nav. Below the small breakpoint, where the row has no
- * room for it, it is out of sight as a whole, never cut, and still names the control: the nav's first, then the brand's.
+ * room for it, it is out of sight as a whole, never cut, and still names the control. The nav's goes first, then the
+ * brand's.
  */
 function SplitHeaderLabel({ className, children, ...props }: ComponentProps<'span'>): ReactNode {
   return (
