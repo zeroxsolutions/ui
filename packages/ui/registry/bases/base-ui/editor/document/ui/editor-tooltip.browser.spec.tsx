@@ -402,16 +402,35 @@ describe("Escape with a tooltip the keyboard's focus opened", () => {
 
   it('takes one press to the text where no tooltip is open', async () => {
     const editor = await mount({ withBubble: true });
-    await enterBubble(editor, 'Italic');
-    // The pointer's leaving closes it, and the focus stays.
-    await userEvent.hover(bar().getByRole('button', { name: 'Italic', exact: false }));
-    await userEvent.hover(page.getByText('Outside the editor'));
-    await expect.element(tooltip()).not.toBeInTheDocument();
-    expect(bar().element().contains(document.activeElement)).toBe(true);
+    // Chromium opens no tooltip for a focus moved by key from a selection the mouse made, which is not `:focus-visible`.
+    await selectFirst(editor);
+    await expect.element(bar()).toBeVisible();
+    await userEvent.keyboard('{Alt>}{F10}{/Alt}');
+    await vi.waitFor(() => expect(bar().element().contains(document.activeElement)).toBe(true));
+    expect(tooltip().query()).toBeNull();
 
     await userEvent.keyboard('{Escape}');
 
     expect(editor.isFocused()).toBe(true);
+  });
+
+  it('stays in the bubble as the pointer comes to its control and leaves, until Escape', async () => {
+    const editor = await mount({ withBubble: true });
+    const control = await enterBubble(editor, 'Italic');
+    await userEvent.hover(bar().getByRole('button', { name: 'Italic', exact: false }));
+    await userEvent.hover(page.getByText('Outside the editor'));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.advanceTimersByTime(600_000);
+    vi.useRealTimers();
+    await expect.element(tipOf('Italic')).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+
+    await expect.element(tooltip()).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(control);
   });
 
   it('leaves it closed until the focus leaves its control and returns', async () => {
