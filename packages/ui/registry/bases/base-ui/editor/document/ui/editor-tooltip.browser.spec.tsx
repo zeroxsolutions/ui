@@ -370,7 +370,7 @@ describe("Escape with a tooltip the keyboard's focus opened", () => {
     onTestFinished(() => page.viewport(414, 896));
   }
 
-  /** Selects a paragraph, unless one is, and moves into the bubble by key, onto its `name`d control, whose tooltip opens. */
+  /** Selects a paragraph, unless one is, and moves by key to the bubble's control `name`, whose tooltip opens. */
   async function enterBubble(editor: IEditor, name: string): Promise<HTMLElement> {
     if (editor.getSelection().empty) await selectFirst(editor);
     await expect.element(bar()).toBeVisible();
@@ -402,7 +402,7 @@ describe("Escape with a tooltip the keyboard's focus opened", () => {
 
   it('takes one press to the text where no tooltip is open', async () => {
     const editor = await mount({ withBubble: true });
-    // Chromium opens no tooltip for a focus moved by key from a selection the mouse made, which is not `:focus-visible`.
+    // Chromium does not call a focus moved by key from a selection the mouse made `:focus-visible`, so none opens.
     await selectFirst(editor);
     await expect.element(bar()).toBeVisible();
     await userEvent.keyboard('{Alt>}{F10}{/Alt}');

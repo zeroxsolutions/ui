@@ -16,7 +16,7 @@ export async function openTooltipOf(control: Locator, name?: string): Promise<Po
 }
 
 /** Resolves once the tooltip is drawn where it stays: two frames in a row find it in the same place. */
-async function placed(name?: string): Promise<void> {
+export async function placed(name?: string): Promise<void> {
   let last = '';
   await expect
     .poll(async () => {

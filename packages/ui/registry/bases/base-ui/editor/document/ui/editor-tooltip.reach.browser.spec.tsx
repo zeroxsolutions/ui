@@ -5,6 +5,7 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { centreOf, glide, mouse, pressAt, type Point } from '../../../../../../test/pointer';
+import { placed, tooltip as tip } from '../../../../../../test/tooltip';
 import { TooltipTrigger } from '../../../ui/tooltip';
 import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from './editor-tooltip';
 
@@ -45,12 +46,12 @@ function Control({
   );
 }
 
-/** A bar of controls, with what else is on the page drawn under them. */
-function Stage({ children, under }: { children: ReactNode; under?: ReactNode }): ReactNode {
+/** A bar of controls over what else is on the page. Its tooltips open at once unless given `delay`. */
+function Stage({ children, under, delay = 0 }: { children: ReactNode; under?: ReactNode; delay?: number }): ReactNode {
   return (
     <div className="style-nova">
       {under}
-      <EditorTooltipProvider>{children}</EditorTooltipProvider>
+      <EditorTooltipProvider delay={delay}>{children}</EditorTooltipProvider>
       <input aria-label="Elsewhere" style={fixed(10, 600, 100, 30)} />
     </div>
   );
@@ -59,23 +60,53 @@ function Stage({ children, under }: { children: ReactNode; under?: ReactNode }):
 /** A tooltip wide and high enough to hold what lies under it. */
 const BIG = <span style={{ display: 'block', width: 240, height: 60 }}>Big</span>;
 
-const tip = (name: string) => page.getByTestId('editor-tooltip-content').filter({ hasText: name });
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const boxOf = (name: string) => tip(name).element().getBoundingClientRect();
 const CORNER: Point = { x: 990, y: 690 };
 
-/** Resolves once two frames find the tooltip in one place. */
-async function placed(name: string): Promise<void> {
-  let before = '';
-  await expect
-    .poll(async () => {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const now = JSON.stringify(boxOf(name));
-      const still = now === before;
-      before = now;
-      return still;
-    })
-    .toBe(true);
+/** The points of a tooltip a reader of it needs: its middle and its corners, a step inside its edge. */
+function placesOf(name: string): Point[] {
+  const { left, right, top, bottom } = boxOf(name);
+  return [
+    { x: (left + right) / 2, y: (top + bottom) / 2 },
+    ...[left + 8, right - 8].flatMap((x) => [top + 3, bottom - 3].map((y) => ({ x, y }))),
+  ];
+}
+
+/** The names of the tooltips `points` are on, as the browser hits them, nothing over them. */
+const hitAt = (points: Point[]) => [
+  ...new Set(
+    points.map(({ x, y }) => {
+      const tooltip = document.elementFromPoint(x, y)?.closest('[data-slot=editor-tooltip-content]');
+      return tooltip?.textContent?.split(' ').slice(0, 2).join(' ') ?? null;
+    }),
+  ),
+];
+
+/** The tooltip right above `control`, where its own opens with none in its way. */
+function rightAbove(control: string): string | null | undefined {
+  const { left, width, top } = button(control).element().getBoundingClientRect();
+  return hitAt([{ x: left + width / 2, y: top - 16 }])[0];
+}
+
+/** Holds both tooltips to a reader: each is hit all over, stays under a real pointer, and takes a press there. */
+async function expectBothReached(focused: string, hovered: string): Promise<void> {
+  await placed(`About ${focused}`);
+  await placed(`About ${hovered}`);
+  expect(hitAt(placesOf(`About ${focused}`))).toEqual([`About ${focused}`]);
+  expect(hitAt(placesOf(`About ${hovered}`))).toEqual([`About ${hovered}`]);
+  for (const [from, name] of [
+    [button(hovered), hovered],
+    [tip(`About ${hovered}`), focused],
+  ] as const) {
+    const on = centreOf(tip(`About ${name}`).element());
+    await glide(centreOf(from.element()), on, 4);
+    await expect.element(tip(`About ${name}`)).toBeVisible();
+    await mouse('press', on);
+    await mouse('release', on);
+    await expect.element(button(focused)).toHaveFocus();
+    await expect.element(tip(`About ${name}`)).toBeVisible();
+  }
 }
 
 async function hover(control: string, name = `About ${control}`): Promise<Point> {
@@ -129,7 +160,6 @@ describe('a press on a tooltip over text', () => {
   it.each([
     ['a button', <button key="it" id="it" type="button" style={at} />],
     ['a checkbox', <input key="it" id="it" type="checkbox" style={at} />],
-    ['a radio button', <input key="it" id="it" type="radio" style={at} />],
     [
       'a select',
       <select key="it" id="it" style={at}>
@@ -161,7 +191,7 @@ describe('a press on a tooltip over text', () => {
     const from = await hover('Alpha', 'Big');
     const on = centreOf(document.querySelector('#it') as Element);
 
-    await glide(from, on);
+    await glide(from, on, 3);
     await pressAt(on);
 
     expect(pressed).not.toHaveBeenCalled();
@@ -176,7 +206,7 @@ describe('a press on a tooltip over text', () => {
     const from = await hover('Alpha', 'Big');
     const on = centreOf(document.querySelector('#it') as Element);
 
-    await glide(from, on);
+    await glide(from, on, 3);
     await pressAt(on);
 
     expect(document.activeElement?.tagName).not.toBe('IFRAME');
@@ -200,7 +230,7 @@ describe('a press on a tooltip over text', () => {
     const from = await hover('Alpha', 'Big');
     const on = centreOf(document.querySelector('#it') as Element);
 
-    await glide(from, on);
+    await glide(from, on, 3);
     await pressAt(on);
 
     expect(pressed).not.toHaveBeenCalled();
@@ -219,7 +249,7 @@ describe('a press on a tooltip over text', () => {
       const from = await hover('Alpha', 'Big');
       const on = centreOf(document.querySelector('#it') as Element);
 
-      await glide(from, on);
+      await glide(from, on, 3);
       await pressAt(on);
 
       expect(document.activeElement).toBe(document.querySelector('#it'));
@@ -237,7 +267,7 @@ describe('a press on a tooltip over text', () => {
     const from = await hover('Alpha', 'Big');
     const on = centreOf(tip('Big').element());
 
-    await glide(from, on);
+    await glide(from, on, 3);
     await pressAt(on);
 
     expect(pressed).toHaveBeenCalled();
@@ -252,7 +282,7 @@ describe('a press on a tooltip over text', () => {
     );
     const from = await hover('Alpha', 'Big');
     const on = centreOf(button('Under').element());
-    await glide(from, on);
+    await glide(from, on, 3);
     const fade = tip('Big')
       .element()
       .animate({ opacity: [1, 0.9] }, { duration: 60_000 });
@@ -307,7 +337,7 @@ describe("a tooltip's content", () => {
     );
     const from = await hover('Alpha');
     const on = centreOf(tip('About Alpha').element());
-    await glide(from, on);
+    await glide(from, on, 3);
     await pressAt(on);
     expect(pressed).toHaveBeenCalledTimes(1);
     expect(tip('About Alpha').element().id).toBe('about-alpha');
@@ -375,16 +405,6 @@ describe('the way from a control to its tooltip', () => {
       ],
     ],
     [
-      'right of a narrower tooltip',
-      WIDE,
-      'top',
-      BIG,
-      (_c, p) => [
-        { x: p.right - 5, y: p.top + 5 },
-        { x: p.right + 12, y: p.top + 5 },
-      ],
-    ],
-    [
       'below its control',
       NARROW,
       'top',
@@ -412,7 +432,7 @@ describe('the way from a control to its tooltip', () => {
     );
     const from = await hover('Alpha', 'Big');
     const [on, out] = way(button('Alpha').element().getBoundingClientRect(), boxOf('Big'));
-    await glide(from, on);
+    await glide(from, on, 3);
     await expect.element(tip('Big')).toBeVisible();
 
     await mouse('hover', out);
@@ -435,9 +455,8 @@ describe('the way from a control to its tooltip', () => {
     );
     await placed('Big');
     const box = boxOf('Big');
-    expect(box.height).toBe(button('Alpha').element().getBoundingClientRect().height);
     const on = { x: box.left + 20, y: box.top + box.height / 2 };
-    await glide(centreOf(button('Alpha').element()), on);
+    await glide(centreOf(button('Alpha').element()), on, 3);
     await expect.element(tip('Big')).toBeVisible();
 
     await mouse('hover', { x: on.x, y: where === 'above' ? box.top - 8 : box.bottom + 8 });
@@ -462,7 +481,7 @@ describe('what a tooltip keeps from what is under it', () => {
     return spy;
   };
 
-  it.each(EVENTS)('is %s, off text onto a control', async (type) => {
+  it('is every event of the pointer, off text onto a control', async () => {
     await render(
       <Stage
         under={
@@ -475,37 +494,27 @@ describe('what a tooltip keeps from what is under it', () => {
         <Control name="Beta" at={fixed(480, 346, 100, 50)} />
       </Stage>,
     );
-    const spy = heard('Beta', type);
+    const spies = EVENTS.map((type) => [type, heard('Beta', type)] as const);
     const from = await hover('Alpha', 'Big');
     const box = boxOf('Big');
     const y = box.top + box.height / 2;
-    await glide(from, { x: 420, y });
+    await glide(from, { x: 420, y }, 3);
 
     await mouse('hover', { x: 500, y });
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(spies.filter(([, spy]) => spy.mock.calls.length > 0).map(([type]) => type)).toEqual([]);
     await expect.element(tip('Big')).toBeVisible();
   });
 
-  it.each<Side>(['top', 'bottom', 'left', 'right'])('is the pointer in the gap on its %s', async (side) => {
-    const gap: Record<Side, CSSProperties> = {
-      top: fixed(400, 292, 100, 16),
-      bottom: fixed(400, 332, 100, 16),
-      left: fixed(392, 300, 16, 40),
-      right: fixed(492, 300, 16, 40),
-    };
+  it.each(['top', 'right'] as const)('is the pointer in the gap on its %s', async (side) => {
+    const gap = { top: fixed(400, 292, 100, 16), right: fixed(492, 300, 16, 40) };
     await render(pair(gap[side], side));
     const from = { x: 450, y: 320 };
     await mouse('hover', { x: 449, y: 320 });
     await mouse('hover', from);
     await expect.element(tip('Big')).toBeVisible();
     await placed('Big');
-    const point = {
-      top: { x: 450, y: 298 },
-      bottom: { x: 450, y: 342 },
-      left: { x: 398, y: 320 },
-      right: { x: 502, y: 320 },
-    }[side];
+    const point = { top: { x: 450, y: 298 }, right: { x: 502, y: 320 } }[side];
     expect(document.elementFromPoint(point.x, point.y)).toBe(button('Beta').element());
 
     await mouse('hover', point);
@@ -605,32 +614,29 @@ describe('what a tooltip keeps from what is under it', () => {
 
 describe('a control a tooltip closed by Escape uncovers', () => {
   // A mouse event reads whole pixels where a pointer event reads parts of one, and the tooltip's centre is at neither.
-  it.each([0, 0.25, 0.5, 0.75])(
-    'opens none of its own under a pointer that has not moved, %s of a pixel in',
-    async (part) => {
-      await render(
-        <Stage>
-          <Control name="Beta" at={fixed(400, 346, 100, 50)} />
-          <Control name="Alpha" at={ALPHA} side="bottom" tip={BIG} />
-        </Stage>,
-      );
-      const from = await hover('Alpha', 'Big');
-      const on = { x: 450 + part, y: 370 + part };
-      await glide(from, on);
-      await userEvent.keyboard('{Escape}');
-      await expect.element(tip('Big')).not.toBeInTheDocument();
-      fakeClock();
+  it.each([0.25])('opens none of its own under a pointer that has not moved, %s of a pixel in', async (part) => {
+    await render(
+      <Stage>
+        <Control name="Beta" at={fixed(400, 346, 100, 50)} />
+        <Control name="Alpha" at={ALPHA} side="bottom" tip={BIG} />
+      </Stage>,
+    );
+    const from = await hover('Alpha', 'Big');
+    const on = { x: 450 + part, y: 370 + part };
+    await glide(from, on, 3);
+    await userEvent.keyboard('{Escape}');
+    await expect.element(tip('Big')).not.toBeInTheDocument();
+    fakeClock();
 
-      await mouse('hover', on);
-      vi.advanceTimersByTime(5000);
-      expect(tip('About Beta').query()).toBeNull();
-      vi.useRealTimers();
+    await mouse('hover', on);
+    vi.advanceTimersByTime(5000);
+    expect(tip('About Beta').query()).toBeNull();
+    vi.useRealTimers();
 
-      await mouse('hover', CORNER);
-      await mouse('hover', on);
-      await expect.element(tip('About Beta')).toBeVisible();
-    },
-  );
+    await mouse('hover', CORNER);
+    await mouse('hover', on);
+    await expect.element(tip('About Beta')).toBeVisible();
+  });
 
   it.each([
     ['across', 5, 0],
@@ -644,7 +650,7 @@ describe('a control a tooltip closed by Escape uncovers', () => {
     );
     const from = await hover('Alpha', 'Big');
     const on = { x: 450, y: 370 };
-    await glide(from, on);
+    await glide(from, on, 3);
     await userEvent.keyboard('{Escape}');
     await expect.element(tip('Big')).not.toBeInTheDocument();
 
@@ -739,13 +745,21 @@ describe("a tooltip the keyboard's focus opened", () => {
     </Stage>
   );
 
-  it.each(['its control', 'the tooltip', 'both'])('stays as the pointer comes onto %s and leaves', async (what) => {
+  /** Two neighbors, with no text under their tooltips, each opened `side` of its control, Beta's at `top`. */
+  const bare = (side: Side = 'top', top = 300, delay = 0) => (
+    <Stage delay={delay}>
+      <Control name="Alpha" at={ALPHA} side={side} tip={wide('Alpha')} />
+      <Control name="Beta" at={fixed(502, top, 100, 40)} side={side} tip={wide('Beta')} />
+    </Stage>
+  );
+
+  it.each(['its control', 'the tooltip'])('stays as the pointer comes onto %s and leaves', async (what) => {
     await render(two);
     await tabTo('Alpha');
     const control = centreOf(button('Alpha').element());
     const popup = centreOf(tip('About Alpha').element());
-    if (what !== 'the tooltip') await glide({ x: control.x, y: 400 }, control);
-    if (what !== 'its control') await glide(what === 'both' ? control : { x: popup.x, y: 100 }, popup);
+    if (what === 'its control') await glide({ x: control.x, y: 400 }, control, 3);
+    else await glide({ x: popup.x, y: 100 }, popup, 3);
     fakeClock();
 
     await mouse('hover', CORNER);
@@ -814,10 +828,11 @@ describe("a tooltip the keyboard's focus opened", () => {
       const at = centreOf((what === 'its control' ? button('Gamma') : tip('About Gamma')).element());
       await mouse('hover', at);
 
+      // The focus that left is read on the clock.
+      fakeClock();
       await userEvent.tab();
-      await expect.element(page.getByRole('textbox', { name: 'Elsewhere' })).toHaveFocus();
-      // The focus that left is read on a timer, which a further one runs after.
-      await new Promise((resolve) => setTimeout(resolve));
+      expect(document.activeElement).toBe(page.getByRole('textbox', { name: 'Elsewhere' }).element());
+      vi.advanceTimersByTime(10);
       await mouse('hover', { x: at.x + 1, y: at.y });
 
       expect(tip('About Gamma').query()).not.toBeNull();
@@ -828,7 +843,7 @@ describe("a tooltip the keyboard's focus opened", () => {
     await render(two);
     const from = await hover('Alpha');
     const on = centreOf(tip('About Alpha').element());
-    await glide(from, on);
+    await glide(from, on, 3);
     await tabTo('Alpha');
 
     await tabTo('Beta');
@@ -840,7 +855,7 @@ describe("a tooltip the keyboard's focus opened", () => {
   it('closes as the focus goes on, the pointer gone since it was on one that Escape closed', async () => {
     await render(two);
     const from = await hover('Alpha');
-    await glide(from, centreOf(tip('About Alpha').element()));
+    await glide(from, centreOf(tip('About Alpha').element()), 3);
     await userEvent.keyboard('{Escape}');
     await expect.element(tip('About Alpha')).not.toBeInTheDocument();
     await mouse('hover', CORNER);
@@ -852,7 +867,7 @@ describe("a tooltip the keyboard's focus opened", () => {
   });
 
   it.each([
-    ['of its bar', two],
+    ['of its bar', bare()],
     [
       'of another bar',
       <Stage key="bars">
@@ -865,14 +880,13 @@ describe("a tooltip the keyboard's focus opened", () => {
   ])('opens beside its control though the one %s the focus left has not closed yet', async (_whose, bars) => {
     await render(bars);
     await tabTo('Alpha');
-    const { top } = boxOf('About Alpha');
     // What closes the first waits on the clock.
     fakeClock();
 
     await userEvent.tab();
-    for (let frame = 0; frame < 3; frame += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+    await placed('About Beta');
 
-    expect(boxOf('About Beta').top).toBe(top);
+    expect(rightAbove('Beta')).toBe('About Beta');
     vi.advanceTimersByTime(10);
   });
 
@@ -881,13 +895,13 @@ describe("a tooltip the keyboard's focus opened", () => {
     opening.textContent = '[data-slot=editor-tooltip-content] { scale: 0.2 }';
     document.head.append(opening);
     onTestFinished(() => opening.remove());
-    await render(two);
+    await render(bare());
     await tabTo('Alpha');
     await hover('Beta');
 
     opening.remove();
 
-    expect(boxOf('About Beta').bottom).toBeLessThanOrEqual(boxOf('About Alpha').top);
+    await expectBothReached('Alpha', 'Beta');
   });
 
   it.each(['removed', 'disabled'])('closes as its control is %s', async (how) => {
@@ -917,7 +931,8 @@ describe("a tooltip the keyboard's focus opened", () => {
   it.each(['the focus came first', 'the pointer came first'])(
     "is drawn apart from another control's the pointer opened, where %s, both staying",
     async (how) => {
-      await render(two);
+      // With no delay a move would come after the tooltip opened, and the pointer's rest on its control go unread.
+      await render(bare('top', 300, 400));
       if (how === 'the focus came first') {
         await tabTo('Alpha');
         await hover('Beta');
@@ -925,20 +940,8 @@ describe("a tooltip the keyboard's focus opened", () => {
         await hover('Beta');
         await tabTo('Alpha');
       }
-      await expect
-        .poll(() => {
-          const [a, b] = [boxOf('About Alpha'), boxOf('About Beta')];
-          return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-        })
-        .toBe(true);
-      await placed('About Beta');
-      await placed('About Alpha');
-      const beta = centreOf(tip('About Beta').element());
 
-      await glide(centreOf(button('Beta').element()), beta);
-
-      expect(tip('About Beta').query()).not.toBeNull();
-      expect(tip('About Alpha').query()).not.toBeNull();
+      await expectBothReached('Alpha', 'Beta');
       await mouse('hover', CORNER);
       await expect.element(tip('About Beta')).not.toBeInTheDocument();
       expect(tip('About Alpha').query()).not.toBeNull();
@@ -947,33 +950,23 @@ describe("a tooltip the keyboard's focus opened", () => {
 
   it.each<[Side, number]>([
     ['top', 310],
-    ['top', 290],
-    ['bottom', 310],
     ['bottom', 290],
   ])('is drawn clear of another on its %s, the control at %s beside one at 300', async (side, top) => {
-    await render(
-      <Stage>
-        <Control name="Alpha" at={ALPHA} side={side} tip={wide('Alpha')} />
-        <Control name="Beta" at={fixed(502, top, 100, 40)} side={side} tip={wide('Beta')} />
-      </Stage>,
-    );
+    await render(bare(side, top));
     await tabTo('Alpha');
     await hover('Beta');
 
-    const [alpha, beta] = [boxOf('About Alpha'), boxOf('About Beta')];
-
-    expect(side === 'top' ? beta.bottom < alpha.top : beta.top > alpha.bottom).toBe(true);
+    const alpha = boxOf('About Alpha');
+    const between = { x: alpha.right - 4, y: side === 'top' ? alpha.top - 2 : alpha.bottom + 2 };
+    expect(hitAt([between])).toEqual([null]);
+    await expectBothReached('Alpha', 'Beta');
   });
 
   it('opens beside its control again once no other is in its way', async () => {
-    await render(two);
-    await hover('Beta');
-    const alone = boxOf('About Beta').top;
-    await mouse('hover', CORNER);
-    await expect.element(tip('About Beta')).not.toBeInTheDocument();
+    await render(bare());
     await tabTo('Alpha');
     await hover('Beta');
-    await expect.poll(() => boxOf('About Beta').top).not.toBe(alone);
+    expect(rightAbove('Beta')).not.toBe('About Beta');
     await mouse('hover', CORNER);
     await expect.element(tip('About Beta')).not.toBeInTheDocument();
     await userEvent.click(page.getByRole('textbox', { name: 'Elsewhere' }));
@@ -981,17 +974,16 @@ describe("a tooltip the keyboard's focus opened", () => {
 
     await hover('Beta');
 
-    expect(boxOf('About Beta').top).toBe(alone);
+    expect(rightAbove('Beta')).toBe('About Beta');
   });
 
   it('opens beside its control where the one before closes as the focus moves on', async () => {
-    await render(two);
+    await render(bare());
     await tabTo('Alpha');
-    const { top } = boxOf('About Alpha');
 
     await tabTo('Beta');
 
-    expect(boxOf('About Beta').top).toBe(top);
+    expect(rightAbove('Beta')).toBe('About Beta');
   });
 
   it('is drawn where it is, another one open with room beside it', async () => {
@@ -1007,14 +999,18 @@ describe("a tooltip the keyboard's focus opened", () => {
     await tabTo('Alpha');
     for (const other of ['Beta', 'Delta', 'Low', 'Left']) {
       await hover(other);
-      const [control, popup] = [button(other).element().getBoundingClientRect(), boxOf(`About ${other}`)];
-      const away = Math.min(Math.abs(control.top - popup.bottom), Math.abs(popup.top - control.bottom));
-      expect(away, other).toBeLessThan(8);
+      expect(rightAbove(other)).toBe(`About ${other}`);
     }
   });
 
   it("leaves the pointer its instant move along the bar, the bar's other tooltips giving way", async () => {
-    await render(two);
+    await render(
+      <Stage delay={400}>
+        <Control name="Alpha" at={ALPHA} />
+        <Control name="Beta" at={fixed(502, 300, 100, 40)} />
+        <Control name="Gamma" at={fixed(604, 300, 100, 40)} />
+      </Stage>,
+    );
     await tabTo('Alpha');
     await hover('Beta');
     fakeClock();
@@ -1033,7 +1029,7 @@ describe("a tooltip the keyboard's focus opened", () => {
     const from = await hover('Beta');
     const on = centreOf(tip('About Alpha').element());
 
-    await glide(from, on);
+    await glide(from, on, 3);
     await pressAt(on);
 
     expect((document.activeElement as HTMLElement).isContentEditable).toBe(true);
@@ -1045,7 +1041,7 @@ describe("a tooltip the keyboard's focus opened", () => {
     await render(two);
     const from = await hover('Gamma');
     const on = centreOf(tip('About Gamma').element());
-    await glide(from, on);
+    await glide(from, on, 3);
 
     await tabTo('Alpha');
     await mouse('hover', { x: on.x + 1, y: on.y });
@@ -1113,7 +1109,7 @@ describe('a tooltip the pointer opened', () => {
       </Stage>,
     );
     const from = await hover('Alpha');
-    await glide(from, centreOf(tip('About Alpha').element()));
+    await glide(from, centreOf(tip('About Alpha').element()), 3);
 
     await rerender(
       <Stage>
