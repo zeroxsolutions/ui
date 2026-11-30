@@ -9398,27 +9398,17 @@
       ]
     },
     {
-      "name": "model-list",
+      "name": "scrollable-list",
       "type": "registry:component",
-      "title": "Model list",
-      "description": "The frame for a model list section: a header with a title announced as a heading over a scrolling content area, a remove button for one model, and placeholder items while the list loads.",
+      "title": "Scrollable list",
+      "description": "A list that scrolls under its header: a title announced as a heading and controls over a scrolling content area.",
       "categories": ["layout"],
-      "registryDependencies": [
-        "@zui/button",
-        "@zui/icon",
-        "@zui/icon-motion",
-        "@zui/item",
-        "@zui/lucide-trash-icon",
-        "@zui/scroll-area",
-        "@zui/skeleton",
-        "@zui/text",
-        "@zui/utils"
-      ],
+      "registryDependencies": ["@zui/scroll-area", "@zui/text", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/layout/model-list.tsx",
+          "path": "src/registry/components/layout/scrollable-list.tsx",
           "type": "registry:component",
-          "target": "@components/layout/model-list.tsx"
+          "target": "@components/layout/scrollable-list.tsx"
         }
       ]
     },

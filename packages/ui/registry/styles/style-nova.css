@@ -118,9 +118,9 @@
     @apply rounded-md;
   }
 
-  /* MARK: Model List */
+  /* MARK: Scrollable List */
   /* cn-card-title's text size and weight */
-  .cn-model-list-title {
+  .cn-scrollable-list-title {
     @apply text-base font-medium;
   }
 

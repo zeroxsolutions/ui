@@ -834,30 +834,17 @@
       ]
     },
     {
-      "name": "model-list",
+      "name": "scrollable-list",
       "type": "registry:component",
-      "title": "Model List",
-      "description": "The frame for a model list section: a header over a scrolling content area.",
+      "title": "Scrollable List",
+      "description": "A list that scrolls under its header: a title and controls over a scrolling content area.",
       "categories": ["layout"],
-      "dependencies": ["@base-ui/react"],
-      "registryDependencies": [
-        "@shadcn/button",
-        "@shadcn/item",
-        "@shadcn/scroll-area",
-        "@shadcn/skeleton",
-        "@shadcn/utils",
-        "@zui/lucide-trash-icon"
-      ],
+      "registryDependencies": ["@shadcn/scroll-area", "@shadcn/utils"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/layout/model-list.tsx",
+          "path": "registry/bases/base-ui/components/layout/scrollable-list.tsx",
           "type": "registry:component",
-          "target": "@components/layout/model-list.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-animated-icon.ts"
+          "target": "@components/layout/scrollable-list.tsx"
         }
       ]
     },
@@ -2739,18 +2726,31 @@
       ]
     },
     {
-      "name": "model-list-demo",
+      "name": "scrollable-list-demo",
       "type": "registry:example",
-      "title": "Model List Demo",
-      "description": "A model list of three providers, one dimmed as unavailable, each toggleable and removable.",
+      "title": "Scrollable List Demo",
+      "description": "A list of three AI models, one dimmed as unavailable, each toggleable and removable, and the placeholders it draws while it loads.",
       "categories": ["examples"],
       "dependencies": ["@zeroxsolutions/icons"],
-      "registryDependencies": ["@shadcn/item", "@shadcn/switch", "@zui/model-list", "@shadcn/card"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/card",
+        "@shadcn/item",
+        "@shadcn/skeleton",
+        "@shadcn/switch",
+        "@zui/lucide-trash-icon",
+        "@zui/scrollable-list"
+      ],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/model-list-demo.tsx",
+          "path": "registry/bases/base-ui/examples/scrollable-list-demo.tsx",
           "type": "registry:example",
-          "target": "@components/model-list-demo.tsx"
+          "target": "@components/scrollable-list-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-animated-icon.ts"
         }
       ]
     },

@@ -49,7 +49,7 @@
     "card",
     "pressable-card",
     "model-info-card",
-    "model-list",
+    "scrollable-list",
     "empty",
     "item",
     "tree-item",

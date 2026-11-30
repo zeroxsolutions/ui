@@ -76,7 +76,6 @@ import { MessageDemo } from './message-demo';
 import { MessageScrollerDemo } from './message-scroller-demo';
 import { MeteorsDemo } from './meteors-demo';
 import { ModelInfoCardDemo } from './model-info-card-demo';
-import { ModelListDemo } from './model-list-demo';
 import { NativeSelectDemo } from './native-select-demo';
 import { NavigationMenuDemo } from './navigation-menu-demo';
 import { NumberFieldDemo } from './number-field-demo';
@@ -97,6 +96,7 @@ import { RadioGroupDemo } from './radio-group-demo';
 import { ReasoningCollapsibleDemo } from './reasoning-collapsible-demo';
 import { ResizableDemo } from './resizable-demo';
 import { ResponsiveGridDemo } from './responsive-grid-demo';
+import { ScrollableListDemo } from './scrollable-list-demo';
 import { ScrollAreaDemo } from './scroll-area-demo';
 import { SelectDemo } from './select-demo';
 import { SeparatorDemo } from './separator-demo';
@@ -197,7 +197,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'message-scroller-demo': MessageScrollerDemo,
   'meteors-demo': MeteorsDemo,
   'model-info-card-demo': ModelInfoCardDemo,
-  'model-list-demo': ModelListDemo,
   'native-select-demo': NativeSelectDemo,
   'navigation-menu-demo': NavigationMenuDemo,
   'number-field-demo': NumberFieldDemo,
@@ -218,6 +217,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'reasoning-collapsible-demo': ReasoningCollapsibleDemo,
   'resizable-demo': ResizableDemo,
   'responsive-grid-demo': ResponsiveGridDemo,
+  'scrollable-list-demo': ScrollableListDemo,
   'scroll-area-demo': ScrollAreaDemo,
   'select-demo': SelectDemo,
   'separator-demo': SeparatorDemo,
