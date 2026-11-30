@@ -15,7 +15,7 @@ import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
 /** One heading of the page. */
-interface DocsTocHeading {
+interface MarkerTableOfContentsHeading {
   title: string;
   /** Its link in the page, `#` and the heading's id. */
   url: string;
@@ -23,13 +23,14 @@ interface DocsTocHeading {
   depth: number;
 }
 
-interface DocsTocContextValue {
+interface MarkerTableOfContentsContextValue {
   /** The url of the heading marked, none until the page has hydrated. */
   marked: string | undefined;
   titleId: string;
 }
 
-const [DocsTocProvider, useDocsToc] = createFamilyContext<DocsTocContextValue>('DocsToc');
+const [MarkerTableOfContentsProvider, useMarkerTableOfContents] =
+  createFamilyContext<MarkerTableOfContentsContextValue>('MarkerTableOfContents');
 
 /** The id a heading's url names, as it was written where its escapes are not a URL's. */
 function headingId(url: string): string {
@@ -54,7 +55,7 @@ function scrollportBottom(element: Element): number {
  * reader scrolled past. A link near the page's end cannot bring its heading to the top, so the heading above it is
  * in view too, and the URL tells the two apart.
  */
-function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined {
+function useMarkedHeading(items: readonly MarkerTableOfContentsHeading[]): string | undefined {
   const [marked, setMarked] = useState<string>();
   const urls = items.map((item) => item.url).join('\n');
 
@@ -112,26 +113,26 @@ function useMarkedHeading(items: readonly DocsTocHeading[]): string | undefined 
 }
 
 /** The marker's box within the list, in pixels. */
-interface DocsTocMarker {
+interface MarkerTableOfContentsMarker {
   top: number;
   height: number;
 }
 
-interface DocsTocProps extends ComponentProps<'nav'> {
+interface MarkerTableOfContentsProps extends ComponentProps<'nav'> {
   /** The page's headings, in reading order. */
-  items: readonly DocsTocHeading[];
+  items: readonly MarkerTableOfContentsHeading[];
 }
 
 /**
- * The page's headings as links into it, with the one being read marked: a `nav` named by its `DocsTocTitle`, or by
+ * The page's headings as links into it, with the one being read marked: a `nav` named by its `MarkerTableOfContentsTitle`, or by
  * the `aria-label` a list with no title takes. Given no children it draws `On this page` over an item per heading,
  * and nothing for a page with no heading. Where it sits, and what scrolls it, is the host's.
  */
-function DocsToc({ items, className, children, ref, ...props }: DocsTocProps): ReactNode {
+function MarkerTableOfContents({ items, className, children, ref, ...props }: MarkerTableOfContentsProps): ReactNode {
   const marked = useMarkedHeading(items);
   const titleId = useId();
   const list = useRef<HTMLElement>(null);
-  const [marker, setMarker] = useState<DocsTocMarker | null>(null);
+  const [marker, setMarker] = useState<MarkerTableOfContentsMarker | null>(null);
   const attach = useCallback(
     (element: HTMLElement | null) => {
       list.current = element;
@@ -152,9 +153,9 @@ function DocsToc({ items, className, children, ref, ...props }: DocsTocProps): R
 
   if (items.length === 0 && children === undefined) return null;
   return (
-    <DocsTocProvider value={{ marked, titleId }}>
+    <MarkerTableOfContentsProvider value={{ marked, titleId }}>
       <nav
-        data-slot="docs-toc"
+        data-slot="marker-table-of-contents"
         aria-labelledby={props['aria-label'] === undefined ? titleId : undefined}
         className={cn('relative flex flex-col gap-2 px-6 text-sm', className)}
         {...props}
@@ -162,33 +163,33 @@ function DocsToc({ items, className, children, ref, ...props }: DocsTocProps): R
       >
         {children ?? (
           <>
-            <DocsTocTitle>On this page</DocsTocTitle>
+            <MarkerTableOfContentsTitle>On this page</MarkerTableOfContentsTitle>
             {items.map((item) => (
-              <DocsTocItem key={item.url} href={item.url} depth={item.depth}>
+              <MarkerTableOfContentsItem key={item.url} href={item.url} depth={item.depth}>
                 {item.title}
-              </DocsTocItem>
+              </MarkerTableOfContentsItem>
             ))}
           </>
         )}
         {marker && (
           <span
             aria-hidden
-            data-slot="docs-toc-marker"
+            data-slot="marker-table-of-contents-marker"
             className="bg-foreground absolute left-3 w-px transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
             style={marker}
           />
         )}
       </nav>
-    </DocsTocProvider>
+    </MarkerTableOfContentsProvider>
   );
 }
 
 /** The list's title, which names the landmark. */
-function DocsTocTitle({ className, ...props }: Omit<ComponentProps<'p'>, 'id'>): ReactNode {
-  const { titleId } = useDocsToc('DocsTocTitle');
+function MarkerTableOfContentsTitle({ className, ...props }: Omit<ComponentProps<'p'>, 'id'>): ReactNode {
+  const { titleId } = useMarkerTableOfContents('MarkerTableOfContentsTitle');
   return (
     <p
-      data-slot="docs-toc-title"
+      data-slot="marker-table-of-contents-title"
       className={cn('text-muted-foreground text-xs font-medium', className)}
       {...props}
       id={titleId}
@@ -196,7 +197,7 @@ function DocsTocTitle({ className, ...props }: Omit<ComponentProps<'p'>, 'id'>):
   );
 }
 
-interface DocsTocItemProps extends ComponentProps<'a'> {
+interface MarkerTableOfContentsItemProps extends ComponentProps<'a'> {
   /** The heading's link in the page, as the root's `items` spell it. */
   href: string;
   /** The heading's level, which insets a level below 2; 2 when omitted. */
@@ -204,12 +205,17 @@ interface DocsTocItemProps extends ComponentProps<'a'> {
 }
 
 /** A link to one heading, `aria-current="location"` and `data-active` while the reader is at it. */
-function DocsTocItem({ href, depth = 2, className, ...props }: DocsTocItemProps): ReactNode {
-  const { marked } = useDocsToc('DocsTocItem');
+function MarkerTableOfContentsItem({
+  href,
+  depth = 2,
+  className,
+  ...props
+}: MarkerTableOfContentsItemProps): ReactNode {
+  const { marked } = useMarkerTableOfContents('MarkerTableOfContentsItem');
   const active = marked === href;
   return (
     <a
-      data-slot="docs-toc-item"
+      data-slot="marker-table-of-contents-item"
       data-active={active ? '' : undefined}
       data-depth={depth}
       href={href}
@@ -223,5 +229,5 @@ function DocsTocItem({ href, depth = 2, className, ...props }: DocsTocItemProps)
   );
 }
 
-export { DocsToc, DocsTocTitle, DocsTocItem };
-export type { DocsTocHeading, DocsTocProps, DocsTocItemProps };
+export { MarkerTableOfContents, MarkerTableOfContentsTitle, MarkerTableOfContentsItem };
+export type { MarkerTableOfContentsHeading, MarkerTableOfContentsProps, MarkerTableOfContentsItemProps };

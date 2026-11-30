@@ -1064,7 +1064,7 @@
       ]
     },
     {
-      "name": "docs-toc",
+      "name": "marker-table-of-contents",
       "type": "registry:component",
       "title": "Docs TOC",
       "description": "The headings of a page as links into it, with the one being read marked, in a landmark named by its title.",
@@ -1072,9 +1072,9 @@
       "registryDependencies": ["@shadcn/utils", "@zui/family-context"],
       "files": [
         {
-          "path": "registry/bases/base-ui/components/navigation/docs-toc.tsx",
+          "path": "registry/bases/base-ui/components/navigation/marker-table-of-contents.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/docs-toc.tsx"
+          "target": "@components/navigation/marker-table-of-contents.tsx"
         }
       ]
     },
@@ -5308,17 +5308,17 @@
       ]
     },
     {
-      "name": "docs-toc-demo",
+      "name": "marker-table-of-contents-demo",
       "type": "registry:example",
       "title": "Docs TOC Demo",
       "description": "A page that scrolls in an area of its own, with its headings beside it.",
       "categories": ["examples"],
-      "registryDependencies": ["@zui/docs-toc"],
+      "registryDependencies": ["@zui/marker-table-of-contents"],
       "files": [
         {
-          "path": "registry/bases/base-ui/examples/docs-toc-demo.tsx",
+          "path": "registry/bases/base-ui/examples/marker-table-of-contents-demo.tsx",
           "type": "registry:example",
-          "target": "@components/docs-toc-demo.tsx"
+          "target": "@components/marker-table-of-contents-demo.tsx"
         }
       ]
     },
@@ -5373,7 +5373,7 @@
         "@zui/article",
         "@zui/docs-layout",
         "@zui/docs-sidebar",
-        "@zui/docs-toc",
+        "@zui/marker-table-of-contents",
         "@zui/host-provider"
       ],
       "files": [

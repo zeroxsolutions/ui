@@ -3,7 +3,7 @@ title: Docs TOC
 description: The headings of a page as links into it, with the one being read marked, in a landmark named by its title.
 ---
 
-<ComponentPreview name="docs-toc-demo" />
+<ComponentPreview name="marker-table-of-contents-demo" />
 
 ## Installation
 
@@ -17,7 +17,7 @@ description: The headings of a page as links into it, with the one being read ma
 <TabsContent value="cli">
 
 ```bash
-pnpm dlx shadcn@latest add @zui/docs-toc
+pnpm dlx shadcn@latest add @zui/marker-table-of-contents
 ```
 
 </TabsContent>
@@ -32,9 +32,9 @@ pnpm dlx shadcn@latest add @zui/docs-toc
 pnpm dlx shadcn@latest add utils @zui/family-context
 ```
 
-<Step>Copy the component into `components/navigation/docs-toc.tsx`.</Step>
+<Step>Copy the component into `components/navigation/marker-table-of-contents.tsx`.</Step>
 
-<ComponentSource name="docs-toc" title="components/navigation/docs-toc.tsx" />
+<ComponentSource name="marker-table-of-contents" title="components/navigation/marker-table-of-contents.tsx" />
 
 <Step>Update the import paths to match your project.</Step>
 
@@ -47,11 +47,15 @@ pnpm dlx shadcn@latest add utils @zui/family-context
 ## Usage
 
 ```tsx
-import { DocsToc, DocsTocTitle, DocsTocItem } from '@/components/navigation/docs-toc';
+import {
+  MarkerTableOfContents,
+  MarkerTableOfContentsTitle,
+  MarkerTableOfContentsItem,
+} from '@/components/navigation/marker-table-of-contents';
 ```
 
 ```tsx
-<DocsToc
+<MarkerTableOfContents
   items={[
     { title: 'Create a store', url: '#create-a-store', depth: 2 },
     { title: 'Name its region', url: '#name-its-region', depth: 3 },
@@ -67,36 +71,36 @@ Wrap the list to place it, such as in a column that is `sticky` and scrolls. To 
 or to add a link of your own, compose the parts:
 
 ```tsx
-<DocsToc items={headings}>
-  <DocsTocTitle>Dans cette page</DocsTocTitle>
+<MarkerTableOfContents items={headings}>
+  <MarkerTableOfContentsTitle>Dans cette page</MarkerTableOfContentsTitle>
   {headings.map((heading) => (
-    <DocsTocItem key={heading.url} href={heading.url} depth={heading.depth}>
+    <MarkerTableOfContentsItem key={heading.url} href={heading.url} depth={heading.depth}>
       {heading.title}
-    </DocsTocItem>
+    </MarkerTableOfContentsItem>
   ))}
-</DocsToc>
+</MarkerTableOfContents>
 ```
 
 ## API reference
 
-### DocsToc
+### MarkerTableOfContents
 
-Renders a `nav` and takes every prop a `nav` takes. Its `DocsTocTitle` names it. Pass `aria-label` to name a list
+Renders a `nav` and takes every prop a `nav` takes. Its `MarkerTableOfContentsTitle` names it. Pass `aria-label` to name a list
 composed without one.
 
-| Prop    | Type               | Default |
-| ------- | ------------------ | ------- |
-| `items` | `DocsTocHeading[]` |         |
+| Prop    | Type                             | Default |
+| ------- | -------------------------------- | ------- |
+| `items` | `MarkerTableOfContentsHeading[]` |         |
 
-A `DocsTocHeading` is `{ title: string; url: string; depth: number }`. With no children it draws the title "On this
-page" and a link per heading, and it draws nothing for an empty list. It sets `data-slot="docs-toc"`.
+A `MarkerTableOfContentsHeading` is `{ title: string; url: string; depth: number }`. With no children it draws the title "On this
+page" and a link per heading, and it draws nothing for an empty list. It sets `data-slot="marker-table-of-contents"`.
 
-### DocsTocTitle
+### MarkerTableOfContentsTitle
 
 Renders a `p` and takes every prop a `p` takes but `id`, which the list sets. It sets
-`data-slot="docs-toc-title"`.
+`data-slot="marker-table-of-contents-title"`.
 
-### DocsTocItem
+### MarkerTableOfContentsItem
 
 Renders an `a` and takes every prop an `a` takes.
 
@@ -106,4 +110,4 @@ Renders an `a` and takes every prop an `a` takes.
 | `depth` | `number` | `2`     |
 
 `href` is the heading's `url` in `items`. The link of the heading being read carries `aria-current="location"` and
-`data-active`. It sets `data-slot="docs-toc-item"`.
+`data-active`. It sets `data-slot="marker-table-of-contents-item"`.

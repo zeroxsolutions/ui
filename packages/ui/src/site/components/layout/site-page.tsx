@@ -12,7 +12,11 @@ import {
   DocsPagerNext,
   DocsPagerPrevious,
 } from '../../../../registry/bases/base-ui/components/navigation/docs-pager';
-import { DocsToc, DocsTocItem, DocsTocTitle } from '../../../../registry/bases/base-ui/components/navigation/docs-toc';
+import {
+  MarkerTableOfContents,
+  MarkerTableOfContentsItem,
+  MarkerTableOfContentsTitle,
+} from '../../../../registry/bases/base-ui/components/navigation/marker-table-of-contents';
 import { ScrollArea } from '../../../../registry/bases/base-ui/ui/scroll-area';
 import type { DocsPageSteps } from '../../lib/docs-pages';
 import { nodeText } from '../../lib/node-text';
@@ -43,14 +47,16 @@ function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
         {toc.length > 0 ? (
           <div className="site-rail z-30 flex flex-col overflow-hidden py-6 lg:py-8">
             <ScrollArea className="min-h-0 **:data-[slot=scroll-area-viewport]:overscroll-none">
-              <DocsToc items={toc.map(({ title, url, depth }) => ({ title: nodeText(title), url, depth }))}>
-                <DocsTocTitle>On this page</DocsTocTitle>
+              <MarkerTableOfContents
+                items={toc.map(({ title, url, depth }) => ({ title: nodeText(title), url, depth }))}
+              >
+                <MarkerTableOfContentsTitle>On this page</MarkerTableOfContentsTitle>
                 {toc.map(({ title, url, depth }) => (
-                  <DocsTocItem key={url} href={url} depth={depth}>
+                  <MarkerTableOfContentsItem key={url} href={url} depth={depth}>
                     {title}
-                  </DocsTocItem>
+                  </MarkerTableOfContentsItem>
                 ))}
-              </DocsToc>
+              </MarkerTableOfContents>
             </ScrollArea>
           </div>
         ) : null}

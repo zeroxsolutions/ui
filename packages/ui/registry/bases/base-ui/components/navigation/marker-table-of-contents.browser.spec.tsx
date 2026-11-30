@@ -5,19 +5,32 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { DocsToc, DocsTocItem, DocsTocTitle, type DocsTocHeading } from './docs-toc';
+import {
+  MarkerTableOfContents,
+  MarkerTableOfContentsItem,
+  MarkerTableOfContentsTitle,
+  type MarkerTableOfContentsHeading,
+} from './marker-table-of-contents';
 
-const items: DocsTocHeading[] = [
+const items: MarkerTableOfContentsHeading[] = [
   { title: 'Installation', url: '#installation', depth: 2 },
   { title: 'Usage', url: '#usage', depth: 2 },
 ];
 
 /** A page of two headings `gap` apart, ending `tail` after the second, with its list held in view beside them. */
-function Page({ gap, tail, headings = items }: { gap: string; tail: string; headings?: DocsTocHeading[] }): ReactNode {
+function Page({
+  gap,
+  tail,
+  headings = items,
+}: {
+  gap: string;
+  tail: string;
+  headings?: MarkerTableOfContentsHeading[];
+}): ReactNode {
   return (
     <>
       <div style={{ position: 'fixed', top: 0, right: 0, width: 200 }}>
-        <DocsToc items={headings} />
+        <MarkerTableOfContents items={headings} />
       </div>
       <div style={{ height: '30vh' }} />
       <h2 id="installation">Installation</h2>
@@ -35,9 +48,9 @@ afterEach(() => {
   window.scrollTo(0, 0);
 });
 
-describe('DocsToc', () => {
+describe('MarkerTableOfContents', () => {
   it('is a landmark named by its title', async () => {
-    await render(<DocsToc items={items} />);
+    await render(<MarkerTableOfContents items={items} />);
 
     const toc = page.getByRole('navigation', { name: 'On this page' });
     await expect.element(toc.getByRole('link', { name: 'Usage' })).toBeVisible();
@@ -46,13 +59,13 @@ describe('DocsToc', () => {
   it('is named by the title a host composes, or by the label it gives', async () => {
     await render(
       <>
-        <DocsToc items={items}>
-          <DocsTocTitle>In this chapter</DocsTocTitle>
-        </DocsToc>
-        <DocsToc items={items} aria-label="Headings">
-          <DocsTocTitle>In this part</DocsTocTitle>
-          <DocsTocItem href="#usage">Usage</DocsTocItem>
-        </DocsToc>
+        <MarkerTableOfContents items={items}>
+          <MarkerTableOfContentsTitle>In this chapter</MarkerTableOfContentsTitle>
+        </MarkerTableOfContents>
+        <MarkerTableOfContents items={items} aria-label="Headings">
+          <MarkerTableOfContentsTitle>In this part</MarkerTableOfContentsTitle>
+          <MarkerTableOfContentsItem href="#usage">Usage</MarkerTableOfContentsItem>
+        </MarkerTableOfContents>
       </>,
     );
 
@@ -71,7 +84,7 @@ describe('DocsToc', () => {
   });
 
   describe('the first mark', () => {
-    const headings: DocsTocHeading[] = ['one', 'two', 'three'].map((name) => ({
+    const headings: MarkerTableOfContentsHeading[] = ['one', 'two', 'three'].map((name) => ({
       title: `Heading ${name}`,
       url: `#heading-${name}`,
       depth: 2,
@@ -103,7 +116,7 @@ describe('DocsToc', () => {
 
       await render(
         <>
-          <DocsToc items={headings} />
+          <MarkerTableOfContents items={headings} />
           {body('one')}
         </>,
         { container },
@@ -116,7 +129,7 @@ describe('DocsToc', () => {
     it('is the first heading in view, as another page takes its place', async () => {
       const { container, rerender } = await render(
         <>
-          <DocsToc items={headings} />
+          <MarkerTableOfContents items={headings} />
           {body('one')}
         </>,
       );
@@ -125,7 +138,7 @@ describe('DocsToc', () => {
 
       await rerender(
         <>
-          <DocsToc items={headings} />
+          <MarkerTableOfContents items={headings} />
           {body('two')}
         </>,
       );
@@ -169,7 +182,7 @@ describe('DocsToc', () => {
   it('follows a client navigation to a page whose headings have the same links', async () => {
     const toc = (
       <div style={{ position: 'fixed', top: 0, right: 0, width: 200 }}>
-        <DocsToc items={items} />
+        <MarkerTableOfContents items={items} />
       </div>
     );
     const body = (name: string): ReactNode => (
@@ -204,10 +217,10 @@ describe('DocsToc', () => {
   });
 
   it('marks a heading drawn after the list', async () => {
-    const { rerender } = await render(<DocsToc items={items} />);
+    const { rerender } = await render(<MarkerTableOfContents items={items} />);
     await rerender(
       <>
-        <DocsToc items={items} />
+        <MarkerTableOfContents items={items} />
         <h2 id="usage">Usage</h2>
       </>,
     );
@@ -218,9 +231,11 @@ describe('DocsToc', () => {
   it('refuses a part outside it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(render(<DocsTocTitle>Headings</DocsTocTitle>)).rejects.toThrow('DocsTocTitle must be inside DocsToc');
-    await expect(render(<DocsTocItem href="#usage">Usage</DocsTocItem>)).rejects.toThrow(
-      'DocsTocItem must be inside DocsToc',
+    await expect(render(<MarkerTableOfContentsTitle>Headings</MarkerTableOfContentsTitle>)).rejects.toThrow(
+      'MarkerTableOfContentsTitle must be inside MarkerTableOfContents',
+    );
+    await expect(render(<MarkerTableOfContentsItem href="#usage">Usage</MarkerTableOfContentsItem>)).rejects.toThrow(
+      'MarkerTableOfContentsItem must be inside MarkerTableOfContents',
     );
   });
 
@@ -241,13 +256,13 @@ describe('DocsToc', () => {
   it('hands its element to a ref the host gives it', async () => {
     const ref = createRef<HTMLElement>();
 
-    await render(<DocsToc items={items} ref={ref} />);
+    await render(<MarkerTableOfContents items={items} ref={ref} />);
 
     expect(ref.current).toBe(page.getByRole('navigation').element());
   });
 
   it('draws nothing for a page with no heading', async () => {
-    const { container } = await render(<DocsToc items={[]} />);
+    const { container } = await render(<MarkerTableOfContents items={[]} />);
 
     expect(container.childElementCount).toBe(0);
   });

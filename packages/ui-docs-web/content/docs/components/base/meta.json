@@ -63,10 +63,10 @@
     "docs-pager",
     "docs-search",
     "docs-sidebar",
-    "docs-toc",
     "editor-tab",
     "link-tabs",
     "main-nav",
+    "marker-table-of-contents",
     "mobile-nav",
     "tab-bar"
   ]

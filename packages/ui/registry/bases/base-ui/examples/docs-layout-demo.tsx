@@ -16,7 +16,7 @@ import {
   DocsLayoutSidebar,
 } from '@/registry/bases/base-ui/components/layout/docs-layout';
 import { DocsSidebar } from '@/registry/bases/base-ui/components/navigation/docs-sidebar';
-import { DocsToc } from '@/registry/bases/base-ui/components/navigation/docs-toc';
+import { MarkerTableOfContents } from '@/registry/bases/base-ui/components/navigation/marker-table-of-contents';
 import { HostProvider } from '@/registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '@/registry/bases/base-ui/lib/memory-host';
 import { SidebarProvider } from '@/registry/bases/base-ui/ui/sidebar';
@@ -52,7 +52,9 @@ function DocsLayoutDemo(): ReactNode {
             </Article>
           </DocsLayoutMain>
           <DocsLayoutAside>
-            <DocsToc items={[{ title: 'Requirements', url: '#docs-layout-demo-requirements', depth: 2 }]} />
+            <MarkerTableOfContents
+              items={[{ title: 'Requirements', url: '#docs-layout-demo-requirements', depth: 2 }]}
+            />
           </DocsLayoutAside>
         </DocsLayout>
       </SidebarProvider>

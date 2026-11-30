@@ -34,7 +34,7 @@ function DocsLayoutMain({ className, ...props }: ComponentProps<'div'>): ReactNo
   return <div data-slot="docs-layout-main" className={cn('min-w-0', className)} {...props} />;
 }
 
-/** The column beside the page, such as a `DocsToc`'s, shown from the extra large breakpoint. */
+/** The column beside the page, such as a `MarkerTableOfContents`'s, shown from the extra large breakpoint. */
 function DocsLayoutAside({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return <div data-slot="docs-layout-aside" className={cn('hidden min-w-0 xl:block', className)} {...props} />;
 }
