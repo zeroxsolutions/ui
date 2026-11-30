@@ -3,8 +3,8 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
 /**
- * A strip across the foot of a page, at least `--footer-height` tall, 56px where the page sets none: a line of small
- * text, whose links it underlines.
+ * A strip across the foot of a page with a centred line of text in it, at least `--footer-height` tall, or as its style
+ * draws it where the page sets none. The style tells the line's links from its text.
  */
 function CenteredFooter({ className, children, ...props }: ComponentProps<'footer'>): ReactNode {
   return (

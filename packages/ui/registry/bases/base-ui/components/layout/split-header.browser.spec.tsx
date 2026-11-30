@@ -286,6 +286,7 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
   afterEach(async () => {
     document.documentElement.classList.remove(`style-${style}`);
     document.documentElement.removeAttribute('dir');
+    document.documentElement.style.removeProperty('--header-height');
     pressed.mockClear();
     await page.viewport(innerWidth, innerHeight);
   });
@@ -303,6 +304,14 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
     const controls = drawnControls(row).filter((each) => each.dataset.slot !== 'nav-sheet-trigger');
     for (const control of controls) await userEvent.click(control);
     expect(pressed).toHaveBeenCalledTimes(controls.length);
+  });
+
+  it('cuts no control that is taller than the height the page sets', async () => {
+    document.documentElement.style.setProperty('--header-height', '1rem');
+    await layOutAt(320);
+    const row = await bar(<SplitHeaderActions>{word('Sign in')}</SplitHeaderActions>, style);
+
+    expect(await outOfReach(row)).toEqual([]);
   });
 
   it.each([320, 640, 1280])('scrolls by itself at %ipx when nothing more can give way', async (width) => {

@@ -18,8 +18,8 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
  *     <ArticleFooter><TextPager next={next} /></ArticleFooter>
  *   </Article>
  *
- * It is a reading column of at most 640px, which the host's wrapper centres. In a column taller than the page, the
- * body takes the rest and the footer sits at the foot.
+ * It is a reading column, no wider than its style draws it, which the host's wrapper centres. In a column taller than
+ * the page, the body takes the rest and the footer sits at the foot.
  */
 function Article({ className, ...props }: ComponentProps<'article'>): ReactNode {
   return (

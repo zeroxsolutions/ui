@@ -1235,7 +1235,7 @@
       "name": "centered-footer",
       "type": "registry:component",
       "title": "Centered Footer",
-      "description": "A strip across the foot, a line of small text whose links it underlines.",
+      "description": "A strip across the foot, with a centred line of text in it.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [

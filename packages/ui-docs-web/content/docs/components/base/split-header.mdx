@@ -73,11 +73,16 @@ import {
 </div>
 ```
 
-The bar is as tall as `--header-height`, 56px where the page sets none, and never shorter than its tallest control.
-Where it scrolls under a scrollbar that takes room, the scrollbar's height is added. Something stuck under the header at
-`top-(--header-height)`, such as a sidebar, is then covered by the difference: give it a larger `top`. A child that
-fills the bar's height takes `self-stretch`; `h-full` is only as tall as the child's content. The brand is the host's
-link, so render the bar under a [`HostProvider`](/docs/host-provider).
+The bar is as tall as `--header-height`, and never shorter than its tallest control. Where the page sets none, the
+style decides, 56px by default; set it where anything else on the page reads it. Where the bar scrolls under a scrollbar
+that takes room, the scrollbar's height is added. Something stuck under the header at `top-(--header-height)`, such as a
+sidebar, is then covered by the difference: give it a larger `top`. A child that fills the bar's height takes
+`self-stretch`; `h-full` is only as tall as the child's content. The brand is the host's link, so render the bar under a
+[`HostProvider`](/docs/host-provider).
+
+The style also decides the bar's fill, padding and gap. A style that changes the row's `gap` changes the margin of the
+`before` item that holds the height with it: the margin is that same step, negative, at each breakpoint, so the item
+takes no room in the row.
 
 The bar clips what is drawn outside it. Set a `--header-height` at least 6px taller than the tallest control, or 46px
 for one of 40px, so that its 3px focus ring shows whole, and 16px taller where a badge stands 8px above a control. A

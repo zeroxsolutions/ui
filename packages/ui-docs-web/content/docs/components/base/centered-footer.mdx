@@ -1,6 +1,6 @@
 ---
 title: Centered Footer
-description: A strip across the foot, a line of small text whose links it underlines.
+description: A strip across the foot, with a centred line of text in it.
 ---
 
 <ExamplePreview name="centered-footer-demo" />
@@ -56,11 +56,11 @@ import { CenteredFooter } from '@/components/layout/centered-footer';
 </CenteredFooter>
 ```
 
-The strip is at least as tall as `--footer-height`, 56px where the page sets none, and grows with a line that wraps.
+The strip is at least as tall as `--footer-height`, and grows with a line that wraps. Where the page sets none, its
+style decides. The style also decides the line's type and how the links in it are told from the rest.
 
 ## API reference
 
 ### CenteredFooter
 
-Renders a `footer` and takes every prop a `footer` takes. It underlines the links in its children. It sets
-`data-slot="centered-footer"`.
+Renders a `footer` and takes every prop a `footer` takes. It sets `data-slot="centered-footer"`.

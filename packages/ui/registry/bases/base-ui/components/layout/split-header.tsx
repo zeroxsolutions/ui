@@ -7,10 +7,11 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { buttonVariants } from '@/registry/bases/base-ui/ui/button';
 
 /**
- * The bar across the top of a page, `--header-height` tall, 56px where the page sets none, or as tall as a control that
- * is taller: its brand, its nav, then its actions at the end. As the bar narrows, the words in a `SplitHeaderLabel` give
- * way, then it scrolls sideways by itself; no control is drawn over another. It clips what is drawn outside it, so a
- * popup in it needs a portal. Where it stands, such as `sticky top-0 z-50`, is the host's wrapper's.
+ * The bar across the top of a page, `--header-height` tall, as tall as its style draws it where the page sets none, or
+ * as tall as a control that is taller: its brand, its nav, then its actions at the end. As the bar narrows, the words in
+ * a `SplitHeaderLabel` give way, then it scrolls sideways by itself; no control is drawn over another. It clips what is
+ * drawn outside it, so a popup in it needs a portal. Where it stands, such as `sticky top-0 z-50`, is the host's
+ * wrapper's.
  */
 function SplitHeader({ className, children, ...props }: ComponentProps<'header'>): ReactNode {
   return (
@@ -18,9 +19,7 @@ function SplitHeader({ className, children, ...props }: ComponentProps<'header'>
       <div
         className={cn(
           // Positioned, so that what a control hides by placing it off the flow scrolls with the bar, not the page.
-          'cn-split-header-row relative flex w-full items-center gap-1 overflow-x-auto overflow-y-hidden sm:gap-2',
-          // An item of no width holds the height, so that a scrollbar is added to it and a taller control is not cut.
-          'before:-me-1 before:h-[var(--header-height,calc(var(--spacing)*14))] sm:before:-me-2',
+          'cn-split-header-row relative flex w-full items-center overflow-x-auto overflow-y-hidden',
           '*:data-[slot=split-header-actions]:ml-auto',
         )}
       >

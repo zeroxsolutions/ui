@@ -379,9 +379,10 @@
     @apply bg-background;
   }
 
-  /* The row's padding. Its gap is the element's, as the item that holds its height gives that gap back. */
+  /* The row's padding, gap and height. An item of no width holds the height, so that a scrollbar is added to it and a
+   * taller control is not cut; its margin is the gap, negative, so the two change together. */
   .cn-split-header-row {
-    @apply px-4 sm:px-6;
+    @apply gap-1 px-4 before:-me-1 before:h-[var(--header-height,calc(var(--spacing)*14))] sm:gap-2 sm:px-6 sm:before:-me-2;
   }
 
   /* The gap between the controls at the end */
