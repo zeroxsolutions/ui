@@ -21,7 +21,8 @@ describe('FluentEmojiStyleProvider', () => {
     try {
       await render(
         <FluentEmojiStyleProvider defaultStyle="3d" onStyleChange={onStyleChange}>
-          <FluentEmoji glyph="🤯" name="exploding head" />
+          {/* Artwork that loads: on a load error the glyph takes the image's place, with no src to read. */}
+          <FluentEmoji glyph="🤯" name="exploding head" base="/assets" />
           <StyleSwitch />
         </FluentEmojiStyleProvider>,
       );
