@@ -12,8 +12,8 @@ pnpm dlx shadcn@latest add @zui/ai-provider-icon
 ```
 
 The CLI writes `lib/ai-provider-icon.tsx` and, with it, the `brand-mark` item's `lib/brand-mark.tsx`. It installs
-`expo-image`, which draws the mark, and `@zeroxsolutions/icons`, which names each provider's mark and where the CDN
-serves it. It also adds [Text](/native/components/nativewind/text), for the letter drawn in a missing mark's place, and
+`expo-image`, which draws the mark, `@zeroxsolutions/icons`, which names each provider's mark and where the CDN serves
+it, and `lucide-react-native`, which draws the sparkle of a key that resolves to no mark. It also adds [Text](/native/components/nativewind/text), for the letter drawn in a missing mark's place, and
 the `chart-theme` item, for the foreground colour. An app that names its brands itself needs `brand-mark` alone:
 
 ```bash
