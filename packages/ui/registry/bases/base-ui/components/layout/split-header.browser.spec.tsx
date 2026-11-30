@@ -157,14 +157,13 @@ const brand = (name: string, mark: ReactNode = <SearchIcon aria-hidden />): Reac
     <SplitHeaderLabel>{name}</SplitHeaderLabel>
   </SplitHeaderBrand>
 );
-const menu = (
-  <div>
-    <Button variant="ghost" onClick={() => pressed('Menu')}>
-      <SearchIcon aria-hidden />
-      <SplitHeaderLabel>Menu</SplitHeaderLabel>
-    </Button>
-  </div>
+const labelled = (name: string): ReactNode => (
+  <Button variant="ghost" onClick={() => pressed(name)}>
+    <SearchIcon aria-hidden />
+    <SplitHeaderLabel>{name}</SplitHeaderLabel>
+  </Button>
 );
+const menu = <div>{labelled('Menu')}</div>;
 
 /** Headers whose controls fit a 320px phone in every style once their words have given way. */
 const HEADERS: Record<string, ReactNode> = {
@@ -187,7 +186,7 @@ const HEADERS: Record<string, ReactNode> = {
       <SplitHeaderNav>
         {icon('Back')}
         {menu}
-        {menu}
+        {labelled('Parts')}
       </SplitHeaderNav>
       <SplitHeaderActions>{icon('Search')}</SplitHeaderActions>
     </>
@@ -208,6 +207,15 @@ const HEADERS: Record<string, ReactNode> = {
         {word('Log in')}
         {icon('Search')}
         {icon('Help')}
+      </SplitHeaderActions>
+    </>
+  ),
+  'an action that holds a label': (
+    <>
+      {brand('Harbor Shipping Records of the North')}
+      <SplitHeaderActions>
+        {labelled('Account')}
+        {icon('Search')}
       </SplitHeaderActions>
     </>
   ),

@@ -41,8 +41,8 @@ function SplitHeaderLabel({ className, children, ...props }: ComponentProps<'spa
   return (
     <span
       data-slot="split-header-label"
-      // The track's floor is none, so the word is no part of the least width its control asks for.
-      className={cn('grid h-lh grid-cols-[minmax(0,max-content)]', className)}
+      // A grid item that hides its overflow has no least width, so its word is no part of its control's own.
+      className={cn('grid h-lh', className)}
       {...props}
     >
       <span className="flex h-lh flex-wrap overflow-hidden">
