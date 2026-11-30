@@ -1,7 +1,7 @@
 import type { TableOfContents } from 'fumadocs-core/toc';
 import { ViewTransition, type ComponentProps, type ReactNode } from 'react';
 
-import { DocsArticle, DocsArticleFooter } from '../../../../registry/bases/base-ui/components/layout/docs-article';
+import { Article, ArticleFooter } from '../../../../registry/bases/base-ui/components/layout/article';
 import {
   DocsLayout,
   DocsLayoutAside,
@@ -23,7 +23,7 @@ interface SitePageProps extends ComponentProps<typeof DocsLayout> {
 }
 
 /**
- * One docs page, an article beside its headings. Compose a `DocsArticleHeader` and a `DocsArticleBody`, then a
+ * One docs page, an article beside its headings. Compose a `ArticleHeader` and a `ArticleBody`, then a
  * `SitePagePager`. Every docs page renders through it, whichever platform's.
  */
 function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
@@ -35,7 +35,7 @@ function SitePage({ toc, children, ...props }: SitePageProps): ReactNode {
             over the page it is leaving or arriving on. Paired with another docs page's, `share` (left
             at its default) still crossfades the two, per the view-transition rules in global.css. */}
         <ViewTransition name="docs-content" enter="none" exit="none">
-          <DocsArticle>{children}</DocsArticle>
+          <Article>{children}</Article>
         </ViewTransition>
       </DocsLayoutMain>
       {/* Drawn on a page with no heading too, so every page's article is centred in the same column. */}
@@ -74,9 +74,9 @@ function SitePageSteps({ previous, next }: DocsPageSteps): ReactNode {
 function SitePagePager({ previous, next }: DocsPageSteps): ReactNode {
   if (!previous && !next) return null;
   return (
-    <DocsArticleFooter data-slot="site-page-pager" className="hidden h-16 items-center sm:flex">
+    <ArticleFooter data-slot="site-page-pager" className="hidden h-16 items-center sm:flex">
       <DocsPager previous={previous} next={next} />
-    </DocsArticleFooter>
+    </ArticleFooter>
   );
 }
 

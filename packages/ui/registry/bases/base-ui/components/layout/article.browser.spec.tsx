@@ -3,22 +3,22 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import {
-  DocsArticle,
-  DocsArticleActions,
-  DocsArticleBody,
-  DocsArticleCopy,
-  DocsArticleDescription,
-  DocsArticleHeader,
-  DocsArticleTitle,
-} from './docs-article';
+  Article,
+  ArticleActions,
+  ArticleBody,
+  ArticleCopy,
+  ArticleDescription,
+  ArticleHeader,
+  ArticleTitle,
+} from './article';
 
-describe('DocsArticle', () => {
+describe('Article', () => {
   it('shows a title and a description as the heading and the lede, with no other part composed', async () => {
     await render(
-      <DocsArticle>
-        <DocsArticleTitle>Install</DocsArticleTitle>
-        <DocsArticleDescription>Add the client to an app.</DocsArticleDescription>
-      </DocsArticle>,
+      <Article>
+        <ArticleTitle>Install</ArticleTitle>
+        <ArticleDescription>Add the client to an app.</ArticleDescription>
+      </Article>,
     );
 
     const article = page.getByRole('article');
@@ -28,16 +28,16 @@ describe('DocsArticle', () => {
 
   it('names the group of its actions, and takes the name a host gives it', async () => {
     await render(
-      <DocsArticle>
-        <DocsArticleHeader>
-          <DocsArticleActions>
+      <Article>
+        <ArticleHeader>
+          <ArticleActions>
             <button type="button">Edit</button>
-          </DocsArticleActions>
-          <DocsArticleActions aria-label="Share">
+          </ArticleActions>
+          <ArticleActions aria-label="Share">
             <button type="button">Send</button>
-          </DocsArticleActions>
-        </DocsArticleHeader>
-      </DocsArticle>,
+          </ArticleActions>
+        </ArticleHeader>
+      </Article>,
     );
 
     await expect
@@ -48,13 +48,13 @@ describe('DocsArticle', () => {
 
   it('keeps the slot of each part, the copy button included', async () => {
     await render(
-      <DocsArticle>
-        <DocsArticleCopy value="# Install" />
-        <DocsArticleBody>Body</DocsArticleBody>
-      </DocsArticle>,
+      <Article>
+        <ArticleCopy value="# Install" />
+        <ArticleBody>Body</ArticleBody>
+      </Article>,
     );
 
-    await expect.element(page.getByTestId('docs-article-copy')).toHaveAccessibleName('Copy page');
-    await expect.element(page.getByTestId('docs-article-body')).toHaveTextContent('Body');
+    await expect.element(page.getByTestId('article-copy')).toHaveAccessibleName('Copy page');
+    await expect.element(page.getByTestId('article-body')).toHaveTextContent('Body');
   });
 });

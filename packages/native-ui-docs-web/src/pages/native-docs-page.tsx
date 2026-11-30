@@ -2,12 +2,12 @@ import type { TableOfContents } from 'fumadocs-core/toc';
 import type { ReactNode } from 'react';
 
 import {
-  DocsArticleActions,
-  DocsArticleBody,
-  DocsArticleDescription,
-  DocsArticleHeader,
-  DocsArticleTitle,
-} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/docs-article';
+  ArticleActions,
+  ArticleBody,
+  ArticleDescription,
+  ArticleHeader,
+  ArticleTitle,
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/article';
 import { SitePage, SitePagePager, SitePageSteps } from '@zeroxsolutions/ui/site/components/layout/site-page';
 import type { DocsPageSteps } from '@zeroxsolutions/ui/site/lib/docs-pages';
 import type { PlatformStyle } from '@zeroxsolutions/ui/site/types/platform';
@@ -31,15 +31,15 @@ interface NativeDocsPageProps {
 function NativeDocsPage({ page, markdown, steps, toc, children }: NativeDocsPageProps): ReactNode {
   return (
     <SitePage data-slot="native-docs-page" toc={toc}>
-      <DocsArticleHeader>
-        <DocsArticleTitle>{page.data.title}</DocsArticleTitle>
-        {page.data.description ? <DocsArticleDescription>{page.data.description}</DocsArticleDescription> : null}
-        <DocsArticleActions>
+      <ArticleHeader>
+        <ArticleTitle>{page.data.title}</ArticleTitle>
+        {page.data.description ? <ArticleDescription>{page.data.description}</ArticleDescription> : null}
+        <ArticleActions>
           <NativeCopyPage markdown={markdown} />
           <SitePageSteps {...steps} />
-        </DocsArticleActions>
-      </DocsArticleHeader>
-      <DocsArticleBody>{children}</DocsArticleBody>
+        </ArticleActions>
+      </ArticleHeader>
+      <ArticleBody>{children}</ArticleBody>
       <SitePagePager {...steps} />
     </SitePage>
   );

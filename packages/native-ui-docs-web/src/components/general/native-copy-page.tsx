@@ -2,12 +2,12 @@
 
 import { Suspense, type ComponentProps, type ReactNode } from 'react';
 
-import { DocsArticleCopy } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/docs-article';
+import { ArticleCopy } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/article';
 import { DEFAULT_PLATFORM_STYLE } from '@zeroxsolutions/ui/site/constants/platform-styles';
 import { useCurrentStyle } from '@zeroxsolutions/ui/site/hooks/use-current-style';
 import type { PlatformStyle } from '@zeroxsolutions/ui/site/types/platform';
 
-interface NativeCopyPageProps extends Omit<ComponentProps<typeof DocsArticleCopy>, 'value'> {
+interface NativeCopyPageProps extends Omit<ComponentProps<typeof ArticleCopy>, 'value'> {
   /** The page as Markdown in each native style, which the server renders as the page is built. */
   markdown: Record<PlatformStyle<'native'>, string>;
 }
@@ -31,7 +31,7 @@ function NativeCopyPageInStyle({
   platformStyle,
   ...props
 }: NativeCopyPageProps & { platformStyle: PlatformStyle<'native'> }): ReactNode {
-  return <DocsArticleCopy data-slot="native-copy-page" value={markdown[platformStyle]} {...props} />;
+  return <ArticleCopy data-slot="native-copy-page" value={markdown[platformStyle]} {...props} />;
 }
 
 export { NativeCopyPage };

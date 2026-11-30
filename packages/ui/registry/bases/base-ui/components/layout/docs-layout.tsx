@@ -29,7 +29,7 @@ function DocsLayoutSidebar({ className, ...props }: ComponentProps<'div'>): Reac
   return <div data-slot="docs-layout-sidebar" className={cn('hidden min-w-0 lg:block', className)} {...props} />;
 }
 
-/** The column for the page, such as a `DocsArticle`. It is no landmark: the host's page has its own `main`. */
+/** The column for the page, such as a `Article`. It is no landmark: the host's page has its own `main`. */
 function DocsLayoutMain({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return <div data-slot="docs-layout-main" className={cn('min-w-0', className)} {...props} />;
 }

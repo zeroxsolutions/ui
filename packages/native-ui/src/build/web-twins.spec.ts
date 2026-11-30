@@ -44,7 +44,7 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['email-editor', EDITOR],
   ['sms-editor', EDITOR],
   ['docs-pager', DOCS_SITE],
-  ['docs-article', DOCS_SITE],
+  ['article', DOCS_SITE],
   ['docs-toc', DOCS_SITE],
   ['docs-sidebar', DOCS_SITE],
   ['docs-search', DOCS_SITE],

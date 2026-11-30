@@ -1,0 +1,118 @@
+---
+title: Article
+description: 'One page of a docs site: its title, lede and actions, its body, and its foot.'
+---
+
+<ComponentPreview name="article-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/article
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils @zui/copy-button
+```
+
+<Step>Copy the component into `components/layout/article.tsx`.</Step>
+
+<ComponentSource name="article" title="components/layout/article.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  Article,
+  ArticleHeader,
+  ArticleTitle,
+  ArticleDescription,
+  ArticleActions,
+  ArticleCopy,
+  ArticleBody,
+  ArticleFooter,
+} from '@/components/layout/article';
+```
+
+```tsx
+<Article>
+  <ArticleHeader>
+    <ArticleTitle>{page.title}</ArticleTitle>
+    <ArticleDescription>{page.description}</ArticleDescription>
+    <ArticleActions>
+      <ArticleCopy value={page.markdown} />
+    </ArticleActions>
+  </ArticleHeader>
+  <ArticleBody>{page.body}</ArticleBody>
+  <ArticleFooter>
+    <DocsPager previous={previous} next={next} />
+  </ArticleFooter>
+</Article>
+```
+
+The article is a reading column of at most 640px. Center it with its wrapper, such as `flex justify-center`. Leave
+out any part the page has no content for.
+
+## API reference
+
+### Article
+
+Renders an `article` and takes every prop an `article` takes. In a flex column taller than the page, its body takes
+the space left and its footer sits at the foot. It sets `data-slot="article"`.
+
+### ArticleHeader
+
+Renders a `header` and takes every prop a `header` takes. It puts the title and the actions in one row, and the
+description under them. It sets `data-slot="article-header"`.
+
+### ArticleTitle
+
+Renders an `h1` and takes every prop an `h1` takes. It sets `data-slot="article-title"`.
+
+### ArticleDescription
+
+Renders a `p` and takes every prop a `p` takes. It sets `data-slot="article-description"`.
+
+### ArticleActions
+
+Renders a `div` with `role="group"` and takes every prop a `div` takes. The group is named "Page actions"; pass
+`aria-label` to name it in the app's language. It sets `data-slot="article-actions"`.
+
+### ArticleCopy
+
+Renders a [`CopyButton`](/docs/components/base/copy-button) and takes every prop it takes. `value` is what it copies,
+such as the page's Markdown. Its name is "Copy page" until `label` sets another. It sets
+`data-slot="article-copy"`.
+
+### ArticleBody
+
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="article-body"`.
+
+### ArticleFooter
+
+Renders a `footer` and takes every prop a `footer` takes. It sets `data-slot="article-footer"`.

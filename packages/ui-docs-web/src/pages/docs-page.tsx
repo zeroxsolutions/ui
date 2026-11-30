@@ -2,13 +2,13 @@ import type { TableOfContents } from 'fumadocs-core/toc';
 import type { ReactNode } from 'react';
 
 import {
-  DocsArticleActions,
-  DocsArticleBody,
-  DocsArticleCopy,
-  DocsArticleDescription,
-  DocsArticleHeader,
-  DocsArticleTitle,
-} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/docs-article';
+  ArticleActions,
+  ArticleBody,
+  ArticleCopy,
+  ArticleDescription,
+  ArticleHeader,
+  ArticleTitle,
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/article';
 import { SitePage, SitePagePager, SitePageSteps } from '@zeroxsolutions/ui/site/components/layout/site-page';
 import type { DocsPageSteps } from '@zeroxsolutions/ui/site/lib/docs-pages';
 
@@ -34,16 +34,16 @@ function DocsPage({ page, markdown, steps, toc, children }: DocsPageProps): Reac
 
   return (
     <SitePage data-slot="docs-page" toc={toc}>
-      <DocsArticleHeader>
-        <DocsArticleTitle>{page.data.title}</DocsArticleTitle>
-        {page.data.description ? <DocsArticleDescription>{page.data.description}</DocsArticleDescription> : null}
-        <DocsArticleActions>
-          <DocsArticleCopy value={markdown} />
+      <ArticleHeader>
+        <ArticleTitle>{page.data.title}</ArticleTitle>
+        {page.data.description ? <ArticleDescription>{page.data.description}</ArticleDescription> : null}
+        <ArticleActions>
+          <ArticleCopy value={markdown} />
           <SitePageSteps {...steps} />
-        </DocsArticleActions>
-      </DocsArticleHeader>
+        </ArticleActions>
+      </ArticleHeader>
       {onComponents ? <BaseSwitcher /> : null}
-      <DocsArticleBody>{children}</DocsArticleBody>
+      <ArticleBody>{children}</ArticleBody>
       <SitePagePager {...steps} />
     </SitePage>
   );

@@ -3,13 +3,13 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import {
-  DocsArticleActions,
-  DocsArticleBody,
-  DocsArticleCopy,
-  DocsArticleDescription,
-  DocsArticleHeader,
-  DocsArticleTitle,
-} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/docs-article';
+  ArticleActions,
+  ArticleBody,
+  ArticleCopy,
+  ArticleDescription,
+  ArticleHeader,
+  ArticleTitle,
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/article';
 import { SitePage, SitePagePager, SitePageSteps } from '@zeroxsolutions/ui/site/components/layout/site-page';
 import { docsPageSteps } from '@zeroxsolutions/ui/site/lib/docs-pages';
 
@@ -47,17 +47,17 @@ export default async function Page({ params }: EditorDocsPageProps): Promise<Rea
   const steps = docsPageSteps(sidebarTree(), page.url);
   return (
     <SitePage data-slot="editor-page" toc={toc}>
-      <DocsArticleHeader>
-        <DocsArticleTitle>{page.data.title}</DocsArticleTitle>
-        {page.data.description ? <DocsArticleDescription>{page.data.description}</DocsArticleDescription> : null}
-        <DocsArticleActions>
-          <DocsArticleCopy value={await docsLlms.page(page)} />
+      <ArticleHeader>
+        <ArticleTitle>{page.data.title}</ArticleTitle>
+        {page.data.description ? <ArticleDescription>{page.data.description}</ArticleDescription> : null}
+        <ArticleActions>
+          <ArticleCopy value={await docsLlms.page(page)} />
           <SitePageSteps {...steps} />
-        </DocsArticleActions>
-      </DocsArticleHeader>
-      <DocsArticleBody>
+        </ArticleActions>
+      </ArticleHeader>
+      <ArticleBody>
         <Body components={mdxComponents} />
-      </DocsArticleBody>
+      </ArticleBody>
       <SitePagePager {...steps} />
     </SitePage>
   );

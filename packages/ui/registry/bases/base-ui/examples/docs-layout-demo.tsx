@@ -3,12 +3,12 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import {
-  DocsArticle,
-  DocsArticleBody,
-  DocsArticleDescription,
-  DocsArticleHeader,
-  DocsArticleTitle,
-} from '@/registry/bases/base-ui/components/layout/docs-article';
+  Article,
+  ArticleBody,
+  ArticleDescription,
+  ArticleHeader,
+  ArticleTitle,
+} from '@/registry/bases/base-ui/components/layout/article';
 import {
   DocsLayout,
   DocsLayoutAside,
@@ -40,16 +40,16 @@ function DocsLayoutDemo(): ReactNode {
             />
           </DocsLayoutSidebar>
           <DocsLayoutMain className="lg:px-6">
-            <DocsArticle>
-              <DocsArticleHeader>
-                <DocsArticleTitle>Install</DocsArticleTitle>
-                <DocsArticleDescription>Add the client to an app.</DocsArticleDescription>
-              </DocsArticleHeader>
-              <DocsArticleBody>
+            <Article>
+              <ArticleHeader>
+                <ArticleTitle>Install</ArticleTitle>
+                <ArticleDescription>Add the client to an app.</ArticleDescription>
+              </ArticleHeader>
+              <ArticleBody>
                 <h2 id="docs-layout-demo-requirements">Requirements</h2>
                 <p>The client needs Node 22 or later.</p>
-              </DocsArticleBody>
-            </DocsArticle>
+              </ArticleBody>
+            </Article>
           </DocsLayoutMain>
           <DocsLayoutAside>
             <DocsToc items={[{ title: 'Requirements', url: '#docs-layout-demo-requirements', depth: 2 }]} />
