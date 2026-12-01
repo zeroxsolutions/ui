@@ -14,17 +14,15 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
  *   </PanelHeader>
  */
 function PanelHeader({ className, ...props }: ComponentProps<'div'>): ReactNode {
-  return <div data-slot="panel-header" className={cn('flex shrink-0 flex-col border-b', className)} {...props} />;
+  return (
+    <div data-slot="panel-header" className={cn('cn-panel-header flex shrink-0 flex-col', className)} {...props} />
+  );
 }
 
 /** One fixed-height row of the header. */
 function PanelHeaderRow({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
-    <div
-      data-slot="panel-header-row"
-      className={cn('cn-panel-header-row flex items-center gap-1 px-2', className)}
-      {...props}
-    />
+    <div data-slot="panel-header-row" className={cn('cn-panel-header-row flex items-center', className)} {...props} />
   );
 }
 
@@ -33,7 +31,7 @@ function PanelHeaderTitle({ className, ...props }: ComponentProps<'div'>): React
   return (
     <div
       data-slot="panel-header-title"
-      className={cn('flex min-w-0 flex-1 items-center gap-1', className)}
+      className={cn('cn-panel-header-title flex min-w-0 flex-1 items-center', className)}
       {...props}
     />
   );
@@ -42,7 +40,11 @@ function PanelHeaderTitle({ className, ...props }: ComponentProps<'div'>): React
 /** The row's trailing buttons; never shrinks. */
 function PanelHeaderActions({ className, ...props }: ComponentProps<'div'>): ReactNode {
   return (
-    <div data-slot="panel-header-actions" className={cn('flex shrink-0 items-center gap-0.5', className)} {...props} />
+    <div
+      data-slot="panel-header-actions"
+      className={cn('cn-panel-header-actions flex shrink-0 items-center', className)}
+      {...props}
+    />
   );
 }
 

@@ -10,9 +10,9 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 const collapsibleCardVariants = cva('cn-collapsible-card group/collapsible-card flex w-full flex-col overflow-hidden', {
   variants: {
     variant: {
-      default: 'cn-collapsible-card-surface bg-card text-card-foreground',
-      muted: 'cn-collapsible-card-muted bg-muted/50',
-      plain: 'border-b border-border',
+      default: 'cn-collapsible-card-surface text-card-foreground',
+      muted: 'cn-collapsible-card-muted',
+      plain: 'cn-collapsible-card-plain',
       flush: '',
     },
   },
@@ -55,7 +55,7 @@ function CollapsibleCardHeader({ className, ...props }: ComponentProps<'div'>): 
     <div
       data-slot="collapsible-card-header"
       className={cn(
-        'cn-collapsible-card-header flex items-center gap-1.5 has-data-[slot=collapsible-card-actions]:justify-between',
+        'cn-collapsible-card-header flex items-center has-data-[slot=collapsible-card-actions]:justify-between',
         className,
       )}
       {...props}
@@ -72,7 +72,7 @@ function CollapsibleCardTitle({ className, ...props }: ComponentProps<'div'>): R
       // height whether or not it holds actions. A child combinator, so an icon inside a nested
       // control the title holds (a combobox trigger) keeps its own size.
       className={cn(
-        "cn-collapsible-card-title text-muted-foreground flex min-w-0 items-center gap-1.5 font-medium [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-4",
+        'cn-collapsible-card-title text-muted-foreground flex min-w-0 items-center [&>svg]:shrink-0',
         className,
       )}
       {...props}
@@ -82,7 +82,13 @@ function CollapsibleCardTitle({ className, ...props }: ComponentProps<'div'>): R
 
 /** The header's trailing controls, such as a copy button and the `CollapsibleCardTrigger`. */
 function CollapsibleCardActions({ className, ...props }: ComponentProps<'div'>): ReactNode {
-  return <div data-slot="collapsible-card-actions" className={cn('flex items-center gap-0.5', className)} {...props} />;
+  return (
+    <div
+      data-slot="collapsible-card-actions"
+      className={cn('cn-collapsible-card-actions flex items-center', className)}
+      {...props}
+    />
+  );
 }
 
 /** Whether `children` carry text of their own, read from strings and numbers anywhere in their elements' `children`. */

@@ -35,7 +35,7 @@ function splitTextClasses(className: string | undefined): { text: string; view: 
  *     <TooltipContent><Text>Vision input</Text></TooltipContent>
  *   </Tooltip>
  *
- * An Icon inside it with no `size-*` class of its own is drawn at `size-3`.
+ * An Icon inside it with no `size-*` class of its own is drawn at the style's size.
  */
 function IconMedia({ className, 'aria-label': label, ...props }: ComponentProps<typeof View>): ReactNode {
   const textClass = useContext(TextClassContext);
@@ -43,12 +43,12 @@ function IconMedia({ className, 'aria-label': label, ...props }: ComponentProps<
 
   return (
     <TextClassContext.Provider value={cn(textClass, text) || undefined}>
-      <IconClassContext.Provider value="size-3">
+      <IconClassContext.Provider value="cn-icon-media/icon">
         <View
           accessible={label !== undefined}
           role={label === undefined ? undefined : 'img'}
           aria-label={label}
-          className={cn('cn-icon-media size-5 items-center justify-center', view)}
+          className={cn('cn-icon-media items-center justify-center', view)}
           {...props}
         />
       </IconClassContext.Provider>

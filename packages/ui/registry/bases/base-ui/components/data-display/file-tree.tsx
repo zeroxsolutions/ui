@@ -352,10 +352,8 @@ function FileTreeLabel({
       data-selected={item.selected ? '' : undefined}
       style={{ paddingInlineStart: `calc(var(--spacing) * ${(item.level - 1) * 3 + 1.5})`, ...style }}
       className={cn(
-        'cn-file-tree-item text-foreground/80 flex cursor-pointer items-center gap-1.5 pr-2 transition-colors',
-        'hover:bg-muted hover:text-foreground',
+        'cn-file-tree-item flex cursor-pointer items-center transition-colors',
         'cn-file-tree-item-focus-ring',
-        'data-[selected]:bg-muted data-[selected]:text-foreground data-[selected]:font-medium',
         className,
       )}
       onClick={(e) => {

@@ -92,10 +92,10 @@ interface DevicePreviewStageProps extends ComponentProps<typeof ScrollArea> {
 function DevicePreviewStage({ align = 'center', className, children, ...props }: DevicePreviewStageProps): ReactNode {
   const { device } = useDevicePreview('DevicePreviewStage');
   return (
-    <ScrollArea data-slot="device-preview-stage" className={cn('h-72', className)} {...props}>
+    <ScrollArea data-slot="device-preview-stage" className={cn('cn-device-preview-stage', className)} {...props}>
       <div
         data-align={align}
-        className="flex min-h-full min-w-fit justify-center p-4 data-[align=center]:items-center data-[align=end]:items-end data-[align=start]:items-start sm:p-10"
+        className="cn-device-preview-stage-content flex min-h-full min-w-fit justify-center data-[align=center]:items-center data-[align=end]:items-end data-[align=start]:items-start"
       >
         <div
           data-device={device}
@@ -140,7 +140,7 @@ function DevicePreviewToolbar({
         data-slot="device-preview-toolbar"
         role="toolbar"
         aria-label="Preview"
-        className={cn('border-foreground/10 flex items-center justify-end gap-1 border-b p-1.5', className)}
+        className={cn('cn-device-preview-toolbar flex items-center justify-end', className)}
         {...props}
         ref={attach}
         onFocus={(event) => {
@@ -242,10 +242,7 @@ function DevicePreviewCaption({ className, ...props }: ComponentProps<'div'>): R
   return (
     <div
       data-slot="device-preview-caption"
-      className={cn(
-        'border-foreground/10 flex items-center justify-between gap-2 border-t px-4 py-3 text-sm',
-        className,
-      )}
+      className={cn('cn-device-preview-caption flex items-center justify-between', className)}
       {...props}
     />
   );
@@ -257,7 +254,7 @@ function DevicePreviewCode({ className, ...props }: ComponentProps<'div'>): Reac
     <div
       data-slot="device-preview-code"
       className={cn(
-        'bg-muted dark:bg-card border-foreground/10 border-t **:data-[slot=code-card-viewport]:max-h-96',
+        'cn-device-preview-code bg-muted dark:bg-card **:data-[slot=code-card-viewport]:max-h-96',
         className,
       )}
       {...props}

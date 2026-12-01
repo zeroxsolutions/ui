@@ -34,7 +34,7 @@ function TextPager({ previous, next, className, children, ...props }: TextPagerP
     <nav
       data-slot="text-pager"
       aria-label="Pager"
-      className={cn('flex w-full items-center gap-2 *:data-[slot=text-pager-next]:ml-auto', className)}
+      className={cn('cn-text-pager flex w-full items-center *:data-[slot=text-pager-next]:ml-auto', className)}
       {...props}
     >
       {children ?? (

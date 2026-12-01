@@ -35,7 +35,7 @@ interface TreeItemProps extends React.ComponentProps<'div'> {
 
 /**
  * One row of a hierarchy tree (a layer tree, a scene outliner, a file tree),
- * drawn as `FileTree` draws its rows: 28px high, rounded, muted on hover, on one
+ * drawn as `FileTree` draws its rows, on one
  * line, so a long name truncates instead of dropping the actions onto a second
  * line. It grows to fit a `TreeItemRenameInput` while renaming. The row owns the
  * `group/tree-item` its parts style off. The consumer composes the rest:
@@ -74,7 +74,7 @@ function TreeItem({
         data-leaf={leaf || undefined}
         data-editing={editing || undefined}
         className={cn(
-          'group/tree-item text-foreground/80 hover:bg-muted hover:text-foreground cn-tree-item cn-tree-item-focus-ring flex w-full min-w-0 items-center gap-1.5 ps-1.5 pe-2 transition-colors outline-none',
+          'cn-tree-item cn-tree-item-focus-ring group/tree-item flex w-full min-w-0 items-center transition-colors outline-none',
           className,
         )}
         {...props}
@@ -177,7 +177,7 @@ function TreeItemLabel({ className, ...props }: React.ComponentProps<'div'>): Re
   return (
     <div
       data-slot="tree-item-label"
-      className={cn('flex min-w-0 flex-1 cursor-pointer items-center gap-1.5', className)}
+      className={cn('cn-tree-item-label flex min-w-0 flex-1 cursor-pointer items-center', className)}
       {...props}
     />
   );

@@ -33,12 +33,6 @@ const KEPT: Record<string, string> = {
   // The insert button rides the drag handle in the editor's gutter, placed by script at a pixel offset from it,
   // so it keeps the size that offset was measured for whatever size the style draws a button at.
   'editor/document/react/document-editor.tsx: <Button> size-6': 'the gutter geometry placed by script around it',
-  // A link drawn as a tab takes the tabs trigger's own classes, whose state colours tint the border the style
-  // draws transparent, as `TabsTrigger` itself does.
-  'components/navigation/link-tabs.tsx: <Anchor cn-tabs-trigger> focus-visible:border-ring':
-    "the tabs trigger's own focus border",
-  'components/navigation/link-tabs.tsx: <Anchor cn-tabs-trigger> dark:data-active:border-input':
-    "the tabs trigger's own active border in the dark theme",
 };
 
 /** Each `.ts` and `.tsx` source under `directory`; a spec is none. */
@@ -503,17 +497,27 @@ describe('a surface drawn outside a design-system component', () => {
 const SLOTTED_FAMILIES = [
   'components/data-display/chat-message.tsx',
   'components/data-display/detail-card.tsx',
+  'components/data-display/file-tree.tsx',
   'components/data-display/pressable-card.tsx',
+  'components/data-display/tree-item.tsx',
   'components/data-entry/width-handle.tsx',
   'components/feedback/status-indicator.tsx',
   'components/feedback/unsaved-changes-toolbar.tsx',
   'components/feedback/unsaved-indicator.tsx',
+  'components/general/collapsible-card.tsx',
+  'components/general/icon-label.tsx',
+  'components/general/icon-media.tsx',
   'components/layout/article.tsx',
   'components/layout/centered-footer.tsx',
+  'components/layout/device-preview.tsx',
   'components/layout/floating-toolbar.tsx',
+  'components/layout/panel-header.tsx',
   'components/layout/split-header.tsx',
+  'components/navigation/icon-pager.tsx',
+  'components/navigation/link-tabs.tsx',
   'components/navigation/marker-table-of-contents.tsx',
   'components/navigation/tab-bar.tsx',
+  'components/navigation/text-pager.tsx',
 ];
 
 /** The slots that hold every look of the element they are on, in files whose other elements hold some themselves. */
@@ -523,7 +527,10 @@ const SLOTTED_ELEMENTS: string[] = ['cn-avatar-picker-color-group', 'cn-avatar-p
  * The looks kept on an element of those, each `<path under base-ui>: <element> <class>`, with why the style does not
  * decide it.
  */
-const KEPT_LOOKS: Record<string, string> = {};
+const KEPT_LOOKS: Record<string, string> = {
+  'components/data-display/tree-item.tsx: <span> ps-[calc(var(--tree-item-depth)*--spacing(3))]':
+    "the row's depth, which the tree decides",
+};
 
 /** A utility that draws a look a style could draw otherwise. One that clears what a slot draws is none. */
 const LOOKS = [

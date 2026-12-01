@@ -32,9 +32,9 @@ import { TextClassContext } from '../../ui/text';
 const collapsibleCardVariants = cva('cn-collapsible-card w-full flex-col overflow-hidden', {
   variants: {
     variant: {
-      default: 'cn-collapsible-card-surface bg-card',
-      muted: 'cn-collapsible-card-muted bg-muted/50',
-      plain: 'border-b border-border',
+      default: 'cn-collapsible-card-surface',
+      muted: 'cn-collapsible-card-muted',
+      plain: 'cn-collapsible-card-plain',
       flush: '',
     },
   },
@@ -112,7 +112,7 @@ function CollapsibleCardHeader({ className, children, ...props }: ComponentProps
   return (
     <View
       className={cn(
-        'cn-collapsible-card-header flex-row items-center gap-1.5',
+        'cn-collapsible-card-header flex-row items-center',
         variant === 'plain' && 'cn-collapsible-card-header@variant=plain',
         holdsActions && 'justify-between',
         className,
@@ -132,9 +132,9 @@ function CollapsibleCardHeader({ className, children, ...props }: ComponentProps
 function CollapsibleCardTitle({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
   const textClass = useContext(TextClassContext);
   return (
-    <TextClassContext.Provider value={cn(textClass, 'text-muted-foreground font-sans-medium')}>
-      <IconClassContext.Provider value="size-4 shrink-0">
-        <View className={cn('cn-collapsible-card-title min-w-0 flex-row items-center gap-1.5', className)} {...props}>
+    <TextClassContext.Provider value={cn(textClass, 'cn-collapsible-card-title/text text-muted-foreground')}>
+      <IconClassContext.Provider value="cn-collapsible-card-title/icon shrink-0">
+        <View className={cn('cn-collapsible-card-title min-w-0 flex-row items-center', className)} {...props}>
           {asText(children, { numberOfLines: 1 })}
         </View>
       </IconClassContext.Provider>
@@ -144,7 +144,7 @@ function CollapsibleCardTitle({ className, children, ...props }: ComponentProps<
 
 /** The header's trailing controls, such as a copy button and the `CollapsibleCardTrigger`. */
 function CollapsibleCardActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('flex-row items-center gap-0.5', className)} {...props} />;
+  return <View className={cn('cn-collapsible-card-actions flex-row items-center', className)} {...props} />;
 }
 
 type CollapsibleCardTriggerProps = Omit<CollapsibleTriggerProps, 'asChild' | 'children'> & {

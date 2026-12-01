@@ -31,7 +31,12 @@ interface IconPagerProps extends ComponentProps<'nav'> {
 function IconPager({ previous, next, className, children, ...props }: IconPagerProps): ReactNode {
   if (children === undefined && !previous && !next) return null;
   return (
-    <nav data-slot="icon-pager" aria-label="Pager" className={cn('flex items-center gap-2', className)} {...props}>
+    <nav
+      data-slot="icon-pager"
+      aria-label="Pager"
+      className={cn('cn-icon-pager flex items-center', className)}
+      {...props}
+    >
       {children ?? (
         <>
           {previous && <IconPagerPrevious href={previous.url}>{previous.name}</IconPagerPrevious>}

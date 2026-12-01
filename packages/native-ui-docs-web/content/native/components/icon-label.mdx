@@ -46,7 +46,7 @@ Takes every prop of `@rn-primitives/label`'s `Root`, a `Pressable`, plus:
 `aria-label` holds the words the icon stands in for, which a screen reader reads. An input that names
 `nativeID` in `aria-labelledby` takes the label's name on Android; iOS does not read `aria-labelledby`, so give
 the input the same words in its own `aria-label`. Pressing the label runs its `onPress`, which you point at the
-input's `focus()`. An Icon inside it with no `size-*` class of its own is drawn at `size-3`, in the muted
+input's `focus()`. An Icon inside it with no `size-*` class of its own is drawn at the style's size, in the muted
 foreground.
 
 ## Differences from the web

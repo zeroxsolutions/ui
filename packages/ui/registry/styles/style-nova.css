@@ -7,24 +7,34 @@
     @apply text-sm;
   }
 
-  /* cn-card's ring, radius and shadow */
+  /* cn-card's fill, ring, radius and shadow */
   .cn-collapsible-card-surface {
-    @apply ring-foreground/10 rounded-xl ring-1;
+    @apply ring-foreground/10 bg-card rounded-xl ring-1;
   }
 
-  /* cn-card's radius */
+  /* cn-card's radius, around a muted fill */
   .cn-collapsible-card-muted {
-    @apply rounded-xl;
+    @apply bg-muted/50 rounded-xl;
   }
 
-  /* cn-card's --card-spacing, one step in */
+  /* cn-card's --card-spacing, one step in, and the gap between what the header holds */
   .cn-collapsible-card-header {
-    @apply px-3 py-1.5 group-data-[variant=plain]/collapsible-card:px-2.5;
+    @apply gap-1.5 px-3 py-1.5 group-data-[variant=plain]/collapsible-card:px-2.5;
   }
 
-  /* cn-button-size-icon's height, the actions' button */
+  /* cn-button-size-icon's height, the actions' button, with the title's weight, gap and icon size */
   .cn-collapsible-card-title {
-    @apply h-8;
+    @apply h-8 gap-1.5 font-medium [&>svg:not([class*='size-'])]:size-4;
+  }
+
+  /* The rule under a titled group */
+  .cn-collapsible-card-plain {
+    @apply border-border border-b;
+  }
+
+  /* The gap between the actions */
+  .cn-collapsible-card-actions {
+    @apply gap-0.5;
   }
 
   /* MARK: Pressable Card */
@@ -50,9 +60,9 @@
     @apply text-sm;
   }
 
-  /* cn-dropdown-menu-item's height and radius */
+  /* cn-dropdown-menu-item's height and radius, with the row's fills, gap, padding and selected weight */
   .cn-file-tree-item {
-    @apply h-7 rounded-md;
+    @apply text-foreground/80 hover:bg-muted hover:text-foreground data-[selected]:bg-muted data-[selected]:text-foreground h-7 gap-1.5 rounded-md pr-2 data-[selected]:font-medium;
   }
 
   /* MARK: Image Preview */
@@ -74,9 +84,14 @@
   }
 
   /* MARK: Tree Item */
-  /* cn-dropdown-menu-item's height, radius and text size */
+  /* cn-dropdown-menu-item's height, radius and text size, with the row's fills, gap and padding */
   .cn-tree-item {
-    @apply min-h-7 rounded-md text-sm;
+    @apply text-foreground/80 hover:bg-muted hover:text-foreground min-h-7 gap-1.5 rounded-md ps-1.5 pe-2 text-sm;
+  }
+
+  /* The gap between the name and what stands beside it */
+  .cn-tree-item-label {
+    @apply gap-1.5;
   }
 
   /* MARK: Unsaved Changes Toolbar */
@@ -117,9 +132,9 @@
   }
 
   /* MARK: Icon Media */
-  /* cn-kbd's radius, a tile of the same 20px */
+  /* cn-kbd's radius, a tile of the same 20px, and its glyph's size */
   .cn-icon-media {
-    @apply rounded-sm;
+    @apply size-5 rounded-sm [&_svg:not([class*='size-'])]:size-3;
   }
 
   /* MARK: Markdown View */
@@ -192,9 +207,24 @@
   }
 
   /* MARK: Panel Header */
-  /* cn-button-size-icon's height, one step taller */
+  /* cn-button-size-icon's height, one step taller, with the row's gap and padding */
   .cn-panel-header-row {
-    @apply h-9;
+    @apply h-9 gap-1 px-2;
+  }
+
+  /* The rule under the rows */
+  .cn-panel-header {
+    @apply border-b;
+  }
+
+  /* The gap between what stands in line with the title */
+  .cn-panel-header-title {
+    @apply gap-1;
+  }
+
+  /* The gap between the actions */
+  .cn-panel-header-actions {
+    @apply gap-0.5;
   }
 
   /* MARK: Collapsible Card Content */
@@ -536,6 +566,55 @@
   /* The line's width and fill, and its focus ring, as upstream's resizable handle draws them */
   .cn-width-handle {
     @apply bg-border ring-offset-background focus-visible:ring-ring w-px focus-visible:ring-1;
+  }
+
+  /* MARK: Device Preview */
+  /* The bar over the stage: its rule, gap and padding */
+  .cn-device-preview-toolbar {
+    @apply border-foreground/10 gap-1 border-b p-1.5;
+  }
+
+  /* The stage's height */
+  .cn-device-preview-stage {
+    @apply h-72;
+  }
+
+  /* The space around the demo */
+  .cn-device-preview-stage-content {
+    @apply p-4 sm:p-10;
+  }
+
+  /* The line under the stage: its rule, gap, padding and type */
+  .cn-device-preview-caption {
+    @apply border-foreground/10 gap-2 border-t px-4 py-3 text-sm;
+  }
+
+  /* The source's rule */
+  .cn-device-preview-code {
+    @apply border-foreground/10 border-t;
+  }
+
+  /* MARK: Link Tabs */
+  /* cn-tabs-trigger's height, fills, focus ring and underline, which its component draws itself */
+  .cn-link-tabs-item {
+    @apply text-foreground/60 hover:text-foreground data-active:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:data-active:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring data-active:bg-background dark:data-active:border-input dark:data-active:bg-input/30 after:bg-foreground h-[calc(100%-1px)] group-data-[variant=line]/tabs-list:bg-transparent group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5 focus-visible:ring-3 focus-visible:outline-1 group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent;
+  }
+
+  /* MARK: Icon Label */
+  /* The glyph's size */
+  .cn-icon-label {
+    @apply [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  /* MARK: Pager */
+  /* The gap between the two links */
+  .cn-text-pager {
+    @apply gap-2;
+  }
+
+  /* The gap between the two links */
+  .cn-icon-pager {
+    @apply gap-2;
   }
 
   /* MARK: Docs Site */

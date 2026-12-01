@@ -444,10 +444,7 @@ function FileTreeLabel({
 
   return (
     <TextClassContext.Provider
-      value={cn(
-        'cn-file-tree/text cn-file-tree-item/text text-foreground/80',
-        item.selected && 'text-foreground font-sans-medium',
-      )}
+      value={cn('cn-file-tree/text cn-file-tree-item/text', item.selected && 'cn-file-tree-item/text@selected')}
     >
       <Pressable
         ref={(node: ViewInstance | null) => {
@@ -457,8 +454,8 @@ function FileTreeLabel({
         nativeID={item.labelId}
         {...deviceTreeItem}
         className={cn(
-          'cn-file-tree-item flex-row items-center gap-1.5 pr-2',
-          item.selected && 'bg-muted',
+          'cn-file-tree-item flex-row items-center',
+          item.selected && 'cn-file-tree-item@selected',
           item.focusVisible && 'cn-file-tree-item-focus-ring@focused',
           className,
         )}

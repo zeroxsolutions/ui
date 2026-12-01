@@ -68,10 +68,10 @@ function TreeItem({
   const Component = asChild ? Slot : View;
   return (
     <TreeItemContext.Provider value={context}>
-      <TextClassContext.Provider value="cn-tree-item/text text-foreground/80">
+      <TextClassContext.Provider value="cn-tree-item/text">
         <Component
           className={cn(
-            'cn-tree-item w-full min-w-0 flex-row items-center gap-1.5 ps-1.5 pe-2',
+            'cn-tree-item w-full min-w-0 flex-row items-center',
             focus.focusVisible && 'cn-tree-item-focus-ring@focused',
             className,
           )}
@@ -172,7 +172,7 @@ function TreeItemLabel({
       accessible={accessible ?? (onPress !== undefined || onLongPress !== undefined)}
       onPress={onPress}
       onLongPress={onLongPress}
-      className={cn('min-w-0 flex-1 flex-row items-center gap-1.5', className)}
+      className={cn('cn-tree-item-label min-w-0 flex-1 flex-row items-center', className)}
       {...props}
     >
       {asText(children, { numberOfLines: 1 })}

@@ -103,6 +103,7 @@ const STATE_MODIFIERS: ReadonlyMap<string, StateKey> = new Map(
     'data-[state=on]': 'pressed',
     'data-active': 'selected',
     'data-selected': 'selected',
+    'data-[selected]': 'selected',
     'data-[active=true]': 'selected',
     active: 'pressed',
     'aria-invalid': 'invalid',
