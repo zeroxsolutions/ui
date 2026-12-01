@@ -52,7 +52,12 @@ function EmbedFrame({
 }): ReactNode {
   return (
     <BlockLayoutFrame align={attrs.align} width={attrs.width} resizable fit={false} place={place} words={words}>
-      <div data-slot="embed" data-embed contentEditable={false} className="cn-editor-block my-4 overflow-hidden border">
+      <div
+        data-slot="embed"
+        data-embed
+        contentEditable={false}
+        className="cn-editor-block cn-editor-embed my-4 overflow-hidden"
+      >
         <iframe
           src={attrs.url ?? ''}
           title={attrs.title ?? ''}

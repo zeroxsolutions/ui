@@ -519,6 +519,12 @@ const SLOTTED_FAMILIES = [
   'components/navigation/marker-table-of-contents.tsx',
   'components/navigation/tab-bar.tsx',
   'components/navigation/text-pager.tsx',
+  'editor/document/features/columns/column.tsx',
+  'editor/document/features/embed/embed.tsx',
+  'editor/document/features/media/media.tsx',
+  'editor/profiles/email/email-block-items.tsx',
+  'editor/profiles/email/nodes/email-html-view.tsx',
+  'editor/profiles/email/nodes/email-unknown-view.tsx',
 ];
 
 /** The slots that hold every look of the element they are on, in files whose other elements hold some themselves. */

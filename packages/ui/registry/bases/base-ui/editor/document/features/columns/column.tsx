@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 /** One lane of a columns block, the same in the editor and in the Viewer. */
 function Column({ children }: { children: ReactNode }): ReactNode {
   return (
-    <div data-slot="column" className="cn-editor-lane h-full min-w-0 border border-dashed">
+    <div data-slot="column" className="cn-editor-lane cn-editor-column h-full min-w-0">
       {children}
     </div>
   );

@@ -10,7 +10,7 @@ function EmailUnknownView({ attrs, editor }: NodeViewProps<{ block?: { type?: un
     <div
       data-slot="email-unknown"
       contentEditable={false}
-      className="cn-editor-block cn-field-description mb-4 border border-dashed p-3"
+      className="cn-editor-block cn-editor-unknown cn-field-description mb-4"
     >
       {messagesOf(editor).unknownBlock(type)}
     </div>

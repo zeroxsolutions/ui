@@ -603,6 +603,86 @@
     @apply text-2xl font-bold;
   }
 
+  /* The outline of a lane of a columns block */
+  .cn-editor-column {
+    @apply border border-dashed;
+  }
+
+  /* An embed's border */
+  .cn-editor-embed {
+    @apply border;
+  }
+
+  /* The caption under a video or a recording */
+  .cn-editor-media-caption {
+    @apply text-sm;
+  }
+
+  /* A caption the author writes, and its hint while it is empty */
+  .cn-editor-media-caption-input {
+    @apply text-muted-foreground placeholder:text-muted-foreground/60;
+  }
+
+  /* The gap between a file uploading and its state */
+  .cn-editor-media-upload {
+    @apply gap-2;
+  }
+
+  /* The box in place of a video or a recording while it uploads */
+  .cn-editor-media-upload-file {
+    @apply bg-muted gap-2 px-3 py-6 text-sm opacity-50;
+  }
+
+  /* The size of a video or a recording uploading */
+  .cn-editor-media-upload-size {
+    @apply text-xs;
+  }
+
+  /* The gap between a row's items, such as social links */
+  .cn-editor-items {
+    @apply gap-2;
+  }
+
+  /* An item the author presses to change */
+  .cn-editor-items-trigger {
+    @apply hover:bg-muted p-1;
+  }
+
+  /* The dashed box in place of an item's image */
+  .cn-editor-items-placeholder {
+    @apply border border-dashed;
+  }
+
+  /* An item drawn as a word */
+  .cn-editor-items-link {
+    @apply text-sm;
+  }
+
+  /* The least height of an item's address, which grows with it */
+  .cn-editor-items-field {
+    @apply min-h-8;
+  }
+
+  /* A block of markup */
+  .cn-editor-html {
+    @apply border p-3;
+  }
+
+  /* What a block of markup is called */
+  .cn-editor-html-label {
+    @apply text-xs font-medium;
+  }
+
+  /* A block of markup's source */
+  .cn-editor-html-source {
+    @apply text-sm;
+  }
+
+  /* The box in place of a block the editor does not know */
+  .cn-editor-unknown {
+    @apply border border-dashed p-3;
+  }
+
   /* MARK: Split Header */
   /* The bar's fill. A border over or under it adds to --header-height, unless the row's height gives it back. */
   .cn-split-header {

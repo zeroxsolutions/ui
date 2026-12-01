@@ -56,7 +56,7 @@ function MediaCaption({
   const id = useId();
   if (!editable) {
     return caption === '' ? null : (
-      <figcaption data-slot="media-caption" className="text-muted-foreground mt-2 text-center text-sm">
+      <figcaption data-slot="media-caption" className="cn-editor-media-caption text-muted-foreground mt-2 text-center">
         {caption}
       </figcaption>
     );
@@ -71,7 +71,7 @@ function MediaCaption({
         value={caption}
         placeholder={label}
         onChange={(event) => update({ caption: event.currentTarget.value })}
-        className="text-muted-foreground placeholder:text-muted-foreground/60 w-full bg-transparent text-center text-sm outline-none"
+        className="cn-editor-media-caption cn-editor-media-caption-input w-full bg-transparent text-center outline-none"
       />
     </figcaption>
   );
@@ -101,11 +101,17 @@ export function media(options: MediaOptions = {}): EditorFeature {
     const messages = uploadMessagesOf(options.messages);
     if (upload && entry) {
       return (
-        <figure data-slot="media-upload" contentEditable={false} className="not-prose my-4 flex flex-col gap-2">
-          <div className="cn-editor-block bg-muted flex items-center justify-center gap-2 px-3 py-6 text-sm opacity-50">
+        <figure
+          data-slot="media-upload"
+          contentEditable={false}
+          className="cn-editor-media-upload not-prose my-4 flex flex-col"
+        >
+          <div className="cn-editor-block cn-editor-media-upload-file flex items-center justify-center">
             {audio ? <AudioLinesIcon size={18} aria-hidden /> : <ClapperboardIcon size={18} aria-hidden />}
             <span className="min-w-0 truncate">{entry.file.name}</span>
-            <span className="text-muted-foreground shrink-0 text-xs">{fileSizeText(entry.file.size)}</span>
+            <span className="cn-editor-media-upload-size text-muted-foreground shrink-0">
+              {fileSizeText(entry.file.size)}
+            </span>
           </div>
           <UploadStatus
             entry={entry}

@@ -20,11 +20,11 @@ const emailHtmlSlashItem: SlashItem = {
 /** Markup edited as its source text; it carries no mark, since the export stores the source as written. */
 function EmailHtmlView({ attrs, children, editor }: NodeViewProps<EmailBlockStyle>): ReactNode {
   return (
-    <div data-slot="email-html" className={cn('cn-editor-block border p-3', blockClasses(attrs))}>
-      <span contentEditable={false} className="text-muted-foreground mb-1 block text-xs font-medium select-none">
+    <div data-slot="email-html" className={cn('cn-editor-block cn-editor-html', blockClasses(attrs))}>
+      <span contentEditable={false} className="cn-editor-html-label text-muted-foreground mb-1 block select-none">
         {messagesOf(editor).htmlBlock}
       </span>
-      <div className="font-mono text-sm">{children as ReactNode}</div>
+      <div className="cn-editor-html-source font-mono">{children as ReactNode}</div>
     </div>
   );
 }

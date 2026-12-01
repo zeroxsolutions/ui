@@ -152,7 +152,7 @@ function EmailBlockItemsField({
             describedBy={problems.length > 0 ? problemId : undefined}
             autoFocus={autoFocus}
             messages={messages}
-            className="cn-input h-auto min-h-8"
+            className="cn-input cn-editor-items-field h-auto"
           />
           {problems.length > 0 && <FieldError id={problemId} errors={problems.map((message) => ({ message }))} />}
         </UploadTabs>
@@ -277,7 +277,7 @@ function EmailBlockItemsMedia({
         height={size}
         data-slot="email-block-items-media"
         data-dimmed={uploading !== null || undefined}
-        className="block object-contain data-dimmed:opacity-50"
+        className="cn-editor-media block object-contain"
         style={{ width: size, height: size }}
       />
     );
@@ -286,7 +286,7 @@ function EmailBlockItemsMedia({
     return (
       <span
         data-slot="email-block-items-media"
-        className="cn-editor-inline text-muted-foreground flex items-center justify-center border border-dashed"
+        className="cn-editor-inline cn-editor-items-placeholder text-muted-foreground flex items-center justify-center"
         style={{ width: size, height: size }}
       >
         <ImageIcon size={Math.round(size / 2)} aria-hidden />
@@ -294,7 +294,7 @@ function EmailBlockItemsMedia({
     );
   }
   return (
-    <span data-slot="email-block-items-media" className="text-sm underline underline-offset-4">
+    <span data-slot="email-block-items-media" className="cn-editor-items-link underline underline-offset-4">
       {(text && entry[text.name]) || ''}
     </span>
   );
@@ -341,7 +341,7 @@ function EmailBlockItems({
       data-slot="email-block-items"
       data-name={items.name}
       className={cn(
-        'not-prose flex flex-wrap items-center gap-2',
+        'cn-editor-items not-prose flex flex-wrap items-center',
         align === 'center' && 'justify-center',
         align === 'right' && 'justify-end',
       )}
@@ -386,7 +386,7 @@ function EmailBlockItems({
                         type="button"
                         data-slot="email-block-items-item"
                         aria-label={nameOf(entry, index)}
-                        className="cn-editor-inline cn-editor-control hover:bg-muted p-1 outline-none"
+                        className="cn-editor-inline cn-editor-control cn-editor-items-trigger outline-none"
                       />
                     }
                   />
