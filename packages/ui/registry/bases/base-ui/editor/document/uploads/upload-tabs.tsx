@@ -5,7 +5,6 @@ import { UploadIcon } from '@/registry/bases/base-ui/icons/lucide/upload-icon';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { FieldError } from '@/registry/bases/base-ui/ui/field';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
-import { cn } from '@/registry/bases/base-ui/lib/utils';
 import type { UploadMessages } from './upload';
 import type { BlockUpload } from './use-block-upload';
 

@@ -205,7 +205,12 @@ function ImageFigure({
         )}
         {status}
         {caption || alt ? (
-          <figcaption className="text-muted-foreground mt-1 text-sm">{caption || alt}</figcaption>
+          <figcaption
+            data-slot="image-caption"
+            className="cn-editor-image-caption not-prose text-muted-foreground mt-1"
+          >
+            {caption || alt}
+          </figcaption>
         ) : null}
         {children}
       </figure>

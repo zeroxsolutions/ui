@@ -62,7 +62,7 @@
 
   /* cn-dropdown-menu-item's height and radius, with the row's fills, gap, padding and selected weight */
   .cn-file-tree-item {
-    @apply text-foreground/80 hover:bg-muted hover:text-foreground data-[selected]:bg-muted data-[selected]:text-foreground h-8 gap-1.5 rounded-none pr-2 data-[selected]:font-medium;
+    @apply text-foreground/80 hover:bg-muted hover:text-foreground data-[selected]:bg-muted data-[selected]:text-foreground h-8 gap-1.5 rounded-none ps-1.5 pe-2 data-[selected]:font-medium;
   }
 
   /* MARK: Image Preview */
@@ -511,6 +511,11 @@
   /* An image's border, and the box it keeps while its file uploads */
   .cn-editor-image {
     @apply data-dimmed:bg-muted border data-dimmed:min-h-24 data-dimmed:opacity-50;
+  }
+
+  /* An image's caption */
+  .cn-editor-image-caption {
+    @apply text-sm;
   }
 
   /* The least height of an image with no address, clear of its Edit button */
