@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { ItemActions, ItemContent } from '@/registry/bases/base-ui/ui/item';
+
+import '../../../../../test/visual.css';
 
 import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle } from './closable-tab';
 
@@ -25,6 +27,10 @@ const unsavedMark = () =>
     .getByRole('img', { name: 'Unsaved changes', includeHidden: true });
 
 describe('ClosableTab', () => {
+  // The unsaved mark is as large as a style draws it.
+  beforeAll(() => document.documentElement.classList.add('style-nova'));
+  afterAll(() => document.documentElement.classList.remove('style-nova'));
+
   it('shows the unsaved mark in the close button of a dirty tab until the pointer is on the tab', async () => {
     await userEvent.unhover(document.body);
     await render(<Tab dirty />);

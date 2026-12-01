@@ -1,12 +1,13 @@
 import type { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { Palette, Smile, Upload } from 'lucide-react';
 import { createRef, type MouseEvent, type ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cdp, page, server, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { drawingIn, expectPlaying, expectStill, playMotion, settled } from '../../../../../test/motion';
 import { centreOf, type Point } from '../../../../../test/pointer';
+import '../../../../../test/visual.css';
 
 import { Tabs, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
 
@@ -177,6 +178,10 @@ function contrastRatio(a: string, b: string): number {
 }
 
 describe('AvatarPicker', () => {
+  // A colour swatch is as large as a style draws it.
+  beforeAll(() => document.documentElement.classList.add('style-nova'));
+  afterAll(() => document.documentElement.classList.remove('style-nova'));
+
   it('shows only the pane the consumer composes when it declares no tab strip', async () => {
     await render(
       <Picker defaultTab="upload" strip={false}>
