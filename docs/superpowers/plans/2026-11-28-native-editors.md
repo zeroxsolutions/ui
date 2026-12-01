@@ -57,29 +57,32 @@ Not in parallel: X1 and X2, A4, B3, B4, C2 with D2 or C3, D2 with anything touch
 Wall time is the heavy runs (browser runs, `build-registry`, two exports, the e2e, the gate), which queue one at a
 time on 16 GB even for a pair: only A2/A3 clearly saves time.
 
-## Where the recon disagrees with the spec
+## Where the recon disagreed with the spec
 
-The owner should confirm or overrule each of these before Phase A starts. The tasks below follow the corrections.
+The spec now carries points 1, 2 and 6 (its Calls 3, 1 and 5); they stay here as the reasons behind the tasks that
+implement them. The owner should confirm or overrule the others before Phase A starts. The tasks below follow the
+corrections.
 
-1. **Call 3 (the WebView) has the default backwards.** In `expo@56.0.24`, `src/dom/webview-wrapper.tsx` reads
-   `dom?.useExpoDOMWebView ?? true`, so the default WebView is `@expo/dom-webview` (`~56.0.6`, a runtime
-   dependency of `expo` itself), not `react-native-webview` (an optional peer, 13.16.1 in SDK 56, installed
-   nowhere). The plan keeps the default: no file sets `useExpoDOMWebView: false` and none adds
-   `react-native-webview`. The email preview is a second DOM component. Expo Go from the stores opens SDK 58 only,
-   so no store app opens these demos: the docs' QR is hidden (owner, 2026-12-01) and what a device shows is
-   listed in the spec as not verified by the suites.
-2. **Call 1 (web items as registry dependencies by URL) breaks a native host.** The closure of `document-editor`,
-   `email-editor` and `sms-editor` holds `@shadcn/*` items (`button`, `popover`, `tooltip`, `utils` and more) and
-   `@zui/lucide-*-icon` items, at least 248 source files in all (an import walk that read single-quoted imports
-   only; the vendored `ui/*` use double quotes, so `webClosure` parses rather than matches). shadcn writes those to `components/ui/button.tsx`, `lib/utils.ts` and
-   `components/general/...`, the same paths where the native items live. Answering yes overwrites the native
-   files; answering no leaves the web sources importing native ones. The web items also name each other as
-   `@zui/<name>`, and in a native host `@zui` is the native registry, so `@zui/document-editor` would resolve to
-   the native item itself. Correction: the native build copies the web closure, as written,
-   with its `cn-*` slots, into the native items under `components/editor/web/`, with imports rewritten to that
-   folder, and Task F1 compiles the eight sheets over that source (owner, 2026-12-01). A copy resolved per style
-   would drop every rule a slot carries under a state or `:has()`. The items declare the closure's npm packages as
-   dependencies. It is still one install and still no new published package (Tasks A3 and F2).
+1. **Call 3 (the WebView) had the default backwards; the spec now names `@expo/dom-webview`.** In `expo@56.0.24`,
+   `src/dom/webview-wrapper.tsx` reads `dom?.useExpoDOMWebView ?? true`, so the default WebView is
+   `@expo/dom-webview` (`~56.0.6`, a runtime dependency of `expo` itself), not `react-native-webview` (an optional
+   peer, 13.16.1 in SDK 56, installed nowhere). The plan keeps the default: no file sets `useExpoDOMWebView: false`
+   and none adds `react-native-webview`. The email preview is a second DOM component. Expo Go from the stores opens
+   SDK 58 only, so no store app opens these demos: the docs' QR is hidden (owner, 2026-12-01) and what a device shows
+   is listed in the spec as not verified by the suites.
+2. **Call 1 (web items as registry dependencies by URL) broke a native host; the spec now copies the closure.** The
+   closure of `document-editor`, `email-editor` and `sms-editor` holds `@shadcn/*` items (`button`, `popover`,
+   `tooltip`, `utils` and more) and `@zui/lucide-*-icon` items, at least 248 source files in all (an import walk that
+   read single-quoted imports only; the vendored `ui/*` use double quotes, so `webClosure` parses rather than
+   matches). shadcn writes those to `components/ui/button.tsx`, `lib/utils.ts` and `components/general/...`, the same
+   paths where the native items live. Answering yes overwrites the native files; answering no leaves the web sources
+   importing native ones. The web items also name each other as `@zui/<name>`, and in a native host `@zui` is the
+   native registry, so `@zui/document-editor` would resolve to the native item itself. Correction: the native build
+   copies the web closure, as written, with its `cn-*` slots, into the native items under `components/editor/web/`,
+   with imports rewritten to that folder, and Task F1 compiles the eight sheets over that source (owner, 2026-12-01).
+   A copy resolved per style would drop every rule a slot carries under a state or `:has()`. The items declare the
+   closure's npm packages as dependencies. It is still one install and still no new published package (Tasks A3 and
+   F2).
 3. **A host cannot pass the web's `features`, or a function inside `messages`, across the bridge.** DOM component
    props are JSON. Only top-level function props are marshalled, as async calls (`expo/src/dom/marshal.tsx`). An
    `EditorFeature` (extensions, node views) and message entries such as `uploading(fileName)` or
@@ -95,9 +98,10 @@ The owner should confirm or overrule each of these before Phase A starts. The ta
 5. **No native visual suite exists.** The only `test-visual` target is `packages/ui`'s vitest suite. No native
    project has screenshots, and `native-preview-e2e` covers the NativeWind export only. Task G3 adds the suite,
    and Task G2 adds the Uniwind export to the e2e run (Call 6).
-6. **Call 5's echo rule resets the caret under fast typing.** Call 5 applies a `value` "only when it differs from
-   the last document emitted". A host that echoes `value` through state renders r1's document after the content
-   has already emitted r2, so Call 5 would replace the document with an older one and move the caret. Correction:
+6. **Call 5's first echo rule reset the caret under fast typing; the spec now has the rule below.** The first
+   version applied a `value` "only when it differs from the last document emitted". A host that echoes `value`
+   through state renders r1's document after the content has already emitted r2, so that rule replaced the
+   document with an older one and moved the caret. Correction:
    an echo is a value the content sent and the host has not yet acknowledged. The native side keeps the values
    handed to `onChange` with their revisions: email by object identity, SMS by string equality (an SMS `value` is
    a string, which has no identity). A value that matches revision n is an echo and forgets every revision below
@@ -250,6 +254,11 @@ changed since (`resize-handle` became `width-handle`, the `ai-provider-*`, `mode
 items were renamed, `ui/resizable.tsx` was rewritten), so each task redoes it by rule. Source changes come first,
 on 58, because the fixed sources compile on both, so every commit is green and the version bump is small. On
 2026-12-01 there were 237 `ComponentProps<typeof View|Text|TextInput|ScrollView|Image>` in 77 files.
+
+**First step, before X1: the controller re-cuts the copies.** The native run's `global-constraints.md` and every
+`task-*-brief.md` under `.superpowers/sdd/2026-11-28-native-editors/` were cut from the plan before this revision,
+so a subagent given one would build to the old names, SDK 58 and the old echo rule. The controller cuts them again
+from this plan before dispatching X1, and dispatches no task from a copy older than the plan.
 
 **Undo.** One commit per step, no history rewrite. X1 stands alone on 58. X2 is undone by `git revert` of its
 commits (lockfile included) and `pnpm install --frozen-lockfile` with 10.33.0, then `pnpm-lock.yaml` is checked to
@@ -569,9 +578,8 @@ Landed before the families; its `editor.tsx` is `document/react/document-editor.
     the named standard ones and adds `contentBlocks` to the profile it was sent, since `EmailEditor` throws
     `editor.profile.block_not_in_profile` unless the profile holds each definition, and a definition holds
     functions.
-  - Metro, both apps: `resolveRequest` sends `react`, `react/*`, `react-dom`, `react-dom/*` to the app's copy
-    whatever file asks, since a workspace package (`icons`, `fluent-emoji`, `editor-core`) resolves its own React
-    19.3.1.
+  - Metro's one-React `resolveRequest` is X2's. A4 adds `react-dom` to each preview app's dependencies, which the
+    DOM closure imports and nothing native did, so X2's resolve now has a `react-dom` to send to.
   - `useEditorBridge(options: { value?: JSONValue; initial?: JSONValue }): EditorBridge`, where
     `EditorBridge { contentRef; snapshot: ContentSnapshot | null; run(name: string, args?: JSONValue): void; can(key: string): boolean; isActive(key: string): boolean; request: ChromeRequest | null; dismissRequest(): void; contentProps }`.
     `initial` is sent once as `value` and never applied again. `contentProps` holds `value`, `echoOf`, `epoch`,
@@ -594,7 +602,8 @@ Landed before the families; its `editor.tsx` is `document/react/document-editor.
     - `sends what changed while the content was loading`;
     - `sends the last document again after the content reloads`;
     - `drops a command sent before the content is ready`;
-    - `one React in each web export`: a spec over each export finds one React version string, 19.2.3 (red first).
+    - `one React in each web export`: a spec over each export, the DOM bundle included, finds one React version
+      string, 19.2.3. It holds what X2 landed once the closure brings `react-dom` in.
   - e2e `document-editor.spec.ts` over `openDemo(page, 'document-editor-demo')`:
     - `typing in the content reaches the host's onChange`: the demo counts the words of `getJSON()` on each
       `onChange`, and reads `3 words` after typing `one two three` into `getByRole('textbox')`.
@@ -606,8 +615,7 @@ Landed before the families; its `editor.tsx` is `document/react/document-editor.
 - [ ] **Step 5: Export check.** `expo export --platform ios` and `--platform android` of both previews succeed and
       print `DOM Bundled editor-content.tsx`. Never `eas update` from a branch: it publishes to the live channel.
       What a device shows is in the spec's list of what the suites do not verify.
-- [ ] **Step 6: Commit** `build(native-preview): resolve one React`, then
-      `feat(native-ui): edit a document in a DOM component`.
+- [ ] **Step 6: Commit** `feat(native-ui): edit a document in a DOM component`.
 
 ### Task F1: The content CSS, compiled per style
 
@@ -1294,9 +1302,10 @@ G1, then G2, then G3, then G4.
 **Interfaces:**
 
 - Consumes: G1's demos and G2's projects for both engines.
-- Produces: about 300 pictures: the full matrix (both engines x 8 styles x light and dark x 375 and 1024 wide)
-  for the three editors at rest and with one panel open; Vega and Lyra, light and dark, for the other screens
-  (each other panel, an upload in flight, the email preview). Playwright `toHaveScreenshot` with a fixed clock,
+- Produces: about 300 pictures. Four screens take the full matrix (both engines x 8 styles x light and dark x 375
+  and 1024 wide, 64 each, 256 in all): the three editors at rest and one screen with a panel open. About eleven
+  other screens (each other panel, an upload in flight, the email preview) take Vega and Lyra, light and dark,
+  NativeWind at 375 (4 each, about 44). Playwright `toHaveScreenshot` with a fixed clock,
   `reducedMotion: 'reduce'`, `deviceScaleFactor: 1`, `threshold: 0`, `includeAA: true` and 0 differing pixels.
   External hosts are answered with the stand-in image and font of `vitest.visual.config.mts`. References are named
   `*-linux.png` as `packages/ui`'s are, others git-ignored; CI's `visual` job passes `--shard=n/4`, which
@@ -1304,7 +1313,8 @@ G1, then G2, then G3, then G4.
 
 - [ ] **Step 1: Run** `CI=true pnpm nx run @zeroxsolutions/native-preview-e2e:test-visual` on the Mac. Expected:
       FAIL, with no references; the `-darwin` captures it writes are looked at one by one.
-- [ ] **Step 2: Push** and take the Linux references from CI's `visual` job, as `packages/ui`'s are taken
+- [ ] **Step 2: Push** once the owner says so (nothing is pushed before), and take the Linux references from CI's
+      `visual` job, as `packages/ui`'s are taken
       (`adopt-visual`, generalised to this app, or the app's own); look at every one and commit them through LFS.
       No Docker runs on the owner's Mac, and `tools/test-visual-linux.sh` and `test-visual-in-container.sh` have
       `packages/ui` written in.
