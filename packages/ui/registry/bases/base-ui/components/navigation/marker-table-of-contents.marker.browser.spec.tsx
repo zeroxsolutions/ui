@@ -128,6 +128,40 @@ describe("MarkerTableOfContents' marker", () => {
     },
   );
 
+  it.each(
+    (['auto', 'hidden'] as const).flatMap((overflowY) =>
+      [8, 12].flatMap((border) => [-3, 8].map((move) => ({ overflowY, border, move }))),
+    ),
+  )(
+    'goes with its link moved $move px in a list that clips ($overflowY) inside a border of $border px',
+    async ({ overflowY, border, move }) => {
+      probeStyle(`.style-probe .cn-marker-table-of-contents-title { margin-top: ${move}px }`);
+      await rendered(
+        <Toc list={{ height: 400, boxSizing: 'border-box', overflowY, border: `${border}px solid`, paddingTop: 10 }} />,
+      );
+      // What an observer reports as it starts would otherwise be the move.
+      await twoFrames();
+
+      document.documentElement.classList.add('style-probe');
+      await twoFrames();
+
+      await expect.poll(offLink).toEqual([]);
+    },
+  );
+
+  it('goes with its link as that alone gets shorter, by what the space after it grows', async () => {
+    probeStyle(`
+      [aria-current='location'] { flex: none; height: 40px; margin-bottom: 160px }
+      .style-probe [aria-current='location'] { height: 20px; margin-bottom: 180px }
+    `);
+    await rendered(<Toc list={{ height: 400, boxSizing: 'border-box' }} />);
+
+    document.documentElement.classList.add('style-probe');
+    await twoFrames();
+
+    await expect.poll(offLink).toEqual([]);
+  });
+
   it('goes with its link as the font of the page changes', async () => {
     await rendered();
 

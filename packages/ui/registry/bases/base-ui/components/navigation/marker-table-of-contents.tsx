@@ -156,10 +156,14 @@ function followMarkedLink(list: HTMLElement, place: (marker: MarkerTableOfConten
     place(marker);
     // A gap or a border can move the link and resize neither it nor the list. The list cut down to where the link is
     // shows less of the link once it is anywhere else in it, and as much of it while the page scrolls.
+    // Where the list clips, the observer counts from inside its border, and elsewhere from outside it.
+    const clips = getComputedStyle(list).overflowY !== 'visible';
+    const start = clips ? list.clientTop : 0;
+    const end = clips ? bounds.height - list.clientTop - list.clientHeight : 0;
     moves?.disconnect();
     moves = new IntersectionObserver(follow, {
       root: list,
-      rootMargin: `${-above}px 0px ${-below}px`,
+      rootMargin: `${start - above}px 0px ${end - below}px`,
       threshold: SHARES_IN_VIEW,
     });
     moves.observe(link);
