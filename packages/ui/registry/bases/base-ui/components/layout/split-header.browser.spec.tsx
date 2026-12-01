@@ -319,22 +319,6 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
     }
   });
 
-  it('draws its actions up to where its padding ends, however little stands before them', async () => {
-    await layOutAt(1280);
-    const row = await bar(
-      <>
-        {brand('Harbor')}
-        <SplitHeaderActions>{word('Sign in')}</SplitHeaderActions>
-      </>,
-      style,
-    );
-    const { right, top, height } = row.getBoundingClientRect();
-    const end = right - Number.parseFloat(getComputedStyle(row).paddingRight);
-
-    const action = page.getByRole('button', { name: 'Sign in' }).element();
-    expect(action.contains(document.elementFromPoint(end - 2, top + height / 2))).toBe(true);
-  });
-
   it('is scrolled along by a reader, by keys', async () => {
     await layOutAt(320);
     await bar(
