@@ -96,15 +96,16 @@ function followsLink(event: MouseEvent<HTMLElement>): boolean {
 function NavSheetContent({ children, ...props }: ComponentProps<typeof SheetContent>): ReactNode {
   const { close } = useNavSheet('NavSheetContent');
   return (
-    <SheetContent data-slot="nav-sheet-content" side="left" {...props}>
-      <div
-        className="flex min-h-0 w-full flex-1 flex-col"
-        onClick={(event) => {
+    <SheetContent
+      data-slot="nav-sheet-content"
+      side="left"
+      {...mergeProps<typeof SheetContent>(props, {
+        onClick: (event) => {
           if (followsLink(event)) close();
-        }}
-      >
-        {children}
-      </div>
+        },
+      })}
+    >
+      {children}
     </SheetContent>
   );
 }

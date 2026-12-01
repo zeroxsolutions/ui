@@ -217,6 +217,40 @@ describe('NavSheet', () => {
     }
   });
 
+  it('puts what it is given straight in the sheet, which the style lays out', async () => {
+    await render(composed());
+    await userEvent.click(trigger());
+
+    const content = page.getByRole('dialog', { name: 'Browse' }).element();
+    const given = ['nav-sheet-header', 'nav-sheet-list', 'grouped-sidebar'].map((slot) =>
+      content.querySelector(`[data-slot=${slot}]`),
+    );
+
+    expect(given.map((part) => part?.parentElement)).toEqual([content, content, content]);
+  });
+
+  it("runs the host's own click handler on the sheet, and still closes on a link", async () => {
+    const onClick = vi.fn();
+    await render(
+      <TestHost>
+        <SidebarProvider>
+          <NavSheet items={items}>
+            <NavSheetTrigger>Menu</NavSheetTrigger>
+            <NavSheetContent onClick={onClick}>
+              <NavSheetList />
+            </NavSheetContent>
+          </NavSheet>
+        </SidebarProvider>
+      </TestHost>,
+    );
+    await userEvent.click(trigger());
+
+    await userEvent.click(page.getByRole('link', { name: 'Blog' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await expect.element(sheet()).not.toBeInTheDocument();
+  });
+
   it("holds a sidebar and items of the host's, and closes on a link of either", async () => {
     const onClick = vi.fn();
     await render(composed(onClick));
