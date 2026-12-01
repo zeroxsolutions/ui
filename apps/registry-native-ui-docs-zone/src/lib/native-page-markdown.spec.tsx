@@ -143,7 +143,7 @@ describe('nativePageMarkdown', () => {
       /### Language control\n\n- \[Language toggle group\]\([^)]*\): [^\n]*\n- \[Language combobox\]/,
     );
     expect(markdown).toContain(
-      'See also: [Panel field group](/native/components/uniwind/panel-field-group) (Layout)\n',
+      'See also: [Collapsible card](/native/components/uniwind/collapsible-card) (Disclosure)\n',
     );
   });
 });

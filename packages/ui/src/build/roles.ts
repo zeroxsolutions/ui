@@ -13,7 +13,6 @@ export const ROLES: readonly string[] = [
   'code-block',
   'code-editor',
   'column-header',
-  'command-menu',
   'container',
   'copy-control',
   'data-table',
@@ -21,21 +20,20 @@ export const ROLES: readonly string[] = [
   'document-editor',
   'emoji-appearance-control',
   'emoji-picker',
-  'field-group',
+  'field-grid',
   'field-label',
   'field-row',
   'file-icon',
   'file-preview',
   'footer',
+  'form',
   'formula-editor',
   'grid',
   'header',
   'icon-frame',
-  'indicator',
   'install-command',
   'language-control',
   'list',
-  'markdown-view',
   'message',
   'message-composer',
   'message-editor',
@@ -44,36 +42,42 @@ export const ROLES: readonly string[] = [
   'one-time-code-field',
   'page-layout',
   'pager',
-  'panel-header',
   'password-field',
   'password-strength',
   'permission-request',
   'preview',
+  'prose',
   'reasoning',
   'resize-handle',
   'save-bar',
   'search',
   'sidebar',
+  'status',
   'suggestion',
   'tab',
   'table-of-contents',
   'tag-field',
   'theme-control',
+  'title-bar',
   'toolbar',
   'tree',
   'tree-item',
+  'unsaved-mark',
   'variant-nav',
 ];
 
+/** An editor's own file, and those of them that only plug into the document editor: they draw nothing without it. */
+const EDITOR_FILE = /^registry\/bases\/base-ui\/editor\//;
+const DOCUMENT_PLUGIN = /^registry\/bases\/base-ui\/editor\/document\/(features|blocks|layout|uploads)\//;
+
 /**
- * Whether an item is a component a reader picks among others of its role: a component or a block whose first file
- * is a component's. An editor feature is none, as its first file is the `index.ts` the document editor plugs in.
+ * Whether an item is a component a reader picks among others of its role: a component or a block, unless every
+ * editor file it ships plugs into the document editor, as an editor feature's do.
  */
 function isRoleItem(item: RegistryItem): boolean {
-  return (
-    (item.type === 'registry:component' || item.type === 'registry:block') &&
-    (item.files[0]?.path ?? '').endsWith('.tsx')
-  );
+  if (item.type !== 'registry:component' && item.type !== 'registry:block') return false;
+  const editorFiles = item.files.filter((file) => EDITOR_FILE.test(file.path));
+  return editorFiles.length === 0 || editorFiles.some((file) => !DOCUMENT_PLUGIN.test(file.path));
 }
 
 /**

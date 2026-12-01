@@ -8716,7 +8716,7 @@
       "type": "registry:component",
       "title": "Status indicator",
       "description": "A small decorative dot colored by a semantic status tone (online, offline, busy or idle), hidden from screen readers, which can pulse for a state still in progress unless the system asks for reduced motion.",
-      "categories": ["feedback", "indicator"],
+      "categories": ["feedback", "status"],
       "dependencies": ["class-variance-authority", "react-native-reanimated"],
       "registryDependencies": ["@zui/motion", "@zui/utils"],
       "files": [
@@ -8732,7 +8732,7 @@
       "type": "registry:component",
       "title": "Unsaved indicator",
       "description": "A dot that marks unsaved changes, such as on a tab, announced as an image named Unsaved changes.",
-      "categories": ["feedback", "indicator"],
+      "categories": ["feedback", "unsaved-mark"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -8842,7 +8842,7 @@
       "type": "registry:component",
       "title": "Panel header",
       "description": "The top strip of a side panel: one or more rows of a title and trailing actions over a bottom border.",
-      "categories": ["layout", "panel-header"],
+      "categories": ["layout", "title-bar"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -8872,7 +8872,7 @@
       "type": "registry:component",
       "title": "Panel field group",
       "description": "The tight grid for paired and triplet inputs in a property panel, with any number of columns.",
-      "categories": ["layout", "field-group"],
+      "categories": ["layout", "field-grid"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -9247,7 +9247,7 @@
       "type": "registry:component",
       "title": "Command menu",
       "description": "A command palette for jumping to a target: a controlled CommandDialog holding a Command that reports the chosen item's value and closes when an item is chosen.",
-      "categories": ["navigation", "command-menu"],
+      "categories": ["navigation", "search"],
       "registryDependencies": ["@zui/command"],
       "files": [
         {
@@ -9321,7 +9321,7 @@
       "type": "registry:component",
       "title": "Record field group",
       "description": "A field group bound to one record: the caller composes one field per key, each control named by its label and bound to its value, and an invalid field's error shown and given to the control as its hint.",
-      "categories": ["data-entry", "field-group"],
+      "categories": ["data-entry", "form"],
       "registryDependencies": ["@zui/field"],
       "files": [
         {
@@ -9511,7 +9511,7 @@
       "type": "registry:component",
       "title": "Markdown view",
       "description": "A GitHub-Flavored Markdown string drawn in native parts styled to the design tokens, with tables as the registry's Table, task items as read-only checkboxes and fenced code as a Code card; raw HTML is dropped and a link opens only on a safe URL.",
-      "categories": ["data-display", "markdown-view"],
+      "categories": ["data-display", "prose"],
       "dependencies": ["class-variance-authority", "expo-image", "remark-gfm", "remark-parse", "unified"],
       "registryDependencies": [
         "@zui/checkbox",

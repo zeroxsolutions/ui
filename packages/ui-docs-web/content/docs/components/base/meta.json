@@ -34,8 +34,8 @@
     "permission-card",
     "reasoning-collapsible",
     "status-indicator",
-    "unsaved-indicator",
     "unsaved-changes-toolbar",
+    "unsaved-indicator",
     "---General---",
     "animated-grid-pattern",
     "meteors",
@@ -61,6 +61,7 @@
     "---Navigation---",
     "closable-tab",
     "command-menu",
+    "search-dialog",
     "grouped-sidebar",
     "icon-pager",
     "text-pager",
@@ -68,7 +69,6 @@
     "nav-sheet",
     "tab-bar",
     "link-tabs",
-    "marker-table-of-contents",
-    "search-dialog"
+    "marker-table-of-contents"
   ]
 }

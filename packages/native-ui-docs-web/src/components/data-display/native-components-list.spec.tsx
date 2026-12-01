@@ -24,7 +24,6 @@ describe('NativeComponentsList', () => {
     );
     const forms = within(section('Forms'));
     expect(forms.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
-      'Field group',
       'Language control',
     ]);
     const order = forms.getAllByRole('link').map((link) => link.textContent);
@@ -40,7 +39,11 @@ describe('NativeComponentsList', () => {
         <NativeComponentsList engine="nativewind" />
       </TestHost>,
     );
-    expect(within(section('Forms')).getByText(/^See also:/).textContent).toBe('See also: Panel field group (Layout)');
-    expect(within(section('Layout')).getByText(/^See also:/).textContent).toBe('See also: Record field group (Forms)');
+    expect(within(section('Display')).getByText(/^See also:/).textContent).toBe(
+      'See also: Collapsible card (Disclosure)',
+    );
+    expect(within(section('Disclosure')).getByText(/^See also:/).textContent).toBe(
+      'See also: Pressable card (Display), Detail card (Display)',
+    );
   });
 });

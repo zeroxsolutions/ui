@@ -38,7 +38,7 @@ describe('ComponentsList', () => {
     );
     const navigation = within(section('Navigation'));
     const headings = navigation.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
-    expect(headings).toEqual(['Nav', 'Pager']);
+    expect(headings).toEqual(['Search', 'Nav', 'Pager']);
 
     const order = navigation.getAllByRole('link').map((link) => link.textContent);
     expect(order.slice(-5)).toEqual(['Tab Bar', 'Link Nav', 'Nav Sheet', 'Text Pager', 'Icon Pager']);

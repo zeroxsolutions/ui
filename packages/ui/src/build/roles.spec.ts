@@ -37,6 +37,21 @@ describe('the registry', () => {
   });
 });
 
+describe('the roles', () => {
+  const roleOf = (name: string): string | undefined => items.find((item) => item.name === name)?.categories?.[1];
+
+  it.each([['command-menu', 'search-dialog']])('puts %s and %s, which a reader chooses between, in one', (a, b) => {
+    expect(roleOf(a)).toBe(roleOf(b));
+  });
+
+  it.each([
+    ['status-indicator', 'unsaved-indicator'],
+    ['record-field-group', 'panel-field-group'],
+  ])('keeps %s and %s, which a reader does not choose between, apart', (a, b) => {
+    expect(roleOf(a)).not.toBe(roleOf(b));
+  });
+});
+
 describe('roleProblems', () => {
   it('reports nothing for an item of a listed role and an editor feature of none', () => {
     expect(roleProblems([pager, feature], ['pager'])).toEqual([]);
@@ -62,6 +77,23 @@ describe('roleProblems', () => {
   it('reports an editor with no role, whose first file is a component', () => {
     const editor = itemOf('math-editor', 'editor/math/react/math-editor.tsx', ['editor']);
     expect(roleProblems([editor], [])).toEqual(['math-editor: categories should be a kind and a role']);
+  });
+
+  it('reports a component with no role whose first file is an index.ts, in the components or of an editor', () => {
+    expect(
+      roleProblems(
+        [
+          itemOf('pager', 'components/navigation/index.ts', ['navigation']),
+          itemOf('math-editor', 'editor/math/index.ts', ['editor']),
+        ],
+        [],
+      ),
+    ).toEqual(['pager: categories should be a kind and a role', 'math-editor: categories should be a kind and a role']);
+  });
+
+  it('reports a role on an editor feature whose first file is a component', () => {
+    const drawn = itemOf('editor-card', 'editor/document/features/card/card.tsx', ['editor', 'card']);
+    expect(roleProblems([drawn], [])).toEqual(['editor-card: should carry no role']);
   });
 
   it('reports a role the list lacks', () => {

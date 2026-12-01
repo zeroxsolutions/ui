@@ -218,7 +218,7 @@
       "type": "registry:component",
       "title": "Markdown View",
       "description": "Renders a GitHub-Flavored Markdown string styled to the design tokens, with tables as the upstream Table and fenced code as a CodeCard.",
-      "categories": ["data-display", "markdown-view"],
+      "categories": ["data-display", "prose"],
       "dependencies": ["react-markdown", "remark-gfm"],
       "registryDependencies": [
         "@shadcn/checkbox",
@@ -555,7 +555,7 @@
       "type": "registry:component",
       "title": "Status Indicator",
       "description": "A small decorative dot colored by a semantic status tone (online, offline, busy or idle), which can pulse for a state still in progress.",
-      "categories": ["feedback", "indicator"],
+      "categories": ["feedback", "status"],
       "registryDependencies": ["@shadcn/utils"],
       "cssVars": {
         "theme": {
@@ -604,7 +604,7 @@
       "type": "registry:component",
       "title": "Unsaved Indicator",
       "description": "A dot that marks unsaved changes, such as on a tab, announced as an image named Unsaved changes.",
-      "categories": ["feedback", "indicator"],
+      "categories": ["feedback", "unsaved-mark"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -823,7 +823,7 @@
       "type": "registry:component",
       "title": "Record Field Group",
       "description": "A field group bound to one record, whose root holds the record and the setters the composed fields use.",
-      "categories": ["data-entry", "field-group"],
+      "categories": ["data-entry", "form"],
       "registryDependencies": ["@shadcn/field", "@shadcn/utils"],
       "files": [
         {
@@ -869,7 +869,7 @@
       "type": "registry:component",
       "title": "Panel Field Group",
       "description": "The tight grid for paired and triplet inputs in a property panel, with any number of columns.",
-      "categories": ["layout", "field-group"],
+      "categories": ["layout", "field-grid"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -884,7 +884,7 @@
       "type": "registry:component",
       "title": "Panel Header",
       "description": "The top strip of a side panel: one or more rows of a title and trailing actions over a bottom border.",
-      "categories": ["layout", "panel-header"],
+      "categories": ["layout", "title-bar"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -945,7 +945,7 @@
       "type": "registry:component",
       "title": "Command Menu",
       "description": "A command palette for jumping to a target: a controlled CommandDialog holding a Command that reports the chosen item's value and closes on select.",
-      "categories": ["navigation", "command-menu"],
+      "categories": ["navigation", "search"],
       "registryDependencies": ["@shadcn/command"],
       "files": [
         {
