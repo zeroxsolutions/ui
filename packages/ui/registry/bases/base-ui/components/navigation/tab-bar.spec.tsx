@@ -35,6 +35,15 @@ function root(): HTMLElement {
   return screen.getByRole('navigation', { name: 'Main' });
 }
 
+describe('TabBar', () => {
+  it('is refused by type with a surface or a shape, which the style draws', () => {
+    // @ts-expect-error the style draws the bar's surface
+    expect(<TabBar aria-label="Main" surface="solid" />).toBeDefined();
+    // @ts-expect-error the style draws the bar's shape
+    expect(<TabBar aria-label="Main" shape="floating" />).toBeDefined();
+  });
+});
+
 describe('TabBarItem', () => {
   it('marks the active destination as the current page', () => {
     render(bar());

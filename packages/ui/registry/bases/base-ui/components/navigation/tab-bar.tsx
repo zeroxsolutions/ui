@@ -14,31 +14,14 @@ type TabBarOrientation = 'horizontal' | 'vertical';
 /** Which labels show: every one, only the active item's, or none. A hidden label is still read. */
 type TabBarLabels = 'always' | 'selected' | 'none';
 
-/** `translucent` blurs what scrolls behind it, `solid` covers it. */
-type TabBarSurface = 'translucent' | 'solid';
-
-/** `attached` fills its edge, `floating` is padded alike on every side and rounded as the style rounds a badge. */
-type TabBarShape = 'attached' | 'floating';
-
-const tabBarVariants = cva('group/tab-bar flex text-foreground', {
+const tabBarVariants = cva('cn-tab-bar group/tab-bar text-foreground flex', {
   variants: {
     orientation: {
-      horizontal: 'flex-row items-center justify-between *:data-[slot=tab-bar-item]:flex-1',
-      vertical: 'flex-col gap-1',
-    },
-    surface: {
-      translucent: 'bg-background/70 backdrop-blur',
-      solid: 'bg-background',
-    },
-    shape: {
-      attached: 'shadow-md',
-      floating: 'cn-tab-bar-floating p-1.5 shadow-lg',
+      horizontal:
+        'cn-tab-bar-orientation-horizontal flex-row items-center justify-between *:data-[slot=tab-bar-item]:flex-1',
+      vertical: 'cn-tab-bar-orientation-vertical flex-col',
     },
   },
-  compoundVariants: [
-    { shape: 'attached', orientation: 'horizontal', className: 'p-2' },
-    { shape: 'attached', orientation: 'vertical', className: 'w-22 px-2 py-3' },
-  ],
 });
 
 interface TabBarItemContextValue {
@@ -60,16 +43,12 @@ interface TabBarProps extends React.ComponentProps<'nav'> {
   orientation?: TabBarOrientation;
   /** Which labels show; `always` when omitted. */
   labels?: TabBarLabels;
-  /** `translucent` (`bg-background/70 backdrop-blur`) when omitted, or `solid` (`bg-background`). */
-  surface?: TabBarSurface;
-  /** `attached` when omitted, or `floating`. */
-  shape?: TabBarShape;
 }
 
 /**
- * A bar of top-level destinations, a `nav` landmark named by `aria-label`. It has no border: the surface
- * separates by blur and shadow. The host's wrapper places it, such as `fixed inset-x-0 bottom-0 z-50`. Each
- * destination is a `TabBarItem`, and the current one is `active`:
+ * A bar of top-level destinations, a `nav` landmark named by `aria-label`, drawn as the style draws
+ * it. The host's wrapper places it, such as `fixed inset-x-0 bottom-0 z-50`. Each destination is a `TabBarItem`,
+ * and the current one is `active`:
  *
  *   <TabBar aria-label="Main" labels="selected">
  *     <TabBarItem render={<Link href="/" />} active>
@@ -78,24 +57,15 @@ interface TabBarProps extends React.ComponentProps<'nav'> {
  *     </TabBarItem>
  *   </TabBar>
  *
- * Carries `data-orientation`, `data-labels`, `data-surface` and `data-shape`.
+ * Carries `data-orientation` and `data-labels`.
  */
-function TabBar({
-  orientation = 'horizontal',
-  labels = 'always',
-  surface = 'translucent',
-  shape = 'attached',
-  className,
-  ...props
-}: TabBarProps): React.ReactNode {
+function TabBar({ orientation = 'horizontal', labels = 'always', className, ...props }: TabBarProps): React.ReactNode {
   return (
     <nav
       data-slot="tab-bar"
       data-orientation={orientation}
       data-labels={labels}
-      data-surface={surface}
-      data-shape={shape}
-      className={cn(tabBarVariants({ orientation, surface, shape }), className)}
+      className={cn(tabBarVariants({ orientation }), className)}
       {...props}
     />
   );
@@ -124,7 +94,7 @@ function TabBarItem({ active = false, className, render, ...props }: TabBarItemP
         {
           'aria-current': active ? 'page' : undefined,
           className: cn(
-            'group/tab-bar-item relative flex min-h-12 min-w-16 flex-col items-center justify-center gap-1 p-1 text-muted-foreground cn-tab-bar-item cn-tab-bar-item-focus-ring outline-none select-none has-data-[slot=tab-bar-indicator]:focus-visible:ring-0 data-active:text-primary',
+            'cn-tab-bar-item cn-tab-bar-item-focus-ring group/tab-bar-item text-muted-foreground relative flex flex-col items-center justify-center outline-none select-none has-data-[slot=tab-bar-indicator]:focus-visible:ring-0 data-active:text-primary',
             className,
           ),
         },
@@ -141,15 +111,15 @@ function TabBarItem({ active = false, className, render, ...props }: TabBarItemP
 }
 
 /**
- * The shape behind the icon, rounded as the style rounds a badge: tinted while its item is active, muted while pressed, and ringed while the
- * item has keyboard focus. Holds the `TabBarIcon` and any `TabBarBadge`.
+ * The shape behind the icon: tinted while its item is active, muted while pressed, and ringed while the item has
+ * keyboard focus. Holds the `TabBarIcon` and any `TabBarBadge`.
  */
 function TabBarIndicator({ className, ...props }: React.ComponentProps<'span'>): React.ReactNode {
   return (
     <span
       data-slot="tab-bar-indicator"
       className={cn(
-        'cn-tab-bar-indicator cn-tab-bar-indicator-focus-ring relative flex h-8 w-14 items-center justify-center transition-colors group-active/tab-bar-item:bg-muted group-data-active/tab-bar-item:bg-primary/10',
+        'cn-tab-bar-indicator cn-tab-bar-indicator-focus-ring relative flex items-center justify-center transition-colors',
         className,
       )}
       {...props}
@@ -157,13 +127,13 @@ function TabBarIndicator({ className, ...props }: React.ComponentProps<'span'>):
   );
 }
 
-/** Holds the destination's glyph at 20px, hidden from a screen reader, which reads the label. */
+/** Holds the destination's glyph, at the style's size, hidden from a screen reader, which reads the label. */
 function TabBarIcon({ className, ...props }: React.ComponentProps<'span'>): React.ReactNode {
   return (
     <span
       data-slot="tab-bar-icon"
       aria-hidden
-      className={cn('flex size-5 items-center justify-center [&_svg]:size-5 [&_svg]:shrink-0', className)}
+      className={cn('cn-tab-bar-icon flex items-center justify-center [&_svg]:shrink-0', className)}
       {...props}
     />
   );
@@ -199,7 +169,7 @@ function TabBarBadge({ countLabel = 'new', className, children, ...props }: TabB
 }
 
 /**
- * The destination's name, `text-xs font-medium`. Where the bar's `labels` hides it, it is visually
+ * The destination's name. Where the bar's `labels` hides it, it is visually
  * hidden and still names the item.
  */
 function TabBarLabel({ className, ...props }: React.ComponentProps<'span'>): React.ReactNode {
@@ -207,7 +177,7 @@ function TabBarLabel({ className, ...props }: React.ComponentProps<'span'>): Rea
     <span
       data-slot="tab-bar-label"
       className={cn(
-        'text-xs font-medium group-data-[labels=none]/tab-bar:sr-only group-data-[labels=selected]/tab-bar:group-not-data-active/tab-bar-item:sr-only',
+        'cn-tab-bar-label group-data-[labels=none]/tab-bar:sr-only group-data-[labels=selected]/tab-bar:group-not-data-active/tab-bar-item:sr-only',
         className,
       )}
       {...props}
@@ -216,4 +186,4 @@ function TabBarLabel({ className, ...props }: React.ComponentProps<'span'>): Rea
 }
 
 export { TabBar, TabBarItem, TabBarIndicator, TabBarIcon, TabBarBadge, TabBarLabel };
-export type { TabBarOrientation, TabBarLabels, TabBarSurface, TabBarShape };
+export type { TabBarOrientation, TabBarLabels };

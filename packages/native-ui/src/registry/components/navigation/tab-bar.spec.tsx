@@ -11,22 +11,20 @@ import {
   TabBarLabel,
   type TabBarLabels,
   type TabBarOrientation,
-  type TabBarShape,
 } from './tab-bar';
 import { Icon } from '../../ui/icon';
 
 type ExampleProps = {
   orientation?: TabBarOrientation;
   labels?: TabBarLabels;
-  shape?: TabBarShape;
   badge?: string;
   countLabel?: string;
   onPressInbox?: () => void;
 };
 
-function Example({ orientation, labels, shape, badge, countLabel, onPressInbox }: ExampleProps) {
+function Example({ orientation, labels, badge, countLabel, onPressInbox }: ExampleProps) {
   return (
-    <TabBar accessibilityLabel="Main" testID="bar" orientation={orientation} labels={labels} shape={shape}>
+    <TabBar accessibilityLabel="Main" testID="bar" orientation={orientation} labels={labels}>
       <TabBarItem active>
         <TabBarIndicator>
           <TabBarIcon>
@@ -59,14 +57,21 @@ afterEach(() => {
 });
 
 describe('TabBar', () => {
-  it('draws straight into the box a host places it in, floating in a column too', async () => {
+  it('draws straight into the box a host places it in, in a column too', async () => {
     await render(
       <View testID="edge">
-        <Example orientation="vertical" shape="floating" />
+        <Example orientation="vertical" />
       </View>,
     );
 
     expect(screen.getByTestId('edge').children).toEqual([screen.getByTestId('bar')]);
+  });
+
+  it('is refused by type with a surface or a shape, which the style draws', () => {
+    // @ts-expect-error the style draws the bar's surface
+    expect(<TabBar accessibilityLabel="Main" surface="solid" />).toBeDefined();
+    // @ts-expect-error the style draws the bar's shape
+    expect(<TabBar accessibilityLabel="Main" shape="floating" />).toBeDefined();
   });
 
   it('marks the pressed item current', async () => {

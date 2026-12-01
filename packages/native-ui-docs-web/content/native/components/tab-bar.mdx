@@ -58,7 +58,7 @@ The bar stands where you put it. Inside a parent that fills the screen, wrap it 
 </View>
 ```
 
-`orientation="vertical"` lays the items in a column, for a bar on the left or right. An attached one fills its
+`orientation="vertical"` lays the items in a column, for a bar on the left or right. It fills its
 edge in a row as tall as the screen:
 
 ```tsx
@@ -69,10 +69,10 @@ edge in a row as tall as the screen:
 </View>
 ```
 
-A floating bar there is centred
+A bar that stands off the edge there is centred
 between the top and bottom edges by `absolute inset-y-0 left-4 z-50 justify-center` on the `View`, with
 `pointerEvents="box-none"` so a press beside the bar reaches what is under it. The bar does not handle safe areas:
-your app pads it for the home indicator. It draws no blur, so `translucent` is a 70% background. Each item calls
+your app pads it for the home indicator. It draws no blur. Each item calls
 `onPress`, where you navigate and set `active` on the destination now shown.
 
 ## Composition
@@ -92,17 +92,14 @@ TabBar
 
 Takes every prop of `View`, plus:
 
-| Prop                 | Type                               | Default         |
-| -------------------- | ---------------------------------- | --------------- |
-| `accessibilityLabel` | `string` (required)                |                 |
-| `orientation`        | `'horizontal' \| 'vertical'`       | `'horizontal'`  |
-| `labels`             | `'always' \| 'selected' \| 'none'` | `'always'`      |
-| `surface`            | `'translucent' \| 'solid'`         | `'translucent'` |
-| `shape`              | `'attached' \| 'floating'`         | `'attached'`    |
+| Prop                 | Type                               | Default        |
+| -------------------- | ---------------------------------- | -------------- |
+| `accessibilityLabel` | `string` (required)                |                |
+| `orientation`        | `'horizontal' \| 'vertical'`       | `'horizontal'` |
+| `labels`             | `'always' \| 'selected' \| 'none'` | `'always'`     |
 
 It is named by `accessibilityLabel`. Its role is `tabbar` on iOS, which VoiceOver reads as a tab bar, and `tablist` on
-Android. `attached` fills its edge, and `floating` is padded alike on every side and rounded as the style rounds a
-badge.
+Android. The style draws its fill, shadow and padding.
 
 ### TabBarItem
 
@@ -118,12 +115,12 @@ It has the `tab` role and is announced selected only while `active`. Its name is
 
 ### TabBarIndicator
 
-Takes every prop of `View`. The pill behind the icon: tinted while the item is active, and muted while an inactive item
+Takes every prop of `View`. The shape behind the icon: tinted while the item is active, and muted while an inactive item
 is pressed. The item tracks the press with `onPressIn` and `onPressOut`, and still calls any you pass.
 
 ### TabBarIcon
 
-Takes every prop of `View`. It holds an [Icon](/native/components/nativewind/icon) at 20px in the item's colour, and a screen reader
+Takes every prop of `View`. It holds an [Icon](/native/components/nativewind/icon) at the style's size, in the item's colour, and a screen reader
 skips it.
 
 ### TabBarBadge
@@ -140,5 +137,5 @@ A destructive badge at the indicator's top right. A screen reader skips it, and 
 
 ### TabBarLabel
 
-Takes every prop of [Text](/native/components/nativewind/text). It is `text-xs`, primary on the active item and muted on the others.
+Takes every prop of [Text](/native/components/nativewind/text). It is primary on the active item and muted on the others.
 Where `labels` hides it, it stays in the item, transparent and out of the layout, so it still names the item.

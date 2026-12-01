@@ -511,6 +511,7 @@ const SLOTTED_FAMILIES = [
   'components/layout/centered-footer.tsx',
   'components/layout/split-header.tsx',
   'components/navigation/marker-table-of-contents.tsx',
+  'components/navigation/tab-bar.tsx',
 ];
 
 /** The slots that hold every look of the element they are on, in files whose other elements hold some themselves. */
@@ -548,7 +549,12 @@ function drawn(path: string): { element: string; names: string[] }[] {
       for (const attribute of node.attributes.properties)
         if (ts.isJsxAttribute(attribute) && /lassName$/.test(attribute.name.getText()) && attribute.initializer)
           add(node.tagName.getText(), classStrings(attribute.initializer));
-    if (ts.isCallExpression(node) && node.expression.getText() === 'cva') add('cva', strings(node));
+    if (ts.isCallExpression(node) && node.expression.getText() === 'cva') {
+      add('cva', strings(node));
+      return;
+    }
+    if (ts.isPropertyAssignment(node) && node.name.getText() === 'className')
+      add(node.name.getText(), classStrings(node.initializer));
     ts.forEachChild(node, visit);
   };
   visit(parse(path));

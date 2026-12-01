@@ -23,32 +23,13 @@ type TabBarOrientation = 'horizontal' | 'vertical';
 /** Which labels show: every one, only the active item's, or none. A hidden label still names its item. */
 type TabBarLabels = 'always' | 'selected' | 'none';
 
-/** `translucent` is `bg-background/70`, `solid` is `bg-background`. */
-type TabBarSurface = 'translucent' | 'solid';
-
-/** `attached` fills its edge, `floating` is padded alike on every side and rounded as the style rounds a badge. */
-type TabBarShape = 'attached' | 'floating';
-
-const tabBarVariants = cva('', {
+const tabBarVariants = cva('cn-tab-bar', {
   variants: {
     orientation: {
-      horizontal: 'flex-row items-center justify-between',
-      vertical: 'flex-col gap-1',
-    },
-    surface: {
-      translucent: 'bg-background/70',
-      solid: 'bg-background',
-    },
-    shape: {
-      attached: 'shadow-md',
-      floating: 'cn-tab-bar-floating p-1.5 shadow-lg',
+      horizontal: 'cn-tab-bar-orientation-horizontal flex-row items-center justify-between',
+      vertical: 'cn-tab-bar-orientation-vertical flex-col',
     },
   },
-  compoundVariants: [
-    { shape: 'attached', orientation: 'horizontal', className: 'p-2' },
-    // Tailwind 3.4's scale has no step between 80px and 96px.
-    { shape: 'attached', orientation: 'vertical', className: 'w-[88px] px-2 py-3' },
-  ],
 });
 
 interface TabBarContextValue {
@@ -88,10 +69,6 @@ type TabBarProps = ComponentProps<typeof View> & {
   orientation?: TabBarOrientation;
   /** Which labels show; `always` when omitted. */
   labels?: TabBarLabels;
-  /** `translucent` when omitted, or `solid`. */
-  surface?: TabBarSurface;
-  /** `attached` when omitted, or `floating`. */
-  shape?: TabBarShape;
 };
 
 /**
@@ -106,16 +83,9 @@ type TabBarProps = ComponentProps<typeof View> & {
  *     </TabBarItem>
  *   </TabBar>
  *
- * It draws no blur: `translucent` is a 70% background.
+ * It draws as the style draws a tab bar, with no blur.
  */
-function TabBar({
-  orientation = 'horizontal',
-  labels = 'always',
-  surface = 'translucent',
-  shape = 'attached',
-  className,
-  ...props
-}: TabBarProps): ReactNode {
+function TabBar({ orientation = 'horizontal', labels = 'always', className, ...props }: TabBarProps): ReactNode {
   const context = useMemo(() => ({ orientation, labels }), [orientation, labels]);
   return (
     <TabBarContext.Provider value={context}>
@@ -123,7 +93,7 @@ function TabBar({
         // React Native maps tablist to no iOS trait; tabbar is the TabBar trait, under which VoiceOver
         // reads each item as a tab.
         accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
-        className={cn(tabBarVariants({ orientation, surface, shape }), className)}
+        className={cn(tabBarVariants({ orientation }), className)}
         {...props}
       />
     </TabBarContext.Provider>
@@ -170,7 +140,7 @@ function TabBarItem({
           accessibilityState={{ ...accessibilityState, selected: active }}
           accessibilityHint={accessibilityHint ?? description}
           className={cn(
-            'cn-tab-bar-item min-h-12 min-w-16 items-center justify-center gap-1 p-1',
+            'cn-tab-bar-item items-center justify-center',
             orientation === 'horizontal' && 'flex-1',
             focus.focusVisible && !indicated && 'cn-tab-bar-item-focus-ring@focused',
             className,
@@ -204,7 +174,7 @@ function TabBarItem({
 }
 
 /**
- * The shape behind the icon, rounded as the style rounds a badge: tinted while its item is active, muted while an
+ * The shape behind the icon: tinted while its item is active, muted while an
  * inactive item is pressed, and ringed in its item's place while the item holds keyboard focus. Holds the
  * `TabBarIcon` and any `TabBarBadge`.
  */
@@ -217,8 +187,8 @@ function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): 
   return (
     <View
       className={cn(
-        'cn-tab-bar-indicator relative h-8 w-14 items-center justify-center',
-        active ? 'bg-primary/10' : pressed && 'bg-muted',
+        'cn-tab-bar-indicator relative items-center justify-center',
+        active ? 'cn-tab-bar-indicator@selected' : pressed && 'cn-tab-bar-indicator@pressed',
         focusVisible && 'cn-tab-bar-indicator-focus-ring@focused',
         className,
       )}
@@ -227,11 +197,11 @@ function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): 
   );
 }
 
-/** Holds the destination's `Icon` at 20px in the item's colour, hidden from a screen reader, which reads the label. */
+/** Holds the destination's `Icon` at the style's size, in the item's colour, hidden from a screen reader, which reads the label. */
 function TabBarIcon({ className, ...props }: ComponentProps<typeof View>): ReactNode {
   return (
-    <IconClassContext.Provider value="size-5">
-      <View aria-hidden className={cn('size-5 items-center justify-center', className)} {...props} />
+    <IconClassContext.Provider value="cn-tab-bar-icon">
+      <View aria-hidden className={cn('cn-tab-bar-icon items-center justify-center', className)} {...props} />
     </IconClassContext.Provider>
   );
 }
@@ -270,26 +240,15 @@ function TabBarBadge({ countLabel = 'new', className, children, ...props }: TabB
 type TabBarLabelProps = ComponentProps<typeof Text>;
 
 /**
- * The destination's name, medium-weight `text-xs` in the item colour. Where the bar's `labels` hides
+ * The destination's name, in the item colour. Where the bar's `labels` hides
  * it, it stays in the item, transparent and out of the layout, so it still names the item.
  */
 function TabBarLabel({ className, ...props }: TabBarLabelProps): ReactNode {
   const { labels } = useTabBar();
   const { active } = useTabBarItem();
   const hidden = labels === 'none' || (labels === 'selected' && !active);
-  return (
-    <Text className={cn('font-sans-medium text-xs', hidden ? 'absolute opacity-0' : null, className)} {...props} />
-  );
+  return <Text className={cn('cn-tab-bar-label/text', hidden ? 'absolute opacity-0' : null, className)} {...props} />;
 }
 
 export { TabBar, TabBarBadge, TabBarIcon, TabBarIndicator, TabBarItem, TabBarLabel };
-export type {
-  TabBarBadgeProps,
-  TabBarItemProps,
-  TabBarLabels,
-  TabBarLabelProps,
-  TabBarOrientation,
-  TabBarProps,
-  TabBarShape,
-  TabBarSurface,
-};
+export type { TabBarBadgeProps, TabBarItemProps, TabBarLabels, TabBarLabelProps, TabBarOrientation, TabBarProps };

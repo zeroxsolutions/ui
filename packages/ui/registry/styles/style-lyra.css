@@ -125,19 +125,14 @@
   }
 
   /* MARK: Tab Bar */
-  /* cn-badge's radius, a pill wherever the badge is one, the floating bar */
-  .cn-tab-bar-floating {
-    @apply rounded-none;
-  }
-
-  /* cn-badge's radius, a pill wherever the badge is one, behind the icon */
+  /* cn-badge's radius, a pill wherever the badge is one, behind the icon, with its size and its fills */
   .cn-tab-bar-indicator {
-    @apply rounded-none;
+    @apply group-active/tab-bar-item:bg-muted group-data-active/tab-bar-item:bg-primary/10 h-8 w-14 rounded-none;
   }
 
-  /* cn-button's radius, a destination */
+  /* cn-button's radius, a destination, with its least size, gap and padding */
   .cn-tab-bar-item {
-    @apply rounded-none;
+    @apply min-h-12 min-w-16 gap-1 rounded-none p-1;
   }
 
   /* cn-button's focus ring, a destination, which its indicator carries instead where it has one */
@@ -148,6 +143,31 @@
   /* cn-button's focus ring, the indicator of a destination holding keyboard focus */
   .cn-tab-bar-indicator-focus-ring {
     @apply group-focus-visible/tab-bar-item:ring-ring/50 group-focus-visible/tab-bar-item:ring-1;
+  }
+
+  /* The bar's fill, blur and shadow */
+  .cn-tab-bar {
+    @apply bg-background/70 shadow-md backdrop-blur;
+  }
+
+  /* The padding of a bar in a row */
+  .cn-tab-bar-orientation-horizontal {
+    @apply p-2;
+  }
+
+  /* The width, gap and padding of a bar in a column */
+  .cn-tab-bar-orientation-vertical {
+    @apply w-22 gap-1 px-2 py-3;
+  }
+
+  /* The glyph's size */
+  .cn-tab-bar-icon {
+    @apply size-5 [&_svg]:size-5;
+  }
+
+  /* The destination's type */
+  .cn-tab-bar-label {
+    @apply text-xs font-medium;
   }
 
   /* MARK: Floating Toolbar */

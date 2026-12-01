@@ -980,7 +980,7 @@
       "name": "tab-bar",
       "type": "registry:component",
       "title": "Tab Bar",
-      "description": "A bar of top-level destinations in a row or a column, translucent or solid, attached or floating, whose labels can show always, only for the active item, or never.",
+      "description": "A bar of top-level destinations in a row or a column, whose labels can show always, only for the active item, or never.",
       "categories": ["navigation"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@shadcn/badge", "@shadcn/utils"],

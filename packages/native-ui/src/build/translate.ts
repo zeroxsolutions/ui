@@ -87,6 +87,7 @@ const DROPPED_MODIFIERS = [
  * `has-` modifier, its `/<group>` name removed, is the same state on the part's group, sibling or child,
  * which the component knows as its own. A bare `disabled:` stays the `Pressable`'s own and reaches this table
  * only on a slot {@link SLOT_STATE_MODIFIERS} names; its `group-`, `peer-` and `has-` forms always do.
+ * A bare `active:` stays the `Pressable`'s own too, and its `group-` and `peer-` forms are `pressed`.
  * `[button,a]` selects a part rendered as a button or a link, which is `pressable`: the component knows it
  * renders a pressable child in its place.
  */
@@ -103,6 +104,7 @@ const STATE_MODIFIERS: ReadonlyMap<string, StateKey> = new Map(
     'data-active': 'selected',
     'data-selected': 'selected',
     'data-[active=true]': 'selected',
+    active: 'pressed',
     'aria-invalid': 'invalid',
     'data-invalid': 'invalid',
     'data-[invalid=true]': 'invalid',
@@ -496,7 +498,7 @@ const RADIUS_LESS_LENGTH = /^rounded(-[a-z]+)?-\[calc\(var\(--radius\)-([\d.]+)p
 const REM_LENGTH = /^([\d.]+)rem$/;
 
 /**
- * Utilities with nothing to draw on a device. Neither engine draws a `fit-content` width; a view is as
+ * Utilities with nothing to draw on a device. Nothing behind a view is blurred or filtered through it. Neither engine draws a `fit-content` width; a view is as
  * wide as its content once its parent does not stretch it, which the component sets with `self-start`.
  * React Native has no `text-wrap` to balance a line with, no overflow per axis (a ScrollView scrolls
  * one, and hides its scrollbar by a prop), and no table layout: no caption side and no vertical align in a cell, which a Table lays out
@@ -508,6 +510,7 @@ const DROPPED_UTILITIES = [
   /^select-none$/,
   /^bg-clip-padding$/,
   /^no-scrollbar$/,
+  /^backdrop-/,
   /^group\//,
   /^w-fit$/,
   /^text-(balance|pretty)$/,
