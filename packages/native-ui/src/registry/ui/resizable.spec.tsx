@@ -126,6 +126,32 @@ describe('Resizable', () => {
     expect(onLayoutChanged).toHaveBeenCalledWith({ left: 25, right: 75 }, { isUserInteraction: false });
   });
 
+  it('keeps what a person moved before the group is laid out, and reports it as it is', async () => {
+    const onLayoutChange = jest.fn();
+    const onLayoutChanged = jest.fn();
+    await render(<Pair onLayoutChange={onLayoutChange} onLayoutChanged={onLayoutChanged} />);
+    await adjust('increment');
+    const moved = await grows();
+    expect(moved[0]).toBeGreaterThan(25);
+
+    await layOut(401);
+
+    expect(await grows()).toEqual(moved);
+    const layout = { left: moved[0], right: moved[1] };
+    expect(onLayoutChange).toHaveBeenCalledWith(layout);
+    expect(onLayoutChanged).toHaveBeenCalledWith(layout, { isUserInteraction: false });
+  });
+
+  it('keeps what a person moved before the group is laid out to a limit only its size tells', async () => {
+    await render(<Pair first={{ maxSize: 120 }} />);
+    await adjust('increment');
+    await adjust('increment');
+
+    await layOut(401);
+
+    expect(await grows()).toEqual([30, 70]);
+  });
+
   it('starts from a default layout that names every panel', async () => {
     await render(<Pair defaultLayout={{ left: 60, right: 40 }} />);
 

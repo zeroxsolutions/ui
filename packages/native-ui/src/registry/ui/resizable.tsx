@@ -450,12 +450,14 @@ function ResizablePanelGroup({
   const [handlesSize, setHandlesSize] = useState(0);
   const panels = useRef(new Map<string, PanelEntry>());
   const handles = useRef(new Set<HandleEntry>());
-  // The layout in panel order, the ids and limits it was made for, the group's size then, and the layout
-  // last settled, from which a drag is measured and which `onLayoutChanged` last reported.
+  // The layout in panel order, whether a person has moved it since it was made from the panels' sizes, the ids and
+  // limits it was made for, the group's size then, and the layout last settled, from which a drag is measured and
+  // which `onLayoutChanged` last reported.
   const state = useRef({
     ids: [] as readonly string[],
     limits: [] as readonly Limits[],
     sizes: [] as readonly number[],
+    moved: false,
     groupSize: undefined as number | undefined,
     settled: [] as readonly number[],
     drag: undefined as { pivots: readonly [number, number]; initial: readonly number[]; groupSize: number } | undefined,
@@ -503,6 +505,7 @@ function ResizablePanelGroup({
     const { ids, sizes: current, settled, groupSize: size } = state.current;
     if (sameEntries(current, settled)) return;
     state.current.settled = current;
+    if (meta.isUserInteraction) state.current.moved = true;
     const named = keyed(ids, current);
     setSettled(named);
     if (size !== undefined) callbacks.current.onLayoutChanged?.(named, meta);
@@ -513,9 +516,14 @@ function ResizablePanelGroup({
     const ids = entries.map((entry) => entry.id);
     const limits = entries.map((entry) => limitsOf(entry, groupSize));
     const was = state.current;
-    const fresh = !sameEntries(was.ids, ids) || (was.groupSize === undefined && groupSize !== undefined);
+    const replaced = !sameEntries(was.ids, ids);
+    const fresh = replaced || (was.groupSize === undefined && groupSize !== undefined);
+    // A key can move the panels before the group's first layout arrives.
+    const moved = was.moved && !replaced;
     let next: readonly number[];
-    if (fresh) {
+    if (fresh && moved) {
+      next = was.sizes;
+    } else if (fresh) {
       const given = callbacks.current.startLayout;
       const named = given && ids.length > 0 && ids.every((panelId) => given[panelId] !== undefined);
       next = named ? ids.map((panelId) => given[panelId]) : defaultLayout(limits);
@@ -524,7 +532,7 @@ function ResizablePanelGroup({
     }
     next = validated(next, limits);
     const resized = was.groupSize !== groupSize;
-    state.current = { ...was, ids, limits, groupSize };
+    state.current = { ...was, ids, limits, groupSize, moved };
     // A fresh layout is drawn and reported whole, as on mount, even where it matches the one before.
     if (fresh) Object.assign(state.current, { sizes: [], settled: [] });
     apply(next);
