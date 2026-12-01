@@ -374,7 +374,7 @@
   }
 
   /* MARK: Split Header */
-  /* The bar's fill */
+  /* The bar's fill. */
   .cn-split-header {
     @apply bg-background;
   }
@@ -433,9 +433,9 @@
     @apply gap-2 px-6 text-sm;
   }
 
-  /* The marker's width and fill */
+  /* The marker's place beside the links, width and fill */
   .cn-marker-table-of-contents-marker {
-    @apply bg-foreground w-px;
+    @apply bg-foreground left-3 w-px;
   }
 
   /* The title's type */

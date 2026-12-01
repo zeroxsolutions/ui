@@ -118,6 +118,60 @@ interface MarkerTableOfContentsMarker {
   height: number;
 }
 
+/** Every hundredth of a link in view, so that a move of a pixel passes one. */
+const SHARES_IN_VIEW = Array.from({ length: 101 }, (_, index) => index / 100);
+
+/**
+ * Hands `place` where the marked link is in `list`, or null where it has none, now and each time the link moves in the
+ * list or either is resized, until the function it answers is called.
+ */
+function followMarkedLink(list: HTMLElement, place: (marker: MarkerTableOfContentsMarker | null) => void): () => void {
+  let link: Element | null = null;
+  let last = '';
+  let moves: IntersectionObserver | undefined;
+  const sizes = new ResizeObserver(() => follow());
+  const follow = (): void => {
+    const marked = list.querySelector('[aria-current=location]');
+    if (marked !== link) {
+      if (link) sizes.unobserve(link);
+      if (marked) sizes.observe(marked);
+      link = marked;
+      last = '';
+    }
+    if (!link) {
+      moves?.disconnect();
+      place(null);
+      return;
+    }
+    const box = link.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    const above = box.top - bounds.top;
+    const below = bounds.bottom - box.bottom;
+    // The marker is placed from inside the list's border, and moves with what the list scrolls.
+    const marker = { top: above - list.clientTop + list.scrollTop, height: box.height };
+    // An observer reports once as it starts, when nothing has moved.
+    const now = [marker.top, marker.height, above, below].join();
+    if (now === last) return;
+    last = now;
+    place(marker);
+    // A gap or a border can move the link and resize neither it nor the list. The list cut down to where the link is
+    // shows less of the link once it is anywhere else in it, and as much of it while the page scrolls.
+    moves?.disconnect();
+    moves = new IntersectionObserver(follow, {
+      root: list,
+      rootMargin: `${-above}px 0px ${-below}px`,
+      threshold: SHARES_IN_VIEW,
+    });
+    moves.observe(link);
+  };
+  follow();
+  sizes.observe(list, { box: 'border-box' });
+  return () => {
+    moves?.disconnect();
+    sizes.disconnect();
+  };
+}
+
 interface MarkerTableOfContentsProps extends ComponentProps<'nav'> {
   /** The page's headings, in reading order. */
   items: readonly MarkerTableOfContentsHeading[];
@@ -146,11 +200,11 @@ function MarkerTableOfContents({ items, className, children, ref, ...props }: Ma
 
   // Measured before the browser paints, so the marker's first frame is already at its link rather than sliding to it.
   useLayoutEffect(() => {
-    const link = list.current?.querySelector('[aria-current=location]');
-    const top = list.current?.getBoundingClientRect().top ?? 0;
-    const box = link?.getBoundingClientRect();
-    setMarker(box ? { top: box.top - top, height: box.height } : null);
-  }, [marked]);
+    if (!list.current) return undefined;
+    return followMarkedLink(list.current, (next) => {
+      setMarker((drawn) => (drawn?.top === next?.top && drawn?.height === next?.height ? drawn : next));
+    });
+  }, [marked, items, children]);
 
   if (items.length === 0 && children === undefined) return null;
   return (
@@ -176,7 +230,7 @@ function MarkerTableOfContents({ items, className, children, ref, ...props }: Ma
           <span
             aria-hidden
             data-slot="marker-table-of-contents-marker"
-            className="cn-marker-table-of-contents-marker absolute left-3 transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
+            className="cn-marker-table-of-contents-marker absolute transition-[top,height] duration-200 ease-out motion-reduce:transition-none"
             style={marker}
           />
         )}
