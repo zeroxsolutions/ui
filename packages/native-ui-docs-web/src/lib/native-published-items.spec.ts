@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { scatteredRoles } from '@zeroxsolutions/ui/site/lib/role-groups.testing';
 
+import { NATIVE_ITEM_SUMMARIES } from '../constants/native-item-summaries';
 import { nativePublishedItems } from './native-published-items';
 
 const { pages } = JSON.parse(
@@ -19,9 +20,15 @@ describe('nativePublishedItems', () => {
     expect(items.map((item) => item.name)).toEqual(pages.filter((page) => page !== 'index' && !page.startsWith('---')));
   });
 
-  it('gives an item its section, its role and its page under the engine, and a primitive no role', () => {
+  it('keeps a summary for no item the sidebar does not list', () => {
+    const listed = new Set(items.map((item) => item.name));
+    expect(Object.keys(NATIVE_ITEM_SUMMARIES).filter((name) => !listed.has(name))).toEqual([]);
+  });
+
+  it('gives an item its summary, its section, its role and its page under the engine, and a primitive no role', () => {
     const item = (name: string) => items.find((listed) => listed.name === name);
     expect(item('detail-card')).toMatchObject({
+      description: 'The details of one thing, over titled sections.',
       category: 'Display',
       role: 'card',
       href: '/native/components/uniwind/detail-card',

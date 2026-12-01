@@ -10,8 +10,9 @@ afterEach(cleanup);
 /** The category's part of the list, from its heading on. */
 function section(category: string): HTMLElement {
   const heading = screen.getByRole('heading', { level: 2, name: category });
-  if (!heading.parentElement) throw new Error(`${category} stands in nothing`);
-  return heading.parentElement;
+  const found = heading.closest('section');
+  if (!found) throw new Error(`${category} stands in no section`);
+  return found;
 }
 
 describe('ComponentsList', () => {

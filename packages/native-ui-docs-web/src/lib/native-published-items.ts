@@ -3,6 +3,7 @@ import type { RoleItem } from '@zeroxsolutions/ui/site/lib/role-groups';
 import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 
 import meta from '../../content/native/components/meta.json';
+import { NATIVE_ITEM_SUMMARIES } from '../constants/native-item-summaries';
 import { nativeComponentRoute } from '../routes';
 
 /** A `pages` entry that opens a section, its name captured. */
@@ -12,13 +13,13 @@ const SEPARATOR = /^---(.*)---$/;
 interface NativeItem {
   name: string;
   title: string;
-  description: string;
   categories?: string[];
 }
 
 /**
  * Every native item the components' sidebar lists, in its order and under its section, with its page under `engine`;
- * a primitive carries no role. Throws for a listed page that is no item of the native registry. A server module: a
+ * a primitive carries no role. Throws for a listed page that is no item of the native
+ * registry or has no summary. A server module: a
  * client component that imported it would ship the whole registry to the browser.
  */
 export function nativePublishedItems(engine: NativeEngine): RoleItem[] {
@@ -30,7 +31,9 @@ export function nativePublishedItems(engine: NativeEngine): RoleItem[] {
     if (separator || page === 'index') return [];
     const item = published.get(page);
     if (!item) throw new Error(`nativePublishedItems: the sidebar lists "${page}", which the registry does not`);
-    const { name, title, description, categories } = item;
+    const { name, title, categories } = item;
+    const description = NATIVE_ITEM_SUMMARIES[name];
+    if (description === undefined) throw new Error(`nativePublishedItems: "${name}" has no summary`);
     return [
       {
         name,

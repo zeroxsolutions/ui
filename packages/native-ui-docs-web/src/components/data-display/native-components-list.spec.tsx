@@ -10,8 +10,9 @@ afterEach(cleanup);
 /** The section's part of the list, from its heading on. */
 function section(name: string): HTMLElement {
   const heading = screen.getByRole('heading', { level: 2, name });
-  if (!heading.parentElement) throw new Error(`${name} stands in nothing`);
-  return heading.parentElement;
+  const found = heading.closest('section');
+  if (!found) throw new Error(`${name} stands in no section`);
+  return found;
 }
 
 describe('NativeComponentsList', () => {

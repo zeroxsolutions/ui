@@ -61,9 +61,11 @@ function RoleList({ items, className, ...props }: RoleListProps): ReactNode {
   return (
     <div data-slot="role-list" className={cn('flex flex-col gap-8', className)} {...props}>
       {roleGroups(items).map((group) => (
-        <section key={group.category} className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold tracking-tight">{group.category}</h2>
-          {group.items.length > 0 ? <RoleListItems items={group.items} /> : null}
+        <section key={group.category} className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold tracking-tight">{group.category}</h2>
+            {group.items.length > 0 ? <RoleListItems items={group.items} /> : null}
+          </div>
           {group.roles.map(({ role, items: siblings, elsewhere }) => (
             <div key={role} className="flex flex-col gap-3">
               <h3 className="font-semibold tracking-tight">{kebabLabel(role)}</h3>
