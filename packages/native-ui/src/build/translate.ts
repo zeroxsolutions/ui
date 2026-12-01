@@ -262,7 +262,7 @@ const BORDER_WIDTH = /^border(-[xytrblse])?(-(\d+|\[[\d.]+px\]))?$/;
  */
 const BASE_BORDER_COLOUR = 'border-border';
 const BORDER_STYLE = /^border-(dashed|solid|dotted|double|none|hidden)$/;
-const BORDER_COLOUR = /^border(-[xytrblse])?-[a-z]/;
+const BORDER_COLOUR = /^border(-[xytrblse])?-([a-z]|\[#)/;
 
 function namesBorderColour(utility: string): boolean {
   return BORDER_COLOUR.test(utility) && !BORDER_WIDTH.test(utility) && !BORDER_STYLE.test(utility);
@@ -307,6 +307,8 @@ const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'cn-drawer-popup',
     new Set(['data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow)']),
   ],
+  // A native Card, which a collapsible card stands among, has its edge in one colour in both themes.
+  ['cn-collapsible-card-surface', new Set(['dark:ring-foreground/10'])],
   ['cn-unsaved-changes-toolbar-message', new Set(['leading-none'])],
   ['cn-combobox-chip-remove', new Set(['aria-disabled:pointer-events-none'])],
   [
@@ -320,15 +322,52 @@ const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
 ]);
 
-/** Each width and colour a style rings keyboard focus with, behind `modifier`, to the border a device draws. */
-function focusRingAsBorder(modifier: string, ring = 'ring'): ReadonlyMap<string, string> {
-  return new Map([
-    [`${modifier}:${ring}-1`, `${modifier}:border`],
-    [`${modifier}:${ring}-2`, `${modifier}:border-2`],
-    [`${modifier}:${ring}-3`, `${modifier}:border-[3px]`],
-    [`${modifier}:${ring}-ring/50`, `${modifier}:border-ring/50`],
-    [`${modifier}:${ring}-ring/30`, `${modifier}:border-ring/30`],
-  ]);
+/**
+ * zui's slots whose ring a device draws as a border as wide, of the ring's colour, in each state the style rings them
+ * in: the edge of the floating toolbar and of the unsaved changes toolbar, which calls attention by its colour, of a
+ * collapsible card, an offline status dot, the line of a pressed pressable card and each keyboard focus ring.
+ */
+const RING_SLOTS: ReadonlySet<string> = new Set([
+  'cn-floating-toolbar',
+  'cn-unsaved-changes-toolbar',
+  'cn-collapsible-card-surface',
+  'cn-status-indicator',
+  'cn-pressable-card-trigger',
+  'cn-tree-item-focus-ring',
+  'cn-file-tree-item-focus-ring',
+  'cn-pressable-card-trigger-focus-ring',
+  'cn-avatar-picker-color-focus-ring',
+  'cn-tab-bar-item-focus-ring',
+  'cn-tab-bar-indicator-focus-ring',
+]);
+
+const RING = /^(inset-)?ring(-|$|!$)/;
+const RING_INSET = 'ring-inset';
+const RING_WIDTH = /^(?:inset-)?ring(?:-(\d+)|-\[([\d.]+px)\])?$/;
+/** A theme or palette colour, or a hex one, and its opacity. One in a variable could be a width as well. */
+const RING_SLOT_COLOUR = /^(?:inset-)?ring-(?!offset-)((?:[a-z][\w-]*|\[#[\da-f]+\])(?:\/[\w.]+)?)$/i;
+/** The widths both engines' Tailwind has a border utility for, past the one of 1px. */
+const BORDER_STEPS: ReadonlySet<string> = new Set(['0', '2', '4', '8']);
+
+/**
+ * The border a class of a slot in {@link RING_SLOTS} becomes; none for `ring-inset`, as a border is inside its box
+ * already, and `undefined` for a ring no border draws, so the class is reported. Any other class is as it is.
+ */
+function ringClassAsBorder(cls: string): string[] | undefined {
+  const modifiers = splitVariants(cls);
+  const utility = modifiers.pop() ?? '';
+  if (!RING.test(utility)) return [cls];
+  if (utility === RING_INSET) return [];
+  const border = (end: string): string[] => [[...modifiers, `border${end}`].join(':')];
+  const width = RING_WIDTH.exec(utility);
+  if (width) {
+    const [, step = '1', length] = width;
+    if (length !== undefined) return border(`-[${length}]`);
+    if (step === '1') return border('');
+    return border(BORDER_STEPS.has(step) ? `-${step}` : `-[${step}px]`);
+  }
+  const colour = RING_SLOT_COLOUR.exec(utility);
+  return colour ? border(`-${colour[1]}`) : undefined;
 }
 
 /**
@@ -341,11 +380,8 @@ function focusRingAsBorder(modifier: string, ring = 'ring'): ReadonlyMap<string,
  * around a dot that much larger. A tooltip's arrow is moved up by half its own 10px and 2px more, a percentage less a
  * length neither engine computes, so it is moved by the 7px that comes to. A tab trigger's transparent border is
  * important over the dark input border its component gives a selected tab of the default variant, so the class
- * becomes the border and the same colour in that state, which the component merges after its own. zui's floating
- * toolbar is ringed in another colour in the dark theme in some styles, so its ring becomes a border as wide, of both
- * colours. So do the rings of its unsaved changes toolbar, which calls attention by its colour, of an offline status
- * dot and of a pressed pressable card. zui's keyboard focus rings become a border of the ring's width and colour,
- * which the component applies while it holds focus. A class may become several, space-separated.
+ * becomes the border and the same colour in that state, which the component merges after its own. A class may become
+ * several, space-separated.
  */
 const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
   [
@@ -369,39 +405,6 @@ const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = 
     ]),
   ],
   ['cn-avatar-badge', new Map([['ring-background', 'border-background']])],
-  [
-    'cn-floating-toolbar',
-    new Map([
-      ['ring-1', 'border'],
-      ['ring-foreground/10', 'border-foreground/10'],
-      ['ring-foreground/5', 'border-foreground/5'],
-      ['dark:ring-foreground/10', 'dark:border-foreground/10'],
-    ]),
-  ],
-  [
-    'cn-unsaved-changes-toolbar',
-    new Map([['data-[state=attention]:ring-destructive', 'data-[state=attention]:border-destructive']]),
-  ],
-  [
-    'cn-status-indicator',
-    new Map([
-      ['data-[tone=offline]:ring-1', 'data-[tone=offline]:border'],
-      ['data-[tone=offline]:ring-muted-foreground', 'data-[tone=offline]:border-muted-foreground'],
-    ]),
-  ],
-  [
-    'cn-pressable-card-trigger',
-    new Map([
-      ['hover:inset-ring-1', 'hover:border'],
-      ['hover:inset-ring-foreground/20', 'hover:border-foreground/20'],
-    ]),
-  ],
-  ['cn-tree-item-focus-ring', focusRingAsBorder('focus-visible')],
-  ['cn-file-tree-item-focus-ring', focusRingAsBorder('group-focus-visible/file-tree-item')],
-  ['cn-pressable-card-trigger-focus-ring', focusRingAsBorder('focus-visible', 'inset-ring')],
-  ['cn-avatar-picker-color-focus-ring', focusRingAsBorder('focus-visible')],
-  ['cn-tab-bar-item-focus-ring', focusRingAsBorder('focus-visible')],
-  ['cn-tab-bar-indicator-focus-ring', focusRingAsBorder('group-focus-visible/tab-bar-item')],
   ['cn-tooltip-arrow', new Map([['translate-y-[calc(-50%-2px)]', 'translate-y-[-7px]']])],
   [
     'cn-tabs-trigger',
@@ -1006,13 +1009,20 @@ export function translateClasses(
   const importantRemoved = slot.name !== undefined && SLOT_IMPORTANT_REMOVED.has(slot.name);
   const afterPart = slot.name !== undefined && SLOT_AFTER_PARTS.has(slot.name);
   const beforePart = slot.name !== undefined && SLOT_BEFORE_PARTS.has(slot.name);
+  const drawsRing = slot.name !== undefined && RING_SLOTS.has(slot.name);
   const componentClasses = (slot.name === undefined ? undefined : SLOT_COMPONENT_CLASSES.get(slot.name)) ?? [];
   const replacedByName = (slot.name === undefined ? undefined : SLOT_REPLACED_CLASSES.get(slot.name)) ?? new Map();
   const read = [...classes, ...componentClasses]
     .filter((cls) => !droppedByName.has(cls))
     .flatMap((cls) => replacedByName.get(cls)?.split(' ') ?? [cls])
     .map((cls) => (importantRemoved ? cls.replace(IMPORTANT_SUFFIX, '') : cls))
-    .flatMap((cls) => resolveSpacingVariables(readClass(cls, stateModifiers, afterPart, beforePart), spacingVariables));
+    .flatMap((source): SlotClass[] => {
+      const drawn = drawsRing ? ringClassAsBorder(source) : [source];
+      return (drawn ?? [source])
+        .map((cls) => readClass(cls, stateModifiers, afterPart, beforePart))
+        .map((cls): SlotClass => (drawn || cls.reading !== 'read' ? cls : { reading: 'unknown', source }));
+    })
+    .flatMap((cls) => resolveSpacingVariables(cls, spacingVariables));
 
   const ringBorder = drawsRingAsBorder(read);
   const ringStateAsBorder = slot.name === undefined ? undefined : SLOT_RING_AS_BORDER_STATES.get(slot.name);
