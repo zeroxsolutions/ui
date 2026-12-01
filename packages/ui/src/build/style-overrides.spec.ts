@@ -501,3 +501,87 @@ describe('a surface drawn outside a design-system component', () => {
     expect(Object.keys(KEPT_SURFACES).filter((entry) => !drawn.has(entry))).toEqual([]);
   });
 });
+
+/**
+ * The families whose looks are all in slots, by path under base-ui. A part that draws its looks from a primitive or
+ * the theme's colours has no slot.
+ */
+const SLOTTED_FAMILIES = [
+  'components/layout/article.tsx',
+  'components/layout/centered-footer.tsx',
+  'components/layout/split-header.tsx',
+  'components/navigation/marker-table-of-contents.tsx',
+];
+
+/** The slots that hold every look of the element they are on, in files whose other elements hold some themselves. */
+const SLOTTED_ELEMENTS: string[] = [];
+
+/**
+ * The looks kept on an element of those, each `<path under base-ui>: <element> <class>`, with why the style does not
+ * decide it.
+ */
+const KEPT_LOOKS: Record<string, string> = {};
+
+/** A utility that draws a look a style could draw otherwise. One that clears what a slot draws is none. */
+const LOOKS = [
+  /^border(-(?!0$|none$|transparent$)|$)/,
+  /^rounded(-(?!none$|0$|\[inherit\]$)|$)/,
+  /^(inset-)?shadow(-(?!none$)|$)/,
+  /^(inset-)?ring(-(?!0$)|$)/,
+  /^backdrop-/,
+  /^(bg|text|from|via|to|fill|stroke|outline|decoration|shadow)-[\w-]+\/[\w.[\]]+$/,
+  /^p[xytrblse]?-/,
+  /^gap(-[xy])?-/,
+  /^(min-)?(h|size)-([0-9.]+|px|\[[^\]]+\]|\([^)]+\))$/,
+  new RegExp(`^text-${SIZES}(/|$)`),
+];
+
+/** Each element of `path` that draws classes of its own, and each of its recipes, with those classes. */
+function drawn(path: string): { element: string; names: string[] }[] {
+  const found: { element: string; names: string[] }[] = [];
+  const add = (element: string, texts: string[]) =>
+    found.push({ element, names: texts.flatMap((text) => text.split(/\s+/).filter(Boolean)) });
+  const strings = (node: ts.Node): string[] =>
+    ts.isStringLiteral(node) ? [node.text] : node.getChildren().flatMap(strings);
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
+      for (const attribute of node.attributes.properties)
+        if (ts.isJsxAttribute(attribute) && /lassName$/.test(attribute.name.getText()) && attribute.initializer)
+          add(node.tagName.getText(), classStrings(attribute.initializer));
+    if (ts.isCallExpression(node) && node.expression.getText() === 'cva') add('cva', strings(node));
+    ts.forEachChild(node, visit);
+  };
+  visit(parse(path));
+  return found;
+}
+
+/** Each look `path` writes on an element whose looks are in slots. */
+function looksOffSlots(path: string): string[] {
+  const file = relative(BASE, path);
+  const whole = SLOTTED_FAMILIES.includes(file);
+  return drawn(path)
+    .filter(({ names }) => whole || names.some((name) => SLOTTED_ELEMENTS.includes(name)))
+    .flatMap(({ element, names }) =>
+      names
+        .filter((name) => LOOKS.some((look) => look.test(utility(name))))
+        .map((name) => `${file}: <${element}> ${name}`),
+    );
+}
+
+describe('an element whose looks are in slots', () => {
+  const found = COMPOSERS.flatMap(sources).flatMap(looksOffSlots);
+
+  it('writes no look beside its slot, which no style would reach', () => {
+    expect(found.filter((entry) => !(entry in KEPT_LOOKS))).toEqual([]);
+  });
+
+  it('keeps only looks it still writes', () => {
+    expect(Object.keys(KEPT_LOOKS).filter((entry) => !found.includes(entry))).toEqual([]);
+  });
+
+  it('is in a file, or takes a slot, that is there', () => {
+    expect(SLOTTED_FAMILIES.filter((path) => !existsSync(join(BASE, path)))).toEqual([]);
+    const written = new Set(COMPOSERS.flatMap(sources).flatMap((path) => drawn(path).flatMap(({ names }) => names)));
+    expect(SLOTTED_ELEMENTS.filter((slot) => !written.has(slot))).toEqual([]);
+  });
+});
