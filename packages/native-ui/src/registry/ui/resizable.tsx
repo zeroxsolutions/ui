@@ -450,18 +450,19 @@ function ResizablePanelGroup({
   const [handlesSize, setHandlesSize] = useState(0);
   const panels = useRef(new Map<string, PanelEntry>());
   const handles = useRef(new Set<HandleEntry>());
-  // The layout in panel order, whether a person has moved it since it was made from the panels' sizes, the ids and
-  // limits it was made for, the group's size then, and the layout last settled, from which a drag is measured and
-  // which `onLayoutChanged` last reported.
+  // The layout in panel order, the ids and limits it was made for, the group's size then, and the layout last
+  // settled, from which a drag is measured and which `onLayoutChanged` last reported.
   const state = useRef({
     ids: [] as readonly string[],
     limits: [] as readonly Limits[],
     sizes: [] as readonly number[],
-    moved: false,
     groupSize: undefined as number | undefined,
     settled: [] as readonly number[],
     drag: undefined as { pivots: readonly [number, number]; initial: readonly number[]; groupSize: number } | undefined,
   });
+  // What moved the panels since a person's first move, kept while the group's size is unknown: a size in px reads
+  // only then, so the moves are made again on the layout it gives.
+  const early = useRef<(() => void)[]>([]);
   const callbacks = useRef({ onLayoutChange, onLayoutChanged, startLayout });
   callbacks.current = { onLayoutChange, onLayoutChanged, startLayout };
 
@@ -505,10 +506,15 @@ function ResizablePanelGroup({
     const { ids, sizes: current, settled, groupSize: size } = state.current;
     if (sameEntries(current, settled)) return;
     state.current.settled = current;
-    if (meta.isUserInteraction) state.current.moved = true;
     const named = keyed(ids, current);
     setSettled(named);
     if (size !== undefined) callbacks.current.onLayoutChanged?.(named, meta);
+  };
+
+  /** Makes a move, and keeps it while the group's size is unknown: a person's, or a call that came after one. */
+  const move = (change: () => void, byPerson: boolean): void => {
+    if (state.current.groupSize === undefined && (byPerson || early.current.length > 0)) early.current.push(change);
+    change();
   };
 
   useLayoutEffect(() => {
@@ -518,12 +524,8 @@ function ResizablePanelGroup({
     const was = state.current;
     const replaced = !sameEntries(was.ids, ids);
     const fresh = replaced || (was.groupSize === undefined && groupSize !== undefined);
-    // A key can move the panels before the group's first layout arrives.
-    const moved = was.moved && !replaced;
     let next: readonly number[];
-    if (fresh && moved) {
-      next = was.sizes;
-    } else if (fresh) {
+    if (fresh) {
       const given = callbacks.current.startLayout;
       const named = given && ids.length > 0 && ids.every((panelId) => given[panelId] !== undefined);
       next = named ? ids.map((panelId) => given[panelId]) : defaultLayout(limits);
@@ -532,7 +534,19 @@ function ResizablePanelGroup({
     }
     next = validated(next, limits);
     const resized = was.groupSize !== groupSize;
-    state.current = { ...was, ids, limits, groupSize, moved };
+    // The panels a move was made on are not the ones there now.
+    if (replaced) early.current = [];
+    state.current = { ...was, ids, limits };
+    if (fresh && groupSize !== undefined && early.current.length > 0) {
+      // The group's size is not set yet, so none of these is reported.
+      const changes = early.current;
+      early.current = [];
+      for (const entry of entries) entry.expandTo = undefined;
+      state.current.sizes = next;
+      for (const change of changes) change();
+      next = state.current.sizes;
+    }
+    state.current.groupSize = groupSize;
     // A fresh layout is drawn and reported whole, as on mount, even where it matches the one before.
     if (fresh) Object.assign(state.current, { sizes: [], settled: [] });
     apply(next);
@@ -581,6 +595,18 @@ function ResizablePanelGroup({
     const { limits, sizes: current } = state.current;
     apply(validated(adjusted({ delta, initial: current, limits, pivots, previous: current, trigger }), limits));
     settle({ isUserInteraction: true });
+  };
+
+  const toggleCollapse = (order: number): void => {
+    const pivots = pivotsAround(order);
+    if (disabled || pivots === undefined) return;
+    const [before] = pivots;
+    const { ids, limits, sizes: current } = state.current;
+    const { collapsible, collapsedSize, minSize } = limits[before];
+    if (!collapsible) return;
+    const target =
+      collapsedSize === current[before] ? (panels.current.get(ids[before])?.expandTo ?? minSize) : collapsedSize;
+    resizeBy(order, target - current[before], 'keyboard');
   };
 
   const context: ResizableGroupContextValue = {
@@ -663,18 +689,8 @@ function ResizablePanelGroup({
       state.current.drag = undefined;
       settle({ isUserInteraction: true });
     },
-    resizeBy: (order, delta) => resizeBy(order, delta, 'keyboard'),
-    toggleCollapse: (order) => {
-      const pivots = pivotsAround(order);
-      if (disabled || pivots === undefined) return;
-      const [before] = pivots;
-      const { ids, limits, sizes: current } = state.current;
-      const { collapsible, collapsedSize, minSize } = limits[before];
-      if (!collapsible) return;
-      const target =
-        collapsedSize === current[before] ? (panels.current.get(ids[before])?.expandTo ?? minSize) : collapsedSize;
-      resizeBy(order, target - current[before], 'keyboard');
-    },
+    resizeBy: (order, delta) => move(() => resizeBy(order, delta, 'keyboard'), true),
+    toggleCollapse: (order) => move(() => toggleCollapse(order), true),
     resetAround: (order) => {
       const pivots = pivotsAround(order);
       if (disabled || pivots === undefined) return;
@@ -695,19 +711,21 @@ function ResizablePanelGroup({
       const limitsAt = (): Limits | undefined => state.current.limits[indexOf()];
       const sizeAt = (): number => state.current.sizes[indexOf()] ?? 0;
       return {
-        collapse: () => {
-          const limits = limitsAt();
-          if (!limits?.collapsible || sizeAt() === limits.collapsedSize) return;
-          const entry = panels.current.get(panelId);
-          if (entry) entry.expandTo = sizeAt();
-          resizePanel(panelId, limits.collapsedSize, { isUserInteraction: false });
-        },
-        expand: () => {
-          const limits = limitsAt();
-          if (!limits?.collapsible || sizeAt() !== limits.collapsedSize) return;
-          const size = panels.current.get(panelId)?.expandTo ?? limits.minSize;
-          resizePanel(panelId, size === 0 ? 1 : size, { isUserInteraction: false });
-        },
+        collapse: () =>
+          move(() => {
+            const limits = limitsAt();
+            if (!limits?.collapsible || sizeAt() === limits.collapsedSize) return;
+            const entry = panels.current.get(panelId);
+            if (entry) entry.expandTo = sizeAt();
+            resizePanel(panelId, limits.collapsedSize, { isUserInteraction: false });
+          }, false),
+        expand: () =>
+          move(() => {
+            const limits = limitsAt();
+            if (!limits?.collapsible || sizeAt() !== limits.collapsedSize) return;
+            const size = panels.current.get(panelId)?.expandTo ?? limits.minSize;
+            resizePanel(panelId, size === 0 ? 1 : size, { isUserInteraction: false });
+          }, false),
         getSize: () => ({
           asPercentage: sizeAt(),
           inPixels: (sizeAt() / 100) * (state.current.groupSize ?? 0),
@@ -731,18 +749,20 @@ function ResizablePanelGroup({
     () => ({
       getLayout: () => keyed(state.current.ids, state.current.sizes),
       setLayout: (next) => {
-        const { ids, limits } = state.current;
-        apply(
-          validated(
-            ids.map((panelId) => next[panelId] ?? 0),
-            limits,
-          ),
-        );
-        settle({ isUserInteraction: false });
-        return keyed(ids, state.current.sizes);
+        move(() => {
+          const { ids, limits } = state.current;
+          apply(
+            validated(
+              ids.map((panelId) => next[panelId] ?? 0),
+              limits,
+            ),
+          );
+          settle({ isUserInteraction: false });
+        }, false);
+        return keyed(state.current.ids, state.current.sizes);
       },
     }),
-    // `apply` and `settle` read the group's state from refs, so the handle stays the same object.
+    // `move`, `apply` and `settle` read the group's state from refs, so the handle stays the same object.
     [],
   );
 

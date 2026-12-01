@@ -152,6 +152,143 @@ describe('Resizable', () => {
     expect(await grows()).toEqual([30, 70]);
   });
 
+  describe('a key pressed before the group is laid out', () => {
+    interface Case {
+      name: string;
+      panels: ResizablePanelProps[];
+      group?: ResizablePanelGroupProps;
+      /** Each key in turn, on the handle of the same index. */
+      keys: [handle: number, key: string][];
+    }
+
+    const cases: Case[] = [
+      { name: 'on a px default', panels: [{ defaultSize: 100 }, {}], keys: [[0, 'ArrowRight']] },
+      { name: 'on a percent default', panels: [{ defaultSize: '25%' }, {}], keys: [[0, 'ArrowRight']] },
+      {
+        name: 'on one handle of three panels, the last in px',
+        panels: [{}, {}, { defaultSize: 80 }],
+        keys: [[0, 'ArrowRight']],
+      },
+      {
+        name: 'on both handles in turn, with px sizes and limits',
+        panels: [{ defaultSize: 100, minSize: 60 }, { maxSize: 200 }, { defaultSize: 80, minSize: '10%' }],
+        keys: [
+          [1, 'ArrowLeft'],
+          [0, 'ArrowRight'],
+          [0, 'Home'],
+          [1, 'ArrowRight'],
+        ],
+      },
+      {
+        name: 'on a panel that keeps its px',
+        panels: [{ defaultSize: 100, groupResizeBehavior: 'preserve-pixel-size' }, {}],
+        keys: [[0, 'ArrowLeft']],
+      },
+      {
+        name: 'on a given layout',
+        panels: [{ maxSize: 120 }, {}, {}],
+        group: { defaultLayout: { p0: 20, p1: 50, p2: 30 } },
+        keys: [
+          [0, 'ArrowRight'],
+          [0, 'ArrowRight'],
+        ],
+      },
+      {
+        name: 'that folds and opens a collapsible panel',
+        panels: [{ defaultSize: 160, collapsible: true, minSize: 80 }, {}],
+        keys: [
+          [0, 'Enter'],
+          [0, 'Enter'],
+        ],
+      },
+      {
+        name: 'that its limit in px stops',
+        panels: [{ defaultSize: 100, maxSize: 100 }, {}],
+        keys: [[0, 'ArrowRight']],
+      },
+    ];
+
+    function Panels({ panels, group }: Pick<Case, 'panels' | 'group'>) {
+      return (
+        <ResizablePanelGroup testID="group" {...group}>
+          {panels.flatMap((props, index) => [
+            ...(index > 0 ? [<ResizableHandle key={`h${index}`} testID={`handle${index - 1}`} />] : []),
+            <ResizablePanel key={`p${index}`} id={`p${index}`} testID={`p${index}`} {...props} />,
+          ])}
+        </ResizablePanelGroup>
+      );
+    }
+
+    async function layOutPanels(count: number, size = 400): Promise<void> {
+      for (let index = 0; index < count - 1; index += 1) {
+        await fireEvent(screen.getByTestId(`handle${index}`), 'layout', {
+          nativeEvent: { layout: { x: 0, y: 0, width: 1, height: 200 } },
+        });
+      }
+      const measurer = screen.getByTestId('group').children.at(-1);
+      if (measurer === undefined || typeof measurer === 'string') throw new Error('No measuring box');
+      await fireEvent(measurer, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: size + count - 1, height: 200 } },
+      });
+    }
+
+    async function press(keys: Case['keys']): Promise<void> {
+      for (const [at, key] of keys) {
+        await fireEvent(screen.getByTestId(`handle${at}`), 'keyDown', {
+          nativeEvent: { key },
+          preventDefault: () => {},
+        });
+      }
+    }
+
+    it.each(cases)('$name gives what it gives once the group is', async ({ panels, group, keys }) => {
+      const drawn = async (early: boolean): Promise<number[]> => {
+        const groupRef = createRef<ResizableGroupImperativeHandle>();
+        const view = await render(<Panels panels={panels} group={{ ...group, groupRef }} />);
+        if (early) await press(keys);
+        await layOutPanels(panels.length);
+        if (!early) await press(keys);
+        // A panel folds and opens back to its own size: what Enter does next tells what the group remembers.
+        const layouts = [Object.values(groupRef.current?.getLayout() ?? {})];
+        await press([[0, 'Enter']]);
+        layouts.push(Object.values(groupRef.current?.getLayout() ?? {}));
+        await layOutPanels(panels.length, 800);
+        layouts.push(Object.values(groupRef.current?.getLayout() ?? {}));
+        await view.unmount();
+        return layouts.flat();
+      };
+      const late = await drawn(false);
+      expect(late).toHaveLength(panels.length * 3);
+      expect(await drawn(true)).toEqual(late);
+    });
+
+    it('is reported once, with the layout it gives', async () => {
+      const onLayoutChange = jest.fn();
+      await render(<Panels panels={[{ defaultSize: 100 }, {}]} group={{ onLayoutChange }} />);
+      await press([
+        [0, 'ArrowRight'],
+        [0, 'ArrowRight'],
+      ]);
+
+      await layOutPanels(2);
+
+      expect(onLayoutChange.mock.calls).toEqual([[{ p0: 35, p1: 65 }]]);
+    });
+
+    it('keeps what the group ref sets after it', async () => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      await render(<Panels panels={[{ defaultSize: 100 }, {}]} group={{ groupRef }} />);
+      await press([[0, 'ArrowRight']]);
+      await act(async () => {
+        groupRef.current?.setLayout({ p0: 70, p1: 30 });
+      });
+
+      await layOutPanels(2);
+
+      expect(groupRef.current?.getLayout()).toEqual({ p0: 70, p1: 30 });
+    });
+  });
+
   it('starts from a default layout that names every panel', async () => {
     await render(<Pair defaultLayout={{ left: 60, right: 40 }} />);
 
