@@ -276,21 +276,20 @@ function withBaseBorderColour(classes: readonly string[]): string[] {
 }
 
 /**
- * Classes of one named slot that a device draws another way, unmodified as the styles write them. Upstream
- * centres the radio dot with an absolute 50% offset and a -50% translate; the indicator around it
- * already centres its child with flex, which both engines draw alike, where a percentage translate
- * is the engine's to resolve. The one-time code's caret blinks by an animation upstream
- * defines in its own stylesheet, which neither engine's theme carries, so the caret is drawn steady.
- * A dialog's content is as wide as the screen less 2rem, a percentage less a length neither engine
- * computes; its component holds it 1rem in from each edge instead. A bubble's reactions overlap its edge by
- * three quarters of their own height, which the component measures and offsets them by, since a percentage
- * translate is the engine's to resolve. A thumb clips its background to its padding box in the light scheme,
- * which a View has no counterpart of. A drawer's popup takes a stacked shadow while a second drawer is open
- * inside it, which the native drawer never opens. A combobox chip's remove button takes no pointer while it
- * is disabled, which a disabled pressable already takes none of. An unsaved changes
- * toolbar's message has a line as tall as its type, which a Text of several lines would cut. A native select's field styles its
- * placeholder and its selected text as a text input's and removes the browser's own look of a select; the
- * native field is a pressable showing the chosen option's label, with none of those.
+ * Classes of one named slot that a device draws another way, unmodified as the styles write them. Upstream centres
+ * the radio dot with an absolute 50% offset and a -50% translate; the indicator around it already centres its child
+ * with flex, which both engines draw alike, where a percentage translate is the engine's to resolve. The one-time
+ * code's caret blinks by an animation upstream defines in its own stylesheet, which neither engine's theme carries,
+ * so the caret is drawn steady. A dialog's content is as wide as the screen less 2rem, a percentage less a length
+ * neither engine computes; its component holds it 1rem in from each edge instead. A bubble's reactions overlap its
+ * edge by three quarters of their own height, which the component measures and offsets them by, since a percentage
+ * translate is the engine's to resolve. A thumb clips its background to its padding box in the light scheme, which a
+ * View has no counterpart of. A drawer's popup takes a stacked shadow while a second drawer is open inside it, which
+ * the native drawer never opens. A combobox chip's remove button takes no pointer while it is disabled, which a
+ * disabled pressable already takes none of. An unsaved changes toolbar's message has a line as tall as its type,
+ * which a Text of several lines would cut. A native select's field styles its placeholder and its selected text as a
+ * text input's and removes the browser's own look of a select; the native field is a pressable showing the chosen
+ * option's label, with none of those.
  */
 const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   [
@@ -333,21 +332,20 @@ function focusRingAsBorder(modifier: string, ring = 'ring'): ReadonlyMap<string,
 }
 
 /**
- * Classes of one named slot that a device draws with another class, each to the one it becomes. A tinted
- * bubble mixes the primary colour to a fixed lightness with the relative colour syntax, which neither engine
- * parses; the primary colour at a low opacity over the background comes to about the same lightness in the
- * neutral theme. A bubble's reactions are ringed in the card colour by a box-shadow, which a device has no
- * counterpart of, so the ring becomes a border as wide; the reactions are placed absolutely, so the border
- * moves nothing around them. An avatar's badge is ringed in the background colour the same way, and its
- * component draws the border, as wide as upstream's ring, around a dot that much larger. A tooltip's arrow is
- * moved up by half its own 10px and 2px more, a percentage less a length neither engine computes, so it is moved
- * by the 7px that comes to. A tab trigger's transparent border is important over the dark input border its
- * component gives a selected tab of the default variant, so the class becomes the border and the same colour
- * in that state, which the component merges after its own. zui's floating toolbar is ringed in
- * another colour in the dark theme in some styles, so its ring becomes a border as wide, of both colours. Its unsaved
- * changes toolbar's ring becomes one that calls attention by its colour, and the status dot's, of a status. zui's keyboard focus rings become a border of the
- * ring's width and colour, which the component applies while it holds focus. A class may become several,
- * space-separated.
+ * Classes of one named slot that a device draws with another class, each to the one it becomes. A tinted bubble mixes
+ * the primary colour to a fixed lightness with the relative colour syntax, which neither engine parses; the primary
+ * colour at a low opacity over the background comes to about the same lightness in the neutral theme. A bubble's
+ * reactions are ringed in the card colour by a box-shadow, which a device has no counterpart of, so the ring becomes
+ * a border as wide; the reactions are placed absolutely, so the border moves nothing around them. An avatar's badge
+ * is ringed in the background colour the same way, and its component draws the border, as wide as upstream's ring,
+ * around a dot that much larger. A tooltip's arrow is moved up by half its own 10px and 2px more, a percentage less a
+ * length neither engine computes, so it is moved by the 7px that comes to. A tab trigger's transparent border is
+ * important over the dark input border its component gives a selected tab of the default variant, so the class
+ * becomes the border and the same colour in that state, which the component merges after its own. zui's floating
+ * toolbar is ringed in another colour in the dark theme in some styles, so its ring becomes a border as wide, of both
+ * colours. So do the rings of its unsaved changes toolbar, which calls attention by its colour, of an offline status
+ * dot and of a pressed pressable card. zui's keyboard focus rings become a border of the ring's width and colour,
+ * which the component applies while it holds focus. A class may become several, space-separated.
  */
 const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
   [
@@ -523,12 +521,12 @@ const RADIUS_LESS_LENGTH = /^rounded(-[a-z]+)?-\[calc\(var\(--radius\)-([\d.]+)p
 const REM_LENGTH = /^([\d.]+)rem$/;
 
 /**
- * Utilities with nothing to draw on a device. Nothing behind a view is blurred or filtered through it. Neither engine draws a `fit-content` width; a view is as
- * wide as its content once its parent does not stretch it, which the component sets with `self-start`.
- * React Native has no `text-wrap` to balance a line with, no overflow per axis (a ScrollView scrolls
- * one, and hides its scrollbar by a prop), and no table layout: no caption side and no vertical align in a cell, which a Table lays out
- * itself. Nor has it a grid or a block: a View stacks its children in a flex column, and a component
- * that sets two side by side lays out the row itself.
+ * Utilities with nothing to draw on a device. Nothing behind a view is blurred or filtered through it. Neither engine
+ * draws a `fit-content` width; a view is as wide as its content once its parent does not stretch it, which the
+ * component sets with `self-start`. React Native has no `text-wrap` to balance a line with, no overflow per axis (a
+ * ScrollView scrolls one, and hides its scrollbar by a prop), and no table layout: no caption side and no vertical
+ * align in a cell, which a Table lays out itself. Nor has it a grid or a block: a View stacks its children in a flex
+ * column, and a component that sets two side by side lays out the row itself.
  */
 const DROPPED_UTILITIES = [
   /^(outline|ring|ring-offset|transition|duration|ease|whitespace|cursor|scroll)(-|$)/,

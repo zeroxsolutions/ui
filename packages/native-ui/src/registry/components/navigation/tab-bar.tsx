@@ -197,7 +197,10 @@ function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): 
   );
 }
 
-/** Holds the destination's `Icon` at the style's size, in the item's colour, hidden from a screen reader, which reads the label. */
+/**
+ * Holds the destination's `Icon` at the style's size, in the item's colour, hidden from a screen reader, which reads
+ * the label.
+ */
 function TabBarIcon({ className, ...props }: ComponentProps<typeof View>): ReactNode {
   return (
     <IconClassContext.Provider value="cn-tab-bar-icon">

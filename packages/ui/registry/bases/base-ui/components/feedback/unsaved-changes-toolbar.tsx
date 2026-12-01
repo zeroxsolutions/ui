@@ -31,9 +31,9 @@ interface UnsavedChangesToolbarProps extends React.ComponentProps<'div'> {
 }
 
 /**
- * A toolbar for a form that differs from its saved values, on a toast's surface, as wide as its box up to
- * the style's measure. It is a group named by its message. The caller renders it only while there are changes, places it
- * with a wrapper of its own, such as `fixed inset-x-4 bottom-4` or the page's header, and writes every word:
+ * A toolbar for a form that differs from its saved values, on a toast's surface, as wide as its box up to the style's
+ * measure. It is a group named by its message. The caller renders it only while there are changes, places it with a
+ * wrapper of its own, such as `fixed inset-x-4 bottom-4` or the page's header, and writes every word:
  *
  *   <UnsavedChangesToolbar state={state}>
  *     <UnsavedChangesToolbarMessage>You have unsaved changes.</UnsavedChangesToolbarMessage>
