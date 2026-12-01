@@ -13,7 +13,7 @@
     "resolveJsonModule": true,
     "lib": ["es2024", "dom", "dom.iterable"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "content/native/components/meta.json"],
   "references": [
     {
       "path": "../ui/tsconfig.lib.json"

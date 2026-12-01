@@ -542,6 +542,25 @@
     "<ul> ml-6",
     "<ul> mt-4"
   ],
+  "src/site/components/data-display/role-list.tsx": [
+    "<HostLink> underline-offset-4",
+    "<RoleListTitle> font-medium",
+    "<div> gap-3",
+    "<div> gap-8",
+    "<h2> font-semibold",
+    "<h2> text-xl",
+    "<h2> tracking-tight",
+    "<h3> font-semibold",
+    "<h3> tracking-tight",
+    "<li> gap-1",
+    "<p> text-muted-foreground",
+    "<p> text-sm",
+    "<section> gap-4",
+    "<span> text-muted-foreground",
+    "<span> text-sm",
+    "<ul> gap-x-6",
+    "<ul> gap-y-4"
+  ],
   "src/site/components/data-display/source-code-card.tsx": [
     "<CodeCardContent> [&_pre]:has-data-[slot=source-code-card-line-numbers]:gap-4"
   ],

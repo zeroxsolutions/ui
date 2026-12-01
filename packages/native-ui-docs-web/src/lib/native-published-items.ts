@@ -1,0 +1,45 @@
+import registry from '@zeroxsolutions/native-ui/registry.json';
+import type { RoleItem } from '@zeroxsolutions/ui/site/lib/role-groups';
+import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
+
+import meta from '../../content/native/components/meta.json';
+import { nativeComponentRoute } from '../routes';
+
+/** A `pages` entry that opens a section, its name captured. */
+const SEPARATOR = /^---(.*)---$/;
+
+/** A `registry.json` item, as far as the list reads it; a primitive carries no categories. */
+interface NativeItem {
+  name: string;
+  title: string;
+  description: string;
+  categories?: string[];
+}
+
+/**
+ * Every native item the components' sidebar lists, in its order and under its section, with its page under `engine`;
+ * a primitive carries no role. Throws for a listed page that is no item of the native registry. A server module: a
+ * client component that imported it would ship the whole registry to the browser.
+ */
+export function nativePublishedItems(engine: NativeEngine): RoleItem[] {
+  const published = new Map(registry.items.map((item: NativeItem) => [item.name, item]));
+  let category = '';
+  return meta.pages.flatMap((page) => {
+    const separator = SEPARATOR.exec(page);
+    if (separator) category = separator[1];
+    if (separator || page === 'index') return [];
+    const item = published.get(page);
+    if (!item) throw new Error(`nativePublishedItems: the sidebar lists "${page}", which the registry does not`);
+    const { name, title, description, categories } = item;
+    return [
+      {
+        name,
+        title,
+        description,
+        category,
+        role: categories?.[1] ?? '',
+        href: nativeComponentRoute.build({ engine, name }),
+      },
+    ];
+  });
+}

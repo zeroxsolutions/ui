@@ -6,6 +6,7 @@ import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 import { ComponentsJson } from '@zeroxsolutions/native-ui-docs-web/components/data-display/components-json';
 import { EngineTabs, EngineTabsItem } from '@zeroxsolutions/native-ui-docs-web/components/data-display/engine-tabs';
 import { NativeAddCommand } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-add-command';
+import { NativeComponentsList } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-components-list';
 import { NativeDocsLink } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-docs-link';
 import { NativePreview } from '@zeroxsolutions/native-ui-docs-web/components/data-display/native-preview';
 import { withNativeEngine } from '@zeroxsolutions/native-ui-docs-web/lib/native-location';
@@ -47,6 +48,10 @@ function nativeMdxComponents(engine?: NativeEngine) {
     return <NativePreview engine={engine ?? DEFAULT_NATIVE_ENGINE} className="mt-4 mb-12" {...props} />;
   }
 
+  function MdxComponentsComponentsList(): ReactNode {
+    return <NativeComponentsList data-slot="mdx-components-components-list" engine={engine ?? DEFAULT_NATIVE_ENGINE} />;
+  }
+
   return {
     ...mdxComponents,
     a: MdxComponentsNativeLink,
@@ -54,6 +59,7 @@ function nativeMdxComponents(engine?: NativeEngine) {
     EngineTab: EngineTabsItem,
     AddCommand: MdxComponentsAddCommand,
     ComponentsJson: MdxComponentsJson,
+    ComponentsList: MdxComponentsComponentsList,
     NativePreview: MdxComponentsPreview,
   };
 }

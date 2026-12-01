@@ -45,6 +45,25 @@ const buttonPage = {
   },
 };
 
+/** The components' index page, whose body is the list alone. */
+const indexPage = {
+  url: '/native/components/uniwind',
+  data: {
+    title: 'Components',
+    getText: (_type: string, options?: { components?: object }) =>
+      renderToMarkdown(
+        createElement(
+          function IndexPageBody(props: { components?: Record<string, ElementType> }): ReactNode {
+            if (!asMarkdown()) return null;
+            const c = jsxComponents(props.components);
+            return <c.ComponentsList />;
+          },
+          { components: options?.components as Record<string, ElementType> | undefined },
+        ),
+      ),
+  },
+};
+
 /** The Markdown with its fenced code removed, where a page's own example may hold JSX. */
 function prose(markdown: string): string {
   return markdown.replace(/^```[^\n]*\n[\s\S]*?^```$/gm, '');
@@ -113,5 +132,18 @@ describe('nativePageMarkdown', () => {
     expect(byStyle.vega).toContain('r/styles/uniwind-vega/button.json');
     expect(byStyle.nova).toContain('r/styles/uniwind-nova/button.json');
     expect(byStyle.rhea).toContain('r/styles/uniwind-rhea/button.json');
+  });
+
+  it("lists the components by section and role, each linked under the engine, with a role's forms in other sections", async () => {
+    const markdown = await nativePageMarkdown(indexPage, { engine: 'uniwind', style: 'vega' });
+
+    expect(prose(markdown)).not.toMatch(/<[A-Z]/);
+    expect(markdown).toMatch(/## Foundations\n\n- \[Theme\]\(\/native\/components\/uniwind\/theme\): /);
+    expect(markdown).toMatch(
+      /### Language control\n\n- \[Language toggle group\]\([^)]*\): [^\n]*\n- \[Language combobox\]/,
+    );
+    expect(markdown).toContain(
+      'See also: [Panel field group](/native/components/uniwind/panel-field-group) (Layout)\n',
+    );
   });
 });
