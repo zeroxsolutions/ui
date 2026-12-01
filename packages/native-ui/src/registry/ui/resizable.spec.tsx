@@ -289,6 +289,69 @@ describe('Resizable', () => {
     });
   });
 
+  describe('a call through a ref before the group is laid out', () => {
+    /** Two panels, the first collapsible, `p0` and `p1`, with the group's and the first panel's refs. */
+    function Refs({
+      groupRef,
+      panelRef,
+    }: {
+      groupRef: ResizablePanelGroupProps['groupRef'];
+      panelRef: ResizablePanelProps['panelRef'];
+    }) {
+      return (
+        <ResizablePanelGroup testID="group" groupRef={groupRef}>
+          <ResizablePanel id="p0" defaultSize={100} collapsible minSize={40} panelRef={panelRef} />
+          <ResizableHandle testID="handle" />
+          <ResizablePanel id="p1" />
+        </ResizablePanelGroup>
+      );
+    }
+
+    type Step = (refs: { group: ResizableGroupImperativeHandle; panel: ResizablePanelImperativeHandle }) => void;
+    const setTo: Step = ({ group }) => {
+      group.setLayout({ p0: 70, p1: 30 });
+    };
+    const collapse: Step = ({ panel }) => panel.collapse();
+    const expand: Step = ({ panel }) => panel.expand();
+    const key: Step = () => {
+      fireEvent(handle(), 'keyDown', { nativeEvent: { key: 'ArrowRight' }, preventDefault: () => {} });
+    };
+
+    it.each([
+      ['a layout set', [setTo]],
+      ['a panel collapsed', [collapse]],
+      ['a panel collapsed and opened', [collapse, expand]],
+      ['a layout set, then a key', [setTo, key]],
+      ['a key, then a layout set', [key, setTo]],
+      ['a panel collapsed, then a key that opens it', [collapse, key]],
+      ['a key, then a panel collapsed', [key, collapse]],
+    ])('makes %s as it would once the group is laid out', async (_, steps) => {
+      const drawn = async (early: boolean): Promise<number[]> => {
+        const groupRef = createRef<ResizableGroupImperativeHandle>();
+        const panelRef = createRef<ResizablePanelImperativeHandle>();
+        const view = await render(<Refs groupRef={groupRef} panelRef={panelRef} />);
+        const run = async (): Promise<void> => {
+          for (const step of steps) {
+            await act(async () => {
+              if (groupRef.current && panelRef.current) step({ group: groupRef.current, panel: panelRef.current });
+            });
+          }
+        };
+        if (early) await run();
+        await layOut(401);
+        if (!early) await run();
+        const layouts = [Object.values(groupRef.current?.getLayout() ?? {})];
+        await act(async () => panelRef.current?.expand());
+        layouts.push(Object.values(groupRef.current?.getLayout() ?? {}));
+        await view.unmount();
+        return layouts.flat();
+      };
+      const late = await drawn(false);
+      expect(late).toHaveLength(4);
+      expect(await drawn(true)).toEqual(late);
+    });
+  });
+
   describe('panels that come and go', () => {
     /** Panels `a`, `b` and, where asked, `c` after a handle of its own. */
     function Row({ third, groupRef }: { third: boolean; groupRef?: ResizablePanelGroupProps['groupRef'] }) {

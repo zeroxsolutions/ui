@@ -57,7 +57,10 @@ type ResizableSize = number | string;
 interface ResizableGroupImperativeHandle {
   /** Each panel's size, by its id, as a percentage of the group. */
   getLayout: () => ResizableLayout;
-  /** Sets each panel's size, by its id, held to the panels' limits; returns the layout applied. */
+  /**
+   * Sets each panel's size, by its id, held to the panels' limits; returns the layout applied. Called before the group
+   * is laid out, it is made again, after any move before it, once the group's size is known.
+   */
   setLayout: (layout: ResizableLayout) => ResizableLayout;
 }
 
@@ -460,8 +463,8 @@ function ResizablePanelGroup({
     settled: [] as readonly number[],
     drag: undefined as { pivots: readonly [number, number]; initial: readonly number[]; groupSize: number } | undefined,
   });
-  // What moved the panels since a person's first move, kept while the group's size is unknown: a size in px reads
-  // only then, so the moves are made again on the layout it gives.
+  // What moved the panels while the group's size is unknown, a person or a call through a ref: a size in px reads
+  // only then, so the moves are made again, in order, on the layout it gives.
   const early = useRef<(() => void)[]>([]);
   const callbacks = useRef({ onLayoutChange, onLayoutChanged, startLayout });
   callbacks.current = { onLayoutChange, onLayoutChanged, startLayout };
@@ -511,9 +514,9 @@ function ResizablePanelGroup({
     if (size !== undefined) callbacks.current.onLayoutChanged?.(named, meta);
   };
 
-  /** Makes a move, and keeps it while the group's size is unknown: a person's, or a call that came after one. */
-  const move = (change: () => void, byPerson: boolean): void => {
-    if (state.current.groupSize === undefined && (byPerson || early.current.length > 0)) early.current.push(change);
+  /** Makes a move, and keeps it while the group's size is unknown. */
+  const move = (change: () => void): void => {
+    if (state.current.groupSize === undefined) early.current.push(change);
     change();
   };
 
@@ -695,8 +698,8 @@ function ResizablePanelGroup({
       state.current.drag = undefined;
       settle({ isUserInteraction: true });
     },
-    resizeBy: (order, delta) => move(() => resizeBy(order, delta, 'keyboard'), true),
-    toggleCollapse: (order) => move(() => toggleCollapse(order), true),
+    resizeBy: (order, delta) => move(() => resizeBy(order, delta, 'keyboard')),
+    toggleCollapse: (order) => move(() => toggleCollapse(order)),
     resetAround: (order) => {
       const pivots = pivotsAround(order);
       if (disabled || pivots === undefined) return;
@@ -724,14 +727,14 @@ function ResizablePanelGroup({
             const entry = panels.current.get(panelId);
             if (entry) entry.expandTo = sizeAt();
             resizePanel(panelId, limits.collapsedSize, { isUserInteraction: false });
-          }, false),
+          }),
         expand: () =>
           move(() => {
             const limits = limitsAt();
             if (!limits?.collapsible || sizeAt() !== limits.collapsedSize) return;
             const size = panels.current.get(panelId)?.expandTo ?? limits.minSize;
             resizePanel(panelId, size === 0 ? 1 : size, { isUserInteraction: false });
-          }, false),
+          }),
         getSize: () => ({
           asPercentage: sizeAt(),
           inPixels: (sizeAt() / 100) * (state.current.groupSize ?? 0),
@@ -764,7 +767,7 @@ function ResizablePanelGroup({
             ),
           );
           settle({ isUserInteraction: false });
-        }, false);
+        });
         return keyed(state.current.ids, state.current.sizes);
       },
     }),
