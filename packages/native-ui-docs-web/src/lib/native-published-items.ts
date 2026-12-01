@@ -17,13 +17,14 @@ interface NativeItem {
 }
 
 /**
- * Every native item the components' sidebar lists, in its order and under its section, with its page under `engine`;
- * a primitive carries no role. Throws for a listed page that is no item of the native
- * registry or has no summary. A server module: a
- * client component that imported it would ship the whole registry to the browser.
+ * Every native item the components' sidebar lists, in its order and under its section, with its page under `engine`.
+ * A primitive whose name is a role some component carries is the plain form of that role; any other has none. Throws
+ * for a listed page that is no item of the native registry or has no summary. A server module: a client component
+ * that imported it would ship the whole registry to the browser.
  */
 export function nativePublishedItems(engine: NativeEngine): RoleItem[] {
   const published = new Map(registry.items.map((item: NativeItem) => [item.name, item]));
+  const roles = new Set(registry.items.flatMap((item: NativeItem) => item.categories?.slice(1) ?? []));
   let category = '';
   return meta.pages.flatMap((page) => {
     const separator = SEPARATOR.exec(page);
@@ -40,7 +41,7 @@ export function nativePublishedItems(engine: NativeEngine): RoleItem[] {
         title,
         description,
         category,
-        role: categories?.[1] ?? '',
+        role: categories?.[1] ?? (roles.has(name) ? name : ''),
         href: nativeComponentRoute.build({ engine, name }),
       },
     ];

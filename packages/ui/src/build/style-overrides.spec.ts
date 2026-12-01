@@ -641,7 +641,7 @@ const KEPT_LOOKS: Record<string, string[]> = {
     'components/navigation/tab-bar.tsx: <Badge> -top-1',
     'components/navigation/tab-bar.tsx: <Badge> ml-1',
   ],
-  'how far the part stands from what is before or after it, which places it': [
+  "a document's rhythm between its blocks, and between a block and its caption, as prose's margins are": [
     'editor/document/features/bookmark/bookmark.tsx: <a> my-4',
     'editor/document/features/card/card.tsx: <UploadStatus> mt-2',
     'editor/document/features/card/card.tsx: <div> my-4',

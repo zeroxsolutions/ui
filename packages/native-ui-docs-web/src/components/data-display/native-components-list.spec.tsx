@@ -24,6 +24,7 @@ describe('NativeComponentsList', () => {
     );
     const forms = within(section('Forms'));
     expect(forms.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Form',
       'Language control',
     ]);
     const order = forms.getAllByRole('link').map((link) => link.textContent);
@@ -43,7 +44,36 @@ describe('NativeComponentsList', () => {
       'See also: Collapsible card (Disclosure)',
     );
     expect(within(section('Disclosure')).getByText(/^See also:/).textContent).toBe(
-      'See also: Pressable card (Display), Detail card (Display)',
+      'See also: Card (Display), Pressable card (Display), Detail card (Display)',
     );
+  });
+
+  it('gives no two headings one name', () => {
+    render(
+      <TestHost>
+        <NativeComponentsList engine="nativewind" />
+      </TestHost>,
+    );
+    const headings = screen.getAllByRole('heading').map((heading) => heading.textContent);
+    expect(headings.filter((heading, at) => headings.indexOf(heading) !== at)).toEqual([]);
+  });
+
+  it("puts a primitive named as the role it is the plain form of under the role's heading", () => {
+    render(
+      <TestHost>
+        <NativeComponentsList engine="nativewind" />
+      </TestHost>,
+    );
+    const forms = (role: string): (string | null)[] => {
+      const group = screen.getByRole('heading', { level: 3, name: role }).parentElement;
+      if (!group) throw new Error(`${role} stands in nothing`);
+      return within(within(group).getByRole('list'))
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+    };
+    expect(forms('Card')).toEqual(['Card', 'Pressable card', 'Detail card']);
+    expect(forms('Code block')).toEqual(['Code Block', 'Code card']);
+    expect(forms('Form')).toEqual(['Form', 'Record field group']);
+    expect(forms('Message')).toEqual(['Message', 'Chat message']);
   });
 });

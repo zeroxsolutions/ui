@@ -18,7 +18,7 @@ describe('a look', () => {
     ['tracking', ['tracking-tight']],
     ['colour', ['text-muted-foreground', 'hover:text-primary', 'fill-primary', 'text-(--x)']],
     ['underline offset', ['underline-offset-4']],
-    ['margin', ['my-3', '-ms-6', 'mt-1', 'first:mt-0.5', 'm-[3px]']],
+    ['margin', ['my-3', '-ms-6', 'mt-1', 'first:mt-0.5', 'm-[3px]', 'mbs-2', '-mbe-1']],
     ['padding', ['p-2', 'ps-[calc(var(--a)*2)]', 'py-0.5', 'sm:px-4']],
     ['gap', ['gap-2', 'gap-x-1.5', 'space-y-2']],
     ['size', ['h-8', 'w-px', 'w-1', 'size-4', 'min-h-28', 'max-w-lg', 'max-w-80', 'h-(--h)', 'w-[3px]', 'max-w-2xl']],
@@ -32,7 +32,7 @@ describe('a look', () => {
     'flex grid w-full h-full size-full max-w-full min-w-0 min-h-0 h-auto w-fit h-dvh max-w-none w-1/2',
     'inset-0 top-0 start-full left-1/2 top-auto inset-y-0',
     'text-center text-balance font-mono truncate text-inherit text-current text-ellipsis fill-none underline',
-    'm-0 mx-auto -mt-0 order-1 z-10 transition-all duration-200 cn-card bg-clip-padding',
+    'mbs-0 mbe-auto m-0 mx-auto -mt-0 order-1 z-10 transition-all duration-200 cn-card bg-clip-padding',
   ])('is none of %s', (names) => {
     expect(names.split(' ').filter((name) => lookOf(name) !== undefined)).toEqual([]);
   });

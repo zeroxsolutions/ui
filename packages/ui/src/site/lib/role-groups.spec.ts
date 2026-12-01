@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { kebabLabel, roleGroups, type RoleItem } from './role-groups';
+import { kebabLabel, roleGroups, roleListMarkdown, type RoleItem } from './role-groups';
 import { scatteredRoles } from './role-groups.testing';
 
 function item(name: string, category: string, role: string): RoleItem {
@@ -15,25 +15,65 @@ const detail = item('detail-card', 'Display', 'card');
 const collapsible = item('collapsible-card', 'Disclosure', 'card');
 
 describe('roleGroups', () => {
-  it('lists a category the items whose role no other shares, then each shared role with its items together', () => {
+  it('lists a category the items with no sibling in it, then each role with its forms together', () => {
     const [display] = roleGroups([pressable, card, list, detail]);
-    expect(display).toEqual({
-      category: 'Display',
-      items: [card, list],
-      roles: [{ role: 'card', items: [pressable, detail], elsewhere: [] }],
-    });
+    expect(display.items).toEqual([
+      { item: card, elsewhere: [] },
+      { item: list, elsewhere: [] },
+    ]);
+    expect(display.roles).toEqual([
+      { role: 'card', heading: 'Card', items: [pressable, detail].map((item) => ({ item })), elsewhere: [] },
+    ]);
   });
 
-  it('names the siblings a role has in other categories, in each of them', () => {
+  it('names the siblings a role has in other categories, beside a lone form and under a group', () => {
     const [display, disclosure] = roleGroups([pressable, detail, collapsible]);
     expect(display.roles[0].elsewhere).toEqual([collapsible]);
-    expect(disclosure.roles).toEqual([{ role: 'card', items: [collapsible], elsewhere: [pressable, detail] }]);
+    expect(disclosure.items).toEqual([{ item: collapsible, elsewhere: [pressable, detail] }]);
+    expect(disclosure.roles).toEqual([]);
+  });
+
+  it('tells apart by their category the headings of a role that two of them hold several forms of', () => {
+    const folded = item('folded-card', 'Disclosure', 'card');
+    const headings = roleGroups([pressable, detail, collapsible, folded]).flatMap(({ roles }) =>
+      roles.map(({ heading }) => heading),
+    );
+    expect(headings).toEqual(['Card (Display)', 'Card (Disclosure)']);
   });
 
   it('keeps apart the items that carry no role', () => {
     const [display] = roleGroups([card, item('table', 'Display', '')]);
     expect(display.items).toHaveLength(2);
     expect(display.roles).toEqual([]);
+  });
+});
+
+describe('roleListMarkdown', () => {
+  it('writes what the list draws: its headings, its links, its summaries and its siblings elsewhere', () => {
+    const linked = [pressable, detail, collapsible, card].map((listed) => ({
+      ...listed,
+      description: `What ${listed.name} is.`,
+      href: listed === card ? undefined : `/${listed.name}`,
+    }));
+    expect(roleListMarkdown(linked)).toBe(
+      [
+        '## Display',
+        '',
+        '- card: What card is.',
+        '',
+        '### Card',
+        '',
+        '- [pressable-card](/pressable-card): What pressable-card is.',
+        '- [detail-card](/detail-card): What detail-card is.',
+        '',
+        'See also: [collapsible-card](/collapsible-card) (Disclosure)',
+        '',
+        '## Disclosure',
+        '',
+        '- [collapsible-card](/collapsible-card): What collapsible-card is. See also: [pressable-card](/pressable-card) (Display), [detail-card](/detail-card) (Display)',
+        '',
+      ].join('\n'),
+    );
   });
 });
 

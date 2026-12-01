@@ -6,7 +6,7 @@ import { PLATFORM_STYLES } from '@zeroxsolutions/ui/site/constants/platform-styl
 import { nativeComponentsJson, nativeAddCommands } from '@zeroxsolutions/native-ui-docs-web/lib/native-install';
 import { nativePublishedItems } from '@zeroxsolutions/native-ui-docs-web/lib/native-published-items';
 import type { nativeDocsSource } from '@/lib/native-source';
-import { kebabLabel, roleGroups, type RoleItem } from '@zeroxsolutions/ui/site/lib/role-groups';
+import { roleListMarkdown } from '@zeroxsolutions/ui/site/lib/role-groups';
 import { pageMarkdownDocument } from '@zeroxsolutions/ui/site/lib/page-markdown';
 import { withNativeEngine } from '@zeroxsolutions/native-ui-docs-web/lib/native-location';
 import { registryHomepage } from '@/lib/registry';
@@ -34,26 +34,6 @@ interface EngineTabProps {
 
 /** A Markdown link to a native component page, its href captured. */
 const NATIVE_COMPONENT_LINK = /\]\((\/native\/components\/[^)\s]*)\)/g;
-
-/** The components list as Markdown, in the sections, the roles and the order the page draws it in. */
-function componentsListMarkdown(items: readonly RoleItem[]): string {
-  const link = (item: RoleItem): string => `[${item.title}](${item.href})`;
-  const list = (listed: readonly RoleItem[]): string =>
-    listed.map((item) => `- ${link(item)}: ${item.description}\n`).join('');
-  return roleGroups(items)
-    .flatMap((section) => [
-      `## ${section.category}\n`,
-      ...(section.items.length > 0 ? [list(section.items)] : []),
-      ...section.roles.flatMap(({ role, items: siblings, elsewhere }) => [
-        `### ${kebabLabel(role)}\n`,
-        list(siblings),
-        ...(elsewhere.length > 0
-          ? [`See also: ${elsewhere.map((item) => `${link(item)} (${item.category})`).join(', ')}\n`]
-          : []),
-      ]),
-    ])
-    .join('\n');
-}
 
 /**
  * The Markdown form of each MDX component a page in `content/native` uses, as `nativeMdxComponents`
@@ -92,7 +72,7 @@ function nativeMarkdownComponents({ engine, style }: NativeMarkdownOf) {
     },
     ComponentsList: (): ReactNode => {
       asMarkdown();
-      return `\n${componentsListMarkdown(nativePublishedItems(engine ?? DEFAULT_NATIVE_ENGINE))}\n`;
+      return `\n${roleListMarkdown(nativePublishedItems(engine ?? DEFAULT_NATIVE_ENGINE))}\n`;
     },
     // `code` is the demo's source, which `remarkNativeDemoSource` gives the element as the page compiles.
     NativePreview: ({ name, code }: { name: string; code?: string }): ReactNode => {

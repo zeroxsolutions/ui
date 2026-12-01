@@ -9,15 +9,20 @@ import { scatteredRoles } from '@zeroxsolutions/ui/site/lib/role-groups.testing'
 import { NATIVE_ITEM_SUMMARIES } from '../constants/native-item-summaries';
 import { nativePublishedItems } from './native-published-items';
 
-const { pages } = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, '../../content/native/components/meta.json'), 'utf8'),
-) as { pages: string[] };
+const CONTENT = resolve(import.meta.dirname, '../../content/native/components');
+const { pages } = JSON.parse(readFileSync(resolve(CONTENT, 'meta.json'), 'utf8')) as { pages: string[] };
 
 describe('nativePublishedItems', () => {
   const items = nativePublishedItems('uniwind');
 
   it("lists every page of the sidebar but the index, in the sidebar's order", () => {
     expect(items.map((item) => item.name)).toEqual(pages.filter((page) => page !== 'index' && !page.startsWith('---')));
+  });
+
+  it("titles each item as its page's frontmatter does, which the sidebar reads", () => {
+    const titleOf = (name: string): string | undefined =>
+      /^title: (.*)$/m.exec(readFileSync(resolve(CONTENT, `${name}.mdx`), 'utf8'))?.[1];
+    expect(items.map((item) => item.title)).toEqual(items.map((item) => titleOf(item.name)));
   });
 
   it('keeps a summary for no item the sidebar does not list', () => {
@@ -33,7 +38,7 @@ describe('nativePublishedItems', () => {
       role: 'card',
       href: '/native/components/uniwind/detail-card',
     });
-    expect(item('card')).toMatchObject({ category: 'Display', role: '' });
+    expect(item('table')).toMatchObject({ category: 'Display', role: '' });
   });
 });
 

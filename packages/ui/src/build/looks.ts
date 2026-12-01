@@ -16,7 +16,7 @@ const LOOKS: [kind: string, utility: RegExp][] = [
     /^(text|fill|stroke|decoration|placeholder|caret)-(?!left$|center$|right$|justify$|start$|end$|wrap$|nowrap$|balance$|pretty$|ellipsis$|clip$|inherit$|current$|transparent$|none$|solid$|double$|dotted$|dashed$|wavy$|auto$|from-font$|box-|opacity-|\d)/,
   ],
   ['underline offset', /^underline-offset-(?!auto$)/],
-  ['margin', /^m[xytrblse]?-(?!0$|auto$)/],
+  ['margin', /^m([xytrblse]|bs|be)?-(?!0$|auto$)/],
   ['weight', /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/],
   ['leading', /^leading-/],
   ['tracking', /^tracking-/],

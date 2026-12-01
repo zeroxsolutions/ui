@@ -8091,7 +8091,7 @@
     {
       "name": "hover-card",
       "type": "registry:ui",
-      "title": "Hover Card",
+      "title": "Hover card",
       "description": "A preview of what a link leads to, beside it, opened by a press on a device and by hover on the web, closed by its trigger, a press outside it, the back button or Escape, fading and growing in unless the system asks for reduced motion.",
       "dependencies": ["@rn-primitives/hover-card", "@rn-primitives/portal", "react-native-reanimated"],
       "registryDependencies": ["@zui/utils", "@zui/motion", "@zui/overlay", "@zui/text"],
@@ -8106,7 +8106,7 @@
     {
       "name": "dropdown-menu",
       "type": "registry:ui",
-      "title": "Dropdown Menu",
+      "title": "Dropdown menu",
       "description": "A menu of actions that opens from its trigger, with checkbox and radio items, groups, shortcuts and sub-menus, announced as a menu and closed by an item, a press outside it, the back button or Escape, fading and growing in unless the system asks for reduced motion.",
       "dependencies": [
         "@rn-primitives/dropdown-menu",
@@ -8134,7 +8134,7 @@
     {
       "name": "context-menu",
       "type": "registry:ui",
-      "title": "Context Menu",
+      "title": "Context menu",
       "description": "A menu of actions on an area of the screen, opened by a long press or a right click where it landed, with checkbox and radio items, groups, shortcuts and sub-menus, announced as a menu and closed by an item, a press outside it, the back button or Escape, fading and growing in unless the system asks for reduced motion.",
       "dependencies": [
         "@rn-primitives/context-menu",

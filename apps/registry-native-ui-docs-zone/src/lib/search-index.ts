@@ -1,6 +1,8 @@
 import type { StructuredData } from 'fumadocs-core/mdx-plugins';
 import type { AdvancedIndex } from 'fumadocs-core/search/server';
 
+import { withItemSummary } from '@zeroxsolutions/native-ui-docs-web/lib/native-search-text';
+
 import { canonicalNativeComponentsSource, nativeDocsSource } from '@/lib/native-source';
 
 interface IndexedPage {
@@ -8,14 +10,14 @@ interface IndexedPage {
   data: { title?: string; description?: string; structuredData: () => Promise<StructuredData> };
 }
 
-// The header's search finds only the pages tagged with the platform it is on.
-async function pageIndex(page: IndexedPage): Promise<AdvancedIndex> {
+/** A page's entry: the header's search finds only the pages tagged with the platform it is on. `item` is the item it documents. */
+async function pageIndex(page: IndexedPage, item?: string): Promise<AdvancedIndex> {
   return {
     id: page.url,
     url: page.url,
     title: page.data.title ?? page.url,
     description: page.data.description,
-    structuredData: await page.data.structuredData(),
+    structuredData: withItemSummary(await page.data.structuredData(), item),
     tag: 'native',
   };
 }
@@ -26,7 +28,7 @@ async function pageIndex(page: IndexedPage): Promise<AdvancedIndex> {
  */
 export async function searchIndexes(): Promise<AdvancedIndex[]> {
   return Promise.all([
-    ...nativeDocsSource.getPages().map(pageIndex),
-    ...canonicalNativeComponentsSource.getPages().map(pageIndex),
+    ...nativeDocsSource.getPages().map((page) => pageIndex(page)),
+    ...canonicalNativeComponentsSource.getPages().map((page) => pageIndex(page, page.slugs[0])),
   ]);
 }

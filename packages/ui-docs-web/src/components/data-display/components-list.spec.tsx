@@ -60,4 +60,14 @@ describe('ComponentsList', () => {
     const link = within(section('General')).getByRole('link', { name: 'Pressable Card' });
     expect(link.getAttribute('href')).toBe('/docs/components/base/pressable-card');
   });
+
+  it('gives no two headings one name', () => {
+    render(
+      <TestHost>
+        <ComponentsList writtenDocsPage={(href) => href} />
+      </TestHost>,
+    );
+    const headings = screen.getAllByRole('heading').map((heading) => heading.textContent);
+    expect(headings.filter((heading, at) => headings.indexOf(heading) !== at)).toEqual([]);
+  });
 });
