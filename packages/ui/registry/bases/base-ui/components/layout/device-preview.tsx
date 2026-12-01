@@ -253,10 +253,7 @@ function DevicePreviewCode({ className, ...props }: ComponentProps<'div'>): Reac
   return (
     <div
       data-slot="device-preview-code"
-      className={cn(
-        'cn-device-preview-code bg-muted dark:bg-card **:data-[slot=code-card-viewport]:max-h-96',
-        className,
-      )}
+      className={cn('cn-device-preview-code **:data-[slot=code-card-viewport]:max-h-96', className)}
       {...props}
     />
   );

@@ -51,7 +51,7 @@ function ExampleSource({ name, code, language, lines, className, ...props }: Exa
       // Measured from the rendered excerpt (its `EXCERPT_LINES` lines plus the code block's own padding)
       // at the default 16px root font size; the open block's panel starts and ends at this height so it
       // grows out of the excerpt rather than from zero.
-      className={cn('bg-code dark:bg-code [--example-source-excerpt-height:4.90625rem]', className)}
+      className={cn('[--example-source-excerpt-height:4.90625rem]', className)}
       {...props}
     >
       <ComponentSource {...source} defaultOpen={false}>

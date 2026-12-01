@@ -824,9 +824,9 @@
     @apply border-foreground/10 gap-2 border-t px-4 py-3 text-sm;
   }
 
-  /* The source's rule */
+  /* The source's rule and fill */
   .cn-device-preview-code {
-    @apply border-foreground/10 border-t;
+    @apply bg-muted dark:bg-card border-foreground/10 border-t;
   }
 
   /* MARK: Link Tabs */
