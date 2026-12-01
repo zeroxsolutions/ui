@@ -538,47 +538,64 @@ const SLOTTED_FAMILIES = [
 ];
 
 /**
- * The looks kept on an element of those, each `<path under the registry>: <element> <class>`, with why the style does
- * not decide it.
+ * The looks kept on an element of those, by why the style does not decide them, each `<path under the registry>: <element>
+ * <class>`, as often as the file writes it. The ring is no border, which would be as wide as the handle's line.
  */
-const KEPT_LOOKS: Record<string, string> = {
-  'components/data-display/chat-message.tsx: <View> bg-primary': 'the colour a row has where its host gives it none',
-  ...Object.fromEntries(
-    ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'muted-foreground'].map((colour) => [
-      `components/data-display/detail-card.tsx: <cva> bg-${colour}`,
-      "the tone the host gives the card, in the theme's colour of it",
-    ]),
-  ),
-  'components/data-display/file-tree.tsx: <View> w-4':
-    "the room of a folder's chevron, which is as wide in every style",
-  'components/data-display/tree-item.tsx: <View> style:paddingStart': "the row's depth, which the tree decides",
-  // A border drawn while the handle is focused would be as wide as its line of 1px, and so leave none of it.
-  ...Object.fromEntries(
-    ['ring-1', 'ring-ring'].map((ring) => [
-      `components/data-entry/width-handle.tsx: <View> ${ring}`,
-      "the handle's keyboard focus ring, which stands around its line, and a border would take the line's place",
-    ]),
-  ),
-  ...Object.fromEntries(
-    ['left', 'right'].map((side) => [
-      `components/data-entry/width-handle.tsx: <View> style:${side}`,
-      'the room a pointer presses, which nothing draws',
-    ]),
-  ),
-  ...Object.fromEntries(
-    ['destructive', 'success', 'warning'].map((colour) => [
-      `components/feedback/status-indicator.tsx: <cva> bg-${colour}`,
-      "what the status is, in the theme's colour of it",
-    ]),
-  ),
-  'components/navigation/tab-bar.tsx: <Badge> -top-1':
-    'where the badge sits on its icon, which is as large in every style',
+const KEPT_LOOKS: Record<string, string[]> = {
+  'the colour a row has where its host gives it none': ['components/data-display/chat-message.tsx: <View> bg-primary'],
+  "the tone the host gives the card, in the theme's colour of it": [
+    'components/data-display/detail-card.tsx: <cva> bg-chart-1',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-2',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-3',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-4',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-5',
+    'components/data-display/detail-card.tsx: <cva> bg-muted-foreground',
+  ],
+  "the theme's colour for what the part is, the same in every style": [
+    'components/data-display/file-tree.tsx: <Icon> text-primary',
+    'components/data-display/pressable-card.tsx: <TextClassContext.Provider> text-muted-foreground',
+    'components/feedback/unsaved-changes-toolbar.tsx: <Text> text-destructive',
+    'components/general/collapsible-card.tsx: <TextClassContext.Provider> text-card-foreground',
+    'components/general/collapsible-card.tsx: <TextClassContext.Provider> text-muted-foreground',
+    'components/general/icon-label.tsx: <TextClassContext.Provider> text-muted-foreground',
+    'components/navigation/tab-bar.tsx: <TextClassContext.Provider> text-muted-foreground',
+    'components/navigation/tab-bar.tsx: <TextClassContext.Provider> text-primary',
+  ],
+  "a row's depth, which the tree decides": [
+    'components/data-display/file-tree.tsx: <View> style:marginStart',
+    'components/data-display/file-tree.tsx: <View> style:marginStart',
+    'components/data-display/tree-item.tsx: <View> style:paddingStart',
+  ],
+  "the room of a folder's chevron, which is as wide in every style": [
+    'components/data-display/file-tree.tsx: <View> w-4',
+  ],
+  "the handle's keyboard focus ring, which stands around its line, and a border would take the line's place": [
+    'components/data-entry/width-handle.tsx: <View> ring-1',
+    'components/data-entry/width-handle.tsx: <View> ring-ring',
+  ],
+  'the room a pointer presses, which nothing draws': [
+    'components/data-entry/width-handle.tsx: <View> style:left',
+    'components/data-entry/width-handle.tsx: <View> style:right',
+  ],
+  "what the status is, in the theme's colour of it": [
+    'components/feedback/status-indicator.tsx: <cva> bg-destructive',
+    'components/feedback/status-indicator.tsx: <cva> bg-success',
+    'components/feedback/status-indicator.tsx: <cva> bg-warning',
+  ],
+  'where the badge sits on its icon, which is as large in every style': [
+    'components/navigation/tab-bar.tsx: <Badge> -top-1',
+    'components/navigation/tab-bar.tsx: <Badge> ml-1',
+  ],
 };
 
 /**
  * The looks each file drew outside a slot when they were first counted, by its path under `packages/native-ui`: a new
  * look, in one of these files or in another, takes a slot in the eight sheets. A look that moves to a slot leaves the
  * list. Demos are not counted, as their source holds no slot in any style.
+ *
+ * It does not see a class from another file, a called arrow in place, `Map.get`, `classList.add` or a class built as it
+ * runs, nor a look that moves to another element of the same tag in its file. A line added to the list passes, so a
+ * reader of the change decides whether the look may stand.
  */
 const RECORDED = JSON.parse(readFileSync(join(__dirname, 'looks-outside-slots.json'), 'utf8')) as Record<
   string,
@@ -608,11 +625,11 @@ describe('a look outside a slot', () => {
   }
 
   it('is written beside no slot that holds the looks of its element, which no style would reach', () => {
-    expect(slotted.filter((entry) => !(entry in KEPT_LOOKS))).toEqual([]);
+    expect(without(slotted, Object.values(KEPT_LOOKS).flat())).toEqual([]);
   });
 
   it('is kept there only while it is written', () => {
-    expect(Object.keys(KEPT_LOOKS).filter((entry) => !slotted.includes(entry))).toEqual([]);
+    expect(without(Object.values(KEPT_LOOKS).flat(), slotted)).toEqual([]);
   });
 
   it('is written nowhere else but where it was recorded', () => {

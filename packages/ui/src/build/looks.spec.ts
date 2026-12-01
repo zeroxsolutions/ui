@@ -16,6 +16,9 @@ describe('a look', () => {
     ['weight', ['font-medium', 'font-semibold!']],
     ['leading', ['leading-none', 'leading-6']],
     ['tracking', ['tracking-tight']],
+    ['colour', ['text-muted-foreground', 'hover:text-primary', 'fill-primary', 'text-(--x)']],
+    ['underline offset', ['underline-offset-4']],
+    ['margin', ['my-3', '-ms-6', 'mt-1', 'first:mt-0.5', 'm-[3px]']],
     ['padding', ['p-2', 'ps-[calc(var(--a)*2)]', 'py-0.5', 'sm:px-4']],
     ['gap', ['gap-2', 'gap-x-1.5', 'space-y-2']],
     ['size', ['h-8', 'w-px', 'w-1', 'size-4', 'min-h-28', 'max-w-lg', 'max-w-80', 'h-(--h)', 'w-[3px]', 'max-w-2xl']],
@@ -28,16 +31,26 @@ describe('a look', () => {
     'border-0 rounded-none shadow-none ring-0 bg-transparent opacity-0 opacity-100 p-0 gap-0',
     'flex grid w-full h-full size-full max-w-full min-w-0 min-h-0 h-auto w-fit h-dvh max-w-none w-1/2',
     'inset-0 top-0 start-full left-1/2 top-auto inset-y-0',
-    'text-foreground text-center text-balance font-mono truncate text-inherit',
-    'm-2 order-1 z-10 transition-all duration-200 cn-card bg-clip-padding',
+    'text-center text-balance font-mono truncate text-inherit text-current text-ellipsis fill-none underline',
+    'm-0 mx-auto -mt-0 order-1 z-10 transition-all duration-200 cn-card bg-clip-padding',
   ])('is none of %s', (names) => {
     expect(names.split(' ').filter((name) => lookOf(name) !== undefined)).toEqual([]);
   });
 
   it('is what an inline style draws, and not what it only places', () => {
-    const drawn = ['paddingInlineStart', 'borderRadius', 'boxShadow', 'backgroundColor', 'opacity', 'fontSize', 'gap'];
+    const drawn = [
+      'paddingInlineStart',
+      'borderRadius',
+      'boxShadow',
+      'backgroundColor',
+      'opacity',
+      'fontSize',
+      'gap',
+      'marginTop',
+      'color',
+    ];
     expect(drawn.filter((property) => lookOf(`style:${property}`) === undefined)).toEqual([]);
-    const placed = ['display', 'transform', 'marginInlineStart', 'color', 'zIndex', 'overflow'];
+    const placed = ['display', 'transform', 'zIndex', 'overflow'];
     expect(placed.filter((property) => lookOf(`style:${property}`) !== undefined)).toEqual([]);
   });
 });
@@ -70,6 +83,22 @@ describe('the looks a source draws outside a slot', () => {
       ['p-2', 'gap-1'],
     ],
     ['a function of an expression', "const f = () => 'p-2'; const A = () => <div className={f()} />", ['p-2']],
+    [
+      'an array that is joined',
+      "<div className={['p-2', on && 'gap-1'].filter(Boolean).join(' ')} />",
+      ['p-2', 'gap-1'],
+    ],
+    [
+      'a variable set later',
+      "function A() { let a = ''; if (on) a = 'p-2'; a += ' gap-1'; return <b className={a} /> }",
+      ['p-2', 'gap-1'],
+    ],
+    ['a default of a parameter', "const f = (a = 'p-2') => cn(a); const A = () => <b className={f()} />", ['p-2']],
+    [
+      'a default of a prop',
+      "function A({ className = 'p-2' }) { return <b className={cn('flex', className)} /> }",
+      ['p-2'],
+    ],
     ['a property called className', "useRender({ props: { className: cn('p-2') } })", ['<className> p-2']],
     ['a class a script writes', "element.className = 'p-2'", ['<className> p-2']],
     ['a class merge on its own', "export const a = (x) => merge(cn('p-2', x))", ['<cn> p-2']],

@@ -11,6 +11,12 @@ const LOOKS: [kind: string, utility: RegExp][] = [
   ['opacity', /^opacity-(?!0$|100$)/],
   ['type size', /^text-(xs|sm|base|lg|\d?xl|\[(length:[^\]]+|[\d.]+(px|rem|em))\])(\/|$)/],
   ['faded colour', /^(text|fill|stroke|decoration|placeholder)-[\w-]+\/[\w.[\]()-]+$/],
+  [
+    'colour',
+    /^(text|fill|stroke|decoration|placeholder|caret)-(?!left$|center$|right$|justify$|start$|end$|wrap$|nowrap$|balance$|pretty$|ellipsis$|clip$|inherit$|current$|transparent$|none$|solid$|double$|dotted$|dashed$|wavy$|auto$|from-font$|box-|opacity-|\d)/,
+  ],
+  ['underline offset', /^underline-offset-(?!auto$)/],
+  ['margin', /^m[xytrblse]?-(?!0$|auto$)/],
   ['weight', /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/],
   ['leading', /^leading-/],
   ['tracking', /^tracking-/],
@@ -29,6 +35,9 @@ const STYLE_LOOKS: [kind: string, property: RegExp][] = [
   ['backdrop', /^(backdropF|f)ilter$/],
   ['fill', /^background/],
   ['opacity', /^opacity$/],
+  ['colour', /^(color|fill|stroke|caretColor|textDecorationColor)$/],
+  ['underline offset', /^textUnderlineOffset$/],
+  ['margin', /^margin/],
   ['type size', /^fontSize$/],
   ['weight', /^fontWeight$/],
   ['leading', /^lineHeight$/],
@@ -74,16 +83,36 @@ const isClassMerge = (node: ts.Node): node is ts.CallExpression =>
 const isRecipe = (node: ts.Node): node is ts.CallExpression =>
   ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'cva';
 
+const ASSIGNMENTS = new Set([
+  ts.SyntaxKind.EqualsToken,
+  ts.SyntaxKind.PlusEqualsToken,
+  ts.SyntaxKind.QuestionQuestionEqualsToken,
+  ts.SyntaxKind.BarBarEqualsToken,
+  ts.SyntaxKind.AmpersandAmpersandEqualsToken,
+]);
+
+/** The methods that hand on the classes of what they are called on, such as an array's `join`. */
+const HANDS_ON = new Set(['join', 'filter', 'flat', 'concat', 'trim']);
+
 /** Each element and recipe of the source in `text`, with what it draws. */
 export function drawnBy(text: string): Drawn[] {
   const file = ts.createSourceFile('source.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const found: Drawn[] = [];
   const declared = new Map<string, ts.Node[]>();
+  const declares = (name: string, node: ts.Node): void => {
+    declared.set(name, [...(declared.get(name) ?? []), node]);
+  };
   const declare = (node: ts.Node): void => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
-      declared.set(node.name.text, [...(declared.get(node.name.text) ?? []), node.initializer]);
-    if (ts.isFunctionDeclaration(node) && node.name && node.body)
-      declared.set(node.name.text, [...(declared.get(node.name.text) ?? []), node.body]);
+    // A variable, a parameter, or a property taken apart, with what it starts as or falls back to.
+    if (
+      (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node)) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer
+    )
+      declares(node.name.text, node.initializer);
+    if (ts.isFunctionDeclaration(node) && node.name && node.body) declares(node.name.text, node.body);
+    if (ts.isBinaryExpression(node) && ASSIGNMENTS.has(node.operatorToken.kind) && ts.isIdentifier(node.left))
+      declares(node.left.text, node.right);
     ts.forEachChild(node, declare);
   };
   declare(file);
@@ -123,6 +152,12 @@ export function drawnBy(text: string): Drawn[] {
             )
           : classes(argument, path),
       );
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      HANDS_ON.has(node.expression.name.text)
+    )
+      return all([node.expression.expression, ...(node.expression.name.text === 'concat' ? node.arguments : [])]);
     if (ts.isCallExpression(node))
       return all([...(ts.isIdentifier(node.expression) ? [node.expression] : []), ...node.arguments]);
     if (ts.isPropertyAssignment(node)) return classes(node.initializer, path);

@@ -11,6 +11,7 @@
     "<pre> text-xs",
     "<span> gap-1.5",
     "<span> min-w-6",
+    "<span> text-muted-foreground",
     "<span> text-xs"
   ],
   "registry/bases/base-ui/components/data-display/data-table-column-header.tsx": ["<div> gap-2"],
@@ -25,6 +26,8 @@
     "<div> gap-4",
     "<span> leading-snug",
     "<span> style:fontSize",
+    "<span> text-foreground",
+    "<span> text-muted-foreground",
     "<span> text-xs",
     "<span> w-10"
   ],
@@ -50,10 +53,23 @@
   ],
   "registry/bases/base-ui/components/data-entry/one-time-code-input.tsx": ["<InputOTP> gap-2"],
   "registry/bases/base-ui/components/data-entry/tag-input.tsx": ["<div> gap-1.5", "<div> gap-2"],
-  "registry/bases/base-ui/components/feedback/password-strength-card.tsx": ["<li> gap-2", "<ul> gap-1"],
+  "registry/bases/base-ui/components/feedback/password-strength-card.tsx": [
+    "<CircleCheckIcon> text-foreground",
+    "<CircleIcon> text-foreground",
+    "<li> data-met:text-foreground",
+    "<li> gap-2",
+    "<li> text-muted-foreground",
+    "<ul> gap-1"
+  ],
   "registry/bases/base-ui/components/feedback/permission-card.tsx": ["<CardFooter> gap-2", "<CardFooter> gap-2"],
-  "registry/bases/base-ui/components/feedback/reasoning-collapsible.tsx": ["<div> text-sm"],
+  "registry/bases/base-ui/components/feedback/reasoning-collapsible.tsx": [
+    "<CollapsibleContent> mt-2",
+    "<div> text-muted-foreground",
+    "<div> text-sm"
+  ],
+  "registry/bases/base-ui/components/general/animated-grid-pattern.tsx": ["<svg> text-muted-foreground"],
   "registry/bases/base-ui/components/general/meteors.tsx": [
+    "<div> text-muted-foreground",
     "<span> bg-current",
     "<span> bg-linear-to-r",
     "<span> from-current",
@@ -79,19 +95,30 @@
     "<div> px-3",
     "<div> py-3"
   ],
-  "registry/bases/base-ui/components/navigation/search-dialog.tsx": ["<div> min-w-10", "<span> text-xs"],
+  "registry/bases/base-ui/components/navigation/search-dialog.tsx": [
+    "<div> min-w-10",
+    "<span> text-muted-foreground",
+    "<span> text-xs"
+  ],
   "registry/bases/base-ui/editor/code/file-content.tsx": [
     "<EmptyTitle> max-w-xs",
     "<FileTypeIcon> size-12",
+    "<FileTypeIcon> text-muted-foreground",
     "<div> p-4",
     "<div> p-6"
   ],
   "registry/bases/base-ui/editor/composer/chat-input.tsx": [
     "<div> [&_.ProseMirror]:min-h-6",
     "<div> [&_.ProseMirror]:py-1",
+    "<div> [&_.ProseMirror]:text-foreground",
     "<div> [&_.ProseMirror]:text-sm"
   ],
-  "registry/bases/base-ui/editor/composer/chat-message-content.tsx": ["<div> gap-1.5", "<div> text-sm"],
+  "registry/bases/base-ui/editor/composer/chat-message-content.tsx": [
+    "<div> gap-1.5",
+    "<div> text-foreground",
+    "<div> text-sm"
+  ],
+  "registry/bases/base-ui/editor/document/blocks/block-address-field.tsx": ["<div> my-2"],
   "registry/bases/base-ui/editor/document/blocks/block-address-popover.tsx": ["<PopoverContent> w-80", "<div> gap-2"],
   "registry/bases/base-ui/editor/document/features/button/button.tsx": [
     "<PopoverContent> w-72",
@@ -99,17 +126,25 @@
     "<input> min-w-16",
     "<input> placeholder:text-current/60"
   ],
-  "registry/bases/base-ui/editor/document/features/callout/callout.tsx": ["<FluentEmoji> size-5"],
+  "registry/bases/base-ui/editor/document/features/callout/callout.tsx": [
+    "<FluentEmoji> mt-0.5",
+    "<FluentEmoji> size-5",
+    "<div> my-4"
+  ],
   "registry/bases/base-ui/editor/document/features/card/card.tsx": [
     "<Text> min-w-16",
     "<Text> placeholder:text-current/60",
+    "<a> outline",
     "<div> gap-1",
     "<input> placeholder:text-muted-foreground/60",
+    "<span> outline",
     "<span> outline"
   ],
   "registry/bases/base-ui/editor/document/features/code-block/code-block.tsx": [
+    "<CodeBlockViewer> my-4",
     "<CodeMirrorPane> h-64",
-    "<ComboboxContent> min-w-56"
+    "<ComboboxContent> min-w-56",
+    "<div> my-4"
   ],
   "registry/bases/base-ui/editor/document/features/code-block/code-settings-menu.tsx": [
     "<DropdownMenuContent> min-w-48"
@@ -118,14 +153,23 @@
     "<div> after:-inset-x-3",
     "<div> after:-inset-y-2"
   ],
-  "registry/bases/base-ui/editor/document/features/file/file.tsx": ["<div> gap-1"],
+  "registry/bases/base-ui/editor/document/features/file/file.tsx": [
+    "<FileTextIcon> text-muted-foreground",
+    "<div> gap-1",
+    "<div> my-2",
+    "<div> my-2"
+  ],
   "registry/bases/base-ui/editor/document/features/image/image.tsx": [
     "<PopoverContent> w-72",
+    "<UploadStatus> mt-2",
+    "<figure> my-4",
     "<span> right-2",
     "<span> top-2"
   ],
   "registry/bases/base-ui/editor/document/features/math/math.tsx": [
+    "<Card> my-4",
     "<CodeMirrorPane> h-48",
+    "<CollapsibleCard> my-4",
     "<PopoverContent> w-80",
     "<PopoverTrigger> hover:bg-muted",
     "<div> gap-2",
@@ -133,20 +177,32 @@
     "<div> p-2",
     "<div> pt-2",
     "<div> px-2",
+    "<span> text-muted-foreground",
     "<span> text-sm"
   ],
-  "registry/bases/base-ui/editor/document/features/mermaid/mermaid.tsx": ["<CodeMirrorPane> h-64"],
+  "registry/bases/base-ui/editor/document/features/mermaid/mermaid.tsx": [
+    "<Card> my-4",
+    "<CodeCard> my-4",
+    "<CodeMirrorPane> h-64",
+    "<CollapsibleCard> my-4"
+  ],
   "registry/bases/base-ui/editor/document/features/presets/editor-presets-panel.tsx": [
     "<CardContent> gap-2",
     "<EditorMenuItem> aria-disabled:opacity-60"
   ],
   "registry/bases/base-ui/editor/document/features/section/section-toolbar.tsx": ["<DropdownMenuContent> min-w-32"],
   "registry/bases/base-ui/editor/document/features/table-of-contents/table-of-contents.tsx": [
+    "<a> hover:text-foreground",
     "<a> py-0.5",
+    "<a> text-muted-foreground",
     "<a> text-sm",
+    "<a> underline-offset-4",
     "<li> pl-4",
     "<li> pl-8",
+    "<nav> my-4",
     "<ol> gap-0.5",
+    "<p> my-2",
+    "<p> text-muted-foreground",
     "<p> text-sm"
   ],
   "registry/bases/base-ui/editor/document/features/table/table-borders.tsx": [
@@ -154,14 +210,23 @@
     "<div> after:-inset-y-2"
   ],
   "registry/bases/base-ui/editor/document/features/toggle-heading/toggle-heading.tsx": [
+    "<details> mb-2",
+    "<details> mt-6",
     "<div> [&>div>[data-node-view-content]>[data-node-view-content-react]>:first-child]:pl-7",
+    "<div> [&>div>[data-node-view-content]>[data-node-view-content-react]>:not(:first-child)]:ml-7",
+    "<div> mb-2",
+    "<div> mt-6",
     "<div> pl-7",
     "<summary> gap-1"
   ],
   "registry/bases/base-ui/editor/document/features/toggle/toggle.tsx": [
     "<details> gap-1",
+    "<details> my-2",
     "<div> gap-1",
-    "<span> leading-none"
+    "<div> my-2",
+    "<span> leading-none",
+    "<span> mt-0.5",
+    "<summary> mt-0.5"
   ],
   "registry/bases/base-ui/editor/document/layout/resize-handles.tsx": [
     "<div> after:-inset-x-3",
@@ -194,10 +259,13 @@
   "registry/bases/base-ui/editor/document/uploads/upload-status.tsx": [
     "<Progress> gap-1",
     "<div> gap-2",
-    "<div> text-sm"
+    "<div> text-sm",
+    "<span> text-destructive"
   ],
   "registry/bases/base-ui/editor/document/uploads/upload-tabs.tsx": ["<TabsContent> gap-3"],
   "registry/bases/base-ui/editor/math/react/math-editor.tsx": [
+    "<TabsList> mt-2",
+    "<TabsList> mx-2",
     "<div> h-112",
     "<div> pb-2",
     "<div> pb-2",
@@ -210,8 +278,11 @@
     "<div> gap-2",
     "<div> min-h-32",
     "<div> p-4",
+    "<div> style:color",
+    "<span> text-muted-foreground",
     "<span> text-sm"
   ],
+  "registry/bases/base-ui/editor/math/react/math-viewer.tsx": ["<div> style:color", "<span> style:color"],
   "registry/bases/base-ui/editor/mermaid/react/diagram-canvas.tsx": [
     "<Alert> bottom-2",
     "<Alert> inset-x-2",
@@ -221,10 +292,13 @@
     "<div> focus-visible:outline-2",
     "<div> focus-visible:outline-ring",
     "<span> min-w-10",
+    "<span> text-muted-foreground",
     "<span> text-xs"
   ],
   "registry/bases/base-ui/editor/mermaid/react/mermaid-editor.tsx": [
     "<ComboboxContent> min-w-56",
+    "<TabsList> mt-2",
+    "<TabsList> mx-2",
     "<div> h-112",
     "<div> pb-2",
     "<div> pb-2",
@@ -235,6 +309,7 @@
     "<VariableTextField> min-h-8",
     "<div> gap-1",
     "<div> gap-1",
+    "<span> text-muted-foreground",
     "<span> text-xs"
   ],
   "registry/bases/base-ui/editor/profiles/email/email-block.tsx": [
@@ -247,6 +322,7 @@
     "<div> gap-2",
     "<div> min-h-6",
     "<div> right-1",
+    "<div> text-muted-foreground",
     "<div> text-sm",
     "<div> top-1"
   ],
@@ -258,21 +334,29 @@
     "<div> gap-3",
     "<div> text-sm",
     "<ul> gap-1",
-    "<ul> gap-1"
+    "<ul> gap-1",
+    "<ul> text-destructive",
+    "<ul> text-destructive"
   ],
-  "registry/bases/base-ui/editor/profiles/email/email-inline-field.tsx": ["<VariableTextField> px-1"],
+  "registry/bases/base-ui/editor/profiles/email/email-inline-field.tsx": [
+    "<VariableTextField> -mx-1",
+    "<VariableTextField> px-1"
+  ],
   "registry/bases/base-ui/editor/profiles/email/email-legal-footer.tsx": [
     "<div> gap-1",
     "<div> gap-1",
     "<div> gap-1",
     "<div> min-h-4",
-    "<div> text-xs"
+    "<div> text-muted-foreground",
+    "<div> text-xs",
+    "<span> underline-offset-2"
   ],
   "registry/bases/base-ui/editor/profiles/email/email-link-popover.tsx": [
     "<VariableTextField> min-h-8",
     "<div> gap-1",
     "<div> gap-1",
     "<div> gap-2",
+    "<span> text-muted-foreground",
     "<span> text-xs"
   ],
   "registry/bases/base-ui/editor/profiles/email/email-preview.tsx": [
@@ -282,6 +366,8 @@
     "<header> gap-0.5",
     "<header> pb-3",
     "<iframe> h-96",
+    "<p> text-muted-foreground",
+    "<p> text-muted-foreground",
     "<p> text-sm",
     "<p> text-sm"
   ],
@@ -294,31 +380,54 @@
     "<span> bg-background",
     "<span> leading-none",
     "<span> px-1",
-    "<span> right-1"
+    "<span> right-1",
+    "<span> text-muted-foreground"
+  ],
+  "registry/bases/base-ui/editor/profiles/email/marks.ts": [
+    "<className> text-primary",
+    "<className> underline-offset-2"
   ],
   "registry/bases/base-ui/editor/profiles/email/nodes/email-button-label-field.tsx": ["<VariableTextField> min-w-16"],
-  "registry/bases/base-ui/editor/profiles/email/problem-decorations.ts": ["<class> bg-destructive/10"],
+  "registry/bases/base-ui/editor/profiles/email/problem-decorations.ts": [
+    "<class> bg-destructive/10",
+    "<class> decoration-destructive"
+  ],
   "registry/bases/base-ui/editor/profiles/sms/sms-editor.tsx": [
     "<div> gap-1",
     "<div> gap-1",
     "<div> gap-3",
     "<div> text-sm",
+    "<p> text-destructive",
+    "<p> text-muted-foreground",
     "<p> text-sm",
-    "<ul> gap-1"
+    "<ul> gap-1",
+    "<ul> text-destructive"
   ],
-  "registry/bases/base-ui/editor/profiles/sms/sms-problems.ts": ["<class> bg-destructive/10"],
+  "registry/bases/base-ui/editor/profiles/sms/sms-problems.ts": [
+    "<class> bg-destructive/10",
+    "<class> decoration-destructive"
+  ],
   "registry/bases/base-ui/editor/profiles/variables/code-mirror-variables.tsx": [
     "<cva> [&_svg]:size-4",
     "<cva> aria-selected:bg-accent",
+    "<cva> aria-selected:text-accent-foreground",
     "<cva> bg-destructive/10",
     "<cva> bg-popover",
     "<cva> bg-primary/10",
     "<cva> gap-2",
+    "<cva> text-destructive",
+    "<cva> text-popover-foreground",
+    "<cva> text-primary",
     "<cva> text-sm"
   ],
   "registry/bases/base-ui/editor/profiles/variables/variable-menu.tsx": ["<ComboboxContent> w-64"],
   "registry/bases/base-ui/editor/profiles/variables/variable-text-field.tsx": ["<div> data-disabled:opacity-50"],
-  "registry/bases/base-ui/editor/profiles/variables/variable.tsx": ["<cva> bg-destructive/10", "<cva> bg-primary/10"],
+  "registry/bases/base-ui/editor/profiles/variables/variable.tsx": [
+    "<cva> bg-destructive/10",
+    "<cva> bg-primary/10",
+    "<cva> text-destructive",
+    "<cva> text-primary"
+  ],
   "registry/bases/base-ui/editor/shared/code-mirror/code-mirror-pane.tsx": [
     "<cva> [&_.cm-content]:py-2",
     "<cva> text-sm",
@@ -337,7 +446,11 @@
     "<div> gap-1",
     "<div> p-1.5"
   ],
-  "src/site/components/data-display/example-preview-toolbar.tsx": ["<Separator> h-5", "<div> gap-1"],
+  "src/site/components/data-display/example-preview-toolbar.tsx": [
+    "<Separator> h-5",
+    "<Separator> mx-1",
+    "<div> gap-1"
+  ],
   "src/site/components/data-display/example-source.tsx": [
     "<SourceCodeCardContent> data-ending-style:h-(--example-source-excerpt-height)",
     "<SourceCodeCardContent> data-starting-style:h-(--example-source-excerpt-height)",
@@ -357,6 +470,8 @@
     "<h3> font-medium",
     "<h3> text-sm",
     "<h3> text-sm",
+    "<p> text-muted-foreground",
+    "<p> text-muted-foreground",
     "<p> text-sm",
     "<p> text-sm",
     "<section> gap-4"
@@ -375,27 +490,47 @@
     "<section> gap-3",
     "<span> h-8",
     "<span> size-6",
+    "<span> text-muted-foreground",
     "<span> text-xs",
     "<ul> gap-2"
   ],
   "src/site/components/data-display/mdx-components.tsx": [
+    "<Alert> mt-6",
+    "<ScrollArea> mt-6",
+    "<SourceCodeCard> mt-6",
+    "<Tabs> mt-6",
     "<a> font-medium",
+    "<a> underline-offset-4",
     "<blockquote> border-l-2",
+    "<blockquote> mt-4",
     "<blockquote> pl-4",
+    "<blockquote> text-muted-foreground",
     "<code> bg-muted",
     "<code> px-1",
     "<code> py-0.5",
     "<code> text-sm",
     "<h2> font-semibold",
+    "<h2> mt-10",
     "<h2> text-xl",
     "<h2> tracking-tight",
     "<h3> font-semibold",
     "<h3> font-semibold",
+    "<h3> mt-6",
+    "<h3> mt-8",
     "<h3> text-lg",
     "<h3> tracking-tight",
     "<h3> tracking-tight",
     "<h4> font-semibold",
+    "<h4> mt-6",
     "<h4> tracking-tight",
+    "<hr> my-8",
+    "<li> mt-2",
+    "<ol> ml-6",
+    "<ol> mt-4",
+    "<p> not-first:mt-4",
+    "<span> ml-2",
+    "<span> text-muted-foreground",
+    "<span> underline-offset-4",
     "<table> text-sm",
     "<td> border-b",
     "<td> pr-4",
@@ -403,12 +538,15 @@
     "<th> border-b",
     "<th> font-medium",
     "<th> pr-4",
-    "<th> py-2"
+    "<th> py-2",
+    "<ul> ml-6",
+    "<ul> mt-4"
   ],
   "src/site/components/data-display/source-code-card.tsx": [
     "<CodeCardContent> [&_pre]:has-data-[slot=source-code-card-line-numbers]:gap-4"
   ],
   "src/site/components/feedback/section-not-found.tsx": [
+    "<Link> underline-offset-4",
     "<div> gap-8",
     "<div> max-w-3xl",
     "<div> px-6",
@@ -420,11 +558,13 @@
     "<h2> text-xl",
     "<h2> tracking-tight",
     "<header> gap-2",
+    "<p> text-muted-foreground",
     "<section> gap-3",
     "<ul> gap-x-6",
     "<ul> gap-y-2"
   ],
   "src/site/components/general/home-grid.tsx": ["<div> gap-4"],
+  "src/site/components/general/home-shader.tsx": ["<div> text-foreground"],
   "src/site/components/layout/example-view.tsx": [
     "<ScrollArea> bg-background",
     "<div> backdrop-blur",
@@ -446,10 +586,15 @@
   "src/site/components/navigation/style-picker.tsx": [
     "<CheckIcon> [&_svg]:size-4!",
     "<CheckIcon> size-4",
-    "<DropdownMenuContent> w-40"
+    "<DropdownMenuContent> w-40",
+    "<span> text-muted-foreground"
   ],
   "src/site/lib/share-image.tsx": [
+    "<SiteLogo> style:color",
     "<div> style:background",
+    "<div> style:color",
+    "<div> style:color",
+    "<div> style:color",
     "<div> style:fontSize",
     "<div> style:fontSize",
     "<div> style:fontSize",

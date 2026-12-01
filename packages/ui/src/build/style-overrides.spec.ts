@@ -562,51 +562,126 @@ const SLOTTED_ELEMENTS = [
 ];
 
 /**
- * The looks kept on an element of those, each `<path under base-ui>: <element> <class>`, with why the style does not
- * decide it.
+ * The looks kept on an element of those, by why the style does not decide them, each `<path under base-ui>: <element>
+ * <class>`, as often as the file writes it.
  */
-const KEPT_LOOKS: Record<string, string> = {
-  'components/data-display/chat-message.tsx: <span> bg-(--chat-message-accent,var(--color-primary))':
-    'the colour the host gives the speaker',
-  ...Object.fromEntries(
-    ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'muted-foreground'].map((colour) => [
-      `components/data-display/detail-card.tsx: <cva> bg-${colour}`,
-      "the tone the host gives the card, in the theme's colour of it",
-    ]),
-  ),
-  'components/data-display/file-tree.tsx: <span> w-4':
-    "the room of a folder's chevron, which is as wide in every style",
-  'components/data-display/tree-item.tsx: <span> ps-[calc(var(--tree-item-depth)*--spacing(3))]':
-    "the row's depth, which the tree decides",
-  'components/data-entry/width-handle.tsx: <div> after:w-1': 'the room a pointer presses, which nothing draws',
-  ...Object.fromEntries(
-    ['busy]:bg-destructive', 'idle]:bg-warning', 'online]:bg-success'].map((tone) => [
-      `components/feedback/status-indicator.tsx: <span> data-[tone=${tone}`,
-      "what the status is, in the theme's colour of it",
-    ]),
-  ),
-  'components/feedback/unsaved-changes-toolbar.tsx: <Button> data-disabled:opacity-50':
-    "a disabled Button's own, which it draws only where it is not focusable",
-  'components/layout/device-preview.tsx: <div> data-[device=mobile]:w-93.75': "a phone's width",
-  'components/layout/device-preview.tsx: <div> data-[device=tablet]:w-192': "a tablet's width",
-  'components/layout/device-preview.tsx: <div> **:data-[slot=code-card-viewport]:max-h-96':
-    'how much of the code is shown before it scrolls',
-  'components/navigation/tab-bar.tsx: <Badge> -top-1':
-    'where the badge sits on its icon, which is as large in every style',
-  'components/data-entry/avatar-picker.tsx: <button> style:backgroundColor': 'the colour the button picks',
-  'editor/document/features/bookmark/bookmark.tsx: <span> max-w-60':
-    "how much of the link's line its image takes, whatever the line's width",
-  'editor/document/features/image/image.tsx: <img> data-dimmed:min-w-48':
-    'the room the progress of an upload takes over the image',
-  'editor/document/features/media/media.tsx: <video> bg-black':
-    'what a video is framed in where its shape is not the box',
-  'editor/profiles/email/email-block-items.tsx: <PopoverContent> w-80': "the popover's, which its fields fill",
+const KEPT_LOOKS: Record<string, string[]> = {
+  'the colour the host gives the speaker': [
+    'components/data-display/chat-message.tsx: <span> bg-(--chat-message-accent,var(--color-primary))',
+  ],
+  "the tone the host gives the card, in the theme's colour of it": [
+    'components/data-display/detail-card.tsx: <cva> bg-chart-1',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-2',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-3',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-4',
+    'components/data-display/detail-card.tsx: <cva> bg-chart-5',
+    'components/data-display/detail-card.tsx: <cva> bg-muted-foreground',
+  ],
+  "a row's depth, which the tree decides": [
+    'components/data-display/file-tree.tsx: <ChevronRightIcon> style:marginInlineStart',
+    'components/data-display/file-tree.tsx: <span> style:marginInlineStart',
+    'components/data-display/tree-item.tsx: <span> ps-[calc(var(--tree-item-depth)*--spacing(3))]',
+  ],
+  "the theme's colour for what the part is, the same in every style": [
+    'components/data-display/file-tree.tsx: <ChevronRightIcon> text-primary',
+    'components/data-display/markdown-view.tsx: <div> [&_a]:text-primary',
+    'components/data-display/markdown-view.tsx: <div> [&_blockquote]:text-muted-foreground',
+    'components/data-display/markdown-view.tsx: <div> text-foreground',
+    'components/data-display/pressable-card.tsx: <span> text-muted-foreground',
+    'components/feedback/unsaved-changes-toolbar.tsx: <div> text-popover-foreground',
+    'components/feedback/unsaved-changes-toolbar.tsx: <p> group-data-[state=attention]/unsaved-changes-toolbar:text-destructive',
+    'components/feedback/unsaved-changes-toolbar.tsx: <p> group-data-[state=error]/unsaved-changes-toolbar:text-destructive',
+    'components/general/collapsible-card.tsx: <cva> text-card-foreground',
+    'components/general/collapsible-card.tsx: <div> text-muted-foreground',
+    'components/general/icon-label.tsx: <label> text-muted-foreground',
+    'components/layout/article.tsx: <p> text-muted-foreground',
+    'components/layout/centered-footer.tsx: <div> text-muted-foreground',
+    'components/navigation/marker-table-of-contents.tsx: <a> data-active:text-foreground',
+    'components/navigation/marker-table-of-contents.tsx: <a> hover:text-foreground',
+    'components/navigation/marker-table-of-contents.tsx: <a> text-muted-foreground',
+    'components/navigation/marker-table-of-contents.tsx: <p> text-muted-foreground',
+    'components/navigation/tab-bar.tsx: <className> data-active:text-primary',
+    'components/navigation/tab-bar.tsx: <className> text-muted-foreground',
+    'components/navigation/tab-bar.tsx: <cva> text-foreground',
+    'editor/document/features/bookmark/bookmark.tsx: <span> text-muted-foreground',
+    'editor/document/features/bookmark/bookmark.tsx: <span> text-muted-foreground',
+    'editor/document/features/card/card.tsx: <div> text-muted-foreground',
+    'editor/document/features/file/file.tsx: <span> text-muted-foreground',
+    'editor/document/features/image/image.tsx: <figcaption> text-muted-foreground',
+    'editor/document/features/media/media.tsx: <figcaption> text-muted-foreground',
+    'editor/document/features/media/media.tsx: <span> text-muted-foreground',
+    'editor/profiles/email/email-block-items.tsx: <span> text-muted-foreground',
+    'editor/profiles/email/nodes/email-html-view.tsx: <span> text-muted-foreground',
+  ],
+  "the room of a folder's chevron, which is as wide in every style": [
+    'components/data-display/file-tree.tsx: <span> w-4',
+  ],
+  'the colour the button picks, and the one that reads on it': [
+    'components/data-entry/avatar-picker.tsx: <button> style:backgroundColor',
+    'components/data-entry/avatar-picker.tsx: <button> style:color',
+  ],
+  'the room a pointer presses, which nothing draws': ['components/data-entry/width-handle.tsx: <div> after:w-1'],
+  "what the status is, in the theme's colour of it": [
+    'components/feedback/status-indicator.tsx: <span> data-[tone=busy]:bg-destructive',
+    'components/feedback/status-indicator.tsx: <span> data-[tone=idle]:bg-warning',
+    'components/feedback/status-indicator.tsx: <span> data-[tone=online]:bg-success',
+  ],
+  "a disabled Button's own, which it draws only where it is not focusable": [
+    'components/feedback/unsaved-changes-toolbar.tsx: <Button> data-disabled:opacity-50',
+    'components/feedback/unsaved-changes-toolbar.tsx: <Button> data-disabled:opacity-50',
+  ],
+  'how much of the code is shown before it scrolls': [
+    'components/layout/device-preview.tsx: <div> **:data-[slot=code-card-viewport]:max-h-96',
+  ],
+  "a device's width": [
+    'components/layout/device-preview.tsx: <div> data-[device=mobile]:w-93.75',
+    'components/layout/device-preview.tsx: <div> data-[device=tablet]:w-192',
+  ],
+  'where the badge sits on its icon, which is as large in every style': [
+    'components/navigation/tab-bar.tsx: <Badge> -top-1',
+    'components/navigation/tab-bar.tsx: <Badge> ml-1',
+  ],
+  'how far the part stands from what is before or after it, which places it': [
+    'editor/document/features/bookmark/bookmark.tsx: <a> my-4',
+    'editor/document/features/card/card.tsx: <UploadStatus> mt-2',
+    'editor/document/features/card/card.tsx: <div> my-4',
+    'editor/document/features/card/card.tsx: <div> my-4',
+    'editor/document/features/embed/embed.tsx: <div> my-4',
+    'editor/document/features/embed/embed.tsx: <div> my-4',
+    'editor/document/features/file/file.tsx: <a> my-2',
+    'editor/document/features/image/image.tsx: <figcaption> mt-1',
+    'editor/document/features/math/math.tsx: <div> my-4',
+    'editor/document/features/media/media.tsx: <div> my-2',
+    'editor/document/features/media/media.tsx: <figcaption> mt-2',
+    'editor/document/features/media/media.tsx: <figcaption> mt-2',
+    'editor/document/features/media/media.tsx: <figure> my-4',
+    'editor/document/features/media/media.tsx: <figure> my-4',
+    'editor/profiles/email/nodes/email-html-view.tsx: <span> mb-1',
+    'editor/profiles/email/nodes/email-unknown-view.tsx: <div> mb-4',
+  ],
+  "how much of the link's line its image takes, whatever the line's width": [
+    'editor/document/features/bookmark/bookmark.tsx: <span> max-w-60',
+  ],
+  'the room the progress of an upload takes over the image': [
+    'editor/document/features/image/image.tsx: <img> data-dimmed:min-w-48',
+  ],
+  "what a video is framed in where its shape is not the box's": [
+    'editor/document/features/media/media.tsx: <video> bg-black',
+  ],
+  "the popover's, which its fields fill": ['editor/profiles/email/email-block-items.tsx: <PopoverContent> w-80'],
+  "a link's underline, as far from its words in every style": [
+    'editor/profiles/email/email-block-items.tsx: <span> underline-offset-4',
+  ],
 };
 
 /**
  * The looks each file drew outside a slot when they were first counted, by its path under `packages/ui`: a new look,
  * in one of these files or in another, takes a slot in the eight sheets. A look that moves to a slot leaves the list.
  * Demos are not counted, as their source holds no slot in any style.
+ *
+ * It does not see a class from another file, a called arrow in place, `Map.get`, `classList.add` or a class built as it
+ * runs, nor a look that moves to another element of the same tag in its file. A line added to the list passes, so a
+ * reader of the change decides whether the look may stand.
  */
 const RECORDED = JSON.parse(readFileSync(join(import.meta.dirname, 'looks-outside-slots.json'), 'utf8')) as Record<
   string,
@@ -638,11 +713,11 @@ describe('a look outside a slot', () => {
   }
 
   it('is written beside no slot that holds the looks of its element, which no style would reach', () => {
-    expect(slotted.filter((entry) => !(entry in KEPT_LOOKS))).toEqual([]);
+    expect(without(slotted, Object.values(KEPT_LOOKS).flat())).toEqual([]);
   });
 
   it('is kept there only while it is written', () => {
-    expect(Object.keys(KEPT_LOOKS).filter((entry) => !slotted.includes(entry))).toEqual([]);
+    expect(without(Object.values(KEPT_LOOKS).flat(), slotted)).toEqual([]);
   });
 
   it('is written nowhere else but where it was recorded', () => {
