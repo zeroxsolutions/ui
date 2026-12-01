@@ -536,7 +536,7 @@ function ResizablePanelGroup({
     const resized = was.groupSize !== groupSize;
     // The panels a move was made on are not the ones there now.
     if (replaced) early.current = [];
-    state.current = { ...was, ids, limits };
+    state.current = { ...was, ids, limits, drag: replaced ? undefined : was.drag };
     if (fresh && groupSize !== undefined && early.current.length > 0) {
       // The group's size is not set yet, so none of these is reported.
       const changes = early.current;
@@ -558,6 +558,12 @@ function ResizablePanelGroup({
 
   const pivotsAround = (order: number): readonly [number, number] | undefined => {
     const entries = ordered();
+    // A panel that came or left is in the layout only once the group has made it again.
+    const laidOut = sameEntries(
+      entries.map((entry) => entry.id),
+      state.current.ids,
+    );
+    if (!laidOut) return undefined;
     const before = entries.filter((entry) => entry.order < order).length - 1;
     if (before < 0 || before + 1 >= entries.length) return undefined;
     return [before, before + 1];

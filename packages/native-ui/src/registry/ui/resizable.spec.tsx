@@ -289,6 +289,96 @@ describe('Resizable', () => {
     });
   });
 
+  describe('panels that come and go', () => {
+    /** Panels `a`, `b` and, where asked, `c` after a handle of its own. */
+    function Row({ third, groupRef }: { third: boolean; groupRef?: ResizablePanelGroupProps['groupRef'] }) {
+      return (
+        <ResizablePanelGroup testID="group" groupRef={groupRef}>
+          <ResizablePanel id="a" defaultSize="40%" />
+          <ResizableHandle testID="handle" />
+          <ResizablePanel id="b" />
+          {third ? <ResizableHandle testID="last" /> : null}
+          {third ? <ResizablePanel id="c" defaultSize="20%" /> : null}
+        </ResizablePanelGroup>
+      );
+    }
+
+    it.each([false, true])('takes a panel and its handle added after mount, moved before: %s', async (moved) => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third={false} groupRef={groupRef} />);
+      await layOut(401);
+      if (moved) await adjust('increment');
+
+      await view.rerender(<Row third groupRef={groupRef} />);
+
+      expect(groupRef.current?.getLayout()).toEqual({ a: 40, b: 40, c: 20 });
+      expect(screen.getByTestId('last').props['aria-valuenow']).toBe(40);
+    });
+
+    it.each([false, true])('takes a panel and its handle added before the group is laid out: %s', async (moved) => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third={false} groupRef={groupRef} />);
+      if (moved) await adjust('increment');
+
+      await view.rerender(<Row third groupRef={groupRef} />);
+      await layOut(401);
+
+      expect(groupRef.current?.getLayout()).toEqual({ a: 40, b: 40, c: 20 });
+    });
+
+    it('takes a panel and its handle added before the others', async () => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const tree = (first: boolean) => (
+        <ResizablePanelGroup testID="group" groupRef={groupRef}>
+          {first ? <ResizablePanel id="z" defaultSize="20%" /> : null}
+          {first ? <ResizableHandle testID="first" /> : null}
+          <ResizablePanel id="a" />
+          <ResizableHandle testID="handle" />
+          <ResizablePanel id="b" />
+        </ResizablePanelGroup>
+      );
+      const view = await render(tree(false));
+      await layOut(401);
+
+      await view.rerender(tree(true));
+
+      expect(groupRef.current?.getLayout()).toEqual({ z: 20, a: 40, b: 40 });
+      expect(screen.getByTestId('first').props['aria-valuenow']).toBe(20);
+      expect(handle().props['aria-valuenow']).toBe(40);
+    });
+
+    it('lets go of a panel and its handle after a move, and moves on', async () => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third groupRef={groupRef} />);
+      await layOut(401);
+      await adjust('increment');
+
+      await view.rerender(<Row third={false} groupRef={groupRef} />);
+
+      expect(groupRef.current?.getLayout()).toEqual({ a: 40, b: 60 });
+      await adjust('increment');
+      expect(groupRef.current?.getLayout()).toEqual({ a: 45, b: 55 });
+    });
+
+    it.each([
+      ['removed', true],
+      ['added', false],
+    ])('ends a drag when a panel is %s under it', async (_, before) => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third={before} groupRef={groupRef} />);
+      await layOut(401);
+      await fireEvent(handle(), 'responderGrant', touch(200));
+      await fireEvent(handle(), 'responderMove', touch(240));
+
+      await view.rerender(<Row third={!before} groupRef={groupRef} />);
+      const made = { a: 40, b: before ? 60 : 40, ...(before ? {} : { c: 20 }) };
+      await fireEvent(handle(), 'responderMove', touch(280));
+      await fireEvent(handle(), 'responderRelease', touch(280));
+
+      expect(groupRef.current?.getLayout()).toEqual(made);
+    });
+  });
+
   it('starts from a default layout that names every panel', async () => {
     await render(<Pair defaultLayout={{ left: 60, right: 40 }} />);
 
