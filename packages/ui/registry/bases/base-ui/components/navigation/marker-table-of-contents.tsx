@@ -140,6 +140,7 @@ function followMarkedLink(list: HTMLElement, place: (marker: MarkerTableOfConten
     }
     if (!link) {
       moves?.disconnect();
+      moves = undefined;
       place(null);
       return;
     }
@@ -154,19 +155,30 @@ function followMarkedLink(list: HTMLElement, place: (marker: MarkerTableOfConten
     if (now === last) return;
     last = now;
     place(marker);
-    // A gap or a border can move the link and resize neither it nor the list. The list cut down to where the link is
-    // shows less of the link once it is anywhere else in it, and as much of it while the page scrolls.
-    // Where the list clips, the observer counts from inside its border, and elsewhere from outside it.
-    const clips = getComputedStyle(list).overflowY !== 'visible';
-    const start = clips ? list.clientTop : 0;
-    const end = clips ? bounds.height - list.clientTop - list.clientHeight : 0;
+    watch(link);
+  };
+  // A gap or a border can move the link and resize neither it nor the list. The list cut down to where the link is
+  // shows less of the link once it is anywhere else in it, and as much of it while the page scrolls. The edges the list
+  // is cut from are not the same ones in every browser for everything that clips it, so a first observer reads them.
+  const watch = (target: Element): void => {
     moves?.disconnect();
-    moves = new IntersectionObserver(follow, {
-      root: list,
-      rootMargin: `${start - above}px 0px ${end - below}px`,
-      threshold: SHARES_IN_VIEW,
-    });
-    moves.observe(link);
+    const edges = new IntersectionObserver(
+      ([{ rootBounds, boundingClientRect: box }]) => {
+        edges.disconnect();
+        follow();
+        // Where the link has moved meanwhile, another observer is reading them.
+        if (moves !== edges || !rootBounds) return;
+        moves = new IntersectionObserver(follow, {
+          root: list,
+          rootMargin: `${rootBounds.top - box.top}px 0px ${box.bottom - rootBounds.bottom}px`,
+          threshold: SHARES_IN_VIEW,
+        });
+        moves.observe(target);
+      },
+      { root: list },
+    );
+    moves = edges;
+    edges.observe(target);
   };
   follow();
   sizes.observe(list, { box: 'border-box' });

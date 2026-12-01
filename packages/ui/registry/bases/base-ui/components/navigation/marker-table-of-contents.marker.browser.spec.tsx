@@ -129,15 +129,22 @@ describe("MarkerTableOfContents' marker", () => {
   );
 
   it.each(
-    (['auto', 'hidden'] as const).flatMap((overflowY) =>
-      [8, 12].flatMap((border) => [-3, 8].map((move) => ({ overflowY, border, move }))),
+    [
+      { what: 'overflow-y: auto', clip: { overflowY: 'auto' } },
+      { what: 'overflow-y: hidden', clip: { overflowY: 'hidden' } },
+      { what: 'overflow: clip', clip: { overflow: 'clip' } },
+      { what: 'overflow-x: clip', clip: { overflowX: 'clip' } },
+      { what: 'overflow-y: clip', clip: { overflowY: 'clip' } },
+      { what: 'contain: paint', clip: { contain: 'paint' } },
+    ].flatMap(({ what, clip }) =>
+      [8, 12].flatMap((border) => [-3, 8].map((move) => ({ what, clip: clip as CSSProperties, border, move }))),
     ),
   )(
-    'goes with its link moved $move px in a list that clips ($overflowY) inside a border of $border px',
-    async ({ overflowY, border, move }) => {
+    'goes with its link moved $move px in a list of $what inside a border of $border px',
+    async ({ clip, border, move }) => {
       probeStyle(`.style-probe .cn-marker-table-of-contents-title { margin-top: ${move}px }`);
       await rendered(
-        <Toc list={{ height: 400, boxSizing: 'border-box', overflowY, border: `${border}px solid`, paddingTop: 10 }} />,
+        <Toc list={{ height: 400, boxSizing: 'border-box', ...clip, border: `${border}px solid`, paddingTop: 10 }} />,
       );
       // What an observer reports as it starts would otherwise be the move.
       await twoFrames();
