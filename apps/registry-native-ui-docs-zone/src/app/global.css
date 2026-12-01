@@ -5,6 +5,7 @@
  * docs app and adds only what the docs themselves need. */
 @import '@zeroxsolutions/ui/registry/bases/base-ui/styles.css';
 @import '@zeroxsolutions/ui/site/styles/nova.css';
+@import '@zeroxsolutions/ui/site/styles/rail.css';
 
 /* Tailwind scans this app's own tree; the items, the site components and the native pages live in these packages. */
 @source '../../../../packages/ui';

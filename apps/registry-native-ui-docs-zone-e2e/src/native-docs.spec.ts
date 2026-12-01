@@ -59,3 +59,14 @@ test("the native installation's Uniwind tab says how to write Uniwind's types be
 
   await expect(page.getByText('npx uniwind generate-artifacts --css ./global.css')).toBeVisible();
 });
+
+test("a native component page's sidebar and TOC stay under the header while the page scrolls", async ({ page }) => {
+  // Short enough that the page and the sidebar's list both outrun the window.
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto('/native/components/nativewind/button');
+
+  await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+
+  await expect(page.getByRole('navigation', { name: 'Docs' }).getByRole('link').first()).toBeInViewport();
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first()).toBeInViewport();
+});
