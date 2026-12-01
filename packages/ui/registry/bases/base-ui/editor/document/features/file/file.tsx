@@ -71,14 +71,14 @@ function FileRow({
       // In the editor a press selects the block; the Viewer's reader downloads the file.
       onClick={editable ? (event) => event.preventDefault() : undefined}
       {...icon.handlers}
-      className="cn-editor-block not-prose hover:bg-muted/50 my-2 flex items-center gap-2 px-2 py-1.5 text-inherit no-underline transition-colors data-dimmed:opacity-50"
+      className="cn-editor-block cn-editor-file not-prose my-2 flex items-center text-inherit no-underline transition-colors"
     >
       <FileTextIcon ref={icon.ref} aria-hidden size={18} className="text-muted-foreground shrink-0" />
-      <span data-slot="file-name" className="min-w-0 truncate text-sm">
+      <span data-slot="file-name" className="cn-editor-file-name min-w-0 truncate">
         {name}
       </span>
       {sizeText !== '' && (
-        <span data-slot="file-size" className="text-muted-foreground shrink-0 text-xs">
+        <span data-slot="file-size" className="cn-editor-file-size text-muted-foreground shrink-0">
           {sizeText}
         </span>
       )}

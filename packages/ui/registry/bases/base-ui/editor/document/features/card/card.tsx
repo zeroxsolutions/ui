@@ -232,9 +232,7 @@ function CardBlock({
       // below, each branch holding a slot is a `cn()` of its own, as `shadcn add` writes a style's classes for a
       // slot only into the first string of a `cn()`.
       className={
-        hero
-          ? cn('cn-editor-block w-full data-dimmed:opacity-50')
-          : 'aspect-video w-full object-cover data-dimmed:opacity-50'
+        hero ? cn('cn-editor-block cn-editor-media w-full') : cn('cn-editor-media aspect-video w-full object-cover')
       }
     />
   );
@@ -245,18 +243,24 @@ function CardBlock({
       onCancel={imageUpload.upload.cancel}
       onRetry={imageUpload.upload.retry}
       readOnly={!editable}
-      className={hero ? 'mt-2' : 'px-4 pt-2'}
+      className={hero ? 'mt-2' : cn('cn-editor-card-status')}
     />
   );
   return (
     <div
       data-slot="card"
       data-variant={variant}
-      className={cn(
-        'cn-editor-block not-prose my-4 flex flex-col overflow-hidden',
-        !hero && 'border',
-        align === 'center' && 'items-center text-center',
-      )}
+      className={
+        hero
+          ? cn(
+              'cn-editor-block not-prose my-4 flex flex-col overflow-hidden',
+              align === 'center' && 'items-center text-center',
+            )
+          : cn(
+              'cn-editor-block cn-editor-card not-prose my-4 flex flex-col overflow-hidden',
+              align === 'center' && 'items-center text-center',
+            )
+      }
     >
       {editable ? (
         <div contentEditable={false} className="w-full">
@@ -278,9 +282,9 @@ function CardBlock({
                   className={
                     hero
                       ? cn(
-                          'cn-editor-block cn-editor-control bg-muted/40 block min-h-12 w-full overflow-hidden outline-none',
+                          'cn-editor-block cn-editor-control cn-editor-media-trigger block w-full overflow-hidden outline-none',
                         )
-                      : cn('cn-editor-control bg-muted/40 block min-h-12 w-full outline-none')
+                      : cn('cn-editor-control cn-editor-media-trigger block w-full outline-none')
                   }
                 >
                   {imageElement}
@@ -293,10 +297,10 @@ function CardBlock({
                   className={
                     hero
                       ? cn(
-                          'cn-editor-block cn-editor-control cn-field-description hover:bg-muted/50 flex aspect-[3/1] w-full items-center justify-center gap-2 border border-dashed outline-none',
+                          'cn-editor-block cn-editor-control cn-editor-placeholder cn-editor-placeholder-trigger cn-field-description flex aspect-[3/1] w-full items-center justify-center outline-none',
                         )
                       : cn(
-                          'cn-editor-control cn-field-description hover:bg-muted/50 flex aspect-[3/1] w-full items-center justify-center gap-2 border-b border-dashed outline-none',
+                          'cn-editor-control cn-editor-placeholder-flush cn-editor-placeholder-trigger cn-field-description flex aspect-[3/1] w-full items-center justify-center outline-none',
                         )
                   }
                 >
@@ -320,10 +324,10 @@ function CardBlock({
             className={
               hero
                 ? cn(
-                    'cn-editor-block cn-field-description flex aspect-[3/1] w-full items-center justify-center gap-2 border border-dashed',
+                    'cn-editor-block cn-editor-placeholder cn-field-description flex aspect-[3/1] w-full items-center justify-center',
                   )
                 : cn(
-                    'cn-field-description flex aspect-[3/1] w-full items-center justify-center gap-2 border-b border-dashed',
+                    'cn-editor-placeholder-flush cn-field-description flex aspect-[3/1] w-full items-center justify-center',
                   )
             }
           >
@@ -332,29 +336,36 @@ function CardBlock({
           </div>
         ))
       )}
-      <div className={cn('flex w-full flex-col gap-2', hero ? 'pt-4' : 'p-4', align === 'center' && 'items-center')}>
+      <div
+        className={
+          hero
+            ? cn('cn-editor-hero-body flex w-full flex-col', align === 'center' && 'items-center')
+            : cn('cn-editor-card-body flex w-full flex-col', align === 'center' && 'items-center')
+        }
+      >
         {editable ? (
           <div contentEditable={false} className="w-full">
             <Text
               label={words.heading}
               placeholder={words.heading}
               value={fields.heading}
-              className={cn(
-                hero ? 'text-2xl font-bold' : 'text-base font-semibold',
-                align === 'center' && 'text-center',
-              )}
+              className={
+                hero
+                  ? cn('cn-editor-hero-title', align === 'center' && 'text-center')
+                  : cn('cn-editor-card-title', align === 'center' && 'text-center')
+              }
               onValueChange={(heading) => update({ heading })}
             />
           </div>
         ) : (
           fields.heading !== '' && (
-            <Heading data-slot="card-title" className={hero ? 'text-2xl font-bold' : 'text-base font-semibold'}>
+            <Heading data-slot="card-title" className={hero ? cn('cn-editor-hero-title') : cn('cn-editor-card-title')}>
               {fields.heading}
             </Heading>
           )
         )}
         {body !== null && (
-          <div data-slot="card-text" className={cn('text-muted-foreground min-h-5 text-sm', hero && 'w-full')}>
+          <div data-slot="card-text" className={cn('cn-editor-card-text text-muted-foreground', hero && 'w-full')}>
             {body}
           </div>
         )}

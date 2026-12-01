@@ -219,15 +219,10 @@ function EmailBlockImage({
   const variable = emailImageVariable(editor, src);
   const drawn =
     DRAWN_IMAGE.test(src) || entry?.preview ? (
-      <img
-        src={src}
-        alt=""
-        data-dimmed={entry !== null || undefined}
-        className="block max-w-full data-dimmed:opacity-50"
-      />
+      <img src={src} alt="" data-dimmed={entry !== null || undefined} className="cn-editor-media block max-w-full" />
     ) : (
       variable !== undefined && (
-        <span className="cn-editor-block cn-field-description flex aspect-[3/1] w-full items-center justify-center gap-2 border border-dashed">
+        <span className="cn-editor-block cn-editor-placeholder cn-field-description flex aspect-[3/1] w-full items-center justify-center">
           <ImageIcon size={16} aria-hidden />
           {variable}
         </span>
@@ -267,11 +262,16 @@ function EmailBlockImage({
           <button
             type="button"
             aria-label={label}
-            className={cn(
-              // An image that has not loaded still leaves a control to open its popover from.
-              'cn-editor-block cn-editor-control cn-field-description bg-muted/40 block min-h-12 w-full outline-none',
-              !drawn && 'hover:bg-muted/50 flex aspect-[3/1] items-center justify-center gap-2 border border-dashed',
-            )}
+            // An image that has not loaded still leaves a control to open its popover from.
+            className={
+              drawn
+                ? cn(
+                    'cn-editor-block cn-editor-control cn-editor-media-trigger cn-field-description block w-full outline-none',
+                  )
+                : cn(
+                    'cn-editor-block cn-editor-control cn-editor-media-trigger cn-editor-placeholder cn-editor-placeholder-trigger cn-field-description flex aspect-[3/1] w-full items-center justify-center outline-none',
+                  )
+            }
           >
             {drawn || (
               <>

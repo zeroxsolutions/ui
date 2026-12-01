@@ -522,7 +522,36 @@ const SLOTTED_FAMILIES = [
 ];
 
 /** The slots that hold every look of the element they are on, in files whose other elements hold some themselves. */
-const SLOTTED_ELEMENTS: string[] = ['cn-avatar-picker-color-group', 'cn-avatar-picker-color'];
+const SLOTTED_ELEMENTS = [
+  'cn-avatar-picker-color',
+  'cn-avatar-picker-color-group',
+  'cn-editor-bookmark',
+  'cn-editor-bookmark-content',
+  'cn-editor-bookmark-detail',
+  'cn-editor-bookmark-media',
+  'cn-editor-bookmark-title',
+  'cn-editor-card',
+  'cn-editor-card-body',
+  'cn-editor-card-status',
+  'cn-editor-card-text',
+  'cn-editor-card-title',
+  'cn-editor-diagram-canvas',
+  'cn-editor-drop-zone',
+  'cn-editor-file',
+  'cn-editor-file-name',
+  'cn-editor-file-size',
+  'cn-editor-formula',
+  'cn-editor-hero-body',
+  'cn-editor-hero-title',
+  'cn-editor-image',
+  'cn-editor-image-empty',
+  'cn-editor-media',
+  'cn-editor-media-trigger',
+  'cn-editor-placeholder',
+  'cn-editor-placeholder-flush',
+  'cn-editor-placeholder-trigger',
+  'cn-editor-toolbar-surface',
+];
 
 /**
  * The looks kept on an element of those, each `<path under base-ui>: <element> <class>`, with why the style does not

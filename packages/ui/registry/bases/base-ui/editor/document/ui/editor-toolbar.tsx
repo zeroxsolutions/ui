@@ -86,7 +86,7 @@ function EditorToolbar({
       aria-label={text.label}
       data-slot="editor-toolbar"
       aria-disabled={disabled || undefined}
-      className={cn('cn-editor-toolbar flex flex-wrap items-center bg-popover', className)}
+      className={cn('cn-editor-toolbar cn-editor-toolbar-surface flex flex-wrap items-center', className)}
       {...props}
       ref={attach}
       // The host's handlers run first; one that calls `preventDefault` keeps the key from the toolbar.

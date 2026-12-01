@@ -42,7 +42,7 @@ const PAN_STEP = 40;
 
 const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));
 
-const diagramCanvasVariants = cva('bg-card relative flex h-full min-h-48 flex-col overflow-hidden', {
+const diagramCanvasVariants = cva('cn-editor-diagram-canvas relative flex h-full flex-col overflow-hidden', {
   variants: {
     // `flush` draws no surface of its own, for a canvas set inside one, such as a card's body.
     variant: { card: 'cn-editor-diagram', flush: '' },

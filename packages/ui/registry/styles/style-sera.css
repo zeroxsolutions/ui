@@ -473,6 +473,136 @@
     @apply data-selected:ring-ring/30 data-selected:ring-2;
   }
 
+  /* cn-dropdown-menu-content's fill, under a toolbar that stays in the page */
+  .cn-editor-toolbar-surface {
+    @apply bg-popover;
+  }
+
+  /* A diagram's fill, and the least height it is drawn at */
+  .cn-editor-diagram-canvas {
+    @apply bg-card min-h-48;
+  }
+
+  /* An image fades while its file uploads */
+  .cn-editor-media {
+    @apply data-dimmed:opacity-50;
+  }
+
+  /* What an image that has not loaded leaves to press */
+  .cn-editor-media-trigger {
+    @apply bg-muted/40 min-h-12;
+  }
+
+  /* The dashed box in place of an image */
+  .cn-editor-placeholder {
+    @apply gap-2 border border-dashed;
+  }
+
+  /* The dashed rule in place of an image flush in its card's top */
+  .cn-editor-placeholder-flush {
+    @apply gap-2 border-b border-dashed;
+  }
+
+  /* A placeholder the author presses to add the image */
+  .cn-editor-placeholder-trigger {
+    @apply hover:bg-muted/50;
+  }
+
+  /* An image's border, and the box it keeps while its file uploads */
+  .cn-editor-image {
+    @apply data-dimmed:bg-muted border data-dimmed:min-h-24 data-dimmed:opacity-50;
+  }
+
+  /* The least height of an image with no address, clear of its Edit button */
+  .cn-editor-image-empty {
+    @apply min-h-28;
+  }
+
+  /* A file's row */
+  .cn-editor-file {
+    @apply hover:bg-muted/50 gap-2 px-2 py-1.5 data-dimmed:opacity-50;
+  }
+
+  /* A file's name */
+  .cn-editor-file-name {
+    @apply text-sm;
+  }
+
+  /* A file's size */
+  .cn-editor-file-size {
+    @apply text-xs;
+  }
+
+  /* A bookmark's border, and its wash under the pointer */
+  .cn-editor-bookmark {
+    @apply hover:bg-muted/50 border;
+  }
+
+  /* The text of a bookmark */
+  .cn-editor-bookmark-content {
+    @apply gap-1 p-3;
+  }
+
+  /* A bookmark's title */
+  .cn-editor-bookmark-title {
+    @apply text-sm font-medium;
+  }
+
+  /* A bookmark's description and its address */
+  .cn-editor-bookmark-detail {
+    @apply text-xs;
+  }
+
+  /* The rule between a bookmark's text and its image */
+  .cn-editor-bookmark-media {
+    @apply border-l;
+  }
+
+  /* A formula drawn as a block of its own */
+  .cn-editor-formula {
+    @apply bg-muted/40 p-3;
+  }
+
+  /* The area a file is dropped on */
+  .cn-editor-drop-zone {
+    @apply data-dragging:bg-muted/50 data-dragging:border-ring gap-2 border border-dashed p-4;
+  }
+
+  /* A card's frame */
+  .cn-editor-card {
+    @apply border;
+  }
+
+  /* The state of an upload into a card's image, in line with the card's text */
+  .cn-editor-card-status {
+    @apply px-4 pt-2;
+  }
+
+  /* What a card holds under its image */
+  .cn-editor-card-body {
+    @apply gap-2 p-4;
+  }
+
+  /* A card's title */
+  .cn-editor-card-title {
+    @apply text-base font-semibold;
+  }
+
+  /* A card's text */
+  .cn-editor-card-text {
+    @apply min-h-5 text-sm;
+  }
+
+  /* What a hero holds under its image */
+  .cn-editor-hero-body {
+    @apply gap-2 pt-4;
+  }
+
+  /* A hero's title */
+  .cn-editor-hero-title {
+    @apply text-2xl font-bold;
+  }
+
   /* MARK: Split Header */
   /* The bar's fill. A border over or under it adds to --header-height, unless the row's height gives it back. */
   .cn-split-header {

@@ -45,24 +45,27 @@ function BookmarkCard({ fields, editable }: Pick<BookmarkViewProps, 'fields' | '
       contentEditable={false}
       // In the editor a press selects the block; the Viewer's reader follows the link.
       onClick={editable ? (event) => event.preventDefault() : undefined}
-      className="cn-editor-block not-prose hover:bg-muted/50 my-4 flex overflow-hidden border text-inherit no-underline transition-colors"
+      className="cn-editor-block cn-editor-bookmark not-prose my-4 flex overflow-hidden text-inherit no-underline transition-colors"
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-1 p-3">
-        <span data-slot="bookmark-title" className="truncate text-sm font-medium">
+      <span className="cn-editor-bookmark-content flex min-w-0 flex-1 flex-col">
+        <span data-slot="bookmark-title" className="cn-editor-bookmark-title truncate">
           {fields.title === '' ? fields.url : fields.title}
         </span>
         {fields.description !== '' && (
-          <span data-slot="bookmark-description" className="text-muted-foreground line-clamp-2 text-xs">
+          <span
+            data-slot="bookmark-description"
+            className="cn-editor-bookmark-detail text-muted-foreground line-clamp-2"
+          >
             {fields.description}
           </span>
         )}
-        <span data-slot="bookmark-url" className="text-muted-foreground truncate text-xs">
+        <span data-slot="bookmark-url" className="cn-editor-bookmark-detail text-muted-foreground truncate">
           {fields.url}
         </span>
       </span>
       {image !== undefined && (
         // The text sets the card's height; the image fills its side of it.
-        <span className="relative hidden w-1/3 max-w-60 shrink-0 border-l sm:block">
+        <span className="cn-editor-bookmark-media relative hidden w-1/3 max-w-60 shrink-0 sm:block">
           <img data-slot="bookmark-image" src={image} alt="" className="absolute inset-0 size-full object-cover" />
         </span>
       )}

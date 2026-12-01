@@ -167,7 +167,7 @@ function ImageFigure({
       alt={alt}
       title={title}
       data-dimmed={dimmed || undefined}
-      className="cn-editor-block data-dimmed:bg-muted h-auto max-w-full border data-dimmed:min-h-24 data-dimmed:min-w-48 data-dimmed:opacity-50"
+      className="cn-editor-block cn-editor-image h-auto max-w-full data-dimmed:min-w-48"
     />
   );
   return (
@@ -197,7 +197,7 @@ function ImageFigure({
         ) : (
           <span
             data-slot="image-empty"
-            className="cn-editor-block cn-field-description flex aspect-[3/1] min-h-28 w-full items-center justify-center gap-2 border border-dashed"
+            className="cn-editor-block cn-editor-placeholder cn-editor-image-empty cn-field-description flex aspect-[3/1] w-full items-center justify-center"
           >
             <ImageIcon size={16} aria-hidden />
             <span>{empty}</span>

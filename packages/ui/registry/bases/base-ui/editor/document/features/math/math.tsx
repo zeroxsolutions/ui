@@ -370,7 +370,7 @@ const mathBlockCodec: NodeCodec<MathAttrs> = {
     return (
       <div
         data-math-block
-        className="cn-editor-block bg-muted/40 my-4 overflow-x-auto p-3 text-center"
+        className="cn-editor-block cn-editor-formula my-4 overflow-x-auto text-center"
         dangerouslySetInnerHTML={{
           __html: katex.renderToString(latex, {
             throwOnError: false,
