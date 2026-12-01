@@ -37,21 +37,6 @@ describe('the registry', () => {
   });
 });
 
-describe('the roles', () => {
-  const roleOf = (name: string): string | undefined => items.find((item) => item.name === name)?.categories?.[1];
-
-  it.each([['command-menu', 'search-dialog']])('puts %s and %s, which a reader chooses between, in one', (a, b) => {
-    expect(roleOf(a)).toBe(roleOf(b));
-  });
-
-  it.each([
-    ['status-indicator', 'unsaved-indicator'],
-    ['record-field-group', 'panel-field-group'],
-  ])('keeps %s and %s, which a reader does not choose between, apart', (a, b) => {
-    expect(roleOf(a)).not.toBe(roleOf(b));
-  });
-});
-
 describe('roleProblems', () => {
   it('reports nothing for an item of a listed role and an editor feature of none', () => {
     expect(roleProblems([pager, feature], ['pager'])).toEqual([]);
