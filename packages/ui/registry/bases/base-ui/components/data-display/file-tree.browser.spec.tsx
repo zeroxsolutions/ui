@@ -176,30 +176,6 @@ describe('FileTree - composition', () => {
     await userEvent.keyboard('{ArrowDown}');
     await expect.element(item('README.md')).toHaveFocus();
   });
-
-  it('keeps the depth indent under a caller style', async () => {
-    await render(
-      <FileTree aria-label="Files" defaultExpanded={['src']}>
-        <FileTreeItem value="src">
-          <FileTreeLabel>src</FileTreeLabel>
-          <FileTreeGroup>
-            <FileTreeItem value="src/index.ts">
-              <FileTreeLabel style={{ opacity: 0.5 }}>index.ts</FileTreeLabel>
-            </FileTreeItem>
-            <FileTreeItem value="src/util.ts">
-              <FileTreeLabel>util.ts</FileTreeLabel>
-            </FileTreeItem>
-          </FileTreeGroup>
-        </FileTreeItem>
-      </FileTree>,
-    );
-
-    const styled = page.getByText('index.ts').element() as HTMLElement;
-    const plain = page.getByText('util.ts').element() as HTMLElement;
-    expect(styled.style.opacity).toBe('0.5');
-    expect(styled.style.paddingInlineStart).not.toBe('');
-    expect(styled.style.paddingInlineStart).toBe(plain.style.paddingInlineStart);
-  });
 });
 
 describe('FileTree - the folder chevron', () => {

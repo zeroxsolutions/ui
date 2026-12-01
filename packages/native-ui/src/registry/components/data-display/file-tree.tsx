@@ -416,7 +416,6 @@ type FileTreeLabelProps = Omit<ComponentProps<typeof Pressable>, 'children'> & {
 function FileTreeLabel({
   className,
   children,
-  style,
   onPress,
   onPressIn,
   onFocus,
@@ -427,7 +426,7 @@ function FileTreeLabel({
   const tree = useFileTree();
   const item = useFileTreeItem();
   const web = Platform.OS === 'web';
-  const indent = (item.level - 1) * 12 + 6;
+  const indent = { marginStart: (item.level - 1) * 12 };
   const chevron = useRef<IconHandle>(null);
   const trigger = iconTrigger([chevron], { onPressIn, onFocus });
 
@@ -459,11 +458,6 @@ function FileTreeLabel({
           item.focusVisible && 'cn-file-tree-item-focus-ring@focused',
           className,
         )}
-        style={
-          typeof style === 'function'
-            ? (state) => [{ paddingStart: indent }, style(state)]
-            : [{ paddingStart: indent }, style]
-        }
         onPress={(event: GestureResponderEvent) => {
           onPress?.(event);
           tree.setActiveValue(item.value);
@@ -484,11 +478,11 @@ function FileTreeLabel({
       >
         {item.folder ? (
           // Not every engine turns an svg by its className, so the chevron turns in a View around it.
-          <View aria-hidden className={cn('shrink-0', item.expanded && 'rotate-90')}>
+          <View aria-hidden className={cn('shrink-0', item.expanded && 'rotate-90')} style={indent}>
             <Icon as={ChevronRightIcon} ref={chevron} size={16} className="text-primary" />
           </View>
         ) : (
-          <View aria-hidden className="w-4 shrink-0" />
+          <View aria-hidden className="w-4 shrink-0" style={indent} />
         )}
         {asText(children, { numberOfLines: 1 })}
       </Pressable>
