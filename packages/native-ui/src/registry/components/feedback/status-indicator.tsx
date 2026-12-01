@@ -15,11 +15,11 @@ type StatusTone = 'online' | 'offline' | 'busy' | 'idle';
  * The dot, filled in its tone's colour. Offline is a hollow ring, drawn as a border, which a view draws inside its
  * box as the web's inset ring is.
  */
-const statusIndicatorVariants = cva('size-2 shrink-0 rounded-full', {
+const statusIndicatorVariants = cva('cn-status-indicator shrink-0', {
   variants: {
     tone: {
       online: 'bg-success',
-      offline: 'border-muted-foreground border',
+      offline: 'cn-status-indicator@tone=offline',
       busy: 'bg-destructive',
       idle: 'bg-warning',
     } satisfies Record<StatusTone, string>,

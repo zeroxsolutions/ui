@@ -80,8 +80,8 @@ type PressableCardLabelProps = ComponentProps<typeof View> & {
 function PressableCardLabel({ tone, className, children, ...props }: PressableCardLabelProps): ReactNode {
   const textClass = useContext(TextClassContext);
   return (
-    <TextClassContext.Provider value={cn(textClass, 'text-muted-foreground text-xs')}>
-      <View className={cn('min-w-0 shrink flex-row items-center gap-1.5', className)} {...props}>
+    <TextClassContext.Provider value={cn(textClass, 'cn-pressable-card-label/text text-muted-foreground')}>
+      <View className={cn('cn-pressable-card-label min-w-0 shrink flex-row items-center', className)} {...props}>
         {tone && <StatusIndicator tone={tone} />}
         {typeof children === 'string' || typeof children === 'number' ? (
           <Text numberOfLines={1} className="shrink">
@@ -123,7 +123,7 @@ function PressableCardTrigger({
       role="button"
       className={cn(
         'cn-pressable-card-trigger absolute inset-0 -z-10',
-        (pressed || cardPressed) && 'border-foreground/20 border',
+        (pressed || cardPressed) && 'cn-pressable-card-trigger@hovered',
         focus.focusVisible && 'cn-pressable-card-trigger-focus-ring@focused',
         className,
       )}

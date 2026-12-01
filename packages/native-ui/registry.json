@@ -9107,7 +9107,7 @@
       "name": "floating-toolbar",
       "type": "registry:component",
       "title": "Floating toolbar",
-      "description": "A floating card-color toolbar shell with a hairline border and a shadow, a named group around the tools the caller composes.",
+      "description": "A floating toolbar shell, drawn as the style draws one, a named group around the tools the caller composes.",
       "categories": ["layout"],
       "registryDependencies": ["@zui/utils"],
       "files": [

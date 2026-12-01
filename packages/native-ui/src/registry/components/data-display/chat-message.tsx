@@ -54,7 +54,7 @@ function ChatMessageAccent({ className, style, ...props }: ComponentProps<typeof
   return (
     <View
       aria-hidden
-      className={cn('bg-primary absolute inset-y-0 w-0.5', className)}
+      className={cn('cn-chat-message-accent bg-primary absolute inset-y-0', className)}
       style={[{ [sides.start]: ACCENT_OUTSET }, style]}
       {...props}
     />

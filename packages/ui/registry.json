@@ -802,7 +802,7 @@
       "name": "floating-toolbar",
       "type": "registry:component",
       "title": "Floating Toolbar",
-      "description": "A floating, blurred card-color toolbar shell, a toolbar landmark around the tools the caller composes.",
+      "description": "A floating toolbar shell, drawn as the style draws one, a toolbar landmark around the tools the caller composes.",
       "categories": ["layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [

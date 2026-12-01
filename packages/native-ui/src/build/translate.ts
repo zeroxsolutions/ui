@@ -286,7 +286,8 @@ function withBaseBorderColour(classes: readonly string[]): string[] {
  * translate is the engine's to resolve. A thumb clips its background to its padding box in the light scheme,
  * which a View has no counterpart of. A drawer's popup takes a stacked shadow while a second drawer is open
  * inside it, which the native drawer never opens. A combobox chip's remove button takes no pointer while it
- * is disabled, which a disabled pressable already takes none of. A native select's field styles its
+ * is disabled, which a disabled pressable already takes none of. An unsaved changes
+ * toolbar's message has a line as tall as its type, which a Text of several lines would cut. A native select's field styles its
  * placeholder and its selected text as a text input's and removes the browser's own look of a select; the
  * native field is a pressable showing the chosen option's label, with none of those.
  */
@@ -306,6 +307,7 @@ const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'cn-drawer-popup',
     new Set(['data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow)']),
   ],
+  ['cn-unsaved-changes-toolbar-message', new Set(['leading-none'])],
   ['cn-combobox-chip-remove', new Set(['aria-disabled:pointer-events-none'])],
   [
     'cn-native-select',
@@ -340,9 +342,9 @@ function focusRingAsBorder(modifier: string, ring = 'ring'): ReadonlyMap<string,
  * moved up by half its own 10px and 2px more, a percentage less a length neither engine computes, so it is moved
  * by the 7px that comes to. A tab trigger's transparent border is important over the dark input border its
  * component gives a selected tab of the default variant, so the class becomes the border and the same colour
- * in that state, which the component merges after its own. zui's floating toolbar takes its ring's colour from
- * the slot and its width from the component, so the slot's colours become a border's, light and dark, and the
- * component draws the border as wide as the web's ring. zui's keyboard focus rings become a border of the
+ * in that state, which the component merges after its own. zui's floating toolbar is ringed in
+ * another colour in the dark theme in some styles, so its ring becomes a border as wide, of both colours. Its unsaved
+ * changes toolbar's ring becomes one that calls attention by its colour, and the status dot's, of a status. zui's keyboard focus rings become a border of the
  * ring's width and colour, which the component applies while it holds focus. A class may become several,
  * space-separated.
  */
@@ -371,9 +373,28 @@ const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = 
   [
     'cn-floating-toolbar',
     new Map([
+      ['ring-1', 'border'],
       ['ring-foreground/10', 'border-foreground/10'],
       ['ring-foreground/5', 'border-foreground/5'],
       ['dark:ring-foreground/10', 'dark:border-foreground/10'],
+    ]),
+  ],
+  [
+    'cn-unsaved-changes-toolbar',
+    new Map([['data-[state=attention]:ring-destructive', 'data-[state=attention]:border-destructive']]),
+  ],
+  [
+    'cn-status-indicator',
+    new Map([
+      ['data-[tone=offline]:ring-1', 'data-[tone=offline]:border'],
+      ['data-[tone=offline]:ring-muted-foreground', 'data-[tone=offline]:border-muted-foreground'],
+    ]),
+  ],
+  [
+    'cn-pressable-card-trigger',
+    new Map([
+      ['hover:inset-ring-1', 'hover:border'],
+      ['hover:inset-ring-foreground/20', 'hover:border-foreground/20'],
     ]),
   ],
   ['cn-tree-item-focus-ring', focusRingAsBorder('focus-visible')],
@@ -422,6 +443,8 @@ const SLOT_COMPONENT_CLASSES: ReadonlyMap<string, readonly string[]> = new Map([
  * than being dropped with every other hover. An attachment is ringed while a control inside it holds focus,
  * which its trigger reports to the card as keyboard focus, so its `focus-within` classes go behind `focused`.
  * A combobox's chips take theirs while the list they open is open, which holds the typed search on a device.
+ * A pressable card's trigger draws its line while the card is pressed, since a finger hovers over nothing, so its
+ * `hover` classes go behind `hovered`.
  */
 const SLOT_STATE_MODIFIERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['cn-input', new Set(['disabled'])],
@@ -430,6 +453,7 @@ const SLOT_STATE_MODIFIERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['cn-sidebar-menu-badge', new Set(['peer-hover/menu-button'])],
   ['cn-attachment', new Set(['focus-within'])],
   ['cn-combobox-chips', new Set(['focus-within'])],
+  ['cn-pressable-card-trigger', new Set(['hover'])],
 ]);
 
 /**

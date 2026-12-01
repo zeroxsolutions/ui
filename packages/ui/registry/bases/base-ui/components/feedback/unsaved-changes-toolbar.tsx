@@ -32,7 +32,7 @@ interface UnsavedChangesToolbarProps extends React.ComponentProps<'div'> {
 
 /**
  * A toolbar for a form that differs from its saved values, on a toast's surface, as wide as its box up to
- * 512px. It is a group named by its message. The caller renders it only while there are changes, places it
+ * the style's measure. It is a group named by its message. The caller renders it only while there are changes, places it
  * with a wrapper of its own, such as `fixed inset-x-4 bottom-4` or the page's header, and writes every word:
  *
  *   <UnsavedChangesToolbar state={state}>
@@ -60,7 +60,7 @@ function UnsavedChangesToolbar({
         role="group"
         aria-labelledby={messageId}
         className={cn(
-          'group/unsaved-changes-toolbar flex w-full max-w-lg items-center gap-3 cn-unsaved-changes-toolbar bg-popover py-2 pr-2 pl-4 text-popover-foreground shadow-lg ring-1 ring-foreground/10 data-[state=attention]:ring-destructive',
+          'cn-unsaved-changes-toolbar group/unsaved-changes-toolbar text-popover-foreground flex w-full items-center',
           className,
         )}
         {...props}
@@ -86,7 +86,7 @@ function UnsavedChangesToolbarMessage({ className, children, ...props }: React.C
       role="status"
       aria-live="polite"
       className={cn(
-        'min-w-0 flex-1 text-sm leading-none font-medium group-data-[state=attention]/unsaved-changes-toolbar:text-destructive group-data-[state=error]/unsaved-changes-toolbar:text-destructive',
+        'cn-unsaved-changes-toolbar-message min-w-0 flex-1 group-data-[state=attention]/unsaved-changes-toolbar:text-destructive group-data-[state=error]/unsaved-changes-toolbar:text-destructive',
         className,
       )}
       {...props}
@@ -101,7 +101,7 @@ function UnsavedChangesToolbarActions({ className, ...props }: React.ComponentPr
   return (
     <div
       data-slot="unsaved-changes-toolbar-actions"
-      className={cn('flex shrink-0 items-center gap-2', className)}
+      className={cn('cn-unsaved-changes-toolbar-actions flex shrink-0 items-center', className)}
       {...props}
     />
   );

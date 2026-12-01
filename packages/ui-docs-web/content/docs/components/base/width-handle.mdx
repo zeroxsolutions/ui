@@ -82,7 +82,7 @@ Renders a `div` and takes every prop a `div` takes except `onDrag`, plus:
 | `step`     | `number`               | `10`     |
 
 A resize only begins once the pointer crosses a small movement threshold, so a click, jitter or double-click
-never nudges the width; it uses pointer capture, so the drag survives the pointer leaving the 1px line.
+never nudges the width; it uses pointer capture, so the drag survives the pointer leaving the line.
 Double-click fires `onToggle`. A caller's own `onPointerDown`, `onPointerMove` or `onDoubleClick` runs first,
 and calling `event.preventDefault()` in it skips the matching action; the pointer-up cleanup always ends the
 drag after the caller's own handler runs. It is a focusable `separator` with `aria-orientation="vertical"`,

@@ -12,7 +12,7 @@ function UnsavedIndicator({ className, ...props }: ComponentProps<typeof View>):
       accessible
       role="img"
       aria-label="Unsaved changes"
-      className={cn('bg-foreground/70 size-2 shrink-0 rounded-full', className)}
+      className={cn('cn-unsaved-indicator shrink-0', className)}
       {...props}
     />
   );

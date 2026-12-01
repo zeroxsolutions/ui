@@ -425,10 +425,7 @@ const MARKUP = [
 ];
 
 /** The elements kept drawing a surface of their own, each `<path under src/ or the app>: <element>`, with why. */
-const KEPT_SURFACES: Record<string, string> = {
-  // A fork of upstream's resizable handle, whose focus ring is the primitive's own and drawn by no style.
-  'registry/components/data-entry/width-handle.tsx: <View>': "upstream's resizable handle's own focus ring",
-};
+const KEPT_SURFACES: Record<string, string> = {};
 
 /** What a style draws on a control, a chip or a panel: each property a raw element must take from a slot. */
 const SURFACE = new Set([

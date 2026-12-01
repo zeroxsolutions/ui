@@ -70,6 +70,15 @@ const UNDRAWN_SLOTS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(
     new Map([['cn-avatar-picker-drop', 'lights a drop target while a file is dragged over it; a phone drags no file']]),
   ],
   [
+    'chat-message',
+    new Map([
+      [
+        'cn-chat-message-accent-offset',
+        'stands the line before the row; native sets that inset in the direction the app reads in, which no class does',
+      ],
+    ]),
+  ],
+  [
     'password-input',
     new Map([
       [

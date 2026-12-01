@@ -19,7 +19,7 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
  * </DetailCard>
  */
 function DetailCard({ className, ...props }: React.ComponentProps<'div'>): React.ReactNode {
-  return <div data-slot="detail-card" className={cn('flex flex-col gap-3', className)} {...props} />;
+  return <div data-slot="detail-card" className={cn('cn-detail-card flex flex-col', className)} {...props} />;
 }
 
 /**
@@ -36,10 +36,12 @@ function DetailCard({ className, ...props }: React.ComponentProps<'div'>): React
  *   </DetailCardSection>
  */
 function DetailCardSection({ className, ...props }: React.ComponentProps<'div'>): React.ReactNode {
-  return <div data-slot="detail-card-section" className={cn('flex flex-col gap-1.5', className)} {...props} />;
+  return (
+    <div data-slot="detail-card-section" className={cn('cn-detail-card-section flex flex-col', className)} {...props} />
+  );
 }
 
-const detailCardIndicatorVariants = cva('h-3.5 w-1 shrink-0 rounded-full', {
+const detailCardIndicatorVariants = cva('cn-detail-card-indicator shrink-0', {
   variants: {
     tone: {
       muted: 'bg-muted-foreground',

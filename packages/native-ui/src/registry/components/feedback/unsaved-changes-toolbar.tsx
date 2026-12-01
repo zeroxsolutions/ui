@@ -72,8 +72,8 @@ function UnsavedChangesToolbar({ state = 'default', className, ...props }: Unsav
         aria-labelledby={named ? undefined : messageId}
         accessibilityLabel={!named && Platform.OS === 'ios' ? messageText : undefined}
         className={cn(
-          'cn-unsaved-changes-toolbar bg-popover border-foreground/10 w-full max-w-lg flex-row items-center gap-3 border py-2 pr-2 pl-4 shadow-lg',
-          state === 'attention' && 'border-destructive',
+          'cn-unsaved-changes-toolbar w-full flex-row items-center',
+          state === 'attention' && 'cn-unsaved-changes-toolbar@state=attention',
           className,
         )}
         {...props}
@@ -113,7 +113,7 @@ function UnsavedChangesToolbarMessage({ className, children, ...props }: Unsaved
       nativeID={messageId}
       accessibilityLiveRegion="polite"
       className={cn(
-        'font-sans-medium min-w-0 flex-1 text-sm',
+        'cn-unsaved-changes-toolbar-message/text min-w-0 flex-1',
         (state === 'error' || state === 'attention') && 'text-destructive',
         className,
       )}
@@ -126,7 +126,9 @@ function UnsavedChangesToolbarMessage({ className, children, ...props }: Unsaved
 
 /** The row holding UnsavedChangesToolbarReset and UnsavedChangesToolbarSave. */
 function UnsavedChangesToolbarActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('shrink-0 flex-row items-center gap-2', className)} {...props} />;
+  return (
+    <View className={cn('cn-unsaved-changes-toolbar-actions shrink-0 flex-row items-center', className)} {...props} />
+  );
 }
 
 type UnsavedChangesToolbarActionProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'children'> & {

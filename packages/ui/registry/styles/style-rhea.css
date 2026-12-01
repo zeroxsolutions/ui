@@ -28,9 +28,14 @@
   }
 
   /* MARK: Pressable Card */
-  /* cn-card's radius, the card it covers */
+  /* cn-card's radius, the card it covers, and the line that answers the pointer, inset as the focus ring is */
   .cn-pressable-card-trigger {
-    @apply rounded-[min(var(--radius-4xl),24px)];
+    @apply hover:inset-ring-foreground/20 rounded-[min(var(--radius-4xl),24px)] hover:inset-ring-1;
+  }
+
+  /* The footer note's type, and its gap after the dot */
+  .cn-pressable-card-label {
+    @apply gap-1.5 text-xs;
   }
 
   /* MARK: Data Table */
@@ -75,9 +80,19 @@
   }
 
   /* MARK: Unsaved Changes Toolbar */
-  /* cn-toast's radius */
+  /* cn-toast's radius, with its fill, measure, gap, padding, shadow and ring, which calls attention in red */
   .cn-unsaved-changes-toolbar {
-    @apply rounded-2xl;
+    @apply bg-popover ring-foreground/10 data-[state=attention]:ring-destructive max-w-lg gap-3 rounded-2xl py-2 pr-2 pl-4 shadow-lg ring-1;
+  }
+
+  /* The message's type */
+  .cn-unsaved-changes-toolbar-message {
+    @apply text-sm leading-none font-medium;
+  }
+
+  /* The gap between the actions */
+  .cn-unsaved-changes-toolbar-actions {
+    @apply gap-2;
   }
 
   /* MARK: Focus Rings */
@@ -171,9 +186,9 @@
   }
 
   /* MARK: Floating Toolbar */
-  /* cn-dropdown-menu-content's ring, radius and shadow */
+  /* cn-dropdown-menu-content's ring, radius and shadow, over a blur, with its padding and gap */
   .cn-floating-toolbar {
-    @apply ring-foreground/5 dark:ring-foreground/10 rounded-2xl shadow-lg;
+    @apply ring-foreground/5 dark:ring-foreground/10 bg-card/95 gap-0.5 rounded-2xl px-1.5 py-1 shadow-lg ring-1 backdrop-blur-sm;
   }
 
   /* MARK: Panel Header */
@@ -192,6 +207,16 @@
   /* cn-empty's border, drawn at a width as a drop target lit while a file is dragged over it */
   .cn-avatar-picker-drop {
     @apply group-data-dragging/avatar-picker-upload:border-primary group-data-dragging/avatar-picker-upload:bg-muted/50 border border-transparent;
+  }
+
+  /* The gap between the colour swatches */
+  .cn-avatar-picker-color-group {
+    @apply gap-2;
+  }
+
+  /* A colour swatch's shape and size */
+  .cn-avatar-picker-color {
+    @apply size-8 rounded-full;
   }
 
   /* MARK: Chat Suggestion Item */
@@ -466,6 +491,51 @@
   /* How far a heading below level 2 is inset */
   .cn-marker-table-of-contents-item {
     @apply data-[depth=3]:pl-4 data-[depth=4]:pl-6;
+  }
+
+  /* MARK: Unsaved Indicator */
+  /* The dot's shape, size and fill */
+  .cn-unsaved-indicator {
+    @apply bg-foreground/70 size-2 rounded-full;
+  }
+
+  /* MARK: Status Indicator */
+  /* The dot's shape and size, and the ring that tells an offline one */
+  .cn-status-indicator {
+    @apply data-[tone=offline]:ring-muted-foreground size-2 rounded-full data-[tone=offline]:ring-1 data-[tone=offline]:ring-inset;
+  }
+
+  /* MARK: Detail Card */
+  /* The gap between the sections */
+  .cn-detail-card {
+    @apply gap-3;
+  }
+
+  /* The gap between a section's heading and its lines */
+  .cn-detail-card-section {
+    @apply gap-1.5;
+  }
+
+  /* The accent bar's shape and size */
+  .cn-detail-card-indicator {
+    @apply h-3.5 w-1 rounded-full;
+  }
+
+  /* MARK: Chat Message */
+  /* The streaming line's width */
+  .cn-chat-message-accent {
+    @apply w-0.5;
+  }
+
+  /* How far the line stands before the row */
+  .cn-chat-message-accent-offset {
+    @apply -start-3;
+  }
+
+  /* MARK: Width Handle */
+  /* The line's width and fill, and its focus ring, as upstream's resizable handle draws them */
+  .cn-width-handle {
+    @apply bg-border ring-offset-background focus-visible:ring-ring w-px focus-visible:ring-1;
   }
 
   /* MARK: Docs Site */

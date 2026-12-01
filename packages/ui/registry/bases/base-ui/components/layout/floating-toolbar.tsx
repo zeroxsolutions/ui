@@ -9,8 +9,8 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
 type FloatingToolbarProps = ComponentProps<'div'> & ({ 'aria-label': string } | { 'aria-labelledby': string });
 
 /**
- * The floating tool palette of an editor canvas: a rounded, blurred card-colour
- * bar with a hairline ring and a shadow, around the tools the caller composes.
+ * The floating tool palette of an editor canvas: a bar, drawn as the style
+ * draws one that floats, around the tools the caller composes.
  * It is a `toolbar`, named by the `aria-label` or `aria-labelledby` a host
  * gives it. It is one Tab stop, the tool
  * focused last; the Left and Right arrows, Home and End move between its
@@ -35,10 +35,7 @@ function FloatingToolbar({ className, ref, onFocus, onKeyDown, ...props }: Float
     <div
       data-slot="floating-toolbar"
       role="toolbar"
-      className={cn(
-        'cn-floating-toolbar bg-card/95 pointer-events-auto flex flex-row items-center gap-0.5 px-1.5 py-1 ring-1 backdrop-blur-sm',
-        className,
-      )}
+      className={cn('cn-floating-toolbar pointer-events-auto flex flex-row items-center', className)}
       {...props}
       ref={attach}
       onFocus={(event) => {

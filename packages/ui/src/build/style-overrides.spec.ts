@@ -408,13 +408,7 @@ const MARKUP = [
  * The elements kept drawing a surface of their own, each `<path from the workspace>: <element>`, with why no style
  * draws it.
  */
-const KEPT_SURFACES: Record<string, string> = {
-  // A fork of upstream's `ResizableHandle`, whose focus ring is the primitive's own and drawn by no style.
-  'packages/ui/registry/bases/base-ui/components/data-entry/width-handle.tsx: <div>':
-    "upstream's resizable handle's own focus ring",
-  // A presence dot: an offline person's is a hollow ring, the same circle in every style.
-  'packages/ui/registry/bases/base-ui/components/feedback/status-indicator.tsx: <span>': "a dot's outline",
-};
+const KEPT_SURFACES: Record<string, string> = {};
 
 /** What a style draws on a control, a chip or a panel: each property a raw element must take from a slot. */
 const SURFACE = new Set([
@@ -507,15 +501,23 @@ describe('a surface drawn outside a design-system component', () => {
  * the theme's colours has no slot.
  */
 const SLOTTED_FAMILIES = [
+  'components/data-display/chat-message.tsx',
+  'components/data-display/detail-card.tsx',
+  'components/data-display/pressable-card.tsx',
+  'components/data-entry/width-handle.tsx',
+  'components/feedback/status-indicator.tsx',
+  'components/feedback/unsaved-changes-toolbar.tsx',
+  'components/feedback/unsaved-indicator.tsx',
   'components/layout/article.tsx',
   'components/layout/centered-footer.tsx',
+  'components/layout/floating-toolbar.tsx',
   'components/layout/split-header.tsx',
   'components/navigation/marker-table-of-contents.tsx',
   'components/navigation/tab-bar.tsx',
 ];
 
 /** The slots that hold every look of the element they are on, in files whose other elements hold some themselves. */
-const SLOTTED_ELEMENTS: string[] = [];
+const SLOTTED_ELEMENTS: string[] = ['cn-avatar-picker-color-group', 'cn-avatar-picker-color'];
 
 /**
  * The looks kept on an element of those, each `<path under base-ui>: <element> <class>`, with why the style does not

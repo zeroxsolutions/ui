@@ -37,13 +37,13 @@ interface WidthHandleProps extends Omit<ComponentProps<'div'>, 'onDrag'> {
  * handle, because that handle renders a `react-resizable-panels` separator,
  * which throws outside a group. It answers the keyboard as upstream's handle
  * does: a focusable `separator` carrying its orientation and `value`, Left
- * and Right resize by `step`, Enter fires `onToggle`, under upstream's focus
- * ring. Upstream's recipe fixes do not reach it.
+ * and Right resize by `step`, Enter fires `onToggle`, under a focus ring
+ * of the style's. Upstream's recipe fixes do not reach it.
  *
  * Stable by design: a resize only begins once the pointer crosses a small
  * movement threshold, so a click, jitter, or double-click never nudges the
  * width. Uses pointer capture so the drag survives the pointer leaving the
- * 1px line, and `preventDefault` + `touch-action: none` so it never steals
+ * line, and `preventDefault` + `touch-action: none` so it never steals
  * focus or selects text. Double-click fires `onToggle` (e.g. collapse/expand
  * the panel). A caller's own `onPointerDown`, `onPointerMove` or
  * `onDoubleClick` runs first, and calling `event.preventDefault()` in it skips
@@ -119,7 +119,7 @@ function WidthHandle({
       aria-valuemax={max}
       tabIndex={0}
       className={cn(
-        'bg-border ring-offset-background focus-visible:ring-ring relative flex w-px shrink-0 cursor-col-resize touch-none items-center justify-center select-none after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:ring-1 focus-visible:outline-hidden',
+        'cn-width-handle relative flex shrink-0 cursor-col-resize touch-none items-center justify-center select-none after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:outline-hidden',
         className,
       )}
       onPointerDown={(event) => {

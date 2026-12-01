@@ -46,7 +46,7 @@ function PressableCardLabel({ tone, className, children, ...props }: PressableCa
   return (
     <span
       data-slot="pressable-card-label"
-      className={cn('text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs', className)}
+      className={cn('cn-pressable-card-label text-muted-foreground flex min-w-0 items-center', className)}
       {...props}
     >
       {tone && <StatusIndicator tone={tone} />}
@@ -78,7 +78,7 @@ function PressableCardTrigger({
       data-slot="pressable-card-trigger"
       type={type}
       className={cn(
-        'hover:inset-ring-foreground/20 cn-pressable-card-trigger cn-pressable-card-trigger-focus-ring absolute inset-0 z-10 cursor-pointer outline-none hover:inset-ring-1',
+        'cn-pressable-card-trigger cn-pressable-card-trigger-focus-ring absolute inset-0 z-10 cursor-pointer outline-none',
         className,
       )}
       {...props}

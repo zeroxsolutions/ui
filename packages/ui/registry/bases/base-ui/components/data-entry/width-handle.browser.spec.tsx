@@ -1,11 +1,16 @@
 import type { ComponentProps } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { centreOf, mouse, type Point } from '../../../../../test/pointer';
+import '../../../../../test/visual.css';
 
 import { WidthHandle } from './width-handle';
+
+// The line is as wide as a style draws it.
+beforeAll(() => document.documentElement.classList.add('style-nova'));
+afterAll(() => document.documentElement.classList.remove('style-nova'));
 
 /** Draws the handle between two panes of a row, as a split view places it. */
 async function renderHandle(props: ComponentProps<typeof WidthHandle>): Promise<void> {

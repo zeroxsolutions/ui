@@ -471,7 +471,7 @@ function AvatarPickerColorGroup({
     <div
       data-slot="avatar-picker-color-group"
       role="group"
-      className={cn('grid grid-cols-6 gap-2', className)}
+      className={cn('cn-avatar-picker-color-group grid grid-cols-6', className)}
       {...props}
     >
       {colors.map((c) => (
@@ -482,7 +482,7 @@ function AvatarPickerColorGroup({
           aria-label={c}
           aria-pressed={value.color === c}
           style={{ backgroundColor: c, color: avatarPickerCheckColor(c) }}
-          className="cn-avatar-picker-color-focus-ring flex size-8 items-center justify-center rounded-full outline-none"
+          className="cn-avatar-picker-color cn-avatar-picker-color-focus-ring flex items-center justify-center outline-none"
         >
           {value.color === c && <AvatarPickerSwatchCheck animate={drawn} />}
         </button>

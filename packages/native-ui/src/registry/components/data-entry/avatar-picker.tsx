@@ -395,9 +395,9 @@ function AvatarPickerColorGroup({
     colors.slice(row * SWATCHES_PER_ROW, (row + 1) * SWATCHES_PER_ROW),
   );
   return (
-    <View role="group" className={cn('gap-2', className)} {...props}>
+    <View role="group" className={cn('cn-avatar-picker-color-group', className)} {...props}>
       {rows.map((row, index) => (
-        <View key={index} className="flex-row gap-2">
+        <View key={index} className="cn-avatar-picker-color-group flex-row">
           {Array.from({ length: SWATCHES_PER_ROW }, (_, column) => {
             const color = row[column];
             return (
@@ -442,7 +442,7 @@ function AvatarPickerColorSwatch({ color, selected, onPress }: AvatarPickerColor
       onBlur={focus.onBlur}
       style={{ backgroundColor: color }}
       className={cn(
-        'size-8 items-center justify-center rounded-full',
+        'cn-avatar-picker-color items-center justify-center',
         focus.focusVisible && 'cn-avatar-picker-color-focus-ring@focused',
       )}
     >

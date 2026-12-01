@@ -20,7 +20,7 @@ const DEVICE_TARGET = 20;
 /** How wide, in px, the handle takes the pointer on the web, as the web item's widened area does. */
 const WEB_TARGET = 4;
 
-/** The line's own width, `w-px`. */
+/** The least width a style draws the line at; a wider line takes a touch over as much more. */
 const LINE = 1;
 
 type WidthHandleProps = ComponentProps<typeof View> & {
@@ -166,7 +166,7 @@ function WidthHandle({
       className={cn(
         // Without select-none a drag selects text, and WebKit drags that selection on the next press, so the
         // handle gets no more moves.
-        'relative w-px shrink-0 items-center justify-center bg-border select-none',
+        'cn-width-handle relative shrink-0 items-center justify-center select-none',
         focusVisible && 'ring-1 ring-ring',
         className,
       )}
