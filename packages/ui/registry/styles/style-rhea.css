@@ -138,14 +138,39 @@
   }
 
   /* MARK: Markdown View */
-  /* cn-kbd's radius, an inline code chip */
+  /* cn-kbd's radius, an inline code chip, with its fill and padding */
   .cn-markdown-view-inline-code {
-    @apply rounded-lg;
+    @apply bg-muted rounded-lg px-1.5 py-0.5;
   }
 
   /* cn-dropdown-menu-item's radius, as the image preview's */
   .cn-markdown-view-image {
     @apply rounded-xl;
+  }
+
+  /* The prose's type and each block's margins; a list's inset and the task row's change together */
+  .cn-markdown-view {
+    @apply [&_blockquote]:border-border [&_hr]:border-border text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1:not(:first-child)]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2:not(:first-child)]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3:not(:first-child)]:mt-5 [&_h4]:mb-1 [&_h4]:font-semibold [&_h4:not(:first-child)]:mt-4 [&_hr]:my-6 [&_li]:my-1 [&_ol]:my-3 [&_ol]:pl-6 [&_p]:my-3 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:pl-6;
+  }
+
+  /* A table's margins */
+  .cn-markdown-view-table {
+    @apply my-3;
+  }
+
+  /* A code block's margins */
+  .cn-markdown-view-code {
+    @apply my-3;
+  }
+
+  /* A task row pulled back by the list's inset, so its checkbox is where a bullet would be, and its gap */
+  .cn-markdown-view-task-item-row {
+    @apply -ms-6 gap-2;
+  }
+
+  /* How far the checkbox stands down, to the middle of its first line */
+  .cn-markdown-view-task-checkbox {
+    @apply mt-1;
   }
 
   /* MARK: Scrollable List */

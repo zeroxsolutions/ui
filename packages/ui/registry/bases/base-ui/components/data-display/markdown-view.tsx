@@ -40,7 +40,7 @@ function MarkdownViewInlineCode({ className, ...props }: ComponentProps<'code'>)
   return (
     <code
       data-slot="markdown-view-inline-code"
-      className={cn('cn-markdown-view-inline-code bg-muted px-1.5 py-0.5 font-mono', className)}
+      className={cn('cn-markdown-view-inline-code font-mono', className)}
       {...props}
     />
   );
@@ -49,7 +49,7 @@ function MarkdownViewInlineCode({ className, ...props }: ComponentProps<'code'>)
 /** A GFM table as the upstream `Table`, whose own container scrolls it sideways when it is wider than the view. */
 function MarkdownViewTable({ node: _node, ...props }: ComponentProps<'table'> & ExtraProps): ReactNode {
   return (
-    <div data-slot="markdown-view-table" className="my-3">
+    <div data-slot="markdown-view-table" className="cn-markdown-view-table">
       <Table {...props} />
     </div>
   );
@@ -65,7 +65,7 @@ function isNestedList(child: ReactNode): boolean {
 
 /**
  * A GFM task item: its read-only checkbox and its text on one row, with no bullet before them; the row
- * pulls back by the list's own `pl-6`, so the checkbox sits where a bullet would and the text lines up
+ * pulls back by the list's own inset, so the checkbox sits where a bullet would and the text lines up
  * with a plain bullet's beside it, as GitHub draws a task list. A nested list (a sub-task's own `ul`)
  * drops below that row instead of beside the text, since GFM hands this `li` the nested list as one
  * more child alongside the checkbox and the text. Its own id is
@@ -81,7 +81,7 @@ function MarkdownViewTaskItem({ className, children, ...props }: ComponentProps<
   return (
     <MarkdownViewTaskItemContext.Provider value={id}>
       <li id={id} data-slot="markdown-view-task-item" className={cn('list-none', className)} {...props}>
-        <div data-slot="markdown-view-task-item-row" className="-ms-6 flex items-start gap-2">
+        <div data-slot="markdown-view-task-item-row" className="cn-markdown-view-task-item-row flex items-start">
           {row}
         </div>
         {nestedLists}
@@ -109,7 +109,7 @@ function MarkdownViewTaskCheckbox({
       checked={checked === true}
       readOnly
       aria-labelledby={labelledBy}
-      className="mt-1"
+      className="cn-markdown-view-task-checkbox"
     />
   ) : (
     <input data-slot="markdown-view-task-checkbox" type={type} {...props} />
@@ -156,7 +156,7 @@ const markdownViewComponents: Components = {
     }
     const language = /language-(\w+)/.exec(className ?? '')?.[1];
     return (
-      <CodeCard code={text.replace(/\n$/, '')} language={language ?? 'text'} className="my-3">
+      <CodeCard code={text.replace(/\n$/, '')} language={language ?? 'text'} className="cn-markdown-view-code">
         {isPlainLanguage(language) ? (
           <CodeCardActions>
             <CodeCardCopy variant="secondary" />
@@ -197,19 +197,8 @@ function MarkdownView({ children, className, ...props }: MarkdownViewProps): Rea
     <div
       data-slot="markdown-view"
       className={cn(
-        'text-foreground text-sm leading-relaxed',
-        '[&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1:not(:first-child)]:mt-6',
-        '[&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2:not(:first-child)]:mt-6',
-        '[&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3:not(:first-child)]:mt-5',
-        '[&_h4]:mb-1 [&_h4]:font-semibold [&_h4:not(:first-child)]:mt-4',
-        '[&_p]:my-3',
-        '[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4',
-        '[&_strong]:font-semibold',
-        '[&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6',
-        '[&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6',
-        '[&_li]:my-1',
-        '[&_blockquote]:border-border [&_blockquote]:text-muted-foreground [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic',
-        '[&_hr]:border-border [&_hr]:my-6',
+        'cn-markdown-view text-foreground',
+        '[&_a]:text-primary [&_blockquote]:text-muted-foreground [&_ol]:list-decimal [&_ul]:list-disc',
         className,
       )}
       {...props}

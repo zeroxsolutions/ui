@@ -498,6 +498,7 @@ const SLOTTED_FAMILIES = [
   'components/data-display/chat-message.tsx',
   'components/data-display/detail-card.tsx',
   'components/data-display/file-tree.tsx',
+  'components/data-display/markdown-view.tsx',
   'components/data-display/pressable-card.tsx',
   'components/data-display/tree-item.tsx',
   'components/data-entry/width-handle.tsx',

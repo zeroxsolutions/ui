@@ -79,6 +79,15 @@ const UNDRAWN_SLOTS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(
     ]),
   ],
   [
+    'markdown-view',
+    new Map([
+      [
+        'cn-markdown-view-task-item-row',
+        "pulls a task row back by its list's inset, which native draws itself, as no class reaches a list by its tag",
+      ],
+    ]),
+  ],
+  [
     'password-input',
     new Map([
       [

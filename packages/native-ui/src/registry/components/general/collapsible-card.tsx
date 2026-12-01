@@ -127,7 +127,7 @@ function CollapsibleCardHeader({ className, children, ...props }: ComponentProps
 /**
  * The header's muted title, as tall as the style's icon button so the header is one height whether or not
  * it holds actions. A string child is set in a Text, and an Icon in it with no size of its own is drawn at
- * `size-4` as its leading icon.
+ * the style's size as its leading icon.
  */
 function CollapsibleCardTitle({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
   const textClass = useContext(TextClassContext);

@@ -190,7 +190,7 @@ function renderInline(nodes: readonly Phrasing[], definitions: Definitions): Rea
         );
       case 'inlineCode':
         return (
-          <Text key={index} className="cn-markdown-view-inline-code bg-muted px-1.5 py-0.5 font-mono" style={MONOSPACE}>
+          <Text key={index} className="cn-markdown-view-inline-code font-mono" style={MONOSPACE}>
             {node.value}
           </Text>
         );
@@ -317,7 +317,7 @@ function MarkdownViewListItem({
             onCheckedChange={() => undefined}
             aria-readonly
             aria-label={row.map(plainText).join(' ')}
-            className="mt-1"
+            className="cn-markdown-view-task-checkbox"
           />
           <View className="min-w-0 flex-1">
             <MarkdownViewBlocks nodes={row} tight={tight} />
@@ -368,7 +368,7 @@ function MarkdownViewTable({ node }: { node: NodeOf<'table'> }): ReactNode {
       );
     });
   return (
-    <View className="my-3">
+    <View className="cn-markdown-view-table">
       <Table>
         {head ? (
           <TableHeader>
@@ -403,7 +403,7 @@ function MarkdownViewTable({ node }: { node: NodeOf<'table'> }): ReactNode {
 function MarkdownViewCode({ node }: { node: NodeOf<'code'> }): ReactNode {
   const language = /^\w+/.exec(node.lang ?? '')?.[0];
   return (
-    <CodeCard code={node.value} language={language ?? 'text'} className="my-3">
+    <CodeCard code={node.value} language={language ?? 'text'} className="cn-markdown-view-code">
       {isPlainLanguage(language) ? (
         <CodeCardActions>
           <CodeCardCopy variant="secondary" />
@@ -497,7 +497,7 @@ function MarkdownView({ children, className, ...props }: MarkdownViewProps): Rea
   const tree = parser.parse(children);
   return (
     <View className={className} {...props}>
-      <TextClassContext.Provider value={cn(outer, 'text-foreground text-sm leading-relaxed')}>
+      <TextClassContext.Provider value={cn(outer, 'cn-markdown-view/text text-foreground')}>
         <DefinitionsContext.Provider value={collectDefinitions(tree.children)}>
           <MarkdownViewBlocks nodes={tree.children} />
         </DefinitionsContext.Provider>
