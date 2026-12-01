@@ -23,8 +23,8 @@ phone).
    structure. A document, an email and an SMS written on one platform open and save unchanged on the other.
 3. Phone first, tablet well: the formatting toolbar rides above the keyboard by default, and a host may place
    it in a screen header instead; menus and pickers open as bottom sheets sized for a thumb, except the slash and
-   variable menus, a non-modal panel above the keyboard; a tablet in landscape shows what the web shows beside
-   the editor (the presets panel, the email preview) beside it.
+   variable menus, which open as a non-modal panel above the keyboard; a tablet in landscape shows what the web
+   shows beside the editor (the presets panel, the email preview) beside it.
 4. Native pickers: an upload takes a photo from the camera or the library, or a file from the device's files,
    and hands it to the host's upload callback.
 5. Docs: each editor's page on the native docs site, with demos in native-preview's web export, and native
@@ -109,8 +109,9 @@ phone).
   same keys as the web.
 - **Tests.** Bridge and chrome logic in unit and component specs (jest-expo), editing behaviour through the
   native-preview web export in e2e, appearance in the visual suite over that export, all following the
-  repository's testing rules. The native visual suite captures about 300 pictures: the full matrix for the three
-  editors at rest and with one panel open, Vega and Lyra in light and dark for the other screens.
+  repository's testing rules. The native visual suite captures about 300 pictures: the full matrix (both engines,
+  8 styles, light and dark, two widths) for four screens, the three editors at rest and one with a panel open, and
+  Vega and Lyra in light and dark, NativeWind at 375, for the other screens.
 
 ## Not verified by the suites
 
