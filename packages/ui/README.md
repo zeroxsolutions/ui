@@ -11,7 +11,9 @@ its docs.
   token replaced by that style's classes from `@zeroxsolutions/shadcn-upstream`'s sheet and zui's.
 - `registry/bases/base-ui/ui/` holds the docs' primitives, upstream's base items as the CLI installs them,
   slots kept; `pnpm nx sync-primitives @zeroxsolutions/ui` rewrites them from the snapshot. The docs load
-  every style's sheets, and a web page carries the picker's `style-<style>` class on `<html>`.
+  every style's sheets, and a web page carries the picker's `style-<style>` class on `<html>`. Those sheets are in
+  the components layer, so on the site a plain class a host hands an item also beats a slot's class under a breakpoint
+  or a state. In an installed app, where the slot is written out, it beats the plain class alone.
 - `pnpm nx examples-index @zeroxsolutions/ui` writes the docs' demo index under `registry/bases/base-ui/examples`.
 - `pnpm nx test @zeroxsolutions/ui` runs the items' specs; a `*.browser.spec.tsx` runs in Chromium.
 - `pnpm nx test-visual @zeroxsolutions/ui` runs the visual suite, below, and `test-visual-linux` runs it as CI does.

@@ -374,7 +374,7 @@
   }
 
   /* MARK: Split Header */
-  /* The bar's fill. */
+  /* The bar's fill. A border over or under it adds to --header-height, unless the row's height gives it back. */
   .cn-split-header {
     @apply bg-background;
   }

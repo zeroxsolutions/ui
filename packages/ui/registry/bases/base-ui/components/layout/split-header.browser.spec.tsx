@@ -314,6 +314,25 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
     expect(await outOfReach(row)).toEqual([]);
   });
 
+  it.each(['ltr', 'rtl'] as const)('starts its first control where its padding ends, in %s', async (dir) => {
+    document.documentElement.dir = dir;
+    const row = await bar(brand('Harbor'), style);
+    const first = row.firstElementChild;
+    for (const width of [320, 640]) {
+      await layOutAt(width);
+      const { left, right, top, height } = row.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(row);
+      const start = dir === 'ltr' ? left + Number.parseFloat(paddingLeft) : right - Number.parseFloat(paddingRight);
+      const inward = dir === 'ltr' ? 1 : -1;
+      const held = (x: number) => first?.contains(document.elementFromPoint(x, top + height / 2));
+      expect({ width, before: held(start - inward), after: held(start + inward) }).toEqual({
+        width,
+        before: false,
+        after: true,
+      });
+    }
+  });
+
   it.each([320, 640, 1280])('scrolls by itself at %ipx when nothing more can give way', async (width) => {
     await layOutAt(width);
     const row = await bar(
