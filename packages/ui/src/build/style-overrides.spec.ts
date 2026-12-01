@@ -5,6 +5,7 @@ import ts from 'typescript';
 
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 
+import { drawnBy, looksOutsideSlots, type Drawn } from './looks';
 import { STYLES, styleMapOf } from './style-source';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -550,6 +551,7 @@ const SLOTTED_ELEMENTS = [
   'cn-editor-hero-body',
   'cn-editor-hero-title',
   'cn-editor-image',
+  'cn-editor-image-caption',
   'cn-editor-image-empty',
   'cn-editor-media',
   'cn-editor-media-trigger',
@@ -564,75 +566,102 @@ const SLOTTED_ELEMENTS = [
  * decide it.
  */
 const KEPT_LOOKS: Record<string, string> = {
+  'components/data-display/chat-message.tsx: <span> bg-(--chat-message-accent,var(--color-primary))':
+    'the colour the host gives the speaker',
+  ...Object.fromEntries(
+    ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'muted-foreground'].map((colour) => [
+      `components/data-display/detail-card.tsx: <cva> bg-${colour}`,
+      "the tone the host gives the card, in the theme's colour of it",
+    ]),
+  ),
+  'components/data-display/file-tree.tsx: <span> w-4':
+    "the room of a folder's chevron, which is as wide in every style",
   'components/data-display/tree-item.tsx: <span> ps-[calc(var(--tree-item-depth)*--spacing(3))]':
     "the row's depth, which the tree decides",
+  'components/data-entry/width-handle.tsx: <div> after:w-1': 'the room a pointer presses, which nothing draws',
+  ...Object.fromEntries(
+    ['busy]:bg-destructive', 'idle]:bg-warning', 'online]:bg-success'].map((tone) => [
+      `components/feedback/status-indicator.tsx: <span> data-[tone=${tone}`,
+      "what the status is, in the theme's colour of it",
+    ]),
+  ),
+  'components/feedback/unsaved-changes-toolbar.tsx: <Button> data-disabled:opacity-50':
+    "a disabled Button's own, which it draws only where it is not focusable",
+  'components/layout/device-preview.tsx: <div> data-[device=mobile]:w-93.75': "a phone's width",
+  'components/layout/device-preview.tsx: <div> data-[device=tablet]:w-192': "a tablet's width",
+  'components/layout/device-preview.tsx: <div> **:data-[slot=code-card-viewport]:max-h-96':
+    'how much of the code is shown before it scrolls',
+  'components/navigation/tab-bar.tsx: <Badge> -top-1':
+    'where the badge sits on its icon, which is as large in every style',
+  'components/data-entry/avatar-picker.tsx: <button> style:backgroundColor': 'the colour the button picks',
+  'editor/document/features/bookmark/bookmark.tsx: <span> max-w-60':
+    "how much of the link's line its image takes, whatever the line's width",
+  'editor/document/features/image/image.tsx: <img> data-dimmed:min-w-48':
+    'the room the progress of an upload takes over the image',
+  'editor/document/features/media/media.tsx: <video> bg-black':
+    'what a video is framed in where its shape is not the box',
+  'editor/profiles/email/email-block-items.tsx: <PopoverContent> w-80': "the popover's, which its fields fill",
 };
 
-/** A utility that draws a look a style could draw otherwise. One that clears what a slot draws is none. */
-const LOOKS = [
-  /^border(-(?!0$|none$|transparent$)|$)/,
-  /^rounded(-(?!none$|0$|\[inherit\]$)|$)/,
-  /^(inset-)?shadow(-(?!none$)|$)/,
-  /^(inset-)?ring(-(?!0$)|$)/,
-  /^backdrop-/,
-  /^(bg|text|from|via|to|fill|stroke|outline|decoration|shadow)-[\w-]+\/[\w.[\]]+$/,
-  /^p[xytrblse]?-/,
-  /^gap(-[xy])?-/,
-  /^(min-)?(h|size)-([0-9.]+|px|\[[^\]]+\]|\([^)]+\))$/,
-  new RegExp(`^text-${SIZES}(/|$)`),
-];
+/**
+ * The looks each file drew outside a slot when they were first counted, by its path under `packages/ui`: a new look,
+ * in one of these files or in another, takes a slot in the eight sheets. A look that moves to a slot leaves the list.
+ * Demos are not counted, as their source holds no slot in any style.
+ */
+const RECORDED = JSON.parse(readFileSync(join(import.meta.dirname, 'looks-outside-slots.json'), 'utf8')) as Record<
+  string,
+  string[]
+>;
 
-/** Each element of `path` that draws classes of its own, and each of its recipes, with those classes. */
-function drawn(path: string): { element: string; names: string[] }[] {
-  const found: { element: string; names: string[] }[] = [];
-  const add = (element: string, texts: string[]) =>
-    found.push({ element, names: texts.flatMap((text) => text.split(/\s+/).filter(Boolean)) });
-  const strings = (node: ts.Node): string[] =>
-    ts.isStringLiteral(node) ? [node.text] : node.getChildren().flatMap(strings);
-  const visit = (node: ts.Node): void => {
-    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
-      for (const attribute of node.attributes.properties)
-        if (ts.isJsxAttribute(attribute) && /lassName$/.test(attribute.name.getText()) && attribute.initializer)
-          add(node.tagName.getText(), classStrings(attribute.initializer));
-    if (ts.isCallExpression(node) && node.expression.getText() === 'cva') {
-      add('cva', strings(node));
-      return;
-    }
-    if (ts.isPropertyAssignment(node) && node.name.getText() === 'className')
-      add(node.name.getText(), classStrings(node.initializer));
-    ts.forEachChild(node, visit);
-  };
-  visit(parse(path));
-  return found;
+/** `entries` without one of each that `others` holds. */
+function without(entries: readonly string[], others: readonly string[]): string[] {
+  const left = [...others];
+  return entries.filter((entry) => {
+    const at = left.indexOf(entry);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
 }
 
-/** Each look `path` writes on an element whose looks are in slots. */
-function looksOffSlots(path: string): string[] {
-  const file = relative(BASE, path);
-  const whole = SLOTTED_FAMILIES.includes(file);
-  return drawn(path)
-    .filter(({ names }) => whole || names.some((name) => SLOTTED_ELEMENTS.includes(name)))
-    .flatMap(({ element, names }) =>
-      names
-        .filter((name) => LOOKS.some((look) => look.test(utility(name))))
-        .map((name) => `${file}: <${element}> ${name}`),
+describe('a look outside a slot', () => {
+  const files = COMPOSERS.filter((folder) => folder !== join(BASE, 'examples')).flatMap(sources);
+  const slotted: string[] = [];
+  const written = new Map<string, string[]>();
+  for (const path of files) {
+    const file = relative(BASE, path);
+    const text = readFileSync(path, 'utf8');
+    const whole = SLOTTED_FAMILIES.includes(file);
+    const held = (drawn: Drawn) => whole || drawn.names.some((name) => SLOTTED_ELEMENTS.includes(name));
+    slotted.push(...looksOutsideSlots(text, held).map((look) => `${file}: ${look}`));
+    const looks = looksOutsideSlots(text, (drawn) => !held(drawn));
+    if (looks.length > 0) written.set(relative(ROOT, path), looks);
+  }
+
+  it('is written beside no slot that holds the looks of its element, which no style would reach', () => {
+    expect(slotted.filter((entry) => !(entry in KEPT_LOOKS))).toEqual([]);
+  });
+
+  it('is kept there only while it is written', () => {
+    expect(Object.keys(KEPT_LOOKS).filter((entry) => !slotted.includes(entry))).toEqual([]);
+  });
+
+  it('is written nowhere else but where it was recorded', () => {
+    const added = [...written].flatMap(([path, looks]) =>
+      without(looks, RECORDED[path] ?? []).map((look) => `${path}: ${look}`),
     );
-}
-
-describe('an element whose looks are in slots', () => {
-  const found = COMPOSERS.flatMap(sources).flatMap(looksOffSlots);
-
-  it('writes no look beside its slot, which no style would reach', () => {
-    expect(found.filter((entry) => !(entry in KEPT_LOOKS))).toEqual([]);
+    expect(added).toEqual([]);
   });
 
-  it('keeps only looks it still writes', () => {
-    expect(Object.keys(KEPT_LOOKS).filter((entry) => !found.includes(entry))).toEqual([]);
+  it('is recorded only while it is written', () => {
+    const gone = Object.entries(RECORDED).flatMap(([path, looks]) =>
+      without(looks, written.get(path) ?? []).map((look) => `${path}: ${look}`),
+    );
+    expect(gone).toEqual([]);
   });
 
-  it('is in a file, or takes a slot, that is there', () => {
+  it('is looked for in files, and beside slots, that are there', () => {
     expect(SLOTTED_FAMILIES.filter((path) => !existsSync(join(BASE, path)))).toEqual([]);
-    const written = new Set(COMPOSERS.flatMap(sources).flatMap((path) => drawn(path).flatMap(({ names }) => names)));
-    expect(SLOTTED_ELEMENTS.filter((slot) => !written.has(slot))).toEqual([]);
+    const slots = new Set(files.flatMap((path) => drawnBy(readFileSync(path, 'utf8'))).flatMap(({ names }) => names));
+    expect(SLOTTED_ELEMENTS.filter((slot) => !slots.has(slot))).toEqual([]);
   });
 });

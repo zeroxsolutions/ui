@@ -186,3 +186,11 @@ describe("zui's own items on native", () => {
     expect(differences).toEqual([]);
   });
 });
+
+describe('what counts as a look', () => {
+  it('is the same on the web and on native', () => {
+    expect(readFileSync(join(__dirname, 'looks.ts'), 'utf8')).toBe(
+      readFileSync(join(WEB, 'src/build/looks.ts'), 'utf8'),
+    );
+  });
+});

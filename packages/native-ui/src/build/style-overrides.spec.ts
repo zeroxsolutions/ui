@@ -2,8 +2,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import { cn } from '../registry/lib/utils';
+import { drawnBy, looksOutsideSlots } from './looks';
 import { parseSlotMap } from './slot-map';
 import { styleSheetIds } from './style-sheet';
+import { translateClasses } from './translate';
 
 const PROJECT = join(__dirname, '../..');
 const SRC = join(PROJECT, 'src');
@@ -513,5 +515,153 @@ describe('a surface drawn outside a design-system component', () => {
   it('keeps only surfaces a source still draws', () => {
     const drawn = new Set(found.map(element));
     expect(Object.keys(KEPT_SURFACES).filter((entry) => !drawn.has(entry))).toEqual([]);
+  });
+});
+
+/** The families whose looks are all in slots, as on the web, by path under the registry. Markdown's are recorded. */
+const SLOTTED_FAMILIES = [
+  'components/data-display/chat-message.tsx',
+  'components/data-display/detail-card.tsx',
+  'components/data-display/file-tree.tsx',
+  'components/data-display/pressable-card.tsx',
+  'components/data-display/tree-item.tsx',
+  'components/data-entry/width-handle.tsx',
+  'components/feedback/status-indicator.tsx',
+  'components/feedback/unsaved-changes-toolbar.tsx',
+  'components/feedback/unsaved-indicator.tsx',
+  'components/general/collapsible-card.tsx',
+  'components/general/icon-label.tsx',
+  'components/general/icon-media.tsx',
+  'components/layout/floating-toolbar.tsx',
+  'components/layout/panel-header.tsx',
+  'components/navigation/tab-bar.tsx',
+];
+
+/**
+ * The looks kept on an element of those, each `<path under the registry>: <element> <class>`, with why the style does
+ * not decide it.
+ */
+const KEPT_LOOKS: Record<string, string> = {
+  'components/data-display/chat-message.tsx: <View> bg-primary': 'the colour a row has where its host gives it none',
+  ...Object.fromEntries(
+    ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'muted-foreground'].map((colour) => [
+      `components/data-display/detail-card.tsx: <cva> bg-${colour}`,
+      "the tone the host gives the card, in the theme's colour of it",
+    ]),
+  ),
+  'components/data-display/file-tree.tsx: <View> w-4':
+    "the room of a folder's chevron, which is as wide in every style",
+  'components/data-display/tree-item.tsx: <View> style:paddingStart': "the row's depth, which the tree decides",
+  // A border drawn while the handle is focused would be as wide as its line of 1px, and so leave none of it.
+  ...Object.fromEntries(
+    ['ring-1', 'ring-ring'].map((ring) => [
+      `components/data-entry/width-handle.tsx: <View> ${ring}`,
+      "the handle's keyboard focus ring, which stands around its line, and a border would take the line's place",
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['left', 'right'].map((side) => [
+      `components/data-entry/width-handle.tsx: <View> style:${side}`,
+      'the room a pointer presses, which nothing draws',
+    ]),
+  ),
+  ...Object.fromEntries(
+    ['destructive', 'success', 'warning'].map((colour) => [
+      `components/feedback/status-indicator.tsx: <cva> bg-${colour}`,
+      "what the status is, in the theme's colour of it",
+    ]),
+  ),
+  'components/navigation/tab-bar.tsx: <Badge> -top-1':
+    'where the badge sits on its icon, which is as large in every style',
+};
+
+/**
+ * The looks each file drew outside a slot when they were first counted, by its path under `packages/native-ui`: a new
+ * look, in one of these files or in another, takes a slot in the eight sheets. A look that moves to a slot leaves the
+ * list. Demos are not counted, as their source holds no slot in any style.
+ */
+const RECORDED = JSON.parse(readFileSync(join(__dirname, 'looks-outside-slots.json'), 'utf8')) as Record<
+  string,
+  string[]
+>;
+
+/** `entries` without one of each that `others` holds. */
+function without(entries: readonly string[], others: readonly string[]): string[] {
+  const left = [...others];
+  return entries.filter((entry) => {
+    const at = left.indexOf(entry);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
+}
+
+describe('a look outside a slot', () => {
+  const files = [join(REGISTRY, 'components'), join(REGISTRY, 'hooks')].flatMap(sources);
+  const slotted: string[] = [];
+  const written = new Map<string, string[]>();
+  for (const path of files) {
+    const file = relative(REGISTRY, path);
+    const text = readFileSync(path, 'utf8');
+    const looks = looksOutsideSlots(text);
+    if (SLOTTED_FAMILIES.includes(file)) slotted.push(...looks.map((look) => `${file}: ${look}`));
+    else if (looks.length > 0) written.set(relative(PROJECT, path), looks);
+  }
+
+  it('is written beside no slot that holds the looks of its element, which no style would reach', () => {
+    expect(slotted.filter((entry) => !(entry in KEPT_LOOKS))).toEqual([]);
+  });
+
+  it('is kept there only while it is written', () => {
+    expect(Object.keys(KEPT_LOOKS).filter((entry) => !slotted.includes(entry))).toEqual([]);
+  });
+
+  it('is written nowhere else but where it was recorded', () => {
+    const added = [...written].flatMap(([path, looks]) =>
+      without(looks, RECORDED[path] ?? []).map((look) => `${path}: ${look}`),
+    );
+    expect(added).toEqual([]);
+  });
+
+  it('is recorded only while it is written', () => {
+    const gone = Object.entries(RECORDED).flatMap(([path, looks]) =>
+      without(looks, written.get(path) ?? []).map((look) => `${path}: ${look}`),
+    );
+    expect(gone).toEqual([]);
+  });
+
+  it('is looked for in families that are there', () => {
+    expect(SLOTTED_FAMILIES.filter((path) => !existsSync(join(REGISTRY, path)))).toEqual([]);
+  });
+});
+
+/** The zui slots whose ring no device draws, with why. */
+const UNDRAWN_RINGS: Record<string, string> = {
+  'cn-width-handle': 'the handle rings itself, as a border would be wider than its line',
+};
+
+describe("a ring of zui's own slots", () => {
+  it('is drawn on a device, or fails the build', () => {
+    const written = new Set(
+      [join(REGISTRY, 'components'), join(REGISTRY, 'hooks')]
+        .flatMap(sources)
+        .flatMap((path) => drawnBy(readFileSync(path, 'utf8')))
+        .flatMap(({ names }) => names.filter((name) => name.startsWith('cn-')).map(slotOfToken)),
+    );
+    const zui = new Set(
+      STYLES.flatMap((style) => {
+        const [, own] = styleSheetIds(style).map((id) => readFileSync(require.resolve(id), 'utf8'));
+        return [...parseSlotMap(own)].filter(([, classes]) => classes.some((name) => decided(name) === 'ring'));
+      }).map(([slot]) => slot),
+    );
+    const lost = [...zui]
+      .filter((slot) => written.has(slot) && !(slot in UNDRAWN_RINGS))
+      .filter((name) => {
+        const { classes, unknown } = translateClasses(['ring-[7px]', 'inset-ring-[7px]'], 'uniwind', 'view', '', {
+          name,
+        });
+        return !classes.includes('border-[7px]') && unknown.length < 2;
+      });
+    expect(zui.size).toBeGreaterThan(0);
+    expect(lost).toEqual([]);
   });
 });

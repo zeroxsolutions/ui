@@ -66,6 +66,19 @@ describe("zui's own slots", () => {
     const written = new Set([...shipped.values(), ...site].flatMap((source) => [...tokens(source)]));
     expect([...slots(styleSheets(ROOT, 'nova').zui)].filter((slot) => !written.has(slot))).toEqual([]);
   });
+
+  // The docs site writes `.dark` before the whole of what follows `dark:`, and so before a group, which it is never in.
+  it('write dark: after a variant of a group, a peer or an element around them', () => {
+    const misplaced = STYLES.flatMap((style) =>
+      Object.entries(createStyleMap(styleSheets(ROOT, style).zui)).flatMap(([slot, classes]) =>
+        classes
+          .split(/\s+/)
+          .filter((name) => /(^|:)dark:(.+:)?(group|peer|in)-/.test(name))
+          .map((name) => `${slot}: ${name} (${style})`),
+      ),
+    );
+    expect(misplaced).toEqual([]);
+  });
 });
 
 describe('the published files', () => {
