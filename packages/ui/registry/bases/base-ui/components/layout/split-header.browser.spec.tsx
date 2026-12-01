@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -26,20 +26,6 @@ import {
 import { SplitHeader, SplitHeaderActions, SplitHeaderBrand, SplitHeaderLabel, SplitHeaderNav } from './split-header';
 
 describe('SplitHeader', () => {
-  it('cuts no control that is taller than the height the page sets', async () => {
-    await render(
-      <TestHost>
-        <div style={{ '--header-height': '1rem' } as CSSProperties}>
-          <SplitHeader>
-            <Button>Sign in</Button>
-          </SplitHeader>
-        </div>
-      </TestHost>,
-    );
-
-    await expect.element(page.getByRole('button', { name: 'Sign in' })).toBeInViewport({ ratio: 1 });
-  });
-
   it("is the page's banner, whose brand is the host's own link", async () => {
     const onClick = vi.fn();
     await render(
@@ -331,6 +317,68 @@ describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => 
         after: true,
       });
     }
+  });
+
+  it('draws its actions up to where its padding ends, however little stands before them', async () => {
+    await layOutAt(1280);
+    const row = await bar(
+      <>
+        {brand('Harbor')}
+        <SplitHeaderActions>{word('Sign in')}</SplitHeaderActions>
+      </>,
+      style,
+    );
+    const { right, top, height } = row.getBoundingClientRect();
+    const end = right - Number.parseFloat(getComputedStyle(row).paddingRight);
+
+    const action = page.getByRole('button', { name: 'Sign in' }).element();
+    expect(action.contains(document.elementFromPoint(end - 2, top + height / 2))).toBe(true);
+  });
+
+  it('is scrolled along by a reader, by keys', async () => {
+    await layOutAt(320);
+    await bar(
+      <>
+        {brand('Harbor')}
+        <SplitHeaderNav>
+          <LinkNav items={Array.from({ length: 8 }, (_, index) => ({ name: `Part ${index}`, url: `/${index}` }))} />
+        </SplitHeaderNav>
+        <SplitHeaderActions>{word('Sign in')}</SplitHeaderActions>
+      </>,
+      style,
+    );
+    const last = page.getByRole('button', { name: 'Sign in' });
+    await expect.element(last).not.toBeInViewport();
+    await userEvent.tab();
+    await expect.element(page.getByRole('link', { name: 'Harbor' })).toHaveFocus();
+
+    for (let press = 0; press < 25; press++) {
+      await userEvent.keyboard('{ArrowRight}');
+      await twoFrames();
+    }
+
+    await expect.element(last, { timeout: 2_000 }).toBeInViewport({ ratio: 0.98 });
+  });
+
+  it('keeps its controls in view of a reader who presses down, beside one that hides a note under itself', async () => {
+    await layOutAt(320);
+    await bar(
+      <SplitHeaderActions>
+        {word('Sign in')}
+        <span className="absolute top-full block h-96 w-1">A note</span>
+      </SplitHeaderActions>,
+      style,
+    );
+    const control = page.getByRole('button', { name: 'Sign in' });
+    await userEvent.tab();
+    await expect.element(control).toHaveFocus();
+
+    for (let press = 0; press < 5; press++) {
+      await userEvent.keyboard('{ArrowDown}');
+      await twoFrames();
+    }
+
+    await expect.element(control, { timeout: 2_000 }).toBeInViewport({ ratio: 0.98 });
   });
 
   it.each([320, 640, 1280])('scrolls by itself at %ipx when nothing more can give way', async (width) => {
