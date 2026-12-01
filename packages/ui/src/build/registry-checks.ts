@@ -405,8 +405,8 @@ export function registryChecks(root: string) {
   }
 
   /**
-   * Each family file is the first file of exactly one component or block item, which takes its name and kind
-   * folder, or else ships as a later file of exactly one such item, as a part only that item publishes. An item
+   * Each family file is the first file of exactly one component or block item, which takes its name and, as
+   * its first category, its kind folder, or else ships as a later file of exactly one such item, as a part only that item publishes. An item
    * of editor files answers to `editorProblems` instead.
    */
   function familyProblems(items: RegistryItem[], families: string[]): string[] {
@@ -429,12 +429,10 @@ export function registryChecks(root: string) {
       const match = families.includes(path) ? FAMILY.exec(path) : null;
       if (match === null) return [`${item.name}: first file ${path} is not a family file`];
       const [, kind, blocks, name] = match;
-      const categories = [kind ?? blocks];
+      const category = kind ?? blocks;
       return [
         ...(item.name === name ? [] : [`${item.name}: name should be ${name}`]),
-        ...(isDeepStrictEqual(item.categories, categories)
-          ? []
-          : [`${item.name}: categories should be ${JSON.stringify(categories)}`]),
+        ...(item.categories?.[0] === category ? [] : [`${item.name}: category should be ${category}`]),
       ];
     });
     return [...unowned, ...misnamed];
@@ -460,7 +458,7 @@ export function registryChecks(root: string) {
         : [`${path}: ships in ${owners.map((item) => item.name).join(' and ')}`];
     });
     const misdeclared = editorItems.flatMap((item) =>
-      isDeepStrictEqual(item.categories, ['editor']) ? [] : [`${item.name}: category should be editor`],
+      item.categories?.[0] === 'editor' ? [] : [`${item.name}: category should be editor`],
     );
     return [...unowned, ...misdeclared];
   }

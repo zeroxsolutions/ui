@@ -147,6 +147,16 @@ describe("zui's own items on native", () => {
     ).toEqual([]);
   });
 
+  it('categorises each native component as its web twin, in its kind and its role', () => {
+    const differences = web.flatMap(({ name, categories = [] }) => {
+      const twin = native.get(name);
+      if (twin?.type !== 'registry:component') return [];
+      const written = (twin.categories ?? []).join();
+      return categories.length === 2 && written === categories.join() ? [] : [`${name}: ${written} != ${categories}`];
+    });
+    expect(differences).toEqual([]);
+  });
+
   it('has a native twin of every web animated icon, at the same <set>/<file> under icons/', () => {
     expect(webIcons.length).toBeGreaterThan(0);
     expect(webIcons.filter((icon) => !nativeIcons.has(icon))).toEqual([]);

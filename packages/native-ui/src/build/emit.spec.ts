@@ -325,6 +325,16 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     expect(files.sort()).toEqual(declaredNames.map((name) => `${name}.json`).sort());
   });
 
+  it("publishes each component's kind and role", () => {
+    const { items: declaredItems } = JSON.parse(readFileSync(REGISTRY_PATH, 'utf8')) as { items: BuiltItem[] };
+    const expected = declaredItems
+      .filter((declared) => declared.type === 'registry:component')
+      .map((declared) => [declared.name, declared.categories]);
+
+    expect(expected.map(([name]) => [name, item(name as string)?.categories])).toEqual(expected);
+    expect(expected.filter(([, categories]) => categories?.length !== 2)).toEqual([]);
+  });
+
   it("ships theme as a registry:theme item holding the style's background", () => {
     const theme = item('theme');
 

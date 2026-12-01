@@ -414,7 +414,7 @@ describe('cssProblems', () => {
 const FAMILIES = [`${BASE}/components/layout/responsive-grid.tsx`, `${BASE}/components/data-display/tree-item.tsx`];
 
 const familyItems: RegistryItem[] = [
-  { ...treeItem, categories: ['data-display'] },
+  { ...treeItem, categories: ['data-display', 'tree-item'] },
   { ...responsiveGrid, categories: ['layout'] },
 ];
 
@@ -441,7 +441,7 @@ describe('familyProblems', () => {
       files: [{ path, type: 'registry:block' }],
     });
     expect(familyProblems([block('blocks')], [path])).toEqual([]);
-    expect(familyProblems([block('layout')], [path])).toEqual(['pricing-page: categories should be ["blocks"]']);
+    expect(familyProblems([block('layout')], [path])).toEqual(['pricing-page: category should be blocks']);
   });
 
   it('reports a family file no item publishes', () => {
@@ -505,7 +505,7 @@ describe('familyProblems', () => {
 
   it('reports an item not categorised under its kind folder', () => {
     expect(familyProblems([{ ...familyItems[0], categories: ['data-entry'] }, familyItems[1]], FAMILIES)).toEqual([
-      'tree-item: categories should be ["data-display"]',
+      'tree-item: category should be data-display',
     ]);
   });
 });

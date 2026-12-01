@@ -8,7 +8,7 @@
       "type": "registry:component",
       "title": "Pressable Card",
       "description": "A small card pressed as one button, whose footer note carries a status dot and whose covering trigger takes the press.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "card"],
       "registryDependencies": ["@shadcn/card", "@shadcn/utils", "@zui/status-indicator"],
       "files": [
         {
@@ -28,7 +28,7 @@
       "type": "registry:component",
       "title": "Chat Message",
       "description": "One chat message row over upstream Message, with a line beside its leading edge while its text is still streaming.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "message"],
       "registryDependencies": ["@shadcn/message", "@shadcn/utils"],
       "files": [
         {
@@ -43,7 +43,7 @@
       "type": "registry:component",
       "title": "Code Card",
       "description": "Read-only source over a collapsible card, highlighted through the shared Shiki highlighter and falling back to plain mono while the grammar loads.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "code-block"],
       "dependencies": ["@base-ui/react", "@shikijs/langs", "@zeroxsolutions/icons", "shiki"],
       "registryDependencies": ["@shadcn/scroll-area", "@shadcn/utils", "@zui/collapsible-card", "@zui/copy-button"],
       "files": [
@@ -99,7 +99,7 @@
       "type": "registry:component",
       "title": "Data Table",
       "description": "The composable parts of a @tanstack/react-table view - toolbar, view, pagination and view options - reading one shared table instance from context.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "data-table"],
       "dependencies": ["@base-ui/react", "@tanstack/react-table"],
       "registryDependencies": [
         "@shadcn/button",
@@ -129,7 +129,7 @@
       "type": "registry:component",
       "title": "Data Table Column Header",
       "description": "A @tanstack/react-table column's sort-and-hide menu, taking the column directly rather than a shared table instance.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "column-header"],
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/dropdown-menu",
@@ -157,7 +157,7 @@
       "type": "registry:component",
       "title": "File Type Icon",
       "description": "A lucide icon chosen for a file's type from its extension, decorative unless paired with the visible file name or given an aria-label.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "file-icon"],
       "dependencies": ["lucide-react"],
       "files": [
         {
@@ -177,7 +177,7 @@
       "type": "registry:component",
       "title": "Font Preview",
       "description": "A specimen of a font file at several sizes, one row per size, loaded through an @font-face scoped to the instance.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "file-preview"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -197,7 +197,7 @@
       "type": "registry:component",
       "title": "Image Preview",
       "description": "A frame that shows an image contained within it, over a checkerboard so transparent pixels read clearly.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "file-preview"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -218,7 +218,7 @@
       "type": "registry:component",
       "title": "Markdown View",
       "description": "Renders a GitHub-Flavored Markdown string styled to the design tokens, with tables as the upstream Table and fenced code as a CodeCard.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "markdown-view"],
       "dependencies": ["react-markdown", "remark-gfm"],
       "registryDependencies": [
         "@shadcn/checkbox",
@@ -245,7 +245,7 @@
       "type": "registry:component",
       "title": "Detail Card",
       "description": "The details of one thing: an identity header composed from Item parts over titled sections.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "card"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
@@ -261,7 +261,7 @@
       "type": "registry:component",
       "title": "Chat Suggestion Item",
       "description": "One starter prompt in an empty conversation, an upstream Item rendered as a button that hands its prompt to onSelectPrompt when picked.",
-      "categories": ["general"],
+      "categories": ["general", "suggestion"],
       "registryDependencies": ["@shadcn/item", "@shadcn/utils"],
       "files": [
         {
@@ -276,7 +276,7 @@
       "type": "registry:component",
       "title": "One-Time Code Input",
       "description": "A six-character one-time code over upstream InputOTP, in one group of six or two of three, whose slots fill the container's width.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "one-time-code-field"],
       "dependencies": ["input-otp"],
       "registryDependencies": ["@shadcn/input-otp", "@shadcn/utils"],
       "files": [
@@ -292,7 +292,7 @@
       "type": "registry:component",
       "title": "Emoji Appearance Toggle Group",
       "description": "A single-select row of swatches for choosing the Fluent Emoji artwork style, each previewing the same sample emoji in its own style.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "emoji-appearance-control"],
       "dependencies": ["@zeroxsolutions/fluent-emoji"],
       "registryDependencies": ["@shadcn/toggle-group", "@shadcn/utils"],
       "files": [
@@ -308,7 +308,7 @@
       "type": "registry:component",
       "title": "Emoji Picker",
       "description": "A searchable, categorized emoji grid with an optional frequent row and a category nav, windowed so opening the catalog renders only what is in view.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "emoji-picker"],
       "dependencies": ["@zeroxsolutions/fluent-emoji"],
       "registryDependencies": [
         "@shadcn/button",
@@ -340,7 +340,7 @@
       "type": "registry:component",
       "title": "Language Combobox",
       "description": "A searchable language picker over upstream Combobox that maps a BCP-47 code or code-language id to its option and reports the value the consumer picks.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "language-control"],
       "dependencies": ["@base-ui/react", "@zeroxsolutions/icons"],
       "registryDependencies": ["@shadcn/combobox"],
       "files": [
@@ -371,7 +371,7 @@
       "type": "registry:component",
       "title": "Language Toggle Group",
       "description": "Every language shown inline as a single-select toggle group for a small fixed set, which never deselects so a language is always chosen.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "language-control"],
       "registryDependencies": ["@shadcn/toggle-group"],
       "files": [
         {
@@ -386,7 +386,7 @@
       "type": "registry:component",
       "title": "Number Field",
       "description": "A compact numeric field for a property inspector that parses arithmetic expressions, clamps to min and max, and steps on the arrow keys.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "number-field"],
       "registryDependencies": ["@shadcn/input-group", "@shadcn/utils"],
       "files": [
         {
@@ -406,7 +406,7 @@
       "type": "registry:component",
       "title": "Password Input",
       "description": "A password field over upstream InputGroup whose composed toggle shows or hides the password.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "password-field"],
       "registryDependencies": [
         "@shadcn/input-group",
         "@shadcn/utils",
@@ -426,7 +426,7 @@
       "type": "registry:component",
       "title": "Width Handle",
       "description": "A vertical resize grip for a panel outside any ResizablePanelGroup that only starts dragging once the pointer crosses a small movement threshold.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "resize-handle"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -446,7 +446,7 @@
       "type": "registry:component",
       "title": "Tag Input",
       "description": "A tag editor with removable chips above an input that commits a new tag on Enter, comma, or blur.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "tag-field"],
       "registryDependencies": [
         "@shadcn/badge",
         "@shadcn/button",
@@ -467,7 +467,7 @@
       "type": "registry:component",
       "title": "Tree Item",
       "description": "One row of a hierarchy tree, drawn as the file tree's rows, with a depth indent, a disclosure trigger, a clickable label and an inline rename input.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "tree-item"],
       "registryDependencies": ["@shadcn/button", "@shadcn/input", "@shadcn/utils", "@zui/lucide-chevron-right-icon"],
       "files": [
         {
@@ -492,7 +492,7 @@
       "type": "registry:component",
       "title": "Copy Button",
       "description": "An icon button that copies its value to the clipboard, showing a check and carrying data-copied until its timeout resets it.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "copy-control"],
       "registryDependencies": ["@shadcn/button", "@zui/lucide-check-icon", "@zui/lucide-copy-icon"],
       "files": [
         {
@@ -507,7 +507,7 @@
       "type": "registry:component",
       "title": "Permission Card",
       "description": "An inline, non-modal AI-consent request that stays in scrollback after it resolves, switching between its decision and resolved parts as the host settles its status.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "permission-request"],
       "registryDependencies": [
         "@shadcn/badge",
         "@shadcn/card",
@@ -534,7 +534,7 @@
       "type": "registry:component",
       "title": "Password Strength Card",
       "description": "How strong a password is, as a three-step meter announced on change, and which of its requirements it meets, in a small card.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "password-strength"],
       "registryDependencies": [
         "@shadcn/card",
         "@shadcn/progress",
@@ -555,7 +555,7 @@
       "type": "registry:component",
       "title": "Status Indicator",
       "description": "A small decorative dot colored by a semantic status tone (online, offline, busy or idle), which can pulse for a state still in progress.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "indicator"],
       "registryDependencies": ["@shadcn/utils"],
       "cssVars": {
         "theme": {
@@ -589,7 +589,7 @@
       "type": "registry:component",
       "title": "Unsaved Changes Toolbar",
       "description": "A toolbar shown while a form has unsaved changes, with a polite message and Reset and Save actions that wait while saving.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "save-bar"],
       "registryDependencies": ["@shadcn/button", "@shadcn/spinner", "@shadcn/utils"],
       "files": [
         {
@@ -604,7 +604,7 @@
       "type": "registry:component",
       "title": "Unsaved Indicator",
       "description": "A dot that marks unsaved changes, such as on a tab, announced as an image named Unsaved changes.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "indicator"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -619,7 +619,7 @@
       "type": "registry:component",
       "title": "Icon Media",
       "description": "A small square that holds one glyph, tinted through the caller's className.",
-      "categories": ["general"],
+      "categories": ["general", "icon-frame"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -634,7 +634,7 @@
       "type": "registry:component",
       "title": "Icon Label",
       "description": "A label whose icon stands in for a field's text in a dense panel, tied to its control through htmlFor and sizing an unclassed child svg to a compact glyph.",
-      "categories": ["general"],
+      "categories": ["general", "field-label"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -649,7 +649,7 @@
       "type": "registry:component",
       "title": "Meteors",
       "description": "A decorative background of meteors falling across their container, each a dot trailing a fading line, drawn in the text colour and hidden under reduced motion.",
-      "categories": ["general"],
+      "categories": ["general", "background"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -682,7 +682,7 @@
       "type": "registry:component",
       "title": "Animated Grid Pattern",
       "description": "A decorative grid of lines across its container in which cells fade in and out at random, drawn in the text colour and still under reduced motion.",
-      "categories": ["general"],
+      "categories": ["general", "background"],
       "dependencies": ["motion"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
@@ -703,7 +703,7 @@
       "type": "registry:component",
       "title": "Avatar Picker",
       "description": "A Popover-based avatar editor whose emoji, upload and color panes edit one avatar value.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "avatar-picker"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@shadcn/avatar",
@@ -736,7 +736,7 @@
       "type": "registry:component",
       "title": "Center",
       "description": "A box that centers its children on both axes, in block or inline flow, with its element swappable through render.",
-      "categories": ["layout"],
+      "categories": ["layout", "alignment"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
@@ -752,7 +752,7 @@
       "type": "registry:component",
       "title": "Collapsible Card",
       "description": "A collapsible card with a header and body, open by default, on a card, muted or plain surface.",
-      "categories": ["general"],
+      "categories": ["general", "card"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": [
         "@shadcn/button",
@@ -778,7 +778,7 @@
       "type": "registry:component",
       "title": "File Tree",
       "description": "An accessible file tree that drives keyboard navigation and owns selection and folder expansion, controlled or uncontrolled.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "tree"],
       "registryDependencies": ["@shadcn/utils", "@zui/lucide-chevron-right-icon"],
       "files": [
         {
@@ -803,7 +803,7 @@
       "type": "registry:component",
       "title": "Floating Toolbar",
       "description": "A floating toolbar shell, drawn as the style draws one, a toolbar landmark around the tools the caller composes.",
-      "categories": ["layout"],
+      "categories": ["layout", "toolbar"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -823,7 +823,7 @@
       "type": "registry:component",
       "title": "Record Field Group",
       "description": "A field group bound to one record, whose root holds the record and the setters the composed fields use.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "field-group"],
       "registryDependencies": ["@shadcn/field", "@shadcn/utils"],
       "files": [
         {
@@ -838,7 +838,7 @@
       "type": "registry:component",
       "title": "Scrollable List",
       "description": "A list that scrolls under its header: a title and controls over a scrolling content area.",
-      "categories": ["layout"],
+      "categories": ["layout", "list"],
       "registryDependencies": ["@shadcn/scroll-area", "@shadcn/utils"],
       "files": [
         {
@@ -853,7 +853,7 @@
       "type": "registry:component",
       "title": "Page Container",
       "description": "The centered, max-width content column of a full-width surface, sized from a named max-width scale.",
-      "categories": ["layout"],
+      "categories": ["layout", "container"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
@@ -869,7 +869,7 @@
       "type": "registry:component",
       "title": "Panel Field Group",
       "description": "The tight grid for paired and triplet inputs in a property panel, with any number of columns.",
-      "categories": ["layout"],
+      "categories": ["layout", "field-group"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -884,7 +884,7 @@
       "type": "registry:component",
       "title": "Panel Header",
       "description": "The top strip of a side panel: one or more rows of a title and trailing actions over a bottom border.",
-      "categories": ["layout"],
+      "categories": ["layout", "panel-header"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -899,7 +899,7 @@
       "type": "registry:component",
       "title": "Panel Row",
       "description": "One row of a property section, its fields beside a trailing action column that keeps every row's right edge aligned.",
-      "categories": ["layout"],
+      "categories": ["layout", "field-row"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -914,7 +914,7 @@
       "type": "registry:component",
       "title": "Reasoning Collapsible",
       "description": "A thinking disclosure that opens itself while a reasoning stream is live and closes shortly after the stream ends.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "reasoning"],
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/collapsible",
@@ -945,7 +945,7 @@
       "type": "registry:component",
       "title": "Command Menu",
       "description": "A command palette for jumping to a target: a controlled CommandDialog holding a Command that reports the chosen item's value and closes on select.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "command-menu"],
       "registryDependencies": ["@shadcn/command"],
       "files": [
         {
@@ -960,7 +960,7 @@
       "type": "registry:component",
       "title": "Closable Tab",
       "description": "One tab of a strip, whose close button shows the unsaved dot until the tab's hover, focus or active state reveals its X.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "tab"],
       "registryDependencies": [
         "@shadcn/button",
         "@shadcn/item",
@@ -981,7 +981,7 @@
       "type": "registry:component",
       "title": "Tab Bar",
       "description": "A bar of top-level destinations in a row or a column, whose labels can show always, only for the active item, or never.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "nav"],
       "dependencies": ["@base-ui/react", "class-variance-authority"],
       "registryDependencies": ["@shadcn/badge", "@shadcn/utils"],
       "files": [
@@ -997,7 +997,7 @@
       "type": "registry:component",
       "title": "Responsive Grid",
       "description": "A grid of the elements composed in it, in one, two or three columns as the screen widens.",
-      "categories": ["layout"],
+      "categories": ["layout", "grid"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -1012,7 +1012,7 @@
       "type": "registry:component",
       "title": "Text Pager",
       "description": "The links to the page before and the page after the one being read, each by its page's name.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "pager"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@shadcn/button",
@@ -1039,7 +1039,7 @@
       "type": "registry:component",
       "title": "Icon Pager",
       "description": "The links to the page before and the page after the one being read, as arrows that keep the names for a screen reader.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "pager"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@shadcn/button",
@@ -1066,7 +1066,7 @@
       "type": "registry:component",
       "title": "Article",
       "description": "A page as an article: its title, lede and actions, its body, and its foot.",
-      "categories": ["layout"],
+      "categories": ["layout", "article"],
       "registryDependencies": ["@shadcn/utils", "@zui/copy-button"],
       "files": [
         {
@@ -1081,7 +1081,7 @@
       "type": "registry:component",
       "title": "Marker Table of Contents",
       "description": "The headings of a page as links into it, with the one being read marked, in a landmark named by its title.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "table-of-contents"],
       "registryDependencies": ["@shadcn/utils", "@zui/family-context"],
       "files": [
         {
@@ -1096,7 +1096,7 @@
       "type": "registry:component",
       "title": "Grouped Sidebar",
       "description": "A tree of pages as a list of links, grouped by folder, with the one being read marked.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "sidebar"],
       "registryDependencies": ["@shadcn/sidebar", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
       "files": [
         {
@@ -1116,7 +1116,7 @@
       "type": "registry:component",
       "title": "Search Dialog",
       "description": "A search in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "search"],
       "dependencies": ["cmdk"],
       "registryDependencies": [
         "@shadcn/button",
@@ -1160,7 +1160,7 @@
       "type": "registry:component",
       "title": "Three-Column Layout",
       "description": "A page between two columns, such as a page list and its headings, each shown where the window has room.",
-      "categories": ["layout"],
+      "categories": ["layout", "page-layout"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -1175,7 +1175,7 @@
       "type": "registry:component",
       "title": "Theme Toggle",
       "description": "A button that switches the page between its light and dark theme, which the host holds.",
-      "categories": ["general"],
+      "categories": ["general", "theme-control"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": ["@shadcn/button", "@zui/host-provider", "@zui/lucide-sun-moon-icon"],
       "files": [
@@ -1201,7 +1201,7 @@
       "type": "registry:component",
       "title": "Link Nav",
       "description": "Sections in a row of links, with the one the page is in marked.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "nav"],
       "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
       "files": [
         {
@@ -1221,7 +1221,7 @@
       "type": "registry:component",
       "title": "Split Header",
       "description": "A bar across the top: its brand, its nav, and its actions at the end.",
-      "categories": ["layout"],
+      "categories": ["layout", "header"],
       "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/host-provider"],
       "files": [
         {
@@ -1236,7 +1236,7 @@
       "type": "registry:component",
       "title": "Centered Footer",
       "description": "A strip across the foot, with a centred line of text in it.",
-      "categories": ["layout"],
+      "categories": ["layout", "footer"],
       "registryDependencies": ["@shadcn/utils"],
       "files": [
         {
@@ -1251,7 +1251,7 @@
       "type": "registry:component",
       "title": "Nav Sheet",
       "description": "A nav for a narrow screen: a button that opens a sheet of sections, which following a link closes.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "nav"],
       "dependencies": ["@base-ui/react"],
       "registryDependencies": [
         "@shadcn/button",
@@ -1285,7 +1285,7 @@
       "type": "registry:component",
       "title": "Link Tabs",
       "description": "Links to one page in each of its variants, drawn as the style's tabs, with the variant being read marked.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "variant-nav"],
       "registryDependencies": ["@shadcn/tabs", "@shadcn/utils", "@zui/host-provider"],
       "files": [
         {
@@ -1310,7 +1310,7 @@
       "type": "registry:component",
       "title": "Device Preview",
       "description": "A component shown live over its source, under a toolbar that picks the device it is drawn at.",
-      "categories": ["layout"],
+      "categories": ["layout", "preview"],
       "dependencies": ["@base-ui/react", "lucide-react"],
       "registryDependencies": [
         "@shadcn/button",
@@ -1355,7 +1355,7 @@
       "type": "registry:component",
       "title": "Shadcn CLI Tabs",
       "description": "The shadcn CLI command that adds registry items or sets an app up, under a tab per package manager, with a copy button.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "install-command"],
       "registryDependencies": ["@shadcn/tabs", "@shadcn/utils", "@zui/code-card"],
       "files": [
         {
@@ -1490,7 +1490,7 @@
       "type": "registry:component",
       "title": "Document Editor",
       "description": "A block document editor and its read-only viewers, with a toolbar, a bubble, a block menu and a slash menu, over the standard kit of headings, lists, tasks and marks.",
-      "categories": ["editor"],
+      "categories": ["editor", "document-editor"],
       "dependencies": [
         "@base-ui/react",
         "@tiptap/extension-highlight",
@@ -4624,7 +4624,7 @@
       "type": "registry:component",
       "title": "Math Editor",
       "description": "A standalone LaTeX editor with a source pane beside the live KaTeX formula, over a symbol palette.",
-      "categories": ["editor"],
+      "categories": ["editor", "formula-editor"],
       "registryDependencies": [
         "@shadcn/alert",
         "@shadcn/button",
@@ -4713,7 +4713,7 @@
       "type": "registry:component",
       "title": "Mermaid Editor",
       "description": "A standalone Mermaid editor with a source pane beside the drawn diagram, with a template menu and export.",
-      "categories": ["editor"],
+      "categories": ["editor", "diagram-editor"],
       "registryDependencies": [
         "@shadcn/alert",
         "@shadcn/alert-dialog",
@@ -4801,7 +4801,7 @@
       "type": "registry:component",
       "title": "Multi-File Code Editor",
       "description": "A multi-file code editor that keeps the open files and the active one in context, and routes each file to a code, Markdown, image or font view.",
-      "categories": ["editor"],
+      "categories": ["editor", "code-editor"],
       "registryDependencies": [
         "@shadcn/empty",
         "@shadcn/scroll-area",
@@ -4853,7 +4853,7 @@
       "type": "registry:component",
       "title": "Chat Input",
       "description": "A one-line chat composer that turns @mentions and /commands into pills and hands the message to the host as a payload.",
-      "categories": ["editor"],
+      "categories": ["editor", "message-composer"],
       "registryDependencies": [
         "@shadcn/badge",
         "@shadcn/input-group",
@@ -4986,7 +4986,7 @@
       "type": "registry:component",
       "title": "Email Editor",
       "description": "A block editor for an email body, with {{name}} variables, a block menu per block, and a preview of the rendered email.",
-      "categories": ["editor"],
+      "categories": ["editor", "message-editor"],
       "registryDependencies": [
         "@shadcn/badge",
         "@shadcn/button",
@@ -5239,7 +5239,7 @@
       "type": "registry:component",
       "title": "SMS Editor",
       "description": "A plain-text editor for one SMS body with {{name}} variables and a meter of the segments it will cost.",
-      "categories": ["editor"],
+      "categories": ["editor", "message-editor"],
       "registryDependencies": [
         "@shadcn/utils",
         "@zui/chat-input",
