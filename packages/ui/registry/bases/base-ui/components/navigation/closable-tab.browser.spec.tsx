@@ -21,6 +21,12 @@ function Tab({ dirty, onClose, onActivate }: { dirty?: boolean; onClose?: () => 
   );
 }
 
+/**
+ * Whether the runner's pointer can hover. Chromium on CI's Linux runner reports `(hover: none)`, even with the hover
+ * settings Playwright launches it with, and the mark's hover rule sits inside `(hover: hover)`.
+ */
+const pointerCanHover = matchMedia('(hover: hover)').matches;
+
 const unsavedMark = () =>
   page
     .getByRole('button', { name: 'Close page.tsx' })
@@ -31,19 +37,31 @@ describe('ClosableTab', () => {
   beforeAll(() => document.documentElement.classList.add('style-nova'));
   afterAll(() => document.documentElement.classList.remove('style-nova'));
 
-  it('shows the unsaved mark in the close button of a dirty tab until the pointer is on the tab', async () => {
-    await userEvent.unhover(document.body);
-    await render(<Tab dirty />);
+  it.runIf(pointerCanHover)(
+    'shows the unsaved mark in the close button of a dirty tab until a pointer that can hover is on the tab',
+    async () => {
+      await userEvent.unhover(document.body);
+      await render(<Tab dirty />);
 
-    await expect.element(unsavedMark()).toBeVisible();
+      await expect.element(unsavedMark()).toBeVisible();
 
-    await userEvent.hover(page.getByText('page.tsx'));
-    // The mark gives way only on a pointer that can hover, while it is over the tab; each is asserted on its own so a
-    // runner that lacks one fails naming it.
-    expect(matchMedia('(hover: hover)').matches).toBe(true);
-    await expect.poll(() => page.getByTestId('closable-tab').element().matches(':hover')).toBe(true);
-    await expect.element(unsavedMark()).not.toBeVisible();
-  });
+      await userEvent.hover(page.getByText('page.tsx'));
+      await expect.poll(() => page.getByTestId('closable-tab').element().matches(':hover')).toBe(true);
+      await expect.element(unsavedMark()).not.toBeVisible();
+    },
+  );
+
+  it.runIf(!pointerCanHover)(
+    'keeps the unsaved mark of a dirty tab under a pointer that cannot hover, as on a phone',
+    async () => {
+      await userEvent.unhover(document.body);
+      await render(<Tab dirty />);
+
+      await userEvent.hover(page.getByText('page.tsx'));
+      await expect.poll(() => page.getByTestId('closable-tab').element().matches(':hover')).toBe(true);
+      await expect.element(unsavedMark()).toBeVisible();
+    },
+  );
 
   it('shows no unsaved mark on a clean tab', async () => {
     await userEvent.unhover(document.body);
