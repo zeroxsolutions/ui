@@ -3,13 +3,21 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
-    "implicitDependencies": ["@zeroxsolutions/native-preview"],
-    "tags": ["type:e2e"],
+    "implicitDependencies": [
+      "@zeroxsolutions/native-preview",
+      "@zeroxsolutions/native-preview-uniwind"
+    ],
+    "tags": [
+      "type:e2e"
+    ],
     "targets": {
       "e2e": {
         "dependsOn": [
           {
-            "projects": ["@zeroxsolutions/native-preview"],
+            "projects": [
+              "@zeroxsolutions/native-preview",
+              "@zeroxsolutions/native-preview-uniwind"
+            ],
             "target": "export"
           }
         ],
