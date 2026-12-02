@@ -905,6 +905,57 @@
     @apply gap-2;
   }
 
+  /* MARK: Role List */
+  /* cn-field-set's gap, one category after another */
+  .cn-role-list {
+    @apply gap-8;
+  }
+
+  /* cn-field-group's gap, a category's items before the forms of each role */
+  .cn-role-list-section {
+    @apply gap-6;
+  }
+
+  /* cn-field's gap, a heading over its items */
+  .cn-role-list-group {
+    @apply gap-3;
+  }
+
+  /* An h2 of the docs pages' prose, a category's name */
+  .cn-role-list-category {
+    @apply text-xl font-semibold tracking-tight;
+  }
+
+  /* An h3 of the docs pages' prose, a role's name over its forms */
+  .cn-role-list-heading {
+    @apply font-semibold tracking-tight;
+  }
+
+  /* cn-field-group's gaps, items in two columns from sm */
+  .cn-role-list-items {
+    @apply gap-x-6 gap-y-4;
+  }
+
+  /* cn-item-content's gap and cn-item-title's weight, an item's name over its description */
+  .cn-role-list-item {
+    @apply gap-1 *:data-[slot=role-list-title]:font-medium;
+  }
+
+  /* cn-item-description's type, what an item is */
+  .cn-role-list-description {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* cn-item-description's type, the forms of a role other categories hold */
+  .cn-role-list-see-also {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* A link of the docs pages' prose, the underline under an item's name */
+  .cn-role-list-title {
+    @apply underline-offset-4;
+  }
+
   /* MARK: Docs Site */
   /* cn-card's ring, radius and shadow, the frame a demo and its source share */
   .cn-device-preview {

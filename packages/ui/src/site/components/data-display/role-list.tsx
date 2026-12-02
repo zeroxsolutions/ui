@@ -8,7 +8,7 @@ import { HostLink } from '../navigation/host-link';
 function RoleListTitle({ item, className, ...props }: { item: RoleItem } & ComponentProps<'a'>): ReactNode {
   if (item.href === undefined) {
     return (
-      <span data-slot="role-list-title" className={className} {...props}>
+      <span data-slot="role-list-title" className={cn('cn-role-list-title', className)} {...props}>
         {item.title}
       </span>
     );
@@ -16,7 +16,7 @@ function RoleListTitle({ item, className, ...props }: { item: RoleItem } & Compo
   return (
     <HostLink
       data-slot="role-list-title"
-      className={cn('underline underline-offset-4', className)}
+      className={cn('cn-role-list-title underline', className)}
       {...props}
       href={item.href}
     >
@@ -31,11 +31,11 @@ function RoleListItems({
   ...props
 }: { items: readonly RoleEntry[] } & ComponentProps<'ul'>): ReactNode {
   return (
-    <ul data-slot="role-list-items" className={cn('grid gap-x-6 gap-y-4 sm:grid-cols-2', className)} {...props}>
+    <ul data-slot="role-list-items" className={cn('cn-role-list-items grid sm:grid-cols-2', className)} {...props}>
       {items.map(({ item, elsewhere }) => (
-        <li key={item.name} className="flex flex-col gap-1">
-          <RoleListTitle item={item} className="font-medium" />
-          <span className="text-muted-foreground text-sm">{item.description}</span>
+        <li key={item.name} className="cn-role-list-item flex flex-col">
+          <RoleListTitle item={item} />
+          <span className="cn-role-list-description">{item.description}</span>
           <RoleListSeeAlso items={elsewhere} />
         </li>
       ))}
@@ -51,7 +51,7 @@ function RoleListSeeAlso({
 }: { items?: readonly RoleItem[] } & ComponentProps<'p'>): ReactNode {
   if (items.length === 0) return null;
   return (
-    <p data-slot="role-list-see-also" className={cn('text-muted-foreground text-sm', className)} {...props}>
+    <p data-slot="role-list-see-also" className={cn('cn-role-list-see-also', className)} {...props}>
       See also:{' '}
       {items.map((item, index) => (
         <span key={item.name}>
@@ -73,16 +73,16 @@ interface RoleListProps extends ComponentProps<'div'> {
  */
 function RoleList({ items, className, ...props }: RoleListProps): ReactNode {
   return (
-    <div data-slot="role-list" className={cn('flex flex-col gap-8', className)} {...props}>
+    <div data-slot="role-list" className={cn('cn-role-list flex flex-col', className)} {...props}>
       {roleGroups(items).map((group) => (
-        <section key={group.category} className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold tracking-tight">{group.category}</h2>
+        <section key={group.category} className="cn-role-list-section flex flex-col">
+          <div className="cn-role-list-group flex flex-col">
+            <h2 className="cn-role-list-category">{group.category}</h2>
             {group.items.length > 0 ? <RoleListItems items={group.items} /> : null}
           </div>
           {group.roles.map(({ role, heading, items: siblings, elsewhere }) => (
-            <div key={role} className="flex flex-col gap-3">
-              <h3 className="font-semibold tracking-tight">{heading}</h3>
+            <div key={role} className="cn-role-list-group flex flex-col">
+              <h3 className="cn-role-list-heading">{heading}</h3>
               <RoleListItems items={siblings} />
               <RoleListSeeAlso items={elsewhere} />
             </div>
