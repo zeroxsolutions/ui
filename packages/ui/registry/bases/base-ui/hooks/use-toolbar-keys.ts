@@ -8,10 +8,13 @@ const TOOLBAR_CONTROL = 'button, a[href], input:not([type=hidden]), select, text
 /** The inputs that are pressed or toggled, whose arrow keys are free for the toolbar. */
 const TOOLBAR_PRESSED_INPUT = 'input:is([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio])';
 
-/** The toolbar's enabled controls, a host's own included, in document order. */
+/**
+ * The toolbar's enabled controls, a host's own included, in document order. A control hidden from assistive tech,
+ * such as the input a combobox keeps for its form value, is no stop.
+ */
 function toolbarControls(toolbar: HTMLElement | null): HTMLElement[] {
   return [...(toolbar?.querySelectorAll<HTMLElement>(TOOLBAR_CONTROL) ?? [])].filter(
-    (control) => !control.matches(':disabled'),
+    (control) => !control.matches(':disabled') && control.closest('[aria-hidden=true]') === null,
   );
 }
 
