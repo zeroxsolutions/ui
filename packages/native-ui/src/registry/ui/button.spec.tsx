@@ -19,6 +19,14 @@ describe('Button', () => {
     );
   });
 
+  it("a null disabled leaves the caller's accessibilityState", async () => {
+    await render(<Button accessibilityState={{ disabled: true }} disabled={null} aria-label="Null" />);
+
+    expect(screen.getByRole('button', { name: 'Null' }).props.accessibilityState).toEqual(
+      expect.objectContaining({ disabled: true }),
+    );
+  });
+
   it('is a button that runs onPress', async () => {
     const onPress = jest.fn();
     const user = userEvent.setup();

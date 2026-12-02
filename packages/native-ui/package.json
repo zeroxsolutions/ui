@@ -171,7 +171,8 @@
       "typecheck": {
         "dependsOn": [
           "^typecheck",
-          "build-registry"
+          "build-registry",
+          "typecheck-floor"
         ]
       }
     },
