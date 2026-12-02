@@ -27,12 +27,25 @@ const SERIAL_SPECS = globSync('{registry,src}/**/*.browser.spec.tsx', {
   .filter((path) => SERIAL_USE.test(readFileSync(path, 'utf8')))
   .map((path) => path.slice(import.meta.dirname.length + 1));
 
-/** The browser every browser spec runs in, as a reader who asked for reduced motion, with or without the clipboard. */
+/**
+ * The browser every browser spec runs in, as a reader with a mouse who asked for reduced motion, with or without the
+ * clipboard.
+ */
 function browserOf(permissions: string[]) {
   return {
     enabled: true,
     headless: true,
-    provider: playwright({ contextOptions: { reducedMotion: 'reduce' as const, permissions } }),
+    provider: playwright({
+      launchOptions: {
+        // Chromium reads the pointer from the machine's input devices, and a Linux runner has none, so it matched
+        // `(hover: none)` and Tailwind's `hover:` and `group-hover:` variants, which sit inside `(hover: hover)`,
+        // never applied there however the spec moved the pointer.
+        args: [
+          '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+        ],
+      },
+      contextOptions: { reducedMotion: 'reduce' as const, permissions },
+    }),
     instances: [{ browser: 'chromium' as const }],
     // Every registry part carries a `data-slot`, so `getByTestId('<slot>')` finds a part with no role, text or label.
     locators: { testIdAttribute: 'data-slot' },
