@@ -1,7 +1,7 @@
 /**
  * Type checks each tree `build-registry` writes to `dist/src/<engine>-<style>/` as an app on the oldest
- * React Native the items support holds it: `tsconfig.floor.json` is an Expo app's config, with
- * `react-native`, Reanimated and worklets resolved to that version's packages. Each tree is its own
+ * React Native the items support holds it: `tsconfig.floor.json` is an Expo app's config, and the
+ * workspace's own `react-native`, Reanimated and worklets are that version's packages. Each tree is its own
  * program, because its `@/` names that tree's root. Prints every error and a count per tree, and exits 1
  * when any tree has an error.
  */
