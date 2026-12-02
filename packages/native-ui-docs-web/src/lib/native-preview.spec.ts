@@ -118,7 +118,7 @@ describe('nativePreviewTitle', () => {
 describe('expoGoUrl', () => {
   it("opens the demo in Expo Go from the style's channel of the engine's project", () => {
     expect(expoGoUrl({ engine: 'nativewind', style: 'nova', demo: 'button-demo' })).toBe(
-      `exp://u.expo.dev/${NATIVEWIND_ID}/--/button-demo?runtime-version=exposdk%3A58.0.0&channel-name=nova`,
+      `exp://u.expo.dev/${NATIVEWIND_ID}/--/button-demo?runtime-version=exposdk%3A56.0.0&channel-name=nova`,
     );
     expect(
       expoGoUrl({
@@ -126,7 +126,7 @@ describe('expoGoUrl', () => {
         style: 'vega',
         demo: 'password-input-demo',
       }),
-    ).toBe(`exp://u.expo.dev/${UNIWIND_ID}/--/password-input-demo?runtime-version=exposdk%3A58.0.0&channel-name=vega`);
+    ).toBe(`exp://u.expo.dev/${UNIWIND_ID}/--/password-input-demo?runtime-version=exposdk%3A56.0.0&channel-name=vega`);
   });
 
   it('has no link while the engine has no project', () => {

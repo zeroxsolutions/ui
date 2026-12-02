@@ -49,8 +49,8 @@
     "expo-status-bar": "catalog:expo",
     "expo-updates": "catalog:expo",
     "lucide-react-native": "catalog:",
-    "react": "catalog:",
-    "react-dom": "catalog:",
+    "react": "catalog:expo",
+    "react-dom": "catalog:expo",
     "react-hook-form": "catalog:",
     "react-native": "catalog:expo",
     "react-native-reanimated": "catalog:expo",
@@ -73,7 +73,8 @@
     "babel-preset-expo": "catalog:expo",
     "jest": "catalog:",
     "jest-expo": "catalog:expo",
-    "react-test-renderer": "catalog:"
+    "react-test-renderer": "catalog:expo",
+    "test-renderer": "catalog:expo"
   },
   "nx": {
     "targets": {

@@ -86,7 +86,7 @@ test("picking Native shows a QR code that opens the page's style from the projec
   await expect(frame(page, 'Button demo')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /^exp:/ })).toHaveAttribute(
     'href',
-    `exp://u.expo.dev/${EXPO_PROJECT_ID}/--/button-demo?runtime-version=exposdk%3A58.0.0&channel-name=nova`,
+    `exp://u.expo.dev/${EXPO_PROJECT_ID}/--/button-demo?runtime-version=exposdk%3A56.0.0&channel-name=nova`,
   );
 });
 
@@ -107,7 +107,7 @@ test("a Uniwind page draws the Uniwind export, and its QR opens the Uniwind proj
 
   await expect(page.getByRole('link', { name: /^exp:/ })).toHaveAttribute(
     'href',
-    `exp://u.expo.dev/${UNIWIND_PROJECT_ID}/--/button-demo?runtime-version=exposdk%3A58.0.0&channel-name=nova`,
+    `exp://u.expo.dev/${UNIWIND_PROJECT_ID}/--/button-demo?runtime-version=exposdk%3A56.0.0&channel-name=nova`,
   );
 });
 

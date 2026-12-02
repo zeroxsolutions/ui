@@ -23,7 +23,7 @@ describe('demoNameFromDeepLink', () => {
   const update = 'exp://u.expo.dev/0f6c4b9e-2d1a-4c3b-9e8f-7a6b5c4d3e2f';
 
   it("takes the demo's name from the path after Expo Go's /--/, before the update's query", () => {
-    expect(demoNameFromDeepLink(`${update}/--/button-demo?runtime-version=exposdk%3A58.0.0&channel-name=nova`)).toBe(
+    expect(demoNameFromDeepLink(`${update}/--/button-demo?runtime-version=exposdk%3A56.0.0&channel-name=nova`)).toBe(
       'button-demo',
     );
   });

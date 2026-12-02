@@ -13,7 +13,7 @@ const NATIVE_SET = ['packages/native-ui', 'apps/native-preview', 'apps/native-pr
 const REACT_PACKAGES = new Set(['react', 'react-dom', 'react-test-renderer']);
 
 /** A peer suffix in a lockfile version, such as `(react@19.3.1)`, that hands a dependency React itself. */
-const REACT_PEER = /\((react|react-dom|react-test-renderer)@([^()]+)\)/g;
+const REACT_PEER = /\((react|react-dom|react-test-renderer)@([\d.]+)/g;
 
 /** React as the native projects take it, which React Native's renderer requires exactly. */
 const NATIVE_REACT = '19.2.3';

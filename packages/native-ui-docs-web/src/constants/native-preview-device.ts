@@ -16,4 +16,4 @@ export const EXPO_PROJECT_IDS: Record<NativeEngine, string | null> = {
  * this is the Expo Go a reader has to install; the spec of `expoGoUrl` fails while it differs from the
  * `expo` the workspace's catalog pins.
  */
-export const EXPO_GO_SDK = 58;
+export const EXPO_GO_SDK = 56;
