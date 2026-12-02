@@ -204,8 +204,7 @@ The pane carries its state on `data-*` attributes, so the children can swap thei
 `group-data-<state>/avatar-picker-upload:` classes: `data-uploading` while `onUpload` is pending (the pane is
 also `aria-busy` then), `data-dragging` while files are dragged over the pane, and `data-has-image` while the
 avatar is an image. While dragging, the frame takes a primary border. Its children also read the state through
-`useAvatarPickerUpload()`, which returns `{ uploading, choose }`, `choose` opening the file picker as the trigger
-does, and throws outside the pane. It sets `data-slot="avatar-picker-upload-content"`.
+`useAvatarPickerUpload`. It sets `data-slot="avatar-picker-upload-content"`.
 
 ### AvatarPickerUploadPreview
 
@@ -251,3 +250,9 @@ group with an `aria-label`. It sets `data-slot="avatar-picker-color-group"`.
 Renders shadcn's [`Field`](https://ui.shadcn.com/docs/components/base/field) and takes every prop it takes. A
 horizontal `Field` holding a colour input bound to the avatar's colour; `children` are its label, which names
 the input. It defaults Field's `orientation` to `horizontal`. It sets `data-slot="avatar-picker-color-field"`.
+
+### useAvatarPickerUpload
+
+`useAvatarPickerUpload(): { uploading: boolean; choose: () => void }` - reads the upload pane's state for the
+children of `AvatarPickerUploadContent`: `uploading` while `onUpload` is pending, and `choose`, which opens the file
+picker as `AvatarPickerUploadTrigger` does. Throws outside the pane.

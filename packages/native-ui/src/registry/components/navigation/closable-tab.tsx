@@ -94,5 +94,5 @@ function ClosableTabCloseButton({
   );
 }
 
-export { ClosableTab, ClosableTabCloseButton, ClosableTabTitle, ClosableTabTrigger };
+export { ClosableTab, ClosableTabTrigger, ClosableTabTitle, ClosableTabCloseButton };
 export type { ClosableTabProps };
