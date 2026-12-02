@@ -28,8 +28,7 @@ interface SiteNavSheetProps extends Omit<ComponentProps<typeof NavSheet>, 'items
 
 /**
  * The site's sections and the docs' pages in a sheet, for a screen too narrow for the header's nav and the sidebar,
- * with the style picker the header hides at that width. Reads the host, a `SiteNavProvider` and the page's
- * `SidebarProvider`.
+ * with the style picker the header hides at that width. Reads the host and a `SiteNavProvider`.
  */
 function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
   const { platform, sections, current } = useSiteSections();

@@ -25,7 +25,7 @@ interface ZuiHeaderProps extends ComponentProps<typeof SplitHeader> {
 
 /**
  * The header of every zui docs site. Its children are the app's search, drawn in a slot of the header's width. Reads
- * the host, a `SiteNavProvider` and the page's `SidebarProvider`.
+ * the host and a `SiteNavProvider`.
  */
 function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
   const { platform } = useSiteSections();

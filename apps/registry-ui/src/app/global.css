@@ -22,7 +22,9 @@
     --sidebar: var(--background);
   }
 
-  [data-slot='nav-sheet-content'] {
+  /* The sheet's copy of the list sits in a provider of its own too, inside the sheet. */
+  [data-slot='nav-sheet-content'],
+  [data-slot='nav-sheet-content'] [data-slot='sidebar-wrapper'] {
     --sidebar: var(--popover);
   }
 }
