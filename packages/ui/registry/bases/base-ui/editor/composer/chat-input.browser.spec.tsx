@@ -144,7 +144,8 @@ describe('ChatInput, Enter while a trigger menu loads its options', () => {
     return { submitted, lookup, editor: () => ready as unknown as IEditor };
   }
 
-  const line = page.getByRole('textbox', { name: 'Message' });
+  // A combobox while a trigger menu lists an option, a textbox otherwise.
+  const line = page.getByRole('textbox', { name: 'Message' }).or(page.getByRole('combobox', { name: 'Message' }));
   const texts = (submitted: ChatMessagePayload[]): string[] => submitted.map((payload) => payload.text);
 
   /** Opens the menu listing Ada, whose row leaves it only once a later lookup has been read. */
@@ -307,7 +308,8 @@ describe('ChatInput, Enter while a trigger menu loads its options', () => {
 });
 
 describe('ChatInput, the Enter that is not a send', () => {
-  const line = page.getByRole('textbox', { name: 'Message' });
+  // A combobox while a trigger menu lists an option, a textbox otherwise.
+  const line = page.getByRole('textbox', { name: 'Message' }).or(page.getByRole('combobox', { name: 'Message' }));
 
   /** Draws the chat input on an `@` trigger that answers at once, with the caret in it. */
   async function mountMentions(): Promise<{ submitted: ChatMessagePayload[]; editor(): IEditor }> {
