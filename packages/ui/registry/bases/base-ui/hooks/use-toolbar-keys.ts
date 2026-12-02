@@ -1,10 +1,23 @@
+'use client';
+
 import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type RefObject } from 'react';
 
-/** The toolbar's enabled controls, a host's own buttons included, in document order. */
+/** What a toolbar holds that takes the focus: a button, a link or a field, the toolbar's own or a host's. */
+const TOOLBAR_CONTROL = 'button, a[href], input:not([type=hidden]), select, textarea';
+
+/** The inputs that are pressed or toggled, whose arrow keys are free for the toolbar. */
+const TOOLBAR_PRESSED_INPUT = 'input:is([type=button], [type=submit], [type=reset], [type=checkbox], [type=radio])';
+
+/** The toolbar's enabled controls, a host's own included, in document order. */
 function toolbarControls(toolbar: HTMLElement | null): HTMLElement[] {
-  return [...(toolbar?.querySelectorAll<HTMLElement>('button') ?? [])].filter(
+  return [...(toolbar?.querySelectorAll<HTMLElement>(TOOLBAR_CONTROL) ?? [])].filter(
     (control) => !control.matches(':disabled'),
   );
+}
+
+/** Whether `control` moves its caret or its value with the arrow keys, Home and End, which the toolbar leaves it. */
+function toolbarControlTakesArrows(control: HTMLElement): boolean {
+  return control.matches('textarea') || (control.matches('input') && !control.matches(TOOLBAR_PRESSED_INPUT));
 }
 
 const TOOLBAR_STEPS: Readonly<Record<string, (index: number, count: number) => number>> = {
@@ -26,8 +39,8 @@ interface ToolbarKeys {
 }
 
 /**
- * One Tab stop, the control focused last, with the arrow keys, Home and End moving between the enabled buttons
- * inside `toolbar` (WAI-ARIA APG, Toolbar). A key a control's own group already moved on, by calling
+ * One Tab stop, the control focused last, with the arrow keys, Home and End moving between the enabled buttons,
+ * links and fields inside `toolbar` (WAI-ARIA APG, Toolbar); a text field or a slider keeps those keys for itself. A key a control's own group already moved on, by calling
  * `preventDefault`, is the group's. The element takes `role="toolbar"` and a name of its own.
  */
 function useToolbarKeys(toolbar: RefObject<HTMLElement | null>): ToolbarKeys {
@@ -57,7 +70,7 @@ function useToolbarKeys(toolbar: RefObject<HTMLElement | null>): ToolbarKeys {
         const controls = toolbarControls(toolbar.current);
         // A popup a control opened is a React child, so its keys arrive here too; they are its own.
         const index = controls.indexOf(event.target as HTMLElement);
-        if (!step || index < 0) return;
+        if (!step || index < 0 || toolbarControlTakesArrows(controls[index])) return;
         event.preventDefault();
         rove(step(index, controls.length))[current.current]?.focus();
       },

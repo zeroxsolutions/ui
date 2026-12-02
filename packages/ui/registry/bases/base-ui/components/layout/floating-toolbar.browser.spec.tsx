@@ -52,6 +52,31 @@ describe('FloatingToolbar', () => {
     await expect.element(tool('Before')).toHaveFocus();
   });
 
+  it("takes a host's link and field into its one Tab stop, the field keeping its own arrow keys", async () => {
+    await render(
+      <>
+        <FloatingToolbar aria-label="Tools">
+          <button type="button">Pen</button>
+          <a href="#help">Help</a>
+          <input aria-label="Size" defaultValue="12" />
+        </FloatingToolbar>
+        <button type="button">After</button>
+      </>,
+    );
+    await userEvent.click(tool('Pen'));
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('link', { name: 'Help' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('textbox', { name: 'Size' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}{Home}');
+    await expect.element(page.getByRole('textbox', { name: 'Size' })).toHaveFocus();
+
+    await userEvent.click(tool('Pen'));
+    await userEvent.tab();
+    await expect.element(tool('After')).toHaveFocus();
+  });
+
   it("gives its element to the host's ref, and a key the host's handler takes is the host's", async () => {
     const ref = createRef<HTMLDivElement>();
     const onFocus = vi.fn();
