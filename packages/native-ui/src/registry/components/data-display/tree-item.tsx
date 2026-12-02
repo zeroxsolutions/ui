@@ -198,8 +198,8 @@ type TreeItemRenameInputProps = ComponentProps<typeof Input> & {
 
 /**
  * The inline rename input, focused as it mounts. The return key commits by leaving the field, and leaving it
- * any other way commits too; Escape calls `onCancel` where the keyboard reports it, a hardware keyboard or the
- * web, and a caller's `onKeyPress` that calls `preventDefault` keeps Escape from it. A press on it stays in
+ * any other way commits too; Escape calls `onCancel` on the web only, since iOS and Android report no Escape to a
+ * text input, and a caller's `onKeyPress` that calls `preventDefault` keeps Escape from it. A press on it stays in
  * it, so it never selects the row. The consumer owns the draft as `value` and `onChangeText`.
  */
 function TreeItemRenameInput({
