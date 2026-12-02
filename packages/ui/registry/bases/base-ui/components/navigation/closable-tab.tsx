@@ -16,23 +16,44 @@ interface ClosableTabProps extends Omit<React.ComponentProps<typeof Item>, 'vari
 }
 
 /**
- * One tab of a strip, with a button that closes it: an outline `Item` that hugs its content. The
- * consumer composes the parts inside upstream `ItemContent` and `ItemActions`:
+ * One tab of a strip, with a button that closes it: an outline `Item` that hugs its content. It carries
+ * `data-hovered` while a mouse or a pen rests on it, never for a finger. The consumer composes the parts
+ * inside upstream `ItemContent` and `ItemActions`:
  *
  *   <ClosableTab active dirty>
  *     <ItemContent><ClosableTabTitle>page.tsx</ClosableTabTitle></ItemContent>
  *     <ItemActions><ClosableTabCloseButton aria-label="Close page.tsx" onClick={close} /></ItemActions>
  *   </ClosableTab>
  */
-function ClosableTab({ active = false, dirty = false, className, ...props }: ClosableTabProps): React.ReactNode {
+function ClosableTab({
+  active = false,
+  dirty = false,
+  className,
+  onPointerEnter,
+  onPointerLeave,
+  ...props
+}: ClosableTabProps): React.ReactNode {
+  const [hovered, setHovered] = React.useState(false);
   return (
     <Item
       data-slot="closable-tab"
       data-active={active ? '' : undefined}
       data-dirty={dirty ? '' : undefined}
+      data-hovered={hovered ? '' : undefined}
       variant="outline"
       size="xs"
       className={cn('group/closable-tab w-fit', className)}
+      // Read from the pointer rather than CSS `:hover`, which Tailwind keeps behind `(hover: hover)`: that query
+      // answers for the device's primary pointer, so a mouse on a tablet would never reveal the X, and a finger on a
+      // touch laptop would leave it revealed after a tap.
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        if (event.pointerType !== 'touch') setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        setHovered(false);
+      }}
       {...props}
     />
   );
@@ -93,11 +114,11 @@ function ClosableTabCloseButton({
       }}
       {...props}
     >
-      <UnsavedIndicator className="hidden group-data-dirty/closable-tab:block group-data-dirty/closable-tab:group-hover/closable-tab:hidden group-data-dirty/closable-tab:group-focus-visible/closable-tab-close-button:hidden group-data-dirty/closable-tab:group-data-active/closable-tab:hidden" />
+      <UnsavedIndicator className="hidden group-data-dirty/closable-tab:block group-data-dirty/closable-tab:group-focus-visible/closable-tab-close-button:hidden group-data-dirty/closable-tab:group-data-active/closable-tab:hidden group-data-dirty/closable-tab:group-data-hovered/closable-tab:hidden" />
       <XIcon
         ref={iconRef}
         aria-hidden
-        className="group-data-dirty/closable-tab:hidden group-data-dirty/closable-tab:group-hover/closable-tab:block group-data-dirty/closable-tab:group-focus-visible/closable-tab-close-button:block group-data-dirty/closable-tab:group-data-active/closable-tab:block"
+        className="group-data-dirty/closable-tab:hidden group-data-dirty/closable-tab:group-focus-visible/closable-tab-close-button:block group-data-dirty/closable-tab:group-data-active/closable-tab:block group-data-dirty/closable-tab:group-data-hovered/closable-tab:block"
       />
     </Button>
   );
