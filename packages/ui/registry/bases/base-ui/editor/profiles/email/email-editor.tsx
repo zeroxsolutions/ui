@@ -747,7 +747,9 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       {menus && !locked && (
         <SlashMenu editor={editor} items={items.slash} placeholder={text.slashSearch} emptyText={text.slashEmpty} />
       )}
-      {menus && <EmailEditorBubbleMenu editor={editor} items={items.bubble} container={root} />}
+      {menus && (
+        <EmailEditorBubbleMenu editor={editor} items={items.bubble} container={root} label={text.selectionFormatting} />
+      )}
       {menus && <EmailLinkPopover editor={editor} messages={text} />}
       <EditorTooltipProvider>
         {rows.map((row) =>
@@ -786,6 +788,7 @@ function EmailEditorToolbar({ items, end, ...props }: EmailEditorToolbarProps): 
   return (
     <EditorToolbar
       data-slot="email-editor-toolbar"
+      messages={{ label: text.formatting }}
       {...props}
       editor={editor}
       items={items ?? toolbar}
@@ -955,10 +958,12 @@ interface EmailEditorBubbleMenuProps {
   editor: IEditor;
   items: EmailUi['bubble'];
   container: HTMLElement | null;
+  /** The bubble's name, in the host's words. */
+  label: string;
 }
 
 /** The selection bubble, offering to remove a link only while the selection is in one. */
-function EmailEditorBubbleMenu({ editor, items, container }: EmailEditorBubbleMenuProps): ReactNode {
+function EmailEditorBubbleMenu({ editor, items, container, label }: EmailEditorBubbleMenuProps): ReactNode {
   const [inLink, setInLink] = useState(() => editor.isActive('emailLink'));
   // The engine's own events, not the DOM's `selectionchange`, which fires before the engine reads the selection.
   useEffect(() => {
@@ -971,7 +976,15 @@ function EmailEditorBubbleMenu({ editor, items, container }: EmailEditorBubbleMe
     };
   }, [editor]);
   const offered = items.filter((item) => inLink || item.id !== UNLINK_ITEM_ID);
-  return <BubbleMenu data-slot="email-editor-bubble-menu" editor={editor} items={offered} container={container} />;
+  return (
+    <BubbleMenu
+      data-slot="email-editor-bubble-menu"
+      editor={editor}
+      items={offered}
+      container={container}
+      messages={{ label }}
+    />
+  );
 }
 
 /** Puts the caret at the start of the block keyed `key`, or picks the block when it holds no text. */

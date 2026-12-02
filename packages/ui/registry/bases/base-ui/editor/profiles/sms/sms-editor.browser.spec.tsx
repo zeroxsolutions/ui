@@ -175,6 +175,12 @@ describe('SmsEditor', () => {
     expect(last(probe.validated)?.map(({ kind }) => kind)).toContain('sms-segment-exceeded');
   });
 
+  it("names its toolbar in the host's words", async () => {
+    await mount('Hello', undefined, { messages: { formatting: 'Dinh dang' } });
+
+    await expect.element(page.getByRole('toolbar', { name: 'Dinh dang' })).toBeVisible();
+  });
+
   it('gives no bold or italic shortcut an effect', async () => {
     const probe = await mount('Hello');
     await caretAtEnd();

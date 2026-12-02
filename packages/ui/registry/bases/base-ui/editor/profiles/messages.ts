@@ -78,6 +78,10 @@ export interface ProfileEditorMessages {
   variableGroup: string;
   /** The slash menu's heading over the presets the email editor offers. */
   presetsGroup: string;
+  /** The toolbar's name, which tells it from another toolbar on the page. */
+  formatting: string;
+  /** The name of the bubble of controls over a selection. */
+  selectionFormatting: string;
   /** Each email block's name and line in the slash menu. */
   blocks: Readonly<Record<EmailBlockKind, { title: string; description: string }>>;
   bold: string;
@@ -221,6 +225,8 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
   blockGroup: 'Email',
   variableGroup: 'Variables',
   presetsGroup: 'Presets',
+  formatting: 'Formatting',
+  selectionFormatting: 'Selection formatting',
   blocks: {
     paragraph: { title: 'Text', description: 'A paragraph of text' },
     button: { title: 'Button', description: 'A button that opens a link' },

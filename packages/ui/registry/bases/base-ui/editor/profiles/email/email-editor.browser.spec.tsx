@@ -633,6 +633,18 @@ describe('EmailEditor', () => {
     await expect.element(page.getByTestId('slash-menu')).toHaveTextContent('Duong ke');
   });
 
+  it("names its toolbar and its bubble menu in the host's words", async () => {
+    await mount([paragraph('Hello', 'p1')], {
+      messages: { formatting: 'Dinh dang', selectionFormatting: 'Dinh dang vung chon' },
+    });
+    await expect.element(page.getByRole('toolbar', { name: 'Dinh dang', exact: true })).toBeVisible();
+
+    await caretAfter('Hello');
+    await userEvent.keyboard('{Shift>}{ArrowLeft}{ArrowLeft}{/Shift}');
+
+    await expect.element(page.getByRole('toolbar', { name: 'Dinh dang vung chon' })).toBeVisible();
+  });
+
   it('is named by its label', async () => {
     await mount([paragraph('Hello', 'p1')]);
 

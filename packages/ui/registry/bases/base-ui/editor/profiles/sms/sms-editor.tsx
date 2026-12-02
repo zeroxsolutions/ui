@@ -413,6 +413,7 @@ function SmsEditorToolbar({ items, end, ...props }: SmsEditorToolbarProps): Reac
   return (
     <EditorToolbar
       data-slot="sms-editor-toolbar"
+      messages={{ label: text.formatting }}
       {...props}
       editor={editor}
       items={items ?? []}
