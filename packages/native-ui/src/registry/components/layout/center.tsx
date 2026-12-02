@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, isValidElement, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -25,9 +25,9 @@ interface CenterState {
   slot: 'center';
 }
 
-type CenterRenderProps = ComponentProps<typeof View>;
+type CenterRenderProps = ComponentPropsWithRef<typeof View>;
 
-type CenterProps = ComponentProps<typeof View> &
+type CenterProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof centerVariants> & {
     /**
      * The element drawn in place of the View, such as a `<Pressable />`, given Center's props under its

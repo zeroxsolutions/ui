@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import { Children, isValidElement, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { cn } from '../lib/utils';
 
@@ -20,7 +20,12 @@ function ScrollBar(_props: ScrollBarProps): ReactNode {
  * indicator. It scrolls vertically, or sideways when it holds a `<ScrollBar orientation="horizontal" />`
  * or is given `horizontal`. Inside a scrolling screen it keeps scrolling on Android.
  */
-function ScrollArea({ className, children, horizontal, ...props }: ComponentProps<typeof ScrollView>): ReactNode {
+function ScrollArea({
+  className,
+  children,
+  horizontal,
+  ...props
+}: ComponentPropsWithRef<typeof ScrollView>): ReactNode {
   const holdsHorizontalBar = Children.toArray(children).some(
     (child) =>
       isValidElement<ScrollBarProps>(child) && child.type === ScrollBar && child.props.orientation === 'horizontal',

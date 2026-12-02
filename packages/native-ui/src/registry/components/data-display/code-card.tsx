@@ -1,4 +1,11 @@
-import { createContext, Fragment, useContext, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  Fragment,
+  useContext,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { Text as NativeText, Platform, View, type TextStyle } from 'react-native';
 import { useHighlightedCode } from '../../hooks/use-highlighted-code';
 import { isPlainLanguage, languageLabel } from '../../lib/code-language';
@@ -130,7 +137,7 @@ function CodeCard({
  * The actions of a block with no header, floated over the code's top-right corner. They always show, since a
  * touchscreen has no hover to reveal them.
  */
-function CodeCardActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CodeCardActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('absolute top-1 right-1 z-10 flex-row items-center gap-0.5', className)} {...props} />;
 }
 
@@ -155,7 +162,7 @@ function CodeCardContent({ children, ...props }: ComponentProps<typeof Collapsib
  * A gutter numbering each line of the block's code, hidden from assistive technology. It is at least `min-w-6`
  * wide, so the code starts at the same place in a 9-line block and a 99-line one.
  */
-function CodeCardLineNumbers({ className, style, ...props }: ComponentProps<typeof Text>): ReactNode {
+function CodeCardLineNumbers({ className, style, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { lines } = useCodeCard();
   return (
     <Text
@@ -170,7 +177,7 @@ function CodeCardLineNumbers({ className, style, ...props }: ComponentProps<type
 }
 
 /** The block's code, a CodeBlockLine per line, painted once its highlighted lines arrive and plain until then. */
-function CodeCardCode({ className, ...props }: Omit<ComponentProps<typeof View>, 'children'>): ReactNode {
+function CodeCardCode({ className, ...props }: Omit<ComponentPropsWithRef<typeof View>, 'children'>): ReactNode {
   const { lines } = useCodeCard();
   return (
     <View className={cn('min-w-0 flex-col', className)} {...props}>
@@ -182,7 +189,7 @@ function CodeCardCode({ className, ...props }: Omit<ComponentProps<typeof View>,
 }
 
 /** The block's language as its display name, `Plain text` when it has none; `children` replace the name. */
-function CodeCardLanguage({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function CodeCardLanguage({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { language } = useCodeCard();
   const textClass = useContext(TextClassContext);
   const plain = isPlainLanguage(language);

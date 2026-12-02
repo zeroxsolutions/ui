@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
@@ -37,7 +38,7 @@ function useUnsavedChangesToolbar(): UnsavedChangesToolbarContextValue {
   return context;
 }
 
-type UnsavedChangesToolbarProps = ComponentProps<typeof View> & {
+type UnsavedChangesToolbarProps = ComponentPropsWithRef<typeof View> & {
   /** Where saving stands; `default` when omitted. */
   state?: UnsavedChangesToolbarState;
 };
@@ -82,7 +83,7 @@ function UnsavedChangesToolbar({ state = 'default', className, ...props }: Unsav
   );
 }
 
-type UnsavedChangesToolbarMessageProps = Omit<ComponentProps<typeof Text>, 'children'> & {
+type UnsavedChangesToolbarMessageProps = Omit<ComponentPropsWithRef<typeof Text>, 'children'> & {
   /** What the toolbar says. A string, because a screen reader reads it and the app translates it. */
   children: string;
 };
@@ -125,7 +126,7 @@ function UnsavedChangesToolbarMessage({ className, children, ...props }: Unsaved
 }
 
 /** The row holding UnsavedChangesToolbarReset and UnsavedChangesToolbarSave. */
-function UnsavedChangesToolbarActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function UnsavedChangesToolbarActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View className={cn('cn-unsaved-changes-toolbar-actions shrink-0 flex-row items-center', className)} {...props} />
   );

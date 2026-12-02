@@ -1,11 +1,11 @@
-import { useRef, type ReactNode } from 'react';
-import { View, type TextInputInstance } from 'react-native';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { View, type TextInput } from 'react-native';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 function LabelDemo(): ReactNode {
-  const input = useRef<TextInputInstance>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
 
   return (
     <View className="gap-2">

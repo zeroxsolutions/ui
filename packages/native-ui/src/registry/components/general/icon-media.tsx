@@ -1,4 +1,4 @@
-import { useContext, type ComponentProps, type ReactNode } from 'react';
+import { useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 import { IconClassContext } from '../../ui/icon';
@@ -37,7 +37,7 @@ function splitTextClasses(className: string | undefined): { text: string; view: 
  *
  * An Icon inside it with no `size-*` class of its own is drawn at the style's size.
  */
-function IconMedia({ className, 'aria-label': label, ...props }: ComponentProps<typeof View>): ReactNode {
+function IconMedia({ className, 'aria-label': label, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const textClass = useContext(TextClassContext);
   const { text, view } = splitTextClasses(className);
 

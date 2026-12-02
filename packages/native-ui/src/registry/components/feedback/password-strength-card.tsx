@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
 import { CircleCheckIcon } from '../../icons/lucide/circle-check-icon';
 import { CircleIcon } from '../../icons/lucide/circle-icon';
@@ -91,7 +99,7 @@ function PasswordStrengthCardRequirements({ className, ...props }: ComponentProp
   return <CardContent className={cn('cn-password-strength-card-requirements', className)} {...props} />;
 }
 
-type PasswordStrengthCardRequirementProps = ComponentProps<typeof View> & {
+type PasswordStrengthCardRequirementProps = ComponentPropsWithRef<typeof View> & {
   /** Whether the password meets it. */
   met?: boolean;
   /** Read after the requirement while it is met. A string, because a screen reader reads it and the app translates it. */

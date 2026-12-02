@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -204,7 +205,7 @@ function PopoverContent({
   );
 }
 
-type PopoverHeaderProps = ComponentProps<typeof View>;
+type PopoverHeaderProps = ComponentPropsWithRef<typeof View>;
 
 /** The top of a PopoverContent, holding its PopoverTitle and PopoverDescription. */
 function PopoverHeader({ className, ...props }: PopoverHeaderProps): ReactNode {
@@ -215,7 +216,7 @@ function PopoverHeader({ className, ...props }: PopoverHeaderProps): ReactNode {
   );
 }
 
-type PopoverTitleProps = ComponentProps<typeof Text>;
+type PopoverTitleProps = ComponentPropsWithRef<typeof Text>;
 
 /** The Popover's heading, which names its content. */
 function PopoverTitle({ className, ...props }: PopoverTitleProps): ReactNode {
@@ -228,7 +229,7 @@ function PopoverTitle({ className, ...props }: PopoverTitleProps): ReactNode {
   return <Text role="heading" nativeID={title?.id} className={cn('cn-popover-title/text', className)} {...props} />;
 }
 
-type PopoverDescriptionProps = ComponentProps<typeof Text>;
+type PopoverDescriptionProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted text under a PopoverTitle saying what the Popover is for. */
 function PopoverDescription({ className, ...props }: PopoverDescriptionProps): ReactNode {

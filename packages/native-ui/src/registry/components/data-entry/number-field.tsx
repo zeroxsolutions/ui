@@ -6,9 +6,10 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentRef,
   type ReactNode,
 } from 'react';
-import type { TextInputInstance, TextInputKeyPressEvent } from 'react-native';
+import type { TextInput, TextInputKeyPressEvent } from 'react-native';
 import { evaluateExpression } from '../../lib/expr-eval';
 import { cn } from '../../lib/utils';
 import { InputGroup, InputGroupInput, type InputGroupInputProps } from '../../ui/input-group';
@@ -181,9 +182,9 @@ function NumberFieldInput({
   ...props
 }: NumberFieldInputProps): ReactNode {
   const field = useNumberField();
-  const input = useRef<TextInputInstance | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput> | null>(null);
   const attach = useCallback(
-    (node: TextInputInstance | null) => {
+    (node: ComponentRef<typeof TextInput> | null) => {
       input.current = node;
       if (typeof ref === 'function') ref(node);
       else if (ref) ref.current = node;

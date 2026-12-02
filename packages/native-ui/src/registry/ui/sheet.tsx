@@ -1,6 +1,6 @@
 import * as SheetPrimitive from '@rn-primitives/dialog';
 import { X } from 'lucide-react-native';
-import { createContext, useContext, useId, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated';
 import { usePresence } from '../lib/motion';
@@ -155,21 +155,21 @@ function SheetContent({
   );
 }
 
-type SheetHeaderProps = ComponentProps<typeof View>;
+type SheetHeaderProps = ComponentPropsWithRef<typeof View>;
 
 /** The top of a SheetContent, holding its SheetTitle and SheetDescription. */
 function SheetHeader({ className, ...props }: SheetHeaderProps): ReactNode {
   return <View className={cn('flex-col cn-sheet-header', className)} {...props} />;
 }
 
-type SheetFooterProps = ComponentProps<typeof View>;
+type SheetFooterProps = ComponentPropsWithRef<typeof View>;
 
 /** The bottom of a SheetContent, pushed to the panel's end and stacking its actions. */
 function SheetFooter({ className, ...props }: SheetFooterProps): ReactNode {
   return <View className={cn('mt-auto flex-col cn-sheet-footer', className)} {...props} />;
 }
 
-type SheetTitleProps = ComponentProps<typeof Text>;
+type SheetTitleProps = ComponentPropsWithRef<typeof Text>;
 
 /** The Sheet's heading, which names its content. */
 function SheetTitle({ className, ...props }: SheetTitleProps): ReactNode {
@@ -185,7 +185,7 @@ function SheetTitle({ className, ...props }: SheetTitleProps): ReactNode {
   return <Text role="heading" nativeID={titleId} className={classes} {...props} />;
 }
 
-type SheetDescriptionProps = ComponentProps<typeof Text>;
+type SheetDescriptionProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted text under a SheetTitle saying what the Sheet is for; on the web it describes the content. */
 function SheetDescription({ className, ...props }: SheetDescriptionProps): ReactNode {

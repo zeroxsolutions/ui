@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { TextInput } from 'react-native';
 import { cn } from '../lib/utils';
 
@@ -6,7 +6,7 @@ import { cn } from '../lib/utils';
 // classes, and `@focused`, `@invalid` and `@disabled` for the classes behind those states; the registry build
 // replaces each with the classes translated for the target engine.
 
-type TextareaProps = ComponentProps<typeof TextInput> & {
+type TextareaProps = ComponentPropsWithRef<typeof TextInput> & {
   /**
    * Draws the destructive border. React Native does not announce it, so carry the error in
    * `accessibilityHint` or in a Text the user can reach.

@@ -1,5 +1,13 @@
 import { ChevronDown, X } from 'lucide-react-native';
-import { createContext, useContext, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { Pressable, View } from 'react-native';
 import { asText, isText, textOf } from '../lib/text-children';
 import { cn } from '../lib/utils';
@@ -194,7 +202,7 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxTriggerProps
   );
 }
 
-type ComboboxValueProps = Omit<ComponentProps<typeof Text>, 'children'> & {
+type ComboboxValueProps = Omit<ComponentPropsWithRef<typeof Text>, 'children'> & {
   /** Shown, muted, while nothing is chosen. */
   placeholder?: string;
   /**
@@ -319,7 +327,7 @@ function ComboboxGroup(props: ComboboxGroupProps): ReactNode {
   return <CommandGroup {...props} />;
 }
 
-type ComboboxLabelProps = ComponentProps<typeof Text>;
+type ComboboxLabelProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted heading over a group of items. */
 function ComboboxLabel({ className, ...props }: ComboboxLabelProps): ReactNode {
@@ -344,7 +352,7 @@ function ComboboxSeparator({ className, ...props }: ComboboxSeparatorProps): Rea
   return <CommandSeparator className={cn('cn-combobox-separator', className)} {...props} />;
 }
 
-type ComboboxChipsProps = ComponentProps<typeof View> & {
+type ComboboxChipsProps = ComponentPropsWithRef<typeof View> & {
   /** Draws the destructive border. Carry the error in a Text the user can reach, as no screen reader reads it. */
   'aria-invalid'?: boolean;
 };
@@ -377,7 +385,7 @@ function ComboboxChips({ className, children, 'aria-invalid': invalid, ...props 
   );
 }
 
-type ComboboxChipProps = ComponentProps<typeof View> & {
+type ComboboxChipProps = ComponentPropsWithRef<typeof View> & {
   /** The chosen value the chip stands for; its text children when not given. */
   value?: string;
   /** Whether the chip draws a button that lets go of its value. */

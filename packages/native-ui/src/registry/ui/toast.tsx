@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ComponentRef,
   type ReactNode,
 } from 'react';
@@ -347,7 +347,7 @@ interface WebDocument {
   removeEventListener(type: 'keydown', listener: (event: WebKeyEvent) => void): void;
 }
 
-type ToastViewportProps = ComponentProps<typeof View>;
+type ToastViewportProps = ComponentPropsWithRef<typeof View>;
 
 /**
  * Where the toasts stack: across the bottom of the screen, 16px in from its edges and at most 384px wide,
@@ -505,7 +505,7 @@ function useToastRoot(part: string): ToastRootState {
 /** Upstream's 500ms motion, on its cubic-bezier(0.22, 1, 0.36, 1). */
 const MOTION = { duration: 500, easing: Easing.bezier(0.22, 1, 0.36, 1) } as const;
 
-type ToastProps = Omit<ComponentProps<typeof View>, 'children'> & {
+type ToastProps = Omit<ComponentPropsWithRef<typeof View>, 'children'> & {
   /** The toast it draws, from useToastManager's `toasts`. */
   toast: ToastObject;
   /** The ways a swipe closes it; down and right by default. */
@@ -668,7 +668,7 @@ function Toast({
   );
 }
 
-type ToastContentProps = ComponentProps<typeof View>;
+type ToastContentProps = ComponentPropsWithRef<typeof View>;
 
 /** The row of a toast's icon, text and buttons; not drawn while the toast sits behind the front one. */
 function ToastContent({ className, ...props }: ToastContentProps): ReactNode {
@@ -683,7 +683,7 @@ function ToastContent({ className, ...props }: ToastContentProps): ReactNode {
   );
 }
 
-type ToastTitleProps = ComponentProps<typeof Text>;
+type ToastTitleProps = ComponentPropsWithRef<typeof Text>;
 
 /** The toast's title, from its `title` unless given children; nothing without either. */
 function ToastTitle({ className, children, ...props }: ToastTitleProps): ReactNode {
@@ -697,7 +697,7 @@ function ToastTitle({ className, children, ...props }: ToastTitleProps): ReactNo
   );
 }
 
-type ToastDescriptionProps = ComponentProps<typeof Text>;
+type ToastDescriptionProps = ComponentPropsWithRef<typeof Text>;
 
 /** The toast's description, muted, from its `description` unless given children; nothing without either. */
 function ToastDescription({ className, children, ...props }: ToastDescriptionProps): ReactNode {

@@ -1,4 +1,11 @@
-import { createContext, useContext, useRef, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useRef,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { Pressable, View } from 'react-native';
 import { XIcon } from '../../icons/lucide/x-icon';
 import { iconTrigger, type IconHandle } from '../../lib/icon-motion';
@@ -26,7 +33,7 @@ function useClosableTabList(part: string): void {
  * The strip, a row of role `tablist`; name it with `aria-label`. A phone moves no keyboard focus along it, so it
  * holds the tabs and the role, where the web's also roves the focus and keeps it when a tab closes.
  */
-function ClosableTabList({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ClosableTabList({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <ClosableTabListContext.Provider value>
       <View role="tablist" className={cn('cn-closable-tab-list flex-row items-center', className)} {...props} />

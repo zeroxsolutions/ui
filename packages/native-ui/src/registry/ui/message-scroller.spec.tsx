@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
-import { AccessibilityInfo, Platform, ScrollView, StyleSheet, type ScrollViewInstance } from 'react-native';
+import type { ComponentRef, ReactNode } from 'react';
+import { AccessibilityInfo, Platform, ScrollView, StyleSheet } from 'react-native';
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -117,7 +117,10 @@ beforeEach(() => {
     .mockClear()
     .mockImplementation(() => undefined);
   scrolls = jest
-    .spyOn((ScrollView as unknown as { prototype: Pick<ScrollViewInstance, 'scrollTo'> }).prototype, 'scrollTo')
+    .spyOn(
+      (ScrollView as unknown as { prototype: Pick<ComponentRef<typeof ScrollView>, 'scrollTo'> }).prototype,
+      'scrollTo',
+    )
     .mockClear();
 });
 

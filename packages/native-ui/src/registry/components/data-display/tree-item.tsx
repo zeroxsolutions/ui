@@ -1,6 +1,15 @@
 import { Slot } from '@rn-primitives/slot';
-import { createContext, useContext, useMemo, useRef, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, View, type TextInputInstance } from 'react-native';
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ComponentRef,
+  type ReactNode,
+} from 'react';
+import { Pressable, View, type TextInput } from 'react-native';
 import { ChevronRightIcon } from '../../icons/lucide/chevron-right-icon';
 import { useFocusVisible } from '../../lib/focus-visible';
 import { iconTrigger, type IconHandle } from '../../lib/icon-motion';
@@ -22,7 +31,7 @@ interface TreeItemContextValue {
 
 const TreeItemContext = createContext<TreeItemContextValue | null>(null);
 
-type TreeItemProps = ComponentProps<typeof View> & {
+type TreeItemProps = ComponentPropsWithRef<typeof View> & {
   /** Whether the node's children are shown; the trigger is announced expanded and its chevron turns down. */
   expanded?: boolean;
   /** Whether the node has no children; its indent holds the trigger's room, so its name lines up with its siblings'. */
@@ -90,7 +99,7 @@ function TreeItem({
   );
 }
 
-type TreeItemIndentProps = ComponentProps<typeof View> & {
+type TreeItemIndentProps = ComponentPropsWithRef<typeof View> & {
   /** Nesting depth; 0 for roots. Each level indents 12px, the web's three spacing steps. */
   depth: number;
 };
@@ -203,10 +212,10 @@ function TreeItemRenameInput({
   ref,
   ...props
 }: TreeItemRenameInputProps): ReactNode {
-  const input = useRef<TextInputInstance | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput> | null>(null);
   return (
     <Input
-      ref={(node: TextInputInstance | null) => {
+      ref={(node: ComponentRef<typeof TextInput> | null) => {
         input.current = node;
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;

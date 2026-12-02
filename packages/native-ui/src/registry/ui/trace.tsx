@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
@@ -53,11 +54,11 @@ const TraceAfterTitleContext = createContext(false);
  * detail opens under it. Put a link around a TraceLine to make a step take a press, and give it `self-start`
  * so it is only as wide as the line.
  */
-function Trace({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function Trace({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('w-full min-w-0 flex-col cn-trace', className)} {...props} />;
 }
 
-type TraceLineProps = ComponentProps<typeof View> & {
+type TraceLineProps = ComponentPropsWithRef<typeof View> & {
   /** `running` pulses the title, `error` turns the line destructive, and `pending` dims it. */
   status?: TraceStatus;
 };
@@ -109,7 +110,7 @@ function TraceLine({ className, status, children, ...props }: TraceLineProps): R
 }
 
 /** A 16px icon in a TraceLine, in the line's colour, hidden from screen readers. */
-function TraceIcon({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function TraceIcon({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const afterTitle = useContext(TraceAfterTitleContext);
   return (
     <IconClassContext.Provider value="cn-trace-icon/icon">
@@ -131,7 +132,7 @@ function TraceIcon({ className, ...props }: ComponentProps<typeof View>): ReactN
  * fades to half opacity and back on a loop, and stands still when the person has asked the system to reduce
  * motion.
  */
-function TraceTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function TraceTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const status = useContext(TraceLineStatusContext);
   const pulseStyle = usePulse(status === 'running');
   return (
@@ -142,7 +143,7 @@ function TraceTitle({ className, ...props }: ComponentProps<typeof Text>): React
 }
 
 /** A detail after the title, such as how long the step took, fainter than the line and never cut short. */
-function TraceDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function TraceDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('shrink-0 text-muted-foreground/70 tabular-nums', className)} {...props} />;
 }
 

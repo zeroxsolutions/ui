@@ -1,4 +1,11 @@
-import { createContext, useContext, useMemo, type ComponentProps, type ComponentType, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type ComponentPropsWithRef,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { View } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
 import {
@@ -88,7 +95,7 @@ function useChartPalette(config: ChartConfig): ChartPalette {
   return { resolveColor: (value) => resolveColor(value), nameOf };
 }
 
-type ChartContainerProps = ComponentProps<typeof View> & {
+type ChartContainerProps = ComponentPropsWithRef<typeof View> & {
   config: ChartConfig;
   /** A chart from `@/lib/charts`, such as a BarChart. */
   children: ReactNode;
@@ -182,7 +189,7 @@ function ChartText({ className, children }: { className?: string; children: Reac
 }
 
 type ChartTooltipContentProps = TooltipContentProps &
-  Omit<ComponentProps<typeof View>, 'children'> & {
+  Omit<ComponentPropsWithRef<typeof View>, 'children'> & {
     hideLabel?: boolean;
     hideIndicator?: boolean;
     indicator?: ChartIndicator;
@@ -307,7 +314,7 @@ function ChartTooltipContent({
 const ChartLegend = Legend;
 
 type ChartLegendContentProps = LegendContentProps &
-  ComponentProps<typeof View> & {
+  ComponentPropsWithRef<typeof View> & {
     hideIcon?: boolean;
     /** The key of each payload item, or of its row, whose value names the item in the config. */
     nameKey?: string;

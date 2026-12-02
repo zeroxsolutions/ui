@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { usePulse } from '../../lib/motion';
@@ -26,7 +26,7 @@ const statusIndicatorVariants = cva('cn-status-indicator shrink-0', {
   },
 });
 
-type StatusIndicatorProps = ComponentProps<typeof View> & {
+type StatusIndicatorProps = ComponentPropsWithRef<typeof View> & {
   /** The status the dot's colour reports. */
   tone: StatusTone;
   /** Animate the dot, for a state still in progress such as connecting or live. */

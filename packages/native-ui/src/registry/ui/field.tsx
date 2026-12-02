@@ -8,7 +8,7 @@ import {
   useEffect,
   useId,
   useMemo,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
@@ -39,7 +39,7 @@ const FieldContext = createContext<{ orientation: FieldOrientation; disabled: bo
  * A set of related fields, a group named by its FieldLegend. A FieldDescription right after the legend
  * sits close under it; the rest are spaced apart by the style's gap.
  */
-function FieldSet({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function FieldSet({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const legendId = useId();
   const items = Children.toArray(children);
   const isLegend = (child: ReactNode): boolean => isValidElement(child) && child.type === FieldLegend;
@@ -65,7 +65,7 @@ function FieldSet({ className, children, ...props }: ComponentProps<typeof View>
   );
 }
 
-type FieldLegendProps = ComponentProps<typeof Text> & {
+type FieldLegendProps = ComponentPropsWithRef<typeof Text> & {
   /** `legend` draws it at the base size, as a heading for the set; `label` at a field label's size. */
   variant?: 'legend' | 'label';
 };
@@ -87,7 +87,7 @@ function FieldLegend({ className, variant = 'legend', ...props }: FieldLegendPro
 }
 
 /** A column of Fields, spaced apart by the style's gap, or more tightly inside another FieldGroup. */
-function FieldGroup({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function FieldGroup({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const nested = useContext(FieldGroupContext);
   return (
     <FieldGroupContext.Provider value>
@@ -99,7 +99,7 @@ function FieldGroup({ className, ...props }: ComponentProps<typeof View>): React
   );
 }
 
-type FieldProps = ComponentProps<typeof View> & {
+type FieldProps = ComponentPropsWithRef<typeof View> & {
   /**
    * `vertical` stacks the label, the control and the description; `horizontal` sets them in a row, such
    * as a Switch beside its label; `responsive` stacks them, as upstream does below its breakpoint.
@@ -149,7 +149,7 @@ function Field({
 }
 
 /** The label and description of a horizontal Field, beside its control. */
-function FieldContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function FieldContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('flex-1 flex-col cn-field-content', className)} {...props} />;
 }
 
@@ -188,18 +188,18 @@ function FieldLabel({ className, children, nativeID, ...props }: FieldLabelProps
 }
 
 /** A title in a Field that names content rather than a control, drawn as a label is; dimmed when disabled. */
-function FieldTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function FieldTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { disabled } = useContext(FieldContext);
   return <Text className={cn('cn-field-title/text', disabled && 'cn-field-title@disabled', className)} {...props} />;
 }
 
 /** The muted help text of a Field or a FieldSet. */
-function FieldDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function FieldDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('cn-field-description/text', 'leading-normal', className)} {...props} />;
 }
 
 /** A rule between groups of fields, with optional text centred on it, such as Or continue with. */
-function FieldSeparator({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function FieldSeparator({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View className={cn('relative justify-center cn-field-separator', className)} {...props}>
       <Separator className="absolute inset-x-0 top-1/2" />
@@ -215,7 +215,7 @@ function FieldSeparator({ className, children, ...props }: ComponentProps<typeof
 /** The mark before each message of a FieldError's list. */
 const BULLET = '\u2022';
 
-type FieldErrorProps = ComponentProps<typeof View> & {
+type FieldErrorProps = ComponentPropsWithRef<typeof View> & {
   /** Errors from a form library; the messages are drawn once each, as a list when there are several. */
   errors?: ({ message?: string } | undefined)[];
 };

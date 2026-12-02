@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { Platform, Pressable, ScrollView, View, type Role, type TextInputKeyPressEvent } from 'react-native';
@@ -73,7 +74,7 @@ interface WebDocument {
   getElementById: (id: string) => { scrollIntoView: (options: { block: 'nearest' }) => void } | null;
 }
 
-type CommandProps = ComponentProps<typeof View> & {
+type CommandProps = ComponentPropsWithRef<typeof View> & {
   /** The highlighted item's value, when its owner holds it; follow `onValueChange` to change it. */
   value?: string;
   /** The value of the item highlighted first, when the Command holds its own highlight. */
@@ -300,7 +301,7 @@ function CommandInput({
   );
 }
 
-type CommandListProps = ComponentProps<typeof ScrollView>;
+type CommandListProps = ComponentPropsWithRef<typeof ScrollView>;
 
 /** The items, scrolled once they pass 18rem; announced as a `listbox` on the web and a `list` on a device. */
 function CommandList({ className, ...props }: CommandListProps): ReactNode {
@@ -317,7 +318,7 @@ function CommandList({ className, ...props }: CommandListProps): ReactNode {
   );
 }
 
-type CommandEmptyProps = ComponentProps<typeof View>;
+type CommandEmptyProps = ComponentPropsWithRef<typeof View>;
 
 /** What the list says, centred, while the typed text matches no item. */
 function CommandEmpty({ className, children, ...props }: CommandEmptyProps): ReactNode {
@@ -335,7 +336,7 @@ function CommandEmpty({ className, children, ...props }: CommandEmptyProps): Rea
 /** The Command's id for the group around an item, which shows the group while one of its items does. */
 const CommandGroupContext = createContext<string | undefined>(undefined);
 
-type CommandGroupProps = ComponentProps<typeof View> & {
+type CommandGroupProps = ComponentPropsWithRef<typeof View> & {
   /** The muted heading over the group, which names it. */
   heading?: ReactNode;
   /** Shows the group even while the typed text matches none of its items. */
@@ -375,7 +376,7 @@ function CommandGroup({ className, heading, forceMount = false, style, children,
   );
 }
 
-type CommandSeparatorProps = ComponentProps<typeof View> & {
+type CommandSeparatorProps = ComponentPropsWithRef<typeof View> & {
   /** Keeps the separator while the Command searches, which otherwise hides it. */
   alwaysRender?: boolean;
 };
@@ -518,7 +519,7 @@ function CommandItem({
   );
 }
 
-type CommandShortcutProps = ComponentProps<typeof Text>;
+type CommandShortcutProps = ComponentPropsWithRef<typeof Text>;
 
 /** The keys that run an item, drawn muted at the item's end. */
 function CommandShortcut({ className, ...props }: CommandShortcutProps): ReactNode {

@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -67,7 +68,7 @@ function PressableCardDescription(props: ComponentProps<typeof CardDescription>)
   return <CardDescription numberOfLines={2} {...props} />;
 }
 
-type PressableCardLabelProps = ComponentProps<typeof View> & {
+type PressableCardLabelProps = ComponentPropsWithRef<typeof View> & {
   /** The status a dot before the note reports; omit for a note with no dot. */
   tone?: StatusTone;
 };
@@ -96,7 +97,7 @@ function PressableCardLabel({ tone, className, children, ...props }: PressableCa
 }
 
 /** A control inside the card, such as a `Switch`, which takes a press itself, so pressing it does not press the card. */
-function PressableCardAction({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function PressableCardAction({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('relative z-20', className)} {...props} />;
 }
 

@@ -1,7 +1,7 @@
 // Adapted from Magic UI (https://github.com/magicuidesign/magicui), MIT License, Copyright (c) 2023 Magic UI.
 
 import type { LucideProps } from 'lucide-react-native';
-import { useEffect, useId, useMemo, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -87,7 +87,7 @@ function between(min: number, max: number): number {
   return Math.random() * (max - min) + min;
 }
 
-type MeteorsProps = ComponentProps<typeof View> & {
+type MeteorsProps = ComponentPropsWithRef<typeof View> & {
   /** How many meteors fall at once. */
   number?: number;
   /** The shortest wait, in seconds, before a meteor first falls. */

@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
 import { Image } from 'expo-image';
-import { createContext, Fragment, memo, useContext, useState, type ComponentProps, type ReactNode } from 'react';
+import { createContext, Fragment, memo, useContext, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Linking, Platform, View, type TextStyle } from 'react-native';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
@@ -108,7 +108,7 @@ function isTight(list: NodeOf<'list'>): boolean {
   return !list.children.some((item) => (item.spread ?? item.children.length > 1) === true);
 }
 
-type MarkdownViewTextProps = ComponentProps<typeof Text> & {
+type MarkdownViewTextProps = ComponentPropsWithRef<typeof Text> & {
   /** Text classes this Text takes and hands every Text nested in it, which would otherwise reset them. */
   inherit?: string;
 };
@@ -480,7 +480,7 @@ function MarkdownViewBlocks({ nodes, tight = false }: { nodes: readonly Node[]; 
   );
 }
 
-type MarkdownViewProps = Omit<ComponentProps<typeof View>, 'children'> & {
+type MarkdownViewProps = Omit<ComponentPropsWithRef<typeof View>, 'children'> & {
   /** Markdown source to render (GitHub-Flavored Markdown). */
   children: string;
 };

@@ -11,6 +11,7 @@ import {
   useMemo,
   useRef,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ComponentType,
   type ReactNode,
 } from 'react';
@@ -50,7 +51,7 @@ function useDataTable<TFeatures extends TableFeatures, TData extends RowData>():
   return context.table as TanstackTable<TFeatures, TData>;
 }
 
-type DataTableProps<TFeatures extends TableFeatures, TData extends RowData> = ComponentProps<typeof View> & {
+type DataTableProps<TFeatures extends TableFeatures, TData extends RowData> = ComponentPropsWithRef<typeof View> & {
   /** The instance the caller's `useTable` returns, which every part reads. */
   table: TanstackTable<TFeatures, TData>;
 };
@@ -76,7 +77,7 @@ function DataTable<TFeatures extends TableFeatures, TData extends RowData>({
 }
 
 /** A row for filters and actions above the table. */
-function DataTableToolbar({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function DataTableToolbar({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('flex-row items-center gap-2', className)} {...props} />;
 }
 
@@ -106,7 +107,7 @@ function TemplateContent<TProps extends object>({ template, context }: TemplateC
  * rows, such as a DataTableEmpty.
  * @throws {Error} when rendered outside a DataTable
  */
-function DataTableView({ children, className, ...props }: ComponentProps<typeof View>): ReactNode {
+function DataTableView({ children, className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const table = useDataTable();
   const rows = table.getRowModel().rows;
   // border-border, since React Native draws a border black unless told, where the web's base layer colours every
@@ -149,7 +150,7 @@ function DataTableView({ children, className, ...props }: ComponentProps<typeof 
  * What a DataTableView shows while there are no rows: one block across the body, its `children` centred in an
  * Empty. Every other prop goes to the block.
  */
-function DataTableEmpty({ children, ...props }: ComponentProps<typeof View>): ReactNode {
+function DataTableEmpty({ children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View {...props}>
       <Empty>{asText(children)}</Empty>
@@ -161,7 +162,7 @@ function DataTableEmpty({ children, ...props }: ComponentProps<typeof View>): Re
  * The pager's row, aligned to the end. `children` are its content: a status line such as "Page 1 of 3", whose copy
  * is the caller's, and the DataTablePaginationPrevious and DataTablePaginationNext buttons.
  */
-function DataTablePagination({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function DataTablePagination({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('flex-row items-center justify-end gap-2', className)} {...props} />;
 }
 

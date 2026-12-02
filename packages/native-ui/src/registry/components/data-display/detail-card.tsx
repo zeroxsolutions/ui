@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -17,7 +17,7 @@ import { cn } from '../../lib/utils';
  *     {sections}
  *   </DetailCard>
  */
-function DetailCard({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function DetailCard({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('cn-detail-card flex-col', className)} {...props} />;
 }
 
@@ -33,7 +33,7 @@ function DetailCard({ className, ...props }: ComponentProps<typeof View>): React
  *     </Item>
  *   </DetailCardSection>
  */
-function DetailCardSection({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function DetailCardSection({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('cn-detail-card-section flex-col', className)} {...props} />;
 }
 
@@ -51,7 +51,7 @@ const detailCardIndicatorVariants = cva('cn-detail-card-indicator shrink-0', {
   defaultVariants: { tone: 'muted' },
 });
 
-type DetailCardIndicatorProps = ComponentProps<typeof View> & VariantProps<typeof detailCardIndicatorVariants>;
+type DetailCardIndicatorProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof detailCardIndicatorVariants>;
 
 /**
  * The accent bar beside a section title, in one of the theme's chart colours, or `muted` when no `tone` is

@@ -8,7 +8,7 @@ import {
   useContext,
   useLayoutEffect,
   useState,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -24,7 +24,7 @@ import { TextClassContext } from './text';
 // Bubble's variant gives its content; the registry build replaces each with the classes translated for the
 // target engine.
 
-function BubbleGroup({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function BubbleGroup({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('min-w-0 flex-col cn-bubble-group', className)} {...props} />;
 }
 
@@ -77,7 +77,7 @@ const BubbleContext = createContext<{ variant: BubbleVariant; align: BubbleAlign
   align: 'start',
 });
 
-type BubbleProps = ComponentProps<typeof View> &
+type BubbleProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof bubbleVariants> & {
     /** The side of the conversation the bubble sits on; inside an end-aligned Message it sits at the end either way. */
     align?: BubbleAlign;
@@ -115,7 +115,7 @@ function Bubble({ variant, align = 'start', className, ...props }: BubbleProps):
   );
 }
 
-type BubbleContentProps = ComponentProps<typeof View> & {
+type BubbleContentProps = ComponentPropsWithRef<typeof View> & {
   /**
    * Renders the single child in place of a View, such as a Pressable or a link, with the content's props and
    * classes merged onto it; text straight inside the child is set in a Text.
@@ -183,7 +183,7 @@ function BubbleContent({
 /** How far reactions overlap the edge of their Bubble, as a share of their own height. */
 const REACTIONS_OVERLAP = 0.75;
 
-type BubbleReactionsProps = ComponentProps<typeof View> & {
+type BubbleReactionsProps = ComponentPropsWithRef<typeof View> & {
   /** The edge of the bubble the reactions overlap. */
   side?: 'top' | 'bottom';
   /** The end of that edge the reactions sit at. */

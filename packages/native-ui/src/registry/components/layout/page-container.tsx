@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -21,7 +21,7 @@ const pageContainerVariants = cva('mx-auto w-full', {
   },
 });
 
-type PageContainerProps = ComponentProps<typeof View> & VariantProps<typeof pageContainerVariants>;
+type PageContainerProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof pageContainerVariants>;
 
 /**
  * The centred, max-width content column of a full-width surface, so content does not stretch edge to edge

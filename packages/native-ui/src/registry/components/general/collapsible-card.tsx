@@ -6,7 +6,7 @@ import {
   useContext,
   useRef,
   useState,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { View } from 'react-native';
@@ -104,7 +104,7 @@ function CollapsibleCard({
  * The row above the body: a title, and the actions pushed to the far end when it holds a
  * `CollapsibleCardActions`.
  */
-function CollapsibleCardHeader({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function CollapsibleCardHeader({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { variant } = useContext(CollapsibleCardContext);
   const holdsActions = Children.toArray(children).some(
     (child) => isValidElement(child) && child.type === CollapsibleCardActions,
@@ -129,7 +129,7 @@ function CollapsibleCardHeader({ className, children, ...props }: ComponentProps
  * it holds actions. A string child is set in a Text, and an Icon in it with no size of its own is drawn at
  * the style's size as its leading icon.
  */
-function CollapsibleCardTitle({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function CollapsibleCardTitle({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const textClass = useContext(TextClassContext);
   return (
     <TextClassContext.Provider value={cn(textClass, 'cn-collapsible-card-title/text text-muted-foreground')}>
@@ -143,7 +143,7 @@ function CollapsibleCardTitle({ className, children, ...props }: ComponentProps<
 }
 
 /** The header's trailing controls, such as a copy button and the `CollapsibleCardTrigger`. */
-function CollapsibleCardActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CollapsibleCardActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('cn-collapsible-card-actions flex-row items-center', className)} {...props} />;
 }
 

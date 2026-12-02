@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import { Children, isValidElement, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -20,7 +20,7 @@ const RESPONSIVE_GRID_COLUMNS_FROM: readonly (readonly [width: number, columns: 
  * The cells sit in one wrapping row, so a child keeps its place in the tree, and its state, when the window crosses a
  * width and the columns change.
  */
-function ResponsiveGrid({ children, className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ResponsiveGrid({ children, className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { width } = useWindowDimensions();
   const columns = RESPONSIVE_GRID_COLUMNS_FROM.find(([from]) => width >= from)?.[1] ?? 1;
   const cells = Children.toArray(children);

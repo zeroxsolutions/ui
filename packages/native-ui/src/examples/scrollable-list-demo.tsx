@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react-native';
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, View, type HostInstance } from 'react-native';
 
 import { TrashIcon } from '@/components/general/lucide/trash-icon';
@@ -97,7 +97,7 @@ function focusOn(element: HostInstance | null | undefined): void {
 function ScrollableListDemo(): ReactNode {
   const [models, setModels] = useState(INITIAL_MODELS);
   const [loading, setLoading] = useState(false);
-  const title = useRef<HostInstance>(null);
+  const title = useRef<ComponentRef<typeof ScrollableListTitle>>(null);
   const removeButtons = useRef(new Map<string, HostInstance>());
 
   const remove = (index: number): void => {

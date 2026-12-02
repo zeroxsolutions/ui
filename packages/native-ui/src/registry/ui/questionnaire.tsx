@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ComponentRef,
   type ReactNode,
   type RefObject,
@@ -306,7 +307,7 @@ function renderWarnings(
   return warnings;
 }
 
-type QuestionnaireProps = Omit<ComponentProps<typeof View>, 'onSubmit'> & {
+type QuestionnaireProps = Omit<ComponentPropsWithRef<typeof View>, 'onSubmit'> & {
   /** The questions in order; without it, the rendered QuestionnaireItems in the order they mount. */
   items?: readonly QuestionnaireItemDefinition[];
   /** The `name` of the question shown; give it with `onItemChange` to control the step. */
@@ -558,7 +559,7 @@ function Questionnaire({
  * Which question is shown, as "Question 2 of 3" unless given its own children, announced as a progress bar and
  * read out as it changes.
  */
-function QuestionnaireProgress({ className, children, ...props }: ComponentProps<typeof Text>): ReactNode {
+function QuestionnaireProgress({ className, children, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { current, total } = useRoot('QuestionnaireProgress');
   const text = total ? `Question ${current} of ${total}` : undefined;
   const announced = useRef(text);
@@ -590,7 +591,7 @@ function QuestionnaireProgress({ className, children, ...props }: ComponentProps
   );
 }
 
-type QuestionnaireItemProps = ComponentProps<typeof View> & {
+type QuestionnaireItemProps = ComponentPropsWithRef<typeof View> & {
   /** The question's name, which its answer is handed to `onSubmit` under and `item` names it by. */
   name: string;
   /** Lets several choices be picked, each a checkbox; otherwise one, each a radio. */
@@ -840,7 +841,7 @@ function QuestionnaireItem({
 }
 
 /** The question itself, which names the question for screen readers and takes their focus when it is shown. */
-function QuestionnaireTitle({ className, children, ...props }: ComponentProps<typeof Text>): ReactNode {
+function QuestionnaireTitle({ className, children, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { setTitle, hasDescription } = useItem('QuestionnaireTitle');
   const ref = useRef<ViewRef>(null);
   const text = textOf(children);
@@ -865,7 +866,7 @@ function QuestionnaireTitle({ className, children, ...props }: ComponentProps<ty
 }
 
 /** A line under the title that says how to answer, in muted text. */
-function QuestionnaireDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function QuestionnaireDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { setHasDescription } = useItem('QuestionnaireDescription');
 
   useLayoutEffect(() => {
@@ -877,7 +878,7 @@ function QuestionnaireDescription({ className, ...props }: ComponentProps<typeof
 }
 
 /** The question's choices, one under another, and its QuestionnaireInput. */
-function QuestionnaireChoices({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function QuestionnaireChoices({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   useItem('QuestionnaireChoices');
   return <View className={cn('min-w-0 flex-col cn-questionnaire-choices', className)} {...props} />;
 }
@@ -1092,7 +1093,7 @@ function QuestionnaireChoice({
 }
 
 /** A line under a choice's label that says more about it, in muted text. */
-function QuestionnaireChoiceDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function QuestionnaireChoiceDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const setHasDescription = useContext(QuestionnaireChoiceContext);
 
   useLayoutEffect(() => {
@@ -1222,7 +1223,7 @@ function QuestionnaireInput({
  * The question's error, shown and announced once the question is left unanswered, or while it is `invalid`. It
  * says to choose an answer, or to choose one or skip, unless given its own text.
  */
-function QuestionnaireError({ className, children, ...props }: ComponentProps<typeof Text>): ReactNode {
+function QuestionnaireError({ className, children, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { invalid, required } = useItem('QuestionnaireError');
   const text =
     textOf(children) || (required ? 'Choose an answer to continue.' : 'Choose an answer or skip this question.');
@@ -1246,7 +1247,7 @@ function QuestionnaireError({ className, children, ...props }: ComponentProps<ty
 }
 
 /** The row of QuestionnairePrevious, QuestionnaireSkip, and QuestionnaireNext or QuestionnaireSubmit, at its end. */
-function QuestionnaireActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function QuestionnaireActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View
       className={cn('min-h-11 w-full flex-row items-center justify-end cn-questionnaire-actions', className)}

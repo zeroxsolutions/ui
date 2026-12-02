@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ComponentType,
   type ReactNode,
   type RefObject,
@@ -107,7 +108,7 @@ function useEmojiPicker(): EmojiPickerContextValue {
   return context;
 }
 
-type EmojiPickerProps = ComponentProps<typeof View> & {
+type EmojiPickerProps = ComponentPropsWithRef<typeof View> & {
   /** Called with the chosen emoji glyph. */
   onSelect: (emoji: string) => void;
   /**
@@ -260,7 +261,7 @@ function EmojiPickerSearch({
  * the picker's `surface` (the page background outside a picker) so the rows scrolling under it stay hidden. A
  * string child is set in a Text.
  */
-function EmojiPickerGroupLabel({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function EmojiPickerGroupLabel({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const surface = useContext(EmojiPickerContext)?.surface ?? 'background';
   return (
     <TextClassContext.Provider value="cn-combobox-label/text">
@@ -276,7 +277,7 @@ function EmojiPickerGroupLabel({ className, children, ...props }: ComponentProps
   );
 }
 
-type EmojiPickerContentProps = Omit<ComponentProps<typeof View>, 'style'> & {
+type EmojiPickerContentProps = Omit<ComponentPropsWithRef<typeof View>, 'style'> & {
   /** The list's height: `sm`, `md` (default) or `lg`. */
   size?: VariantProps<typeof emojiPickerContentVariants>['size'];
 };
@@ -350,7 +351,7 @@ function EmojiPickerContent({ className, children, size = 'md', ...props }: Emoj
  * The no-results state: draws its `children` (an Empty the consumer composes) only while a search matches
  * nothing. Place it in `EmojiPickerContent`.
  */
-function EmojiPickerEmpty(props: ComponentProps<typeof View>): ReactNode {
+function EmojiPickerEmpty(props: ComponentPropsWithRef<typeof View>): ReactNode {
   const { results } = useEmojiPicker();
   if (!results || results.length > 0) return null;
   return <View {...props} />;

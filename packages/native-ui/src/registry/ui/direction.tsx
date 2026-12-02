@@ -1,4 +1,4 @@
-import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { I18nManager, Platform, View, type ViewProps, type ViewStyle } from 'react-native';
 
 /** The direction text reads in, and so the side a row starts from. */
@@ -6,8 +6,13 @@ type TextDirection = 'ltr' | 'rtl';
 
 const DirectionContext = createContext<TextDirection | undefined>(undefined);
 
-/** The web's View, which takes the page's `dir`; React Native's types leave the prop out. */
-const WebView = View as ComponentType<ViewProps & { dir: TextDirection }>;
+/**
+ * The props of the web's View around the children, with the page's `dir`, which React Native's types leave out.
+ * They are spread onto the View, because `dir` written as an attribute is refused by its type.
+ */
+interface WebDirectionProps extends ViewProps {
+  dir: TextDirection;
+}
 
 /** The direction the system lays the app out in, which only an app restart changes on a device. */
 function systemDirection(): TextDirection {
@@ -28,15 +33,10 @@ interface DirectionProviderProps {
  */
 function DirectionProvider({ direction, children }: DirectionProviderProps): ReactNode {
   const value = direction ?? systemDirection();
+  const webProps: WebDirectionProps = { dir: value, style: { display: 'contents' } };
   return (
     <DirectionContext.Provider value={value}>
-      {Platform.OS === 'web' ? (
-        <WebView dir={value} style={{ display: 'contents' }}>
-          {children}
-        </WebView>
-      ) : (
-        children
-      )}
+      {Platform.OS === 'web' ? <View {...webProps}>{children}</View> : children}
     </DirectionContext.Provider>
   );
 }

@@ -1,7 +1,7 @@
 // Adapted from Magic UI (https://github.com/magicuidesign/magicui), MIT License, Copyright (c) 2023 Magic UI.
 
 import type { LucideProps } from 'lucide-react-native';
-import { useCallback, useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -88,7 +88,7 @@ function AnimatedGridPatternCell({
   return <AnimatedRect testID="grid-square" fill="currentColor" animatedProps={animatedProps} {...cell} />;
 }
 
-type AnimatedGridPatternProps = ComponentProps<typeof View> & {
+type AnimatedGridPatternProps = ComponentPropsWithRef<typeof View> & {
   /** The width of one cell of the grid, in px. */
   width?: number;
   /** The height of one cell of the grid, in px. */

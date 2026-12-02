@@ -11,6 +11,7 @@ import {
   useEffect,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { AccessibilityInfo, Platform, ScrollView, View, type TextStyle } from 'react-native';
@@ -99,7 +100,7 @@ const codeBlockVariants = cva('relative w-full min-w-0 flex-col overflow-hidden 
   },
 });
 
-type CodeBlockProps = ComponentProps<typeof View> &
+type CodeBlockProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof codeBlockVariants> & {
     size?: CodeBlockSize;
   };
@@ -151,7 +152,7 @@ function CodeBlock({ className, variant, size = 'default', children, ...props }:
 }
 
 /** A row above the content for a CodeBlockTitle and CodeBlockActions, in the block's muted text. */
-function CodeBlockHeader({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CodeBlockHeader({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { destructive, size } = useContext(CodeBlockContext);
   useHeldRow('header');
 
@@ -177,7 +178,7 @@ function CodeBlockHeader({ className, ...props }: ComponentProps<typeof View>): 
  * A filename or a label, with an optional Icon before it. Text children are drawn on one line, cut short
  * where the row runs out.
  */
-function CodeBlockTitle({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function CodeBlockTitle({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { destructive, size } = useContext(CodeBlockContext);
   const sm = size === 'sm';
 
@@ -210,7 +211,7 @@ function CodeBlockTitle({ className, children, ...props }: ComponentProps<typeof
  * Buttons at the end of a CodeBlockHeader. Put straight inside a CodeBlock, they float over the top end
  * of the content, each on the page's background.
  */
-function CodeBlockActions({ className, style, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function CodeBlockActions({ className, style, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const inHeader = useContext(CodeBlockHeaderContext);
   const { size } = useContext(CodeBlockContext);
 
@@ -307,7 +308,7 @@ function CodeBlockCopyButton({
   );
 }
 
-type CodeBlockContentProps = ComponentProps<typeof ScrollView> & {
+type CodeBlockContentProps = ComponentPropsWithRef<typeof ScrollView> & {
   /** A string, or a list of CodeBlockLine. */
   children?: ReactNode;
   /** Wraps long lines instead of scrolling them sideways. */
@@ -501,7 +502,7 @@ const LINE_MARKERS: Partial<Record<NonNullable<VariantProps<typeof codeBlockLine
   removed: '\u2212',
 };
 
-type CodeBlockLineProps = ComponentProps<typeof View> &
+type CodeBlockLineProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof codeBlockLineVariants> & {
     children?: ReactNode;
   };
@@ -562,7 +563,7 @@ function CodeBlockLine({ className, variant = 'default', children, ...props }: C
 }
 
 /** A row below the content, such as for a Show more Button. */
-function CodeBlockFooter({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CodeBlockFooter({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { size } = useContext(CodeBlockContext);
   useHeldRow('footer');
 

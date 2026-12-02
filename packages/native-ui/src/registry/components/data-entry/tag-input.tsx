@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { View } from 'react-native';
@@ -34,7 +35,7 @@ function useTagInput(): TagInputContextValue {
   return context;
 }
 
-type TagInputProps = ComponentProps<typeof View> & {
+type TagInputProps = ComponentPropsWithRef<typeof View> & {
   /** The tags, in order; a duplicate is never added. */
   value: string[];
   /** Called with the whole next tag array on every add or remove. */
@@ -86,7 +87,7 @@ function TagInput({ value, onValueChange, disabled = false, className, ...props 
 }
 
 /** The row the tags wrap in; it draws nothing while it holds no tag. */
-function TagInputList({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function TagInputList({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   if (Children.count(children) === 0) return null;
   return (
     <View className={cn('flex-row flex-wrap gap-1.5', className)} {...props}>

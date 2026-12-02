@@ -1,5 +1,5 @@
 import type { LucideProps } from 'lucide-react-native';
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import { cn } from '../../lib/utils';
@@ -37,7 +37,7 @@ function ImagePreviewCheckerboard({ color = 'currentColor', size: _size, ...prop
  *     <ImagePreviewImage src={src} alt="Logo" />
  *   </ImagePreview>
  */
-function ImagePreview({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function ImagePreview({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View
       className={cn('cn-image-preview bg-background size-full items-center justify-center overflow-hidden', className)}
@@ -58,7 +58,13 @@ function ImagePreview({ className, children, ...props }: ComponentProps<typeof V
  * reader as decorative; given one, it is an image of that name. `src` is read into `source`, since React
  * Native for Web reads only `source`.
  */
-function ImagePreviewImage({ alt = '', src, source, className, ...props }: ComponentProps<typeof Image>): ReactNode {
+function ImagePreviewImage({
+  alt = '',
+  src,
+  source,
+  className,
+  ...props
+}: ComponentPropsWithRef<typeof Image>): ReactNode {
   const named = alt !== '';
   return (
     <Image

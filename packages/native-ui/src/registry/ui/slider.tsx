@@ -319,7 +319,7 @@ function Slider({
   const fractions = values.map(fractionOf);
   const rangeStart = values.length === 1 ? 0 : offsetOf(fractions[0], true);
   const rangeEnd = offsetOf(fractions[fractions.length - 1], true);
-  const rangeSize =
+  const rangeSize: number | `${number}%` =
     typeof rangeStart === 'number' && typeof rangeEnd === 'number'
       ? rangeEnd - rangeStart
       : `${(fractions[fractions.length - 1] - (values.length === 1 ? 0 : fractions[0])) * 100}%`;

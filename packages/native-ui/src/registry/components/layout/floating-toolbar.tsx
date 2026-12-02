@@ -1,9 +1,9 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
 /** A bar of tools named by the host, as a group with no name is not told apart from another. */
-type FloatingToolbarProps = ComponentProps<typeof View> &
+type FloatingToolbarProps = ComponentPropsWithRef<typeof View> &
   ({ 'aria-label': string } | { 'aria-labelledby': string } | { accessibilityLabel: string });
 
 /**

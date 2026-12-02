@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { IconClassContext } from './icon';
@@ -14,7 +14,7 @@ import { Text, TextClassContext } from './text';
  * from an EmptyHeader, holding an EmptyMedia, an EmptyTitle and an EmptyDescription, and an
  * EmptyContent for actions. Add `flex-1` to have it fill its parent.
  */
-function Empty({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function Empty({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <TextClassContext.Provider value="text-center">
       <View className={cn('w-full min-w-0 items-center justify-center cn-empty', className)} {...props} />
@@ -23,7 +23,7 @@ function Empty({ className, ...props }: ComponentProps<typeof View>): ReactNode 
 }
 
 /** The top of an Empty, centring its media, title and description. */
-function EmptyHeader({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function EmptyHeader({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('max-w-sm items-center cn-empty-header', className)} {...props} />;
 }
 
@@ -39,7 +39,7 @@ const emptyMediaVariants = cva('shrink-0 items-center justify-center cn-empty-me
   },
 });
 
-type EmptyMediaProps = ComponentProps<typeof View> & VariantProps<typeof emptyMediaVariants>;
+type EmptyMediaProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof emptyMediaVariants>;
 
 /**
  * The picture above an Empty's title. `default` draws its child as it is, such as an image or an
@@ -56,17 +56,17 @@ function EmptyMedia({ className, variant = 'default', ...props }: EmptyMediaProp
 }
 
 /** The heading of an Empty. */
-function EmptyTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function EmptyTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('cn-empty-title/text', className)} {...props} />;
 }
 
 /** The muted line of text under an EmptyTitle. */
-function EmptyDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function EmptyDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('text-muted-foreground cn-empty-description/text', className)} {...props} />;
 }
 
 /** The bottom of an Empty, centring its actions, such as a Button. */
-function EmptyContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function EmptyContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <TextClassContext.Provider value="text-center cn-empty-content/text">
       <View className={cn('w-full max-w-sm min-w-0 items-center cn-empty-content', className)} {...props} />

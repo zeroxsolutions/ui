@@ -6,6 +6,7 @@ import {
   useMemo,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
@@ -62,7 +63,7 @@ function useTabBarItem(): TabBarItemContextValue {
   return context;
 }
 
-type TabBarProps = ComponentProps<typeof View> & {
+type TabBarProps = ComponentPropsWithRef<typeof View> & {
   /** What the destinations are, such as `Main`. A string, because a screen reader reads it and the app translates it. */
   accessibilityLabel: string;
   /** Which way the items run; `horizontal`, a row, when omitted, or `vertical`, a column. */
@@ -178,7 +179,7 @@ function TabBarItem({
  * inactive item is pressed, and ringed in its item's place while the item holds keyboard focus. Holds the
  * `TabBarIcon` and any `TabBarBadge`.
  */
-function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function TabBarIndicator({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { active, pressed, focusVisible, setIndicated } = useTabBarItem();
   useEffect(() => {
     setIndicated(true);
@@ -201,7 +202,7 @@ function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): 
  * Holds the destination's `Icon` at the style's size, in the item's colour, hidden from a screen reader, which reads
  * the label.
  */
-function TabBarIcon({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function TabBarIcon({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <IconClassContext.Provider value="cn-tab-bar-icon">
       <View aria-hidden className={cn('cn-tab-bar-icon items-center justify-center', className)} {...props} />
@@ -240,7 +241,7 @@ function TabBarBadge({ countLabel = 'new', className, children, ...props }: TabB
   );
 }
 
-type TabBarLabelProps = ComponentProps<typeof Text>;
+type TabBarLabelProps = ComponentPropsWithRef<typeof Text>;
 
 /**
  * The destination's name, in the item colour. Where the bar's `labels` hides

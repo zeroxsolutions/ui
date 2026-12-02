@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ComponentRef,
   type ReactNode,
   type Ref,
@@ -168,7 +169,7 @@ function handleTreeKey(key: string, items: readonly FileTreeEntry[], tree: FileT
   }
 }
 
-type FileTreeProps = ComponentProps<typeof View> &
+type FileTreeProps = ComponentPropsWithRef<typeof View> &
   Pick<KeyDownProps, 'onKeyDown'> & {
     /** Selected item value (controlled). */
     value?: string;
@@ -304,7 +305,7 @@ function FileTree({
   );
 }
 
-type FileTreeItemProps = ComponentProps<typeof View> & {
+type FileTreeItemProps = ComponentPropsWithRef<typeof View> & {
   /** Stable identifier, typically the file path. */
   value: string;
 };
@@ -494,7 +495,7 @@ function FileTreeLabel({
   );
 }
 
-type FileTreeGroupProps = ComponentProps<typeof View>;
+type FileTreeGroupProps = ComponentPropsWithRef<typeof View>;
 
 /**
  * The nested children of a folder `FileTreeItem`. Rendered only while its item is expanded; deepens the level of

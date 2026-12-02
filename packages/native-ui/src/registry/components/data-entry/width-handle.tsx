@@ -1,4 +1,4 @@
-import { useRef, type ComponentProps, type ReactNode } from 'react';
+import { useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
 import {
   Platform,
   View,
@@ -23,7 +23,7 @@ const WEB_TARGET = 4;
 /** The least width a style draws the line at; a wider line takes a touch over as much more. */
 const LINE = 1;
 
-type WidthHandleProps = ComponentProps<typeof View> &
+type WidthHandleProps = ComponentPropsWithRef<typeof View> &
   Pick<KeyDownProps, 'onKeyDown'> & {
     /** Width delta in px since the last move or adjustment; apply it to the panel's size. */
     onDrag: (dx: number) => void;

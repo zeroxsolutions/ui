@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { Pressable, View } from 'react-native';
@@ -374,7 +375,7 @@ const DEFAULT_COLORS = [
 
 const SWATCHES_PER_ROW = 6;
 
-type AvatarPickerColorGroupProps = ComponentProps<typeof View> & {
+type AvatarPickerColorGroupProps = ComponentPropsWithRef<typeof View> & {
   /**
    * The swatches, each a button named by its colour and selected while it is the avatar's colour. Defaults to
    * twelve hues spread evenly round the wheel. They are the avatar's own colour, a value the picker hands back,

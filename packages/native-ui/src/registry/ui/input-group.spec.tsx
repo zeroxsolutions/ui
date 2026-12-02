@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { Search, X } from 'lucide-react-native';
-import { createRef } from 'react';
-import type { TextInputInstance } from 'react-native';
+import { createRef, type ComponentRef } from 'react';
+import type { TextInput } from 'react-native';
 import { Icon } from './icon';
 import {
   InputGroup,
@@ -67,7 +67,7 @@ describe('InputGroup', () => {
   });
 
   it('focuses its input when an addon is pressed, and hands the caller the input', async () => {
-    const ref = createRef<TextInputInstance>();
+    const ref = createRef<ComponentRef<typeof TextInput>>();
     const user = userEvent.setup();
     await render(
       <InputGroup>
@@ -102,7 +102,7 @@ describe('InputGroupTextarea', () => {
   });
 
   it('is focused by a press on an addon, and hands the caller the field', async () => {
-    const ref = createRef<TextInputInstance>();
+    const ref = createRef<ComponentRef<typeof TextInput>>();
     const user = userEvent.setup();
     await render(
       <InputGroup>
@@ -124,7 +124,7 @@ describe('InputGroupTextarea', () => {
 describe('InputGroupButton', () => {
   it('is a button announced by its name that calls onPress without focusing the input', async () => {
     const onPress = jest.fn();
-    const ref = createRef<TextInputInstance>();
+    const ref = createRef<ComponentRef<typeof TextInput>>();
     await render(
       <InputGroup>
         <InputGroupInput ref={ref} />

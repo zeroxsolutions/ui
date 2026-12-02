@@ -1,5 +1,5 @@
 import { loadAsync } from 'expo-font';
-import { useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 import { Text } from '../../ui/text';
@@ -14,7 +14,7 @@ function tagOf(src: string): string {
   return (hash >>> 0).toString(36);
 }
 
-type FontPreviewProps = ComponentProps<typeof View> & {
+type FontPreviewProps = ComponentPropsWithRef<typeof View> & {
   /** Font file URL, loaded through expo-font under a family scoped to this instance. */
   src: string;
   /** Specimen sizes in px, largest first; `[36, 24, 18, 14]` when omitted. */
