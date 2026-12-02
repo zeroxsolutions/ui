@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { View } from 'react-native';
+import type { KeyDownProps } from '../../lib/key-events';
 import { Button } from '../../ui/button';
 import { FloatingToolbar } from './floating-toolbar';
 
@@ -57,18 +58,13 @@ describe('FloatingToolbar', () => {
   });
 
   it('forwards the props it was not asked for', async () => {
-    const onKeyDown: ComponentProps<typeof FloatingToolbar>['onKeyDown'] = () => undefined;
+    const keyProps: KeyDownProps = { onKeyDown: () => undefined };
     await render(
-      <FloatingToolbar
-        testID="toolbar"
-        aria-label="Text formatting"
-        accessibilityHint="Formats"
-        onKeyDown={onKeyDown}
-      />,
+      <FloatingToolbar testID="toolbar" aria-label="Text formatting" accessibilityHint="Formats" {...keyProps} />,
     );
 
     expect(screen.getByTestId('toolbar').props.accessibilityHint).toBe('Formats');
-    expect(screen.getByTestId('toolbar').props.onKeyDown).toBe(onKeyDown);
+    expect(screen.getByTestId('toolbar').props.onKeyDown).toBe(keyProps.onKeyDown);
   });
 
   it.each([

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { FileText, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter, Pressable, StyleSheet } from 'react-native';
 import {
   Attachment,
   AttachmentAction,
@@ -19,7 +19,9 @@ import { Text } from './text';
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 type AttachmentProps = Parameters<typeof Attachment>[0];

@@ -1,5 +1,5 @@
 import { act, fireEvent, isHiddenFromAccessibility, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter } from 'react-native';
 import { AnimatedGridPattern } from './animated-grid-pattern';
 
 const HIDDEN = { includeHiddenElements: true } as const;
@@ -7,7 +7,9 @@ const HIDDEN = { includeHiddenElements: true } as const;
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 /** Lets `ms` pass on Jest's clock, running the animation frames due in it. */

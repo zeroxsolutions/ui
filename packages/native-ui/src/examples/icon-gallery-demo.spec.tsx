@@ -1,5 +1,5 @@
 import { act, render, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { IconGalleryDemo } from './icon-gallery-demo';
@@ -57,7 +57,9 @@ const receive = (data: unknown, { origin = ORIGIN, source = page as unknown } = 
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 /** Lets `ms` pass on Jest's clock, running the animation frames due in it. */

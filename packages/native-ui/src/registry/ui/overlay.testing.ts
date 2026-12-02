@@ -22,7 +22,7 @@ function catchBackPress(): () => Promise<boolean | undefined> {
   return async () => {
     let handled: boolean | undefined;
     await act(async () => {
-      handled = handlers.at(-1)?.({ type: 'hardwareBackPress', timeStamp: 0 });
+      handled = handlers.at(-1)?.() ?? undefined;
     });
     return handled;
   };

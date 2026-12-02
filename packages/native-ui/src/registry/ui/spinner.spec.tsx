@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter } from 'react-native';
 import { Spinner } from './spinner';
 
 type ReduceMotionListener = (enabled: boolean) => void;
@@ -7,11 +7,14 @@ type ReduceMotionListener = (enabled: boolean) => void;
 /** Answers the reduce-motion setting with `enabled` and hands back what changes it later. */
 function reduceMotion(enabled: boolean): { change: ReduceMotionListener; remove: jest.Mock } {
   const remove = jest.fn();
+  const subscription = DeviceEventEmitter.addListener('unheard', () => undefined);
+  subscription.remove = remove;
   let listener: ReduceMotionListener = () => undefined;
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
   jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((_event, handler) => {
-    listener = handler as ReduceMotionListener;
-    return { remove };
+    // The spy is typed by the last overload, `announcementFinished`'s; the spinner listens to `reduceMotionChanged`.
+    listener = handler as unknown as ReduceMotionListener;
+    return subscription;
   });
   return { change: (next) => listener(next), remove };
 }
