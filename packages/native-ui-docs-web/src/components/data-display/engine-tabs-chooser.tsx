@@ -19,7 +19,7 @@ function EngineTabsChooser({ panels, className }: EngineTabsChooserProps): React
 
   return (
     <Tabs
-      data-slot="engine-tabs"
+      data-slot="engine-tabs-chooser"
       value={engine}
       onValueChange={(value) => {
         const picked = NATIVE_ENGINES.find((option) => option === value);

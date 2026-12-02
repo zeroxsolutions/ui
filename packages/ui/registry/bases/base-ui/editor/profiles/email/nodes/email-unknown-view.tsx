@@ -8,7 +8,7 @@ function EmailUnknownView({ attrs, editor }: NodeViewProps<{ block?: { type?: un
   const type = typeof attrs.block?.type === 'string' ? attrs.block.type : 'unknown';
   return (
     <div
-      data-slot="email-unknown"
+      data-slot="email-unknown-view"
       contentEditable={false}
       className="cn-editor-block cn-editor-unknown cn-field-description mb-4"
     >

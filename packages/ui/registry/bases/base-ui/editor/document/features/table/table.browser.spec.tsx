@@ -60,7 +60,7 @@ async function mount(content: DocJSON): Promise<{ editor: IEditor; changes: () =
 
 const tableOf = (editor: IEditor) => editor.getJSON().content?.find((node) => node.type === 'table');
 const drawnTable = () => page.getByRole('table').element() as HTMLElement;
-const borders = () => page.getByTestId('table-border').elements();
+const borders = () => page.getByTestId('table-borders-handle').elements();
 /** The drawn width of each column, as a share of the table. */
 const drawnShares = () => {
   const cells = [...drawnTable().querySelectorAll('tr:first-child > *')].map(

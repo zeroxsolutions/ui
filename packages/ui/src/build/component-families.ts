@@ -3,7 +3,14 @@ import { basename } from 'node:path';
 
 import ts from 'typescript';
 
-type Rule = 'name-off-root' | 'inline-export' | 'arrow-component' | 'no-data-slot' | 'class-const' | 'export-blocks';
+type Rule =
+  | 'name-off-root'
+  | 'inline-export'
+  | 'arrow-component'
+  | 'no-data-slot'
+  | 'slot-off-root'
+  | 'class-const'
+  | 'export-blocks';
 
 export type Finding = { rule: Rule; file: string; name: string };
 
@@ -17,6 +24,28 @@ function rootOf(file: string): string {
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('');
+}
+
+/** `BlockLayoutFrame` is the slot `block-layout-frame`, and its parts' slots open with it. */
+function kebabOf(root: string): string {
+  return root.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+/** The `data-slot` values the elements below `node` are given as written strings. */
+function slotsWritten(node: ts.Node): string[] {
+  const slots: string[] = [];
+  const visit = (child: ts.Node): void => {
+    if (
+      ts.isJsxAttribute(child) &&
+      child.name.getText() === 'data-slot' &&
+      child.initializer &&
+      ts.isStringLiteral(child.initializer)
+    )
+      slots.push(child.initializer.text);
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return slots;
 }
 
 function drawsMarkup(node: ts.Node): boolean {
@@ -63,8 +92,9 @@ function nestedComponents(node: ts.Node): Nested[] {
 
 /**
  * Where each file departs from the house rules for a family: one file named for its root, every component
- * `<Root>` or `<Root><Slot>`, a plain function each, drawing its `data-slot`, one `export { }` at the foot, and
- * no class string in a constant. A web example is a demo, not a family, and owes no `data-slot`.
+ * `<Root>` or `<Root><Slot>`, a plain function each, drawing its `data-slot` named `<root>` or `<root>-<part>` in kebab
+ * case, one `export { }` at the foot, and no class string in a constant. A web example is a demo, not a family, and
+ * owes no `data-slot`.
  */
 export function familyFindings(files: string[]): Finding[] {
   return files.flatMap((file) => {
@@ -124,9 +154,14 @@ export function familyFindings(files: string[]): Finding[] {
       components.push({ node, name });
     }
     const isExample = file.includes('/examples/');
+    const slot = kebabOf(root);
     for (const { node, name } of components) {
       if (!name.startsWith(root)) found.push({ rule: 'name-off-root', file, name });
       if (!isExample && !node.getText().includes('data-slot')) found.push({ rule: 'no-data-slot', file, name });
+      if (isExample) continue;
+      for (const written of slotsWritten(node))
+        if (written !== slot && !written.startsWith(`${slot}-`))
+          found.push({ rule: 'slot-off-root', file, name: `${name} ${written}` });
     }
     if (exportBlocks > 1) found.push({ rule: 'export-blocks', file, name: root });
     return found;

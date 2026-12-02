@@ -56,6 +56,14 @@ const KEPT: Record<string, string> = {
     'draws no element of its own, only the context its children read the theme from',
   'class-const registry/bases/base-ui/examples/email-editor-demo.tsx css':
     'the stylesheet the email renderer inlines into the mail, which no class recipe can hold',
+  'slot-off-root registry/bases/base-ui/editor/document/blocks/block-layout-frame.tsx BlockLayoutFrame block-layout':
+    "the layout every block carries, which the document's stylesheet and its resize handles select by this name",
+  'slot-off-root registry/bases/base-ui/editor/document/layout/resize-handles.tsx ResizeHandles resize-handle':
+    "one handle on a block's side, which the document's stylesheet shows inside a block-layout by this name",
+  'slot-off-root registry/bases/base-ui/editor/document/features/table/table-block.tsx TableBlock table':
+    "the table block, which the editor-table docs give hosts as the selector for a table's width",
+  'slot-off-root registry/bases/base-ui/editor/profiles/email/nodes/email-html-view.tsx EmailHtmlView email-html':
+    "the email block's node name, by which the email kit names and finds a block of each kind",
   // Sites.
   'no-data-slot ../../apps/registry-ui/src/providers/app-providers.tsx AppProviders':
     'draws no element of its own, only the context its children read',
@@ -200,6 +208,37 @@ describe('a component declared inside another declaration', () => {
     expect(found('const Fare = memo(function Fare() { return <b />; });')).toEqual([
       'arrow-component Fare',
       'name-off-root Fare',
+    ]);
+  });
+});
+
+describe("a part's data-slot", () => {
+  let directory: string;
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), 'families-'));
+  });
+  afterEach(() => rmSync(directory, { recursive: true }));
+
+  /** The `slot-off-root` findings in `source` as the file `trip-card.tsx`. */
+  function found(source: string): string[] {
+    const file = join(directory, 'trip-card.tsx');
+    writeFileSync(file, source);
+    return familyFindings([file])
+      .filter(({ rule }) => rule === 'slot-off-root')
+      .map(({ name }) => name);
+  }
+
+  it('is found where it names neither the root nor a part of it', () => {
+    expect(
+      found(
+        'function TripCard() { return <div data-slot="trip-card"><b data-slot="trip-card-fare" /><i data-slot="fare" /></div>; }',
+      ),
+    ).toEqual(['TripCard fare']);
+  });
+
+  it("is found where it only starts with the root's letters", () => {
+    expect(found('function TripCard() { return <div data-slot="trip-cardholder" />; }')).toEqual([
+      'TripCard trip-cardholder',
     ]);
   });
 });

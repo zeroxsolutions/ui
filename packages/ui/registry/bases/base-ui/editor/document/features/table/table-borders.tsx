@@ -209,7 +209,7 @@ function TableBorders({ table, shares, words, onPreview, onCommit }: TableBorder
         aria-valuemax={Math.round(most * 100)}
         aria-valuenow={Math.round(at * 100)}
         aria-valuetext={words.columnShares(percents)}
-        data-slot="table-border"
+        data-slot="table-borders-handle"
         data-block-handle
         data-dragging={dragging === index || undefined}
         style={{ insetInlineStart: `${at * 100}%` }}
