@@ -15,13 +15,32 @@ async function nextFrames(page: Page): Promise<void> {
   await page.evaluate('new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)))');
 }
 
-/** Whether `link`'s bottom edge is inside the window, which a link the list still clips below it is not. */
-async function inWindow(link: Locator): Promise<boolean> {
+interface IntersectionReader {
+  observe(target: unknown): void;
+  disconnect(): void;
+}
+
+/**
+ * Whether the list shows the whole of `link`, which it does once it has scrolled to its end. A link inside the window
+ * can still be clipped by the list's own box above the window's bottom, so the window alone does not answer it.
+ */
+async function shownWhole(link: Locator): Promise<boolean> {
   return link.evaluate(
     (element: {
-      getBoundingClientRect(): { bottom: number };
-      ownerDocument: { defaultView: { innerHeight: number } };
-    }) => element.getBoundingClientRect().bottom <= element.ownerDocument.defaultView.innerHeight,
+      ownerDocument: {
+        defaultView: {
+          IntersectionObserver: new (
+            seen: (entries: { intersectionRatio: number }[], reader: IntersectionReader) => void,
+          ) => IntersectionReader;
+        };
+      };
+    }) =>
+      new Promise<boolean>((resolve) => {
+        new element.ownerDocument.defaultView.IntersectionObserver(([entry], reader) => {
+          reader.disconnect();
+          resolve(entry.intersectionRatio === 1);
+        }).observe(element);
+      }),
   );
 }
 
@@ -57,7 +76,7 @@ async function pageMovedWheelingPastRail(page: Page, rail: Locator): Promise<boo
   // A hover scrolls its target into view, which on a short window moves the page first.
   await rail.getByRole('link').first().hover();
   const before = await pageScrollY(page);
-  for (let step = 0; step < 40 && !(await inWindow(last)); step += 1) {
+  for (let step = 0; step < 40 && !(await shownWhole(last)); step += 1) {
     await page.mouse.wheel(0, 400);
     await nextFrames(page);
   }
