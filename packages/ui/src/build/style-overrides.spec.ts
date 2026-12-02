@@ -254,6 +254,34 @@ function declaration(path: string, name: string, seen = new Set<string>()): [ts.
   return undefined;
 }
 
+/**
+ * Whether `name`, passed to the design-system component `component` that no style draws, takes the place of a class
+ * the component's own recipe writes, as `size-5` deletes a spinner's `size-4`.
+ */
+function recipeOverridden(component: string, name: string): boolean {
+  const source = readdirSync(UI)
+    .map((entry) => join(UI, entry))
+    .find((path) => declaration(path, component) !== undefined);
+  const found = source && declaration(source, component);
+  if (!found) return false;
+  const recipe: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (isClassMerge(node))
+      recipe.push(...node.arguments.flatMap(classStrings).flatMap((text) => text.split(/\s+/).filter(Boolean)));
+    ts.forEachChild(node, visit);
+  };
+  visit(found[1]);
+  const ours = utility(name);
+  return recipe.some((drawn) => {
+    const theirs = utility(drawn);
+    return (
+      theirs !== ours &&
+      targetsChildren(drawn) === targetsChildren(name) &&
+      !cn(theirs, ours).split(' ').includes(theirs)
+    );
+  });
+}
+
 /** Whether `node` hands on the caller's `className`, as `className` itself or merged by `cn()`. */
 function handsOnClassName(node: ts.Expression): boolean {
   if (ts.isIdentifier(node)) return node.text === 'className';
@@ -347,6 +375,8 @@ function overrides(path: string): string[] {
           if (component) {
             if (styled(component) && (!WHERE_DRAWN.has(property) || draws(component, property)))
               report(component, name, property);
+            else if (!styled(component) && target?.kind === 'ui' && recipeOverridden(target.name, name))
+              report(component, name, property);
           } else {
             const slot = slots.find((candidate) => overridesSlot(candidate, name));
             if (slot) report(`${element} ${slot}`, name, property);
@@ -368,8 +398,17 @@ function overrides(path: string): string[] {
   return found;
 }
 
+/** The docs packages and the apps, which render the design system's components as the registry's items do. */
+const DOCS_AND_APPS = [
+  ...['ui-docs-web', 'native-ui-docs-web', 'editor-docs-web'].map((name) => resolve(ROOT, '..', name, 'src')),
+  ...readdirSync(resolve(ROOT, '../../apps'))
+    .filter((name) => !name.endsWith('-e2e') && !name.startsWith('native-preview'))
+    .map((name) => resolve(ROOT, '../../apps', name, 'src'))
+    .filter((path) => existsSync(path)),
+];
+
 describe("a design-system component's classes", () => {
-  const found = COMPOSERS.flatMap(sources).flatMap(overrides);
+  const found = [...COMPOSERS, ...DOCS_AND_APPS].flatMap(sources).flatMap(overrides);
 
   it('set nothing its style decides where a composed item renders it', () => {
     expect(found.filter((entry) => !(entry.replace(/ \([^)]+\)$/, '') in KEPT))).toEqual([]);

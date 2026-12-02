@@ -172,8 +172,8 @@ function NativePreviewFrameDocument({ src, title, ref, onMessage }: NativePrevie
         className="block h-(--native-preview-height) w-full in-data-[status=failed]:invisible"
       />
       {status === 'loading' && (
-        <div className="bg-background absolute inset-0 flex items-center justify-center">
-          <Spinner aria-label="Loading the preview" className="text-muted-foreground size-5" />
+        <div className="bg-background text-muted-foreground absolute inset-0 flex items-center justify-center">
+          <Spinner aria-label="Loading the preview" />
         </div>
       )}
       {status === 'failed' && (
@@ -198,8 +198,12 @@ function NativePreviewFrameDocument({ src, title, ref, onMessage }: NativePrevie
 
 function NativePreviewFrameLoading(): ReactNode {
   return (
-    <div data-slot="native-preview-frame" data-status="loading" className="flex h-72 items-center justify-center">
-      <Spinner aria-label="Loading the preview" className="text-muted-foreground size-5" />
+    <div
+      data-slot="native-preview-frame"
+      data-status="loading"
+      className="text-muted-foreground flex h-72 items-center justify-center"
+    >
+      <Spinner aria-label="Loading the preview" />
     </div>
   );
 }
