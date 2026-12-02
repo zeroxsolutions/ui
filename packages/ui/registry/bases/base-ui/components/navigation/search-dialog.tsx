@@ -352,7 +352,7 @@ function SearchDialogResults(
           <span className="flex min-w-0 flex-col">
             <span className="truncate">{result.title}</span>
             {result.excerpt === undefined ? null : (
-              <span className="text-muted-foreground truncate text-xs">{result.excerpt}</span>
+              <span className="cn-search-dialog-excerpt truncate">{result.excerpt}</span>
             )}
           </span>
         </SearchDialogOption>

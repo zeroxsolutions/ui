@@ -43,7 +43,7 @@ function ScrollableListHeader({ className, ...props }: React.ComponentProps<'div
     <div
       data-slot="scrollable-list-header"
       className={cn(
-        'flex flex-wrap items-center gap-2 px-3 pt-3 *:data-[slot=scrollable-list-title]:flex-1',
+        'cn-scrollable-list-header flex flex-wrap items-center *:data-[slot=scrollable-list-title]:flex-1',
         className,
       )}
       {...props}
@@ -59,7 +59,11 @@ function ScrollableListTitle({ className, ...props }: React.ComponentProps<'h3'>
 /** Trailing header controls - search, refresh and the like. */
 function ScrollableListAction({ className, ...props }: React.ComponentProps<'div'>): React.ReactNode {
   return (
-    <div data-slot="scrollable-list-action" className={cn('flex shrink-0 items-center gap-2', className)} {...props} />
+    <div
+      data-slot="scrollable-list-action"
+      className={cn('cn-scrollable-list-action flex shrink-0 items-center', className)}
+      {...props}
+    />
   );
 }
 
@@ -70,7 +74,7 @@ function ScrollableListAction({ className, ...props }: React.ComponentProps<'div
 function ScrollableListContent({ children, ...props }: React.ComponentProps<typeof ScrollArea>): React.ReactNode {
   return (
     <ScrollArea data-slot="scrollable-list-content" {...props}>
-      <div className="flex flex-col gap-4 py-3">{children}</div>
+      <div className="cn-scrollable-list-content flex flex-col">{children}</div>
     </ScrollArea>
   );
 }

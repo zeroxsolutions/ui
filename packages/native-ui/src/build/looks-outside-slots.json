@@ -84,17 +84,6 @@
   "src/registry/components/data-entry/one-time-code-input.tsx": ["<InputOTP> gap-2"],
   "src/registry/components/data-entry/tag-input.tsx": ["<View> gap-1.5", "<View> gap-2"],
   "src/registry/components/feedback/copy-button.tsx": ["<View> h-px", "<View> w-px"],
-  "src/registry/components/feedback/password-strength-card.tsx": [
-    "<CardContent> gap-1",
-    "<CardContent> gap-2",
-    "<Icon> size-4",
-    "<Icon> text-foreground",
-    "<Text> text-foreground",
-    "<Text> text-muted-foreground",
-    "<Text> text-muted-foreground",
-    "<View> gap-2",
-    "<View> gap-2"
-  ],
   "src/registry/components/feedback/permission-card.tsx": ["<CardFooter> gap-2", "<CardFooter> gap-2"],
   "src/registry/components/feedback/reasoning-collapsible.tsx": [
     "<CollapsibleContent> mt-2",
@@ -109,14 +98,5 @@
   ],
   "src/registry/components/layout/page-container.tsx": ["<cva> max-w-3xl", "<cva> max-w-5xl", "<cva> max-w-7xl"],
   "src/registry/components/layout/panel-field-group.tsx": ["<View> gap-x-2", "<View> gap-y-1"],
-  "src/registry/components/layout/panel-row.tsx": ["<View> gap-1", "<View> min-w-8", "<View> min-w-8"],
-  "src/registry/components/layout/responsive-grid.tsx": ["<View> -m-2", "<View> p-2"],
-  "src/registry/components/layout/scrollable-list.tsx": [
-    "<View> gap-2",
-    "<View> gap-2",
-    "<View> gap-4",
-    "<View> pt-3",
-    "<View> px-3",
-    "<View> py-3"
-  ]
+  "src/registry/components/layout/panel-row.tsx": ["<View> gap-1", "<View> min-w-8", "<View> min-w-8"]
 }

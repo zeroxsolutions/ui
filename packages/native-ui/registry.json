@@ -9657,6 +9657,7 @@
       "title": "Responsive grid",
       "description": "A grid of the elements composed in it, in one, two or three columns as the screen widens.",
       "categories": ["layout", "grid"],
+      "registryDependencies": ["@zui/utils"],
       "files": [
         {
           "path": "src/registry/components/layout/responsive-grid.tsx",

@@ -33,7 +33,7 @@ function ScrollableList({ className, ...props }: ComponentProps<typeof View>): R
  * `TabsList` placed in it takes a line of its own when given `basis-full`.
  */
 function ScrollableListHeader({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('flex-row flex-wrap items-center gap-2 px-3 pt-3', className)} {...props} />;
+  return <View className={cn('cn-scrollable-list-header flex-row flex-wrap items-center', className)} {...props} />;
 }
 
 /** The list's heading, announced as a heading, growing to push the header's controls to its end. */
@@ -43,7 +43,7 @@ function ScrollableListTitle({ className, ...props }: ComponentProps<typeof Text
 
 /** Trailing header controls, such as a search field or a refresh button. */
 function ScrollableListAction({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('shrink-0 flex-row items-center gap-2', className)} {...props} />;
+  return <View className={cn('cn-scrollable-list-action shrink-0 flex-row items-center', className)} {...props} />;
 }
 
 /**
@@ -53,7 +53,7 @@ function ScrollableListAction({ className, ...props }: ComponentProps<typeof Vie
 function ScrollableListContent({ className, children, ...props }: ComponentProps<typeof ScrollArea>): ReactNode {
   return (
     <ScrollArea className={cn('min-h-0 flex-1', className)} {...props}>
-      <View className="flex-col gap-4 py-3">{children}</View>
+      <View className="cn-scrollable-list-content flex-col">{children}</View>
     </ScrollArea>
   );
 }

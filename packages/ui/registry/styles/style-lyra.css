@@ -179,6 +179,49 @@
     @apply text-sm font-medium;
   }
 
+  /* cn-card-header's padding at cn-card-size-sm, the row of the list's title and its controls */
+  .cn-scrollable-list-header {
+    @apply gap-2 px-3 pt-3;
+  }
+
+  /* cn-button-group's gap, the header's trailing controls */
+  .cn-scrollable-list-action {
+    @apply gap-2;
+  }
+
+  /* cn-card's gap and vertical padding at cn-card-size-sm, the groups stacked in the scrolling region */
+  .cn-scrollable-list-content {
+    @apply gap-4 py-3;
+  }
+
+  /* MARK: Responsive Grid */
+  /* cn-card's gap, the room between the grid's cells */
+  .cn-responsive-grid {
+    @apply gap-4;
+  }
+
+  /* MARK: Password Strength Card */
+  /* cn-field-group's gap, the requirements one under another */
+  .cn-password-strength-card-requirements {
+    @apply gap-1;
+  }
+
+  /* cn-item's gap, a requirement's icon before its words */
+  .cn-password-strength-card-requirement {
+    @apply gap-2;
+  }
+
+  /* cn-button's icon size and the foreground, a requirement's icon */
+  .cn-password-strength-card-requirement-icon {
+    @apply text-foreground size-4;
+  }
+
+  /* MARK: Search Dialog */
+  /* cn-command-shortcut's type, a result's excerpt under its title */
+  .cn-search-dialog-excerpt {
+    @apply text-muted-foreground text-xs;
+  }
+
   /* MARK: Tab Bar */
   /* cn-badge's radius, a pill wherever the badge is one, behind the icon, with its size and its fills */
   .cn-tab-bar-indicator {

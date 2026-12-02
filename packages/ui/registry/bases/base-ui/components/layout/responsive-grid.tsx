@@ -14,7 +14,7 @@ function ResponsiveGrid({ className, ...props }: React.ComponentProps<'div'>): R
   return (
     <div
       data-slot="responsive-grid"
-      className={cn('grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}
+      className={cn('cn-responsive-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3', className)}
       {...props}
     />
   );

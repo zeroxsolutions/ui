@@ -95,7 +95,11 @@ function PasswordStrengthCardMeter({
 function PasswordStrengthCardRequirements({ className, ...props }: React.ComponentProps<'ul'>): React.ReactNode {
   return (
     <CardContent>
-      <ul data-slot="password-strength-card-requirements" className={cn('flex flex-col gap-1', className)} {...props} />
+      <ul
+        data-slot="password-strength-card-requirements"
+        className={cn('cn-password-strength-card-requirements flex flex-col', className)}
+        {...props}
+      />
     </CardContent>
   );
 }
@@ -143,13 +147,26 @@ function PasswordStrengthCardRequirement({
     <li
       data-slot="password-strength-card-requirement"
       data-met={met || undefined}
-      className={cn('flex items-center gap-2 text-muted-foreground data-met:text-foreground', className)}
+      className={cn(
+        'cn-password-strength-card-requirement text-muted-foreground data-met:text-foreground flex items-center',
+        className,
+      )}
       {...props}
     >
       {met ? (
-        <CircleCheckIcon ref={metIconRef} aria-hidden size={16} className="text-foreground shrink-0" />
+        <CircleCheckIcon
+          ref={metIconRef}
+          aria-hidden
+          size={16}
+          className="cn-password-strength-card-requirement-icon shrink-0"
+        />
       ) : (
-        <CircleIcon ref={unmetIconRef} aria-hidden size={16} className="text-foreground shrink-0" />
+        <CircleIcon
+          ref={unmetIconRef}
+          aria-hidden
+          size={16}
+          className="cn-password-strength-card-requirement-icon shrink-0"
+        />
       )}
       <span className="min-w-0 flex-1">
         {children}

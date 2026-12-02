@@ -53,14 +53,6 @@
   ],
   "registry/bases/base-ui/components/data-entry/one-time-code-input.tsx": ["<InputOTP> gap-2"],
   "registry/bases/base-ui/components/data-entry/tag-input.tsx": ["<div> gap-1.5", "<div> gap-2"],
-  "registry/bases/base-ui/components/feedback/password-strength-card.tsx": [
-    "<CircleCheckIcon> text-foreground",
-    "<CircleIcon> text-foreground",
-    "<li> data-met:text-foreground",
-    "<li> gap-2",
-    "<li> text-muted-foreground",
-    "<ul> gap-1"
-  ],
   "registry/bases/base-ui/components/feedback/permission-card.tsx": ["<CardFooter> gap-2", "<CardFooter> gap-2"],
   "registry/bases/base-ui/components/feedback/reasoning-collapsible.tsx": [
     "<CollapsibleContent> mt-2",
@@ -86,20 +78,7 @@
   ],
   "registry/bases/base-ui/components/layout/panel-field-group.tsx": ["<div> gap-x-2", "<div> gap-y-1"],
   "registry/bases/base-ui/components/layout/panel-row.tsx": ["<div> gap-1"],
-  "registry/bases/base-ui/components/layout/responsive-grid.tsx": ["<div> gap-4"],
-  "registry/bases/base-ui/components/layout/scrollable-list.tsx": [
-    "<div> gap-2",
-    "<div> gap-2",
-    "<div> gap-4",
-    "<div> pt-3",
-    "<div> px-3",
-    "<div> py-3"
-  ],
-  "registry/bases/base-ui/components/navigation/search-dialog.tsx": [
-    "<div> min-w-10",
-    "<span> text-muted-foreground",
-    "<span> text-xs"
-  ],
+  "registry/bases/base-ui/components/navigation/search-dialog.tsx": ["<div> min-w-10"],
   "registry/bases/base-ui/editor/code/file-content.tsx": [
     "<EmptyTitle> max-w-xs",
     "<FileTypeIcon> size-12",

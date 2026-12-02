@@ -526,6 +526,7 @@ const SLOTTED_FAMILIES = [
   'components/data-display/pressable-card.tsx',
   'components/data-display/tree-item.tsx',
   'components/data-entry/width-handle.tsx',
+  'components/feedback/password-strength-card.tsx',
   'components/feedback/status-indicator.tsx',
   'components/feedback/unsaved-changes-toolbar.tsx',
   'components/feedback/unsaved-indicator.tsx',
@@ -554,6 +555,8 @@ const KEPT_LOOKS: Record<string, string[]> = {
   "the theme's colour for what the part is, the same in every style": [
     'components/data-display/file-tree.tsx: <Icon> text-primary',
     'components/data-display/pressable-card.tsx: <TextClassContext.Provider> text-muted-foreground',
+    'components/feedback/password-strength-card.tsx: <Text> text-foreground',
+    'components/feedback/password-strength-card.tsx: <Text> text-muted-foreground',
     'components/feedback/unsaved-changes-toolbar.tsx: <Text> text-destructive',
     'components/general/collapsible-card.tsx: <TextClassContext.Provider> text-card-foreground',
     'components/general/collapsible-card.tsx: <TextClassContext.Provider> text-muted-foreground',

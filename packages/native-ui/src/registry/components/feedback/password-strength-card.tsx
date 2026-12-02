@@ -5,7 +5,7 @@ import { CircleIcon } from '../../icons/lucide/circle-icon';
 import { usePlayOnReach, type IconHandle } from '../../lib/icon-motion';
 import { Card, CardContent } from '../../ui/card';
 import { Icon } from '../../ui/icon';
-import { Progress } from '../../ui/progress';
+import { Progress, ProgressLabel, ProgressValue } from '../../ui/progress';
 import { Text } from '../../ui/text';
 import { cn } from '../../lib/utils';
 
@@ -77,21 +77,18 @@ function PasswordStrengthCardMeter({
   }, [valueText]);
 
   return (
-    <CardContent className={cn('gap-2', className)} {...props}>
-      <View className="flex-row items-center justify-between gap-2">
-        <Text className="font-sans-medium">{children}</Text>
-        <Text accessibilityLiveRegion="polite" className="text-muted-foreground">
-          {valueText}
-        </Text>
-      </View>
-      <Progress aria-label={children} value={PASSWORD_STRENGTH_CARD_FILL[strength]} getValueLabel={() => valueText} />
+    <CardContent className={className} {...props}>
+      <Progress aria-label={children} value={PASSWORD_STRENGTH_CARD_FILL[strength]} getValueLabel={() => valueText}>
+        <ProgressLabel>{children}</ProgressLabel>
+        <ProgressValue accessibilityLiveRegion="polite">{() => valueText}</ProgressValue>
+      </Progress>
     </CardContent>
   );
 }
 
 /** The list of requirements, one PasswordStrengthCardRequirement each. */
 function PasswordStrengthCardRequirements({ className, ...props }: ComponentProps<typeof CardContent>): ReactNode {
-  return <CardContent className={cn('gap-1', className)} {...props} />;
+  return <CardContent className={cn('cn-password-strength-card-requirements', className)} {...props} />;
 }
 
 type PasswordStrengthCardRequirementProps = ComponentProps<typeof View> & {
@@ -125,10 +122,14 @@ function PasswordStrengthCardRequirement({
     <View
       accessible
       accessibilityValue={{ text: met ? metLabel : unmetLabel }}
-      className={cn('flex-row items-center gap-2', className)}
+      className={cn('cn-password-strength-card-requirement flex-row items-center', className)}
       {...props}
     >
-      <Icon as={met ? CircleCheckIcon : CircleIcon} ref={icon} className="text-foreground size-4 shrink-0" />
+      <Icon
+        as={met ? CircleCheckIcon : CircleIcon}
+        ref={icon}
+        className="cn-password-strength-card-requirement-icon cn-password-strength-card-requirement-icon/text shrink-0"
+      />
       <Text className={cn('min-w-0 flex-1', met ? 'text-foreground' : 'text-muted-foreground')}>{children}</Text>
     </View>
   );
