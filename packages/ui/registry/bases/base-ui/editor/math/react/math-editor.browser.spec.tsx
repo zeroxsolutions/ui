@@ -66,7 +66,7 @@ describe('MathEditor', () => {
     await expect.element(toolbar.getByRole('button', { name: 'Export' })).toHaveFocus();
   });
 
-  it('offers no palette while read-only', async () => {
+  it('offers no palette and takes no typing while read-only', async () => {
     const onValueChange = vi.fn();
     await render(
       <div className="style-nova">
@@ -78,7 +78,12 @@ describe('MathEditor', () => {
     );
 
     await expect.element(page.getByRole('button', { name: 'Insert' })).toBeDisabled();
+
+    await userEvent.click(page.getByTestId('math-editor-source').getByText('x ='));
+    await userEvent.keyboard('{End}y');
+
     await expect.element(page.getByTestId('math-editor-source')).toHaveTextContent('x =');
+    await expect.element(page.getByTestId('math-editor-source')).not.toHaveTextContent('x =y');
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
