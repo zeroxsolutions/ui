@@ -779,17 +779,12 @@
       "title": "File Tree",
       "description": "An accessible file tree that drives keyboard navigation and owns selection and folder expansion, controlled or uncontrolled.",
       "categories": ["data-display", "tree"],
-      "registryDependencies": ["@shadcn/utils", "@zui/lucide-chevron-right-icon"],
+      "registryDependencies": ["@shadcn/utils", "@zui/lucide-chevron-right-icon", "@zui/use-controllable-state"],
       "files": [
         {
           "path": "registry/bases/base-ui/components/data-display/file-tree.tsx",
           "type": "registry:component",
           "target": "@components/data-display/file-tree.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-controllable-state.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-controllable-state.ts"
         },
         {
           "path": "registry/bases/base-ui/hooks/use-prefers-reduced-motion.ts",
@@ -804,17 +799,12 @@
       "title": "Floating Toolbar",
       "description": "A floating toolbar shell, drawn as the style draws one, a toolbar landmark around the tools the caller composes.",
       "categories": ["layout", "toolbar"],
-      "registryDependencies": ["@shadcn/utils"],
+      "registryDependencies": ["@shadcn/utils", "@zui/use-toolbar-keys"],
       "files": [
         {
           "path": "registry/bases/base-ui/components/layout/floating-toolbar.tsx",
           "type": "registry:component",
           "target": "@components/layout/floating-toolbar.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toolbar-keys.ts"
         }
       ]
     },
@@ -1097,17 +1087,18 @@
       "title": "Grouped Sidebar",
       "description": "A tree of pages as a list of links, grouped by folder, with the one being read marked.",
       "categories": ["navigation", "sidebar"],
-      "registryDependencies": ["@shadcn/sidebar", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
+      "registryDependencies": [
+        "@shadcn/sidebar",
+        "@shadcn/utils",
+        "@zui/current-page",
+        "@zui/family-context",
+        "@zui/host-provider"
+      ],
       "files": [
         {
           "path": "registry/bases/base-ui/components/navigation/grouped-sidebar.tsx",
           "type": "registry:component",
           "target": "@components/navigation/grouped-sidebar.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/lib/current-page.ts",
-          "type": "registry:lib",
-          "target": "@lib/current-page.ts"
         }
       ]
     },
@@ -1125,7 +1116,8 @@
         "@shadcn/utils",
         "@zui/family-context",
         "@zui/host-provider",
-        "@zui/lucide-search-icon"
+        "@zui/lucide-search-icon",
+        "@zui/use-hydrated"
       ],
       "files": [
         {
@@ -1142,11 +1134,6 @@
           "path": "registry/bases/base-ui/hooks/use-command-shortcut.ts",
           "type": "registry:hook",
           "target": "@hooks/use-command-shortcut.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-hydrated.ts"
         },
         {
           "path": "registry/bases/base-ui/lib/folded-filter.ts",
@@ -1177,7 +1164,12 @@
       "description": "A button that switches the page between its light and dark theme, which the host holds.",
       "categories": ["general", "theme-control"],
       "dependencies": ["@base-ui/react"],
-      "registryDependencies": ["@shadcn/button", "@zui/host-provider", "@zui/lucide-sun-moon-icon"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@zui/host-provider",
+        "@zui/lucide-sun-moon-icon",
+        "@zui/use-hydrated"
+      ],
       "files": [
         {
           "path": "registry/bases/base-ui/components/general/theme-toggle.tsx",
@@ -1188,11 +1180,6 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-hydrated.ts"
         }
       ]
     },
@@ -1202,17 +1189,18 @@
       "title": "Link Nav",
       "description": "Sections in a row of links, with the one the page is in marked.",
       "categories": ["navigation", "nav"],
-      "registryDependencies": ["@shadcn/button", "@shadcn/utils", "@zui/family-context", "@zui/host-provider"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/utils",
+        "@zui/current-page",
+        "@zui/family-context",
+        "@zui/host-provider"
+      ],
       "files": [
         {
           "path": "registry/bases/base-ui/components/navigation/link-nav.tsx",
           "type": "registry:component",
           "target": "@components/navigation/link-nav.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/lib/current-page.ts",
-          "type": "registry:lib",
-          "target": "@lib/current-page.ts"
         }
       ]
     },
@@ -1258,6 +1246,7 @@
         "@shadcn/sheet",
         "@shadcn/sidebar",
         "@shadcn/utils",
+        "@zui/current-page",
         "@zui/family-context",
         "@zui/host-provider",
         "@zui/lucide-menu-icon"
@@ -1272,11 +1261,6 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/lib/current-page.ts",
-          "type": "registry:lib",
-          "target": "@lib/current-page.ts"
         }
       ]
     },
@@ -1286,22 +1270,18 @@
       "title": "Link Tabs",
       "description": "Links to one page in each of its variants, drawn as the style's tabs, with the variant being read marked.",
       "categories": ["navigation", "variant-nav"],
-      "registryDependencies": ["@shadcn/tabs", "@shadcn/utils", "@zui/host-provider"],
+      "registryDependencies": [
+        "@shadcn/tabs",
+        "@shadcn/utils",
+        "@zui/current-page",
+        "@zui/host-provider",
+        "@zui/use-hydrated"
+      ],
       "files": [
         {
           "path": "registry/bases/base-ui/components/navigation/link-tabs.tsx",
           "type": "registry:component",
           "target": "@components/navigation/link-tabs.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-hydrated.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/lib/current-page.ts",
-          "type": "registry:lib",
-          "target": "@lib/current-page.ts"
         }
       ]
     },
@@ -1320,7 +1300,10 @@
         "@shadcn/tooltip",
         "@shadcn/utils",
         "@zui/family-context",
-        "@zui/lucide-sun-moon-icon"
+        "@zui/lucide-sun-moon-icon",
+        "@zui/use-controllable-state",
+        "@zui/use-hydrated",
+        "@zui/use-toolbar-keys"
       ],
       "files": [
         {
@@ -1332,21 +1315,6 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-controllable-state.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-controllable-state.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-hydrated.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toolbar-keys.ts"
         }
       ]
     },
@@ -1486,6 +1454,58 @@
       ]
     },
     {
+      "name": "current-page",
+      "type": "registry:lib",
+      "title": "Current Page",
+      "description": "Which link of a list of pages or sections is the current one, read off the path the router answers.",
+      "files": [
+        {
+          "path": "registry/bases/base-ui/lib/current-page.ts",
+          "type": "registry:lib",
+          "target": "@lib/current-page.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-hydrated",
+      "type": "registry:hook",
+      "title": "Use Hydrated",
+      "description": "Whether the page has hydrated, so a component draws a value only the browser reads after it.",
+      "files": [
+        {
+          "path": "registry/bases/base-ui/hooks/use-hydrated.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-hydrated.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-toolbar-keys",
+      "type": "registry:hook",
+      "title": "Use Toolbar Keys",
+      "description": "A toolbar's one Tab stop, with the arrow keys, Home and End moving between its buttons, links and fields.",
+      "files": [
+        {
+          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-toolbar-keys.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-controllable-state",
+      "type": "registry:hook",
+      "title": "Use Controllable State",
+      "description": "A value a caller may control or leave to the component, calling its change handler either way.",
+      "files": [
+        {
+          "path": "registry/bases/base-ui/hooks/use-controllable-state.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-controllable-state.ts"
+        }
+      ]
+    },
+    {
       "name": "document-editor",
       "type": "registry:component",
       "title": "Document Editor",
@@ -1520,31 +1540,32 @@
         "@shadcn/toggle-group",
         "@shadcn/tooltip",
         "@shadcn/utils",
-        "@zui/lucide-letter-b-icon",
+        "@zui/editor-theme",
+        "@zui/family-context",
         "@zui/lucide-code-icon",
         "@zui/lucide-copy-icon",
-        "@zui/editor-theme",
         "@zui/lucide-grip-vertical-icon",
         "@zui/lucide-heading-1-icon",
         "@zui/lucide-heading-2-icon",
         "@zui/lucide-heading-3-icon",
         "@zui/lucide-highlighter-icon",
         "@zui/lucide-italic-icon",
+        "@zui/lucide-letter-b-icon",
         "@zui/lucide-list-icon",
         "@zui/lucide-list-ordered-icon",
         "@zui/lucide-list-todo-icon",
         "@zui/lucide-minus-icon",
+        "@zui/lucide-palette-icon",
         "@zui/lucide-plus-icon",
         "@zui/lucide-strikethrough-icon",
-        "@zui/lucide-text-quote-icon",
-        "@zui/lucide-trash-icon",
-        "@zui/lucide-underline-icon",
-        "@zui/lucide-palette-icon",
         "@zui/lucide-text-align-center-icon",
         "@zui/lucide-text-align-end-icon",
         "@zui/lucide-text-align-justify-icon",
         "@zui/lucide-text-align-start-icon",
-        "@zui/family-context"
+        "@zui/lucide-text-quote-icon",
+        "@zui/lucide-trash-icon",
+        "@zui/lucide-underline-icon",
+        "@zui/use-toolbar-keys"
       ],
       "files": [
         {
@@ -1691,11 +1712,6 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toolbar-keys.ts"
         }
       ],
       "css": {
@@ -4636,14 +4652,15 @@
         "@shadcn/tabs",
         "@shadcn/use-mobile",
         "@shadcn/utils",
-        "@zui/lucide-check-icon",
         "@zui/collapsible-card",
-        "@zui/lucide-copy-icon",
-        "@zui/lucide-download-icon",
         "@zui/editor-code-mirror",
         "@zui/editor-theme",
+        "@zui/family-context",
+        "@zui/lucide-check-icon",
+        "@zui/lucide-copy-icon",
+        "@zui/lucide-download-icon",
         "@zui/lucide-omega-icon",
-        "@zui/family-context"
+        "@zui/use-toolbar-keys"
       ],
       "files": [
         {
@@ -4680,11 +4697,6 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toolbar-keys.ts"
         }
       ],
       "css": {
@@ -4725,21 +4737,22 @@
         "@shadcn/tabs",
         "@shadcn/use-mobile",
         "@shadcn/utils",
-        "@zui/lucide-check-icon",
         "@zui/code-card",
         "@zui/collapsible-card",
-        "@zui/lucide-copy-icon",
-        "@zui/lucide-download-icon",
         "@zui/editor-code-mirror",
         "@zui/editor-theme",
+        "@zui/family-context",
         "@zui/floating-toolbar",
+        "@zui/lucide-check-icon",
+        "@zui/lucide-copy-icon",
+        "@zui/lucide-download-icon",
         "@zui/lucide-image-icon",
         "@zui/lucide-maximize-icon",
         "@zui/lucide-minus-icon",
         "@zui/lucide-plus-icon",
         "@zui/lucide-rotate-ccw-icon",
         "@zui/lucide-workflow-icon",
-        "@zui/family-context"
+        "@zui/use-toolbar-keys"
       ],
       "files": [
         {
@@ -4771,11 +4784,6 @@
           "path": "registry/bases/base-ui/hooks/use-animated-icon.ts",
           "type": "registry:hook",
           "target": "@hooks/use-animated-icon.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/hooks/use-toolbar-keys.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-toolbar-keys.ts"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core", "class-variance-authority", "lucide-react"]

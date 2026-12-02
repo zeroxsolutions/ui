@@ -29,14 +29,12 @@ pnpm dlx shadcn@latest add @zui/link-nav
 <Step>Add the items it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button utils @zui/family-context @zui/host-provider
+pnpm dlx shadcn@latest add button utils @zui/family-context @zui/host-provider @zui/current-page
 ```
 
-<Step>Copy the component and the files it imports.</Step>
+<Step>Copy the component into `components/navigation/link-nav.tsx`.</Step>
 
 <ComponentSource name="link-nav" title="components/navigation/link-nav.tsx" />
-
-<ComponentSource name="link-nav" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
 
 <Step>Update the import paths to match your project.</Step>
 

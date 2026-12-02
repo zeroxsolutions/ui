@@ -29,18 +29,12 @@ pnpm dlx shadcn@latest add @zui/floating-toolbar
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add utils
+pnpm dlx shadcn@latest add utils @zui/use-toolbar-keys
 ```
 
-<Step>Copy the component and its hook.</Step>
+<Step>Copy the component into `components/layout/floating-toolbar.tsx`.</Step>
 
 <ComponentSource name="floating-toolbar" title="components/layout/floating-toolbar.tsx" />
-
-<ComponentSource
-  name="floating-toolbar"
-  file="registry/bases/base-ui/hooks/use-toolbar-keys.ts"
-  title="hooks/use-toolbar-keys.ts"
-/>
 
 <Step>Update the import paths to match your project.</Step>
 

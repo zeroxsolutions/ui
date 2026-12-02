@@ -35,7 +35,7 @@ pnpm add @base-ui/react lucide-react
 <Step>Add the items it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button scroll-area separator toggle tooltip utils @zui/family-context @zui/lucide-sun-moon-icon
+pnpm dlx shadcn@latest add button scroll-area separator toggle tooltip utils @zui/family-context @zui/lucide-sun-moon-icon @zui/use-controllable-state @zui/use-hydrated @zui/use-toolbar-keys
 ```
 
 <Step>Copy the component and the files it imports.</Step>
@@ -46,24 +46,6 @@ pnpm dlx shadcn@latest add button scroll-area separator toggle tooltip utils @zu
   name="device-preview"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
-/>
-
-<ComponentSource
-  name="device-preview"
-  file="registry/bases/base-ui/hooks/use-controllable-state.ts"
-  title="hooks/use-controllable-state.ts"
-/>
-
-<ComponentSource
-  name="device-preview"
-  file="registry/bases/base-ui/hooks/use-hydrated.ts"
-  title="hooks/use-hydrated.ts"
-/>
-
-<ComponentSource
-  name="device-preview"
-  file="registry/bases/base-ui/hooks/use-toolbar-keys.ts"
-  title="hooks/use-toolbar-keys.ts"
 />
 
 <Step>Update the import paths to match your project.</Step>

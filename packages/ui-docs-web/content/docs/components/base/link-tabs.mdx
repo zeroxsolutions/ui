@@ -29,16 +29,12 @@ pnpm dlx shadcn@latest add @zui/link-tabs
 <Step>Add the items it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add tabs utils @zui/host-provider
+pnpm dlx shadcn@latest add tabs utils @zui/host-provider @zui/use-hydrated @zui/current-page
 ```
 
-<Step>Copy the component and the files it imports.</Step>
+<Step>Copy the component into `components/navigation/link-tabs.tsx`.</Step>
 
 <ComponentSource name="link-tabs" title="components/navigation/link-tabs.tsx" />
-
-<ComponentSource name="link-tabs" file="registry/bases/base-ui/hooks/use-hydrated.ts" title="hooks/use-hydrated.ts" />
-
-<ComponentSource name="link-tabs" file="registry/bases/base-ui/lib/current-page.ts" title="lib/current-page.ts" />
 
 <Step>Update the import paths to match your project.</Step>
 

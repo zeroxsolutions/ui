@@ -35,7 +35,7 @@ pnpm add @base-ui/react
 <Step>Add the items it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button @zui/host-provider @zui/lucide-sun-moon-icon
+pnpm dlx shadcn@latest add button @zui/host-provider @zui/lucide-sun-moon-icon @zui/use-hydrated
 ```
 
 <Step>Copy the component and the files it imports.</Step>
@@ -46,12 +46,6 @@ pnpm dlx shadcn@latest add button @zui/host-provider @zui/lucide-sun-moon-icon
   name="theme-toggle"
   file="registry/bases/base-ui/hooks/use-animated-icon.ts"
   title="hooks/use-animated-icon.ts"
-/>
-
-<ComponentSource
-  name="theme-toggle"
-  file="registry/bases/base-ui/hooks/use-hydrated.ts"
-  title="hooks/use-hydrated.ts"
 />
 
 <Step>Update the import paths to match your project.</Step>
