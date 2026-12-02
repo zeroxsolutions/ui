@@ -20,7 +20,7 @@ import {
 import { startPresetDrag } from './presets-feature';
 
 /** Every string the presets panel draws. */
-interface PresetsMessages {
+interface EditorPresetsPanelMessages {
   /** The panel's heading, which names its region and its list. */
   title: string;
   /** The search field's label and placeholder. */
@@ -31,7 +31,7 @@ interface PresetsMessages {
   notAtCaret: string;
 }
 
-const DEFAULT_PRESETS_MESSAGES: PresetsMessages = {
+const DEFAULT_EDITOR_PRESETS_PANEL_MESSAGES: EditorPresetsPanelMessages = {
   title: 'Presets',
   search: 'Search presets',
   empty: 'No presets fit here',
@@ -49,7 +49,7 @@ interface EditorPresetsPanelProps extends ComponentProps<typeof Card> {
    */
   presets: readonly BlockPreset[];
   /** The host's words for any string the panel draws; the rest stay English. */
-  messages?: Partial<PresetsMessages>;
+  messages?: Partial<EditorPresetsPanelMessages>;
   /**
    * The parts a host places among its own markup. Given none, the panel draws `EditorPresetsPanelHeader`, then
    * `EditorPresetsPanelContent` holding `EditorPresetsPanelSearch`, over more than six presets, and
@@ -118,7 +118,7 @@ function matches(preset: BlockPreset, query: string): boolean {
 
 /** What the root hands the parts drawn inside it. */
 interface EditorPresetsPanelState {
-  text: PresetsMessages;
+  text: EditorPresetsPanelMessages;
   /** The presets the editor can hold now, before the search. */
   rows: readonly PresetRow[];
   query: string;
@@ -147,7 +147,7 @@ function EditorPresetsPanel({
   onFocus,
   ...props
 }: EditorPresetsPanelProps): ReactNode {
-  const text = { ...DEFAULT_PRESETS_MESSAGES, ...messages };
+  const text = { ...DEFAULT_EDITOR_PRESETS_PANEL_MESSAGES, ...messages };
   const notAtCaretId = useId();
   const [query, search] = useState('');
   const { rows, refresh } = usePresetRows(editor, presets);
@@ -321,7 +321,7 @@ function EditorPresetsPanelItem({
 }
 
 export {
-  DEFAULT_PRESETS_MESSAGES,
+  DEFAULT_EDITOR_PRESETS_PANEL_MESSAGES,
   EditorPresetsPanel,
   EditorPresetsPanelContent,
   EditorPresetsPanelHeader,
@@ -329,4 +329,4 @@ export {
   EditorPresetsPanelList,
   EditorPresetsPanelSearch,
 };
-export type { EditorPresetsPanelItemProps, EditorPresetsPanelProps, PresetsMessages };
+export type { EditorPresetsPanelItemProps, EditorPresetsPanelMessages, EditorPresetsPanelProps };

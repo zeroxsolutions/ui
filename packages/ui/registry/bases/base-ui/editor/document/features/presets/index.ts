@@ -7,7 +7,7 @@ export {
 } from './library-presets';
 export { PRESET_MIME, presetsFeature, startPresetDrag, type PresetsFeatureOptions } from './presets-feature';
 export {
-  DEFAULT_PRESETS_MESSAGES,
+  DEFAULT_EDITOR_PRESETS_PANEL_MESSAGES,
   EditorPresetsPanel,
   EditorPresetsPanelContent,
   EditorPresetsPanelHeader,
@@ -15,6 +15,6 @@ export {
   EditorPresetsPanelList,
   EditorPresetsPanelSearch,
   type EditorPresetsPanelItemProps,
+  type EditorPresetsPanelMessages,
   type EditorPresetsPanelProps,
-  type PresetsMessages,
 } from './editor-presets-panel';

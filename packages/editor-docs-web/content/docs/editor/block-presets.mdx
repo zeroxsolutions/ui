@@ -324,12 +324,12 @@ const presets = documentPresets({
 
 ### EditorPresetsPanel
 
-| Prop       | Type                       | Default | Description                                                                               |
-| ---------- | -------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `editor`   | `IEditor`                  | -       | The editor `onReady` handed you.                                                          |
-| `presets`  | `readonly BlockPreset[]`   | -       | The list the editor was built with.                                                       |
-| `messages` | `Partial<PresetsMessages>` | -       | Your words for `title`, `search`, `empty` and `notAtCaret`. A key left out stays English. |
-| `children` | `ReactNode`                | -       | The parts you place yourself; given none, the panel draws the header, search and list.    |
+| Prop       | Type                                  | Default | Description                                                                               |
+| ---------- | ------------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `editor`   | `IEditor`                             | -       | The editor `onReady` handed you.                                                          |
+| `presets`  | `readonly BlockPreset[]`              | -       | The list the editor was built with.                                                       |
+| `messages` | `Partial<EditorPresetsPanelMessages>` | -       | Your words for `title`, `search`, `empty` and `notAtCaret`. A key left out stays English. |
+| `children` | `ReactNode`                           | -       | The parts you place yourself; given none, the panel draws the header, search and list.    |
 
 Every other prop goes to the `Card` the panel draws.
 

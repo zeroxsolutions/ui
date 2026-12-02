@@ -15,7 +15,7 @@ import {
   EditorPresetsPanelHeader,
   EditorPresetsPanelList,
   EditorPresetsPanelSearch,
-  type PresetsMessages,
+  type EditorPresetsPanelMessages,
 } from './editor-presets-panel';
 
 const text = (value: string): NodeJSON[] => [{ type: 'text', text: value }];
@@ -60,7 +60,7 @@ const twoLines: DocJSON = { type: 'doc', content: [line('First'), line('Second')
 interface HostProps {
   presets: readonly BlockPreset[];
   editable?: boolean;
-  messages?: Partial<PresetsMessages>;
+  messages?: Partial<EditorPresetsPanelMessages>;
   /** What the presets feature is given besides the presets. */
   options?: PresetsFeatureOptions;
   /** The parts the host places in the panel; given none, the panel draws its own. */
