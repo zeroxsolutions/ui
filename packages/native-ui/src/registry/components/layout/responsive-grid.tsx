@@ -1,4 +1,4 @@
-import { Children, type ComponentProps, type ReactNode } from 'react';
+import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -16,26 +16,28 @@ const RESPONSIVE_GRID_COLUMNS_FROM: readonly (readonly [width: number, columns: 
  *     <Card className="grow">{first}</Card>
  *     <Card className="grow">{second}</Card>
  *   </ResponsiveGrid>
+ *
+ * The cells sit in one wrapping row, so a child keeps its place in the tree, and its state, when the window crosses a
+ * width and the columns change.
  */
 function ResponsiveGrid({ children, className, ...props }: ComponentProps<typeof View>): ReactNode {
   const { width } = useWindowDimensions();
   const columns = RESPONSIVE_GRID_COLUMNS_FROM.find(([from]) => width >= from)?.[1] ?? 1;
   const cells = Children.toArray(children);
-  const rows = Array.from({ length: Math.ceil(cells.length / columns) }, (_, row) =>
-    cells.slice(row * columns, (row + 1) * columns),
-  );
-  // A view has no grid, and a gap beside cells a fraction wide would push the last onto the next line, so each row
-  // holds its columns as equal shares of what the style's gap leaves; a short last row keeps empty shares.
+  const empty = (columns - (cells.length % columns)) % columns;
+  // A view has no grid, and the style's gap is a class whose width no code reads. A basis of one share more than the
+  // columns leaves the gaps room, so exactly `columns` cells fit a line, and growing shares what is left equally; a
+  // short last row keeps empty cells, so its cells are as wide as the rest.
+  const cell = { flexBasis: `${100 / (columns + 1)}%`, flexGrow: 1 } as const;
   return (
-    <View className={cn('cn-responsive-grid flex-col', className)} {...props}>
-      {rows.map((row, at) => (
-        <View key={at} className="cn-responsive-grid flex-row">
-          {Array.from({ length: columns }, (_, column) => (
-            <View key={column} className="flex-1">
-              {row[column]}
-            </View>
-          ))}
+    <View className={cn('cn-responsive-grid flex-row flex-wrap', className)} {...props}>
+      {cells.map((child, at) => (
+        <View key={isValidElement(child) && child.key !== null ? child.key : at} style={cell}>
+          {child}
         </View>
+      ))}
+      {Array.from({ length: empty }, (_, at) => (
+        <View key={`empty-${at}`} style={cell} />
       ))}
     </View>
   );

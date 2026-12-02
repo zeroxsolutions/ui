@@ -45,7 +45,7 @@ and three from `lg`, as tall as the tallest in its row. A child given `className
 
 ## Differences from the web
 
-- Rows of views stand in for the web's grid: each row holds one, two or three equal columns by the window's width,
-  with the style's gap between the columns and between the rows. A `className` styles the column of rows rather
-  than replacing a column step.
+- One wrapping row of equal cells stands in for the web's grid: one, two or three to a line by the window's width,
+  with the style's gap between the cells and between the lines. A child keeps its state as the window crosses a
+  width. A `className` styles that row, its gap included, rather than replacing a column step.
 - The web's `data-slot` attributes are not set; a View takes no data attributes.
