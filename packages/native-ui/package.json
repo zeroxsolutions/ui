@@ -98,9 +98,12 @@
     "react-markdown": "catalog:",
     "react-native": "catalog:expo",
     "react-native-css-interop": "catalog:",
+    "react-native-floor": "npm:react-native@0.85.3",
     "react-native-reanimated": "catalog:expo",
+    "react-native-reanimated-floor": "npm:react-native-reanimated@4.3.1",
     "react-native-safe-area-context": "catalog:expo",
     "react-native-worklets": "catalog:expo",
+    "react-native-worklets-floor": "npm:react-native-worklets@0.8.3",
     "react-test-renderer": "catalog:",
     "shadcn": "catalog:",
     "ts-jest": "^29.4.7",
@@ -137,6 +140,26 @@
         "options": {
           "cwd": "{projectRoot}",
           "command": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/build-registry.mts"
+        }
+      },
+      "typecheck-floor": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [
+          "build-registry"
+        ],
+        "inputs": [
+          "{projectRoot}/tsconfig.floor.json",
+          "{projectRoot}/tools/typecheck-floor.mts",
+          "{projectRoot}/src/*-env.d.ts",
+          {
+            "dependentTasksOutputFiles": "**/*.{ts,tsx}"
+          }
+        ],
+        "outputs": [],
+        "options": {
+          "cwd": "{projectRoot}",
+          "command": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/typecheck-floor.mts"
         }
       },
       "test": {
