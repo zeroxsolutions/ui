@@ -91,8 +91,6 @@ export interface TriggerToken<Kind extends string = string, Ref = unknown> {
   queryField: TriggerQueryField;
   /** What the menu row sets its icon on; a bare glyph unless the token asks for a tile. */
   menuMedia: TriggerMenuMedia;
-  /** @deprecated Name the kind with `menuMedia`; a class here is drawn past the style's own. */
-  menuMediaClassName?: string;
   /** Optional scoped accent class for the pill (defaults to the shared accent). */
   accentClass?: string;
   /** Empty-state text when nothing matches. */
@@ -112,7 +110,6 @@ export interface TriggerTokenConfig<Kind extends string, Ref> extends Partial<
     | 'filter'
     | 'queryField'
     | 'menuMedia'
-    | 'menuMediaClassName'
     | 'accentClass'
     | 'emptyText'
   >
@@ -220,7 +217,6 @@ function resolveToken<Kind extends string, Ref>(
     filter: config.filter,
     queryField: config.queryField ?? defaults.queryField,
     menuMedia: config.menuMedia ?? 'glyph',
-    menuMediaClassName: config.menuMediaClassName,
     accentClass: config.accentClass,
     emptyText: config.emptyText,
   };

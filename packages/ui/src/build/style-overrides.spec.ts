@@ -354,7 +354,7 @@ function overrides(path: string): string[] {
         }
       }
     }
-    // A class handed through a field such as `menuMediaClassName` lands on a part the item composes, past the
+    // A class handed through a field named `<part>ClassName` lands on a part the item composes, past the
     // style's slot for it, and no element here shows which part; any style-decided class there is an override.
     if (ts.isPropertyAssignment(node) && /.ClassName$/.test(node.name.getText())) {
       for (const name of classStrings(node.initializer).flatMap((text) => text.split(/\s+/).filter(Boolean))) {
