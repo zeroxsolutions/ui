@@ -20,7 +20,10 @@ describe('Button', () => {
   });
 
   it("a null disabled leaves the caller's accessibilityState", async () => {
-    await render(<Button accessibilityState={{ disabled: true }} disabled={null} aria-label="Null" />);
+    // React Native 0.85 types Pressable's `disabled` as `boolean | null` and 0.88 as `boolean`; the cast lets
+    // this spec pass the null a 0.85 caller can on either.
+    const disabled = null as unknown as boolean;
+    await render(<Button accessibilityState={{ disabled: true }} disabled={disabled} aria-label="Null" />);
 
     expect(screen.getByRole('button', { name: 'Null' }).props.accessibilityState).toEqual(
       expect.objectContaining({ disabled: true }),
