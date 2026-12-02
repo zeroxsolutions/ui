@@ -38,6 +38,10 @@ describe('ClosableTab', () => {
     await expect.element(unsavedMark()).toBeVisible();
 
     await userEvent.hover(page.getByText('page.tsx'));
+    // The mark gives way only on a pointer that can hover, while it is over the tab; each is asserted on its own so a
+    // runner that lacks one fails naming it.
+    expect(matchMedia('(hover: hover)').matches).toBe(true);
+    await expect.poll(() => page.getByTestId('closable-tab').element().matches(':hover')).toBe(true);
     await expect.element(unsavedMark()).not.toBeVisible();
   });
 
