@@ -18,10 +18,11 @@ import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from './e
  * autocomplete completion as you type). The popup is a `Popover` anchored to the
  * caret by `RectPopover` (non-modal by default and with `initialFocus={false}` so
  * the editor keeps focus and the typed `/query` keeps flowing into the document);
- * its rows, empty state and scrolling are `EditorMenu`'s, whose list points its
- * active descendant at the highlighted item. Detection, the delete-on-select range, and the inline
- * decoration come from the engine-free `IEditor` seams (`triggerQuery`,
- * `setSlashDecoration`); picking an item deletes the typed `/query` and dispatches
+ * its rows, empty state and scrolling are `EditorMenu`'s, and while its list is
+ * drawn the editor reads as a combobox pointing at the highlighted item. Detection,
+ * the delete-on-select range, the inline decoration and that combobox come from
+ * the engine-free `IEditor` seams (`triggerQuery`, `setSlashDecoration`,
+ * `setTriggerListbox`); picking an item deletes the typed `/query` and dispatches
  * the item's command through the façade. Keyboard nav (↑/↓, Enter/Tab, Esc) is
  * handled here because the editor keeps focus (the query is typed into it), so a
  * cmdk input can't own the keys.
@@ -161,6 +162,28 @@ function SlashMenu({
     setActive(null);
   }, []);
 
+  // The editor keeps the focus, so it names the open listbox and its highlighted option for assistive tech. It is
+  // cleared only where this menu named it, so a trigger menu on the same editor keeps its own.
+  const [option, setOption] = useState<string | null>(null);
+  const listbox = `${listId}-list`;
+  const listed = Boolean(active && point) && ordered.length > 0;
+  const named = useRef(false);
+  useEffect(() => {
+    if (listed) {
+      editor.setTriggerListbox({ listbox, option });
+      named.current = true;
+    } else if (named.current) {
+      editor.setTriggerListbox(null);
+      named.current = false;
+    }
+  }, [editor, listed, listbox, option]);
+  useEffect(
+    () => () => {
+      if (named.current && editor.status !== 'destroyed') editor.setTriggerListbox(null);
+    },
+    [editor],
+  );
+
   // Own ↑/↓/Enter/Tab/Esc only while open — the editor still holds focus, so we
   // intercept at capture and stop these keys from moving the caret / inserting.
   useEffect(() => {
@@ -216,7 +239,9 @@ function SlashMenu({
             <EditorMenuEmpty>{emptyText}</EditorMenuEmpty>
           ) : (
             <EditorMenuList
+              id={listbox}
               aria-label={label}
+              onActiveOptionChange={setOption}
               // Keep the editor focused so the selection/range survives the click.
               onMouseDown={(event) => event.preventDefault()}
             >

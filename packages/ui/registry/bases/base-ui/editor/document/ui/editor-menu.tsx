@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -63,7 +64,8 @@ type EditorMenuProps = ComponentProps<typeof ScrollArea> &
 /**
  * A menu of rows to pick from, as the slash menu, a trigger's suggestions and the presets panel draw them: a scroll
  * area holding an `EditorMenuList` of `EditorMenuItem`s, or an `EditorMenuEmpty` while nothing is offered. The
- * highlighted option is the list's active descendant, so the focus stays where it is, in the editor or on the list.
+ * highlighted option is the active descendant of whatever holds the focus, the list or the editor, so the focus stays
+ * where it is.
  */
 function EditorMenu({
   highlighted,
@@ -99,12 +101,28 @@ const EDITOR_MENU_STEPS: Readonly<Record<string, (index: number, count: number) 
   End: (_index, count) => count - 1,
 };
 
+type EditorMenuListProps = ComponentProps<'div'> & {
+  /**
+   * Called with the id of the highlighted option each time it changes, and with `null` while no highlighted option is
+   * drawn, so the element holding the focus can name it as its active descendant.
+   */
+  onActiveOptionChange?(option: string | null): void;
+};
+
 /**
  * The options, a listbox named by the `aria-label` or `aria-labelledby` a host gives it. Given a `tabIndex` it takes
- * the focus and its own keys: the arrow keys, Home and End move the highlight, and Enter or Space picks the
- * highlighted option as a click does. A list the editor's keys drive takes no focus.
+ * the focus and its own keys: the arrow keys, Home and End move the highlight, Enter or Space picks the highlighted
+ * option as a click does, and the highlighted option is its active descendant. A list the editor's keys drive takes
+ * no focus; the editor names the option `onActiveOptionChange` reports.
  */
-function EditorMenuList({ className, onKeyDown, onFocus, ref, ...props }: ComponentProps<'div'>): ReactNode {
+function EditorMenuList({
+  className,
+  onKeyDown,
+  onFocus,
+  onActiveOptionChange,
+  ref,
+  ...props
+}: EditorMenuListProps): ReactNode {
   const { id, highlighted, highlight, values } = useEditorMenu('EditorMenuList');
   const list = useRef<HTMLDivElement>(null);
   const attach = useCallback(
@@ -122,6 +140,18 @@ function EditorMenuList({ className, onKeyDown, onFocus, ref, ...props }: Compon
   useEffect(() => {
     list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
   }, [highlighted]);
+  // The highlight outlives an option the host stops drawing, as a filter does, so the id is read off what is drawn.
+  const option = highlighted === null ? null : editorMenuOptionId(id, highlighted);
+  const [drawn, setDrawn] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    setDrawn(option !== null && options().some((element) => element.id === option) ? option : null);
+  });
+  const report = useRef(onActiveOptionChange);
+  report.current = onActiveOptionChange;
+  useEffect(() => {
+    report.current?.(drawn);
+    return () => report.current?.(null);
+  }, [drawn]);
   const focus = (event: FocusEvent<HTMLDivElement>) => {
     onFocus?.(event);
     const first = options()[0];
@@ -147,7 +177,7 @@ function EditorMenuList({ className, onKeyDown, onFocus, ref, ...props }: Compon
     <div
       role="listbox"
       data-slot="editor-menu-list"
-      aria-activedescendant={highlighted === null ? undefined : editorMenuOptionId(id, highlighted)}
+      aria-activedescendant={props.tabIndex === undefined ? undefined : (drawn ?? undefined)}
       className={cn('p-1', className)}
       {...props}
       ref={attach}
@@ -235,4 +265,4 @@ function EditorMenuEmpty({ className, children, ...props }: ComponentProps<'div'
 }
 
 export { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList };
-export type { EditorMenuItemProps, EditorMenuProps };
+export type { EditorMenuItemProps, EditorMenuListProps, EditorMenuProps };

@@ -35,6 +35,7 @@ function slashEditorWhere(
     caretRect: () => reads[Math.min(read++, reads.length - 1)],
     triggerQuery: () => ({ from: 1, to: 2, query: '' }),
     setSlashDecoration: () => {},
+    setTriggerListbox: () => {},
     focus: () => {},
   } as unknown as IEditor;
 }
@@ -88,17 +89,6 @@ describe('SlashMenu with more items than it holds', () => {
     await ended;
 
     await expect.element(row('Item 15', true)).toBeInTheDocument();
-  });
-
-  it("points the list's active descendant at the option the keys move to", async () => {
-    render(<SlashMenu editor={slashEditor()} items={items} />);
-    const list = popup.getByRole('listbox', { name: 'Blocks' });
-    await expect.element(row('Item 0', true)).toBeVisible();
-
-    await userEvent.keyboard('{ArrowDown}');
-
-    await expect.element(row('Item 1', true)).toBeVisible();
-    await expect.element(list).toHaveAttribute('aria-activedescendant', row('Item 1').element().id);
   });
 
   it('highlights the option the pointer moves onto', async () => {
@@ -167,6 +157,40 @@ describe('SlashMenu over the Document Editor', () => {
     await userEvent.keyboard('{Enter}/zzznomatch');
 
     await expect.element(editorPopup.getByText('No matching blocks')).toBeVisible();
+  });
+
+  it('makes the editable a combobox pointing at the option the keys move to, and a textbox again once closed', async () => {
+    await mountWithSlash();
+    await userEvent.keyboard('{Enter}/');
+    const list = editorPopup.getByRole('listbox', { name: 'Blocks' });
+    const options = list.getByRole('option');
+    await expect.element(options.first()).toHaveAttribute('aria-selected', 'true');
+    const editable = page.getByRole('combobox');
+
+    await expect.element(editable).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(editable).toHaveAttribute('aria-controls', list.element().id);
+    await expect.element(editable).toHaveAttribute('aria-activedescendant', options.nth(0).element().id);
+    await expect.element(list).not.toHaveAttribute('aria-activedescendant');
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(editable).toHaveAttribute('aria-activedescendant', options.nth(1).element().id);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(editorPopup).not.toBeInTheDocument();
+    await expect.element(page.getByRole('textbox')).not.toHaveAttribute('aria-activedescendant');
+    await expect.element(page.getByRole('textbox')).not.toHaveAttribute('aria-expanded');
+  });
+
+  it('points the editable at no option while none matches the query, as no listbox is drawn', async () => {
+    await mountWithSlash();
+    await userEvent.keyboard('{Enter}/head');
+    await expect.element(page.getByRole('combobox')).toHaveAttribute('aria-activedescendant');
+
+    await userEvent.keyboard('zzz');
+
+    await expect.element(editorPopup.getByText('No matching blocks')).toBeVisible();
+    await expect.element(page.getByRole('textbox')).not.toHaveAttribute('aria-activedescendant');
+    await expect.element(page.getByRole('textbox')).not.toHaveAttribute('aria-controls');
   });
 
   it('stays closed while no `/` is typed', async () => {

@@ -43,6 +43,14 @@ export interface CaretRect {
 /** What may stand right before a trigger char: whitespace or the block's start, or anything at all. */
 export type TriggerBoundary = 'whitespace' | 'any';
 
+/** The listbox an inline trigger's menu draws while it is open over the text, named by element ids. */
+export interface TriggerListbox {
+  /** The id of the listbox element. */
+  listbox: string;
+  /** The id of its highlighted option, or `null` while no option is drawn. */
+  option: string | null;
+}
+
 /** An inline trigger match (`/` slash command, `@` mention, …): the query typed
  *  after the trigger char, plus the document range spanning the trigger char
  *  through the caret — so the chrome can delete `char…query` when an item is
@@ -99,6 +107,10 @@ export interface IEditor {
    *  Notion `/<placeholder>` hint on an empty query, or the autocomplete
    *  completion of the highlighted item as you type. Pass `null` to clear. */
   setSlashDecoration(deco: { from: number; to: number; ghost?: string } | null): void;
+  /** Name the listbox a trigger's menu has open (or `null` once it closes). While one is named, the editable is a
+   *  combobox, expanded, controlling that listbox and pointing its active descendant at the highlighted option, so a
+   *  screen reader reads each option the keys move to while the focus stays in the text. */
+  setTriggerListbox(listbox: TriggerListbox | null): void;
   focus(position?: FocusPosition): void;
   blur(): void;
   isFocused(): boolean;

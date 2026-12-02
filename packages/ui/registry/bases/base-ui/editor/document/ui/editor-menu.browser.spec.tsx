@@ -54,6 +54,29 @@ describe('EditorMenu', () => {
     await expect.element(option('Apple')).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('points its active descendant at no option once the highlighted one is no longer drawn', async () => {
+    const menu = (shown: string[]) => (
+      <EditorMenu>
+        <EditorMenuList aria-label="Fruits" tabIndex={0}>
+          {shown.map((fruit) => (
+            <EditorMenuItem key={fruit} value={fruit}>
+              <ItemTitle>{fruit}</ItemTitle>
+            </EditorMenuItem>
+          ))}
+        </EditorMenuList>
+      </EditorMenu>
+    );
+    const screen = await render(menu(fruits));
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(list).toHaveAttribute('aria-activedescendant', option('Banana').element().id);
+
+    await screen.rerender(menu(['Apple', 'Cherry']));
+
+    await expect.element(option('Cherry')).toBeVisible();
+    await expect.element(list).not.toHaveAttribute('aria-activedescendant');
+  });
+
   it('picks the option the keys rest on with Enter, and with Space', async () => {
     const picked = vi.fn();
     await mount(picked);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ItemDescription, ItemTitle } from '@/registry/bases/base-ui/ui/item';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
@@ -221,6 +221,28 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
     setActive(null);
   }, []);
 
+  // The editor keeps the focus, so it names the open listbox and its highlighted option for assistive tech. It is
+  // cleared only where this menu named it, so a sibling token menu keeps its own.
+  const listbox = useId();
+  const [option, setOption] = useState<string | null>(null);
+  const listed = Boolean(active && point) && ordered.length > 0;
+  const named = useRef(false);
+  useEffect(() => {
+    if (listed) {
+      editor.setTriggerListbox({ listbox, option });
+      named.current = true;
+    } else if (named.current) {
+      editor.setTriggerListbox(null);
+      named.current = false;
+    }
+  }, [editor, listed, listbox, option]);
+  useEffect(
+    () => () => {
+      if (named.current && editor.status !== 'destroyed') editor.setTriggerListbox(null);
+    },
+    [editor],
+  );
+
   // Own the keys while the menu is open (the editor keeps focus): arrows move the
   // highlight; Enter/Tab commit, Enter nothing while the options load; Esc dismisses; and - when the token opts in -
   // Space commits when the typed query is the exact query-text/label of an
@@ -325,7 +347,9 @@ function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): R
             <EditorMenuEmpty>{token.emptyText ?? 'No matches'}</EditorMenuEmpty>
           ) : (
             <EditorMenuList
+              id={listbox}
               aria-label={label}
+              onActiveOptionChange={setOption}
               // Keep the editor focused so the range survives the click.
               onMouseDown={(event) => event.preventDefault()}
             >

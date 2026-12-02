@@ -67,7 +67,7 @@ describe('TriggerMenu, opening', () => {
     await expect.element(menu.getByText('Alice')).toBeVisible();
   });
 
-  it('offers its options as a listbox, pointing its active descendant at the one the keys move to', async () => {
+  it('offers its options as a listbox, the input pointing at the one the keys move to while it is open', async () => {
     await mountComposer();
     await userEvent.keyboard('hi @');
     const list = menu.getByRole('listbox', { name: 'mention' });
@@ -77,7 +77,15 @@ describe('TriggerMenu, opening', () => {
 
     const bob = list.getByRole('option', { name: 'Bob', selected: true });
     await expect.element(bob).toBeVisible();
-    await expect.element(list).toHaveAttribute('aria-activedescendant', bob.element().id);
+    const editable = page.getByRole('combobox', { name: 'Message' });
+    await expect.element(editable).toHaveAttribute('aria-expanded', 'true');
+    await expect.element(editable).toHaveAttribute('aria-controls', list.element().id);
+    await expect.element(editable).toHaveAttribute('aria-activedescendant', bob.element().id);
+    await expect.element(list).not.toHaveAttribute('aria-activedescendant');
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(menu).not.toBeInTheDocument();
+    await expect.element(page.getByRole('textbox', { name: 'Message' })).not.toHaveAttribute('aria-activedescendant');
   });
 });
 
@@ -173,6 +181,7 @@ function mentionEditor(...carets: Caret[]): IEditor {
     getJSON: () => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '@' }] }] }),
     getSelection: () => ({ from: 2, to: 2, empty: true }),
     setSlashDecoration: () => {},
+    setTriggerListbox: () => {},
     focus: () => {},
   } as unknown as IEditor;
 }
