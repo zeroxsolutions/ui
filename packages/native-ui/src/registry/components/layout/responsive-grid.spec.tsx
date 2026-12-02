@@ -1,10 +1,13 @@
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { useState, type ReactNode } from 'react';
-import { Dimensions, type ReactTestInstance } from 'react-native';
+import { Dimensions } from 'react-native';
 import { Button } from '../../ui/button';
 import { Text } from '../../ui/text';
 import { PressableCard, PressableCardTrigger } from '../data-display/pressable-card';
 import { ResponsiveGrid } from './responsive-grid';
+
+/** An element the queries return. */
+type Element = ReturnType<typeof screen.getByTestId>;
 
 /** Sets the window's width, as a rotation or a resized browser window does. */
 async function windowWidth(width: number): Promise<void> {
@@ -20,15 +23,15 @@ const initialWidth = Dimensions.get('window').width;
 afterEach(() => windowWidth(initialWidth));
 
 /** The grid's cells: the views laid in its one wrapping row. */
-function cellsOf(grid: ReactTestInstance): ReactTestInstance[] {
-  return grid.children.filter((child): child is ReactTestInstance => typeof child !== 'string');
+function cellsOf(grid: Element): Element[] {
+  return grid.children.filter((child): child is Element => typeof child !== 'string');
 }
 
 /**
  * How many cells a line of the wrapping row holds: a cell's basis is one share more than the columns, which leaves
  * the style's gaps room, so exactly that many fit before the row wraps.
  */
-function columnsOf(grid: ReactTestInstance): number {
+function columnsOf(grid: Element): number {
   // Jest draws no class, so the wrapping row is read off the classes it is given.
   expect(String(grid.props.className).split(' ')).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap']));
   const bases = cellsOf(grid).map((cell) => parseFloat(String(cell.props.style?.flexBasis)));
