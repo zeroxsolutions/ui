@@ -79,6 +79,15 @@ const UNDRAWN_SLOTS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(
     ]),
   ],
   [
+    'closable-tab',
+    new Map([
+      [
+        'cn-closable-tab-focus-ring',
+        "rings the tab while its trigger holds the keyboard's focus; a phone moves no keyboard focus along a strip",
+      ],
+    ]),
+  ],
+  [
     'markdown-view',
     new Map([
       [

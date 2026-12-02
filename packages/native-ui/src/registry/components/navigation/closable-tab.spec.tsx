@@ -1,21 +1,52 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { View } from 'react-native';
 import { ItemActions, ItemContent } from '../../ui/item';
-import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle, type ClosableTabProps } from './closable-tab';
+import {
+  ClosableTab,
+  ClosableTabCloseButton,
+  ClosableTabTitle,
+  ClosableTabTrigger,
+  type ClosableTabProps,
+} from './closable-tab';
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-function Example({ onClose, ...props }: ClosableTabProps & { onClose?: () => void }) {
+function Example({
+  name = 'page.tsx',
+  onClose,
+  onActivate,
+  ...props
+}: ClosableTabProps & { name?: string; onClose?: () => void; onActivate?: () => void }) {
   return (
     <ClosableTab {...props}>
-      <ItemContent>
-        <ClosableTabTitle>page.tsx</ClosableTabTitle>
-      </ItemContent>
+      <ClosableTabTrigger onPress={onActivate}>
+        <ItemContent>
+          <ClosableTabTitle>{name}</ClosableTabTitle>
+        </ItemContent>
+      </ClosableTabTrigger>
       <ItemActions>
-        <ClosableTabCloseButton aria-label="Close page.tsx" onPress={onClose} />
+        <ClosableTabCloseButton aria-label={`Close ${name}`} onPress={onClose} />
       </ItemActions>
     </ClosableTab>
+  );
+}
+
+/** Two tabs, `index.ts` on show, reporting the tab each press picks and each close button closes. */
+function Strip({ onActivate, onClose }: { onActivate: (name: string) => void; onClose: (name: string) => void }) {
+  return (
+    <View role="tablist" aria-label="Open files">
+      {['index.ts', 'page.tsx'].map((name) => (
+        <Example
+          key={name}
+          name={name}
+          active={name === 'index.ts'}
+          onActivate={() => onActivate(name)}
+          onClose={() => onClose(name)}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -51,6 +82,29 @@ describe('ClosableTab', () => {
     await user.press(screen.getByRole('button', { name: 'Close' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ClosableTabTrigger', () => {
+  it('tells which tab of the strip is on show', async () => {
+    await render(<Strip onActivate={jest.fn()} onClose={jest.fn()} />);
+
+    expect(screen.getByRole('tab', { name: 'index.ts', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'page.tsx', selected: false })).toBeOnTheScreen();
+  });
+
+  it('activates the tab pressed, and not the tab whose close button is pressed', async () => {
+    const user = userEvent.setup();
+    const onActivate = jest.fn();
+    const onClose = jest.fn();
+    await render(<Strip onActivate={onActivate} onClose={onClose} />);
+
+    await user.press(screen.getByRole('tab', { name: 'page.tsx' }));
+    expect(onActivate).toHaveBeenCalledWith('page.tsx');
+
+    await user.press(screen.getByRole('button', { name: 'Close index.ts' }));
+    expect(onClose).toHaveBeenCalledWith('index.ts');
+    expect(onActivate).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -293,6 +293,11 @@
   }
 
   /* MARK: Closable Tab */
+  /* cn-item's focus ring, drawn on the tab while its trigger holds keyboard focus */
+  .cn-closable-tab-focus-ring {
+    @apply has-[[data-slot=closable-tab-trigger]:focus-visible]:border-ring has-[[data-slot=closable-tab-trigger]:focus-visible]:ring-ring/50 has-[[data-slot=closable-tab-trigger]:focus-visible]:ring-3;
+  }
+
   /* cn-tabs-trigger's colour, a document's name muted until its tab is active */
   .cn-closable-tab-title {
     @apply text-muted-foreground group-data-active/closable-tab:text-foreground;

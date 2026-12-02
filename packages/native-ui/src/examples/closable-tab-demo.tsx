@@ -1,7 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle } from '@/components/navigation/closable-tab';
+import {
+  ClosableTab,
+  ClosableTabCloseButton,
+  ClosableTabTitle,
+  ClosableTabTrigger,
+} from '@/components/navigation/closable-tab';
 import { ItemActions, ItemContent } from '@/components/ui/item';
 
 const DIRTY = new Set(['page.tsx']);
@@ -18,17 +23,17 @@ function ClosableTabDemo(): ReactNode {
   };
 
   return (
-    <View role="tablist" className="flex-row items-center gap-2">
+    <View role="tablist" aria-label="Open files" className="flex-row items-center gap-2">
       {open.map((file) => (
-        <ClosableTab key={file} active={file === active} dirty={DIRTY.has(file)} asChild>
-          <Pressable role="tab" aria-label={file} aria-selected={file === active} onPress={() => setActive(file)}>
+        <ClosableTab key={file} active={file === active} dirty={DIRTY.has(file)}>
+          <ClosableTabTrigger onPress={() => setActive(file)}>
             <ItemContent>
               <ClosableTabTitle>{file}</ClosableTabTitle>
             </ItemContent>
-            <ItemActions>
-              <ClosableTabCloseButton aria-label={`Close ${file}`} onPress={() => close(file)} />
-            </ItemActions>
-          </Pressable>
+          </ClosableTabTrigger>
+          <ItemActions>
+            <ClosableTabCloseButton aria-label={`Close ${file}`} onPress={() => close(file)} />
+          </ItemActions>
         </ClosableTab>
       ))}
     </View>

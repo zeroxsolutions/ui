@@ -47,30 +47,41 @@ pnpm dlx shadcn@latest add button item utils @zui/unsaved-indicator @zui/lucide-
 ## Usage
 
 ```tsx
-import { ClosableTab, ClosableTabTitle, ClosableTabCloseButton } from '@/components/navigation/closable-tab';
+import {
+  ClosableTab,
+  ClosableTabCloseButton,
+  ClosableTabTitle,
+  ClosableTabTrigger,
+} from '@/components/navigation/closable-tab';
 ```
 
 ```tsx
-<ClosableTab active dirty>
-  <ItemContent>
-    <ClosableTabTitle>page.tsx</ClosableTabTitle>
-  </ItemContent>
-  <ItemActions>
-    <ClosableTabCloseButton aria-label="Close page.tsx" onClick={close} />
-  </ItemActions>
-</ClosableTab>
+<div role="tablist" aria-label="Open files">
+  <ClosableTab active dirty>
+    <ClosableTabTrigger aria-controls="page-panel" onClick={show}>
+      <ItemContent>
+        <ClosableTabTitle>page.tsx</ClosableTabTitle>
+      </ItemContent>
+    </ClosableTabTrigger>
+    <ItemActions>
+      <ClosableTabCloseButton aria-label="Close page.tsx" onClick={close} />
+    </ItemActions>
+  </ClosableTab>
+</div>
 ```
 
-The consumer composes the parts inside upstream `ItemContent` and `ItemActions`. Use it for one tab of a
-strip whose tabs close, such as a strip of open files; give it `active` while its content is on show and `dirty`
-while that content has unsaved changes.
+The consumer composes the parts with upstream `ItemContent` and `ItemActions`, and places the tabs in an element
+of role `tablist` with a name. Use it for one tab of a strip whose tabs close, such as a strip of open files; give
+it `active` while its content is on show and `dirty` while that content has unsaved changes. Keep one tab of the
+strip active, since the active tab is the strip's one Tab stop.
 
 ## Composition
 
 ```text
 ClosableTab
-|-- ItemContent
-|   `-- ClosableTabTitle
+|-- ClosableTabTrigger
+|   `-- ItemContent
+|       `-- ClosableTabTitle
 `-- ItemActions
     `-- ClosableTabCloseButton
 ```
@@ -89,6 +100,14 @@ except `variant` and `size`, which it fixes to `outline` and `xs`, plus:
 
 It sets `data-slot="closable-tab"`, `data-active` while active, `data-dirty` while dirty, and `data-hovered`
 while a mouse or a pen rests on it. A finger never sets it, so a tap leaves the unsaved dot in place.
+
+### ClosableTabTrigger
+
+The tab itself: a `div` of role `tab` that takes every prop a `div` takes. Its `onClick` shows the tab's
+content; name that content with `aria-controls`. It is selected while its `ClosableTab` is active, and only the
+active tab's trigger is in the Tab order. The arrow keys, Home and End move the focus along the triggers of the
+nearest `tablist`, and Enter or Space activates the focused one as a click does. It sets
+`data-slot="closable-tab-trigger"`.
 
 ### ClosableTabTitle
 

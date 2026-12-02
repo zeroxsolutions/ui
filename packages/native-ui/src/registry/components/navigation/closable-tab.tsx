@@ -1,4 +1,5 @@
 import { createContext, useContext, useRef, type ComponentProps, type ReactNode } from 'react';
+import { Pressable } from 'react-native';
 import { XIcon } from '../../icons/lucide/x-icon';
 import { iconTrigger, type IconHandle } from '../../lib/icon-motion';
 import { cn } from '../../lib/utils';
@@ -19,10 +20,12 @@ type ClosableTabProps = Omit<ComponentProps<typeof Item>, 'variant' | 'size'> & 
 
 /**
  * One tab of a strip, with a button that closes it: an outline extra-small Item as wide as its content. Compose the
- * parts inside `ItemContent` and `ItemActions`:
+ * parts with `ItemContent` and `ItemActions`, and place the tabs in a view of role `tablist`:
  *
  *   <ClosableTab active dirty>
- *     <ItemContent><ClosableTabTitle>page.tsx</ClosableTabTitle></ItemContent>
+ *     <ClosableTabTrigger onPress={show}>
+ *       <ItemContent><ClosableTabTitle>page.tsx</ClosableTabTitle></ItemContent>
+ *     </ClosableTabTrigger>
  *     <ItemActions><ClosableTabCloseButton aria-label="Close page.tsx" onPress={close} /></ItemActions>
  *   </ClosableTab>
  */
@@ -31,6 +34,22 @@ function ClosableTab({ active = false, dirty = false, className, ...props }: Clo
     <ClosableTabContext.Provider value={{ active, dirty }}>
       <Item variant="outline" size="xs" className={cn('w-auto self-start', className)} {...props} />
     </ClosableTabContext.Provider>
+  );
+}
+
+/**
+ * The tab itself, a `Pressable` of role `tab` holding the tab's content; its `onPress` shows the tab's content. It is
+ * selected while the root is `active`. The close button sits beside it, so a screen reader reaches both.
+ */
+function ClosableTabTrigger({ className, ...props }: ComponentProps<typeof Pressable>): ReactNode {
+  const { active } = useContext(ClosableTabContext);
+  return (
+    <Pressable
+      role="tab"
+      aria-selected={active}
+      className={cn('flex-1 flex-row items-center self-stretch', className)}
+      {...props}
+    />
   );
 }
 
@@ -75,5 +94,5 @@ function ClosableTabCloseButton({
   );
 }
 
-export { ClosableTab, ClosableTabTitle, ClosableTabCloseButton };
+export { ClosableTab, ClosableTabCloseButton, ClosableTabTitle, ClosableTabTrigger };
 export type { ClosableTabProps };

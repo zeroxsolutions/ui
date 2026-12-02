@@ -7,18 +7,43 @@ import { ItemActions, ItemContent } from '@/registry/bases/base-ui/ui/item';
 import '../../../../../test/visual.css';
 import { centreOf, touch } from '../../../../../test/pointer';
 
-import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle } from './closable-tab';
+import { ClosableTab, ClosableTabCloseButton, ClosableTabTitle, ClosableTabTrigger } from './closable-tab';
 
-function Tab({ dirty, onClose, onActivate }: { dirty?: boolean; onClose?: () => void; onActivate?: () => void }) {
+function Tab({
+  name = 'page.tsx',
+  active,
+  dirty,
+  onClose,
+  onActivate,
+}: {
+  name?: string;
+  active?: boolean;
+  dirty?: boolean;
+  onClose?: () => void;
+  onActivate?: () => void;
+}) {
   return (
-    <ClosableTab dirty={dirty} onClick={onActivate}>
-      <ItemContent>
-        <ClosableTabTitle>page.tsx</ClosableTabTitle>
-      </ItemContent>
+    <ClosableTab active={active} dirty={dirty}>
+      <ClosableTabTrigger onClick={onActivate}>
+        <ItemContent>
+          <ClosableTabTitle>{name}</ClosableTabTitle>
+        </ItemContent>
+      </ClosableTabTrigger>
       <ItemActions>
-        <ClosableTabCloseButton aria-label="Close page.tsx" onClick={onClose} />
+        <ClosableTabCloseButton aria-label={`Close ${name}`} onClick={onClose} />
       </ItemActions>
     </ClosableTab>
+  );
+}
+
+/** A strip of three tabs, `index.ts` on show, reporting the tab each activation picks. */
+function Strip({ onActivate }: { onActivate: (name: string) => void }) {
+  return (
+    <div role="tablist" aria-label="Open files">
+      {['index.ts', 'page.tsx', 'styles.css'].map((name) => (
+        <Tab key={name} name={name} active={name === 'index.ts'} onActivate={() => onActivate(name)} />
+      ))}
+    </div>
   );
 }
 
@@ -78,6 +103,47 @@ describe('ClosableTab', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it('tells which tab of the strip is on show', async () => {
+    await render(<Strip onActivate={() => {}} />);
+
+    await expect.element(page.getByRole('tab', { name: 'index.ts', selected: true })).toBeVisible();
+    await expect.element(page.getByRole('tab', { name: 'page.tsx', selected: false })).toBeVisible();
+  });
+
+  it('takes the keyboard into the strip at the tab on show and moves along it with the arrow keys', async () => {
+    await render(<Strip onActivate={() => {}} />);
+
+    await userEvent.tab();
+    await expect.element(page.getByRole('tab', { name: 'index.ts' })).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('tab', { name: 'page.tsx' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect.element(page.getByRole('tab', { name: 'styles.css' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('tab', { name: 'index.ts' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('tab', { name: 'styles.css' })).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect.element(page.getByRole('tab', { name: 'index.ts' })).toHaveFocus();
+  });
+
+  it('activates the focused tab with Enter or Space, not by moving onto it', async () => {
+    const onActivate = vi.fn();
+    await render(<Strip onActivate={onActivate} />);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onActivate).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Enter}');
+    expect(onActivate).toHaveBeenLastCalledWith('page.tsx');
+    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard(' ');
+    expect(onActivate).toHaveBeenLastCalledWith('styles.css');
+    expect(onActivate).toHaveBeenCalledTimes(2);
   });
 
   it('names the close button "Close" when the consumer gives no label', async () => {
