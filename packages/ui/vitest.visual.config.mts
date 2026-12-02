@@ -85,6 +85,11 @@ export default defineConfig({
           name: `${style}-${theme}`,
           provide: { visualStyle: style, visualTheme: theme },
           provider: playwright({
+            launchOptions: {
+              // With Chromium's partial raster on, its default, a toolbar, a menu or a demo drew one of two pictures
+              // run to run, a level or a few apart at corners and glyph edges, at any commit.
+              args: ['--disable-partial-raster'],
+            },
             contextOptions: {
               // The viewer's own preferences, which the items' styles and hooks answer: still, and in this theme.
               reducedMotion: 'reduce',
