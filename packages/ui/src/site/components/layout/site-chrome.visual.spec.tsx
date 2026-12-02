@@ -87,7 +87,10 @@ describeVisual('the docs chrome', [
     render: site,
     arrange: async () => {
       await userEvent.click(page.getByRole('button', { name: 'Menu' }));
-      await expect.element(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+      const sheet = page.getByRole('dialog', { name: 'Menu' });
+      await expect.element(sheet).toBeVisible();
+      // The sheet's Style trigger opens under the pointer that pressed Menu, in a header taller than the site's.
+      await userEvent.hover(sheet.getByRole('heading', { name: 'Menu' }));
       return undefined;
     },
   },
