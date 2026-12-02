@@ -190,11 +190,11 @@ type FileTreeProps = ComponentPropsWithRef<typeof View> &
 /**
  * An accessible file tree (WAI-ARIA APG Tree View) for navigating a file bundle. The root owns selection and
  * folder expansion, each controlled when its prop is given and uncontrolled from its default otherwise, and
- * drives the keyboard where the platform reports keys, the web and a hardware keyboard: Up, Down, Home and End
- * move, Left and Right collapse and expand, Enter and Space select. A press on a row selects it and toggles a
- * folder. The consumer composes `FileTreeItem`, `FileTreeLabel` and `FileTreeGroup` and owns every visible label
- * and icon. Ships no copy, so give the root an `aria-label`. A caller's `onKeyDown` runs first, and one that calls
- * `preventDefault` keeps the key from the tree.
+ * drives the keyboard where the platform reports keys, the web, and Android where the app turns key events on:
+ * Up, Down, Home and End move, Left and Right collapse and expand, Enter and Space select. A press on a row selects
+ * it and toggles a folder. The consumer composes `FileTreeItem`, `FileTreeLabel` and `FileTreeGroup` and owns
+ * every visible label and icon. Ships no copy, so give the root an `aria-label`. A caller's `onKeyDown` runs first,
+ * and one that calls `preventDefault` keeps the key from the tree.
  */
 function FileTree({
   value: valueProp,

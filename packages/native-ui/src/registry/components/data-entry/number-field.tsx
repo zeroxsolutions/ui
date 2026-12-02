@@ -22,8 +22,8 @@ type NumberFieldProps = Omit<ComponentProps<typeof InputGroup>, 'defaultValue'> 
   min?: number;
   max?: number;
   /**
-   * Added or taken away on ArrowUp / ArrowDown, clamped to min/max. Only a hardware keyboard and the web report
-   * those keys, so on a touch keyboard it has no trigger; omit it to leave the arrows to the text cursor.
+   * Added or taken away on ArrowUp / ArrowDown, clamped to min/max. Only the web reports those keys to a text
+   * input, so on iOS and Android it has no trigger; omit it to leave the arrows to the text cursor.
    */
   step?: number;
   /** Parses the draft in place of arithmetic; returns a number, or null to commit nothing. */
