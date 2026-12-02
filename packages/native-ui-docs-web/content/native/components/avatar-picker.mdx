@@ -213,7 +213,7 @@ colour.
   picked `ImagePickerAsset` where the web's takes a `File`, which React Native does not have. Without `onUpload`,
   the asset's `uri` becomes the image where the web reads the file in as a data URL.
 - Dropping a file on the upload pane is dropped: a phone has nothing to drag a file from.
-- The upload pane's state reaches its children through `useAvatarPickerUpload()`, where the web's sets
+- The upload pane's state reaches its children through `useAvatarPickerUpload()` alone, where the web's also sets
   `data-uploading`, `data-dragging` and `data-has-image` for `group-data-*` classes; a View takes no data
   attributes. The image state is the value's own `imageUrl`.
 - `AvatarPickerColorField` is a text field for a hex value, since React Native has no colour input.

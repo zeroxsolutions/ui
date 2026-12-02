@@ -3,6 +3,7 @@ import { Palette, Smile, Upload } from 'lucide-react';
 import { createRef, type MouseEvent, type ReactNode } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cdp, page, server, userEvent } from 'vitest/browser';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { render } from 'vitest-browser-react';
 
 import { drawingIn, expectPlaying, expectStill, playMotion, settled } from '../../../../../test/motion';
@@ -28,6 +29,7 @@ import {
   type AvatarPickerTab,
   type AvatarPickerUploadContentProps,
   type AvatarPickerValue,
+  useAvatarPickerUpload,
 } from './avatar-picker';
 import { EmojiPickerContent, EmojiPickerEmpty, EmojiPickerSearch } from './emoji-picker';
 
@@ -334,6 +336,56 @@ describe('AvatarPicker', () => {
     await expect.element(pane).toHaveAttribute('aria-busy', 'false');
     await expect.element(page.getByRole('button', { name: 'Choose image' })).toBeEnabled();
     expect(onChange).toHaveBeenCalledWith({ imageUrl: 'https://cdn.example/a.png', emoji: null });
+  });
+
+  it("hands the pane's children its upload state through useAvatarPickerUpload", async () => {
+    let resolve: (url: string) => void = () => {};
+    const onUpload = vi.fn(() => new Promise<string>((r) => (resolve = r)));
+    function UploadTitle() {
+      const { uploading } = useAvatarPickerUpload();
+      return <EmptyTitle>{uploading ? 'Uploading...' : 'Upload an image'}</EmptyTitle>;
+    }
+    function ChooseLink() {
+      const { choose } = useAvatarPickerUpload();
+      return (
+        <button type="button" onClick={choose}>
+          Pick a file
+        </button>
+      );
+    }
+    await render(
+      <Picker defaultTab="upload">
+        <AvatarPickerUploadContent onUpload={onUpload}>
+          <UploadTitle />
+          <ChooseLink />
+        </AvatarPickerUploadContent>
+      </Picker>,
+    );
+    await openEditor();
+    await expect.element(page.getByText('Upload an image')).toBeVisible();
+
+    const opened = vi.fn((event: Event) => event.preventDefault());
+    fileInput().addEventListener('click', opened);
+    await userEvent.click(page.getByRole('button', { name: 'Pick a file' }));
+    expect(opened).toHaveBeenCalledOnce();
+
+    await userEvent.upload(fileInput(), pngFile());
+    await expect.element(page.getByText('Uploading...')).toBeVisible();
+    resolve('https://cdn.example/a.png');
+    await expect.element(page.getByText('Upload an image')).toBeVisible();
+  });
+
+  it('throws from useAvatarPickerUpload outside an upload pane', () => {
+    function Stray() {
+      useAvatarPickerUpload();
+      return null;
+    }
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(() => renderToStaticMarkup(<Stray />)).toThrow(/AvatarPickerUploadContent/);
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it('leaves the busy state once a rejected onUpload settles, without adopting a URL', async () => {

@@ -203,8 +203,9 @@ pending.
 The pane carries its state on `data-*` attributes, so the children can swap their copy with
 `group-data-<state>/avatar-picker-upload:` classes: `data-uploading` while `onUpload` is pending (the pane is
 also `aria-busy` then), `data-dragging` while files are dragged over the pane, and `data-has-image` while the
-avatar is an image. While dragging, the frame takes a primary border. It sets
-`data-slot="avatar-picker-upload-content"`.
+avatar is an image. While dragging, the frame takes a primary border. Its children also read the state through
+`useAvatarPickerUpload()`, which returns `{ uploading, choose }`, `choose` opening the file picker as the trigger
+does, and throws outside the pane. It sets `data-slot="avatar-picker-upload-content"`.
 
 ### AvatarPickerUploadPreview
 

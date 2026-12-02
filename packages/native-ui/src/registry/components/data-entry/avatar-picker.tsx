@@ -522,5 +522,6 @@ export type {
   AvatarPickerProps,
   AvatarPickerUploadContentProps,
   AvatarPickerUploadPreviewProps,
+  AvatarPickerUploadState,
   AvatarPickerColorGroupProps,
 };

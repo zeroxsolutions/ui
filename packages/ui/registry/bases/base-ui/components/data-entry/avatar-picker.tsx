@@ -203,14 +203,25 @@ function AvatarPickerEmojiContent({
   );
 }
 
-interface AvatarPickerUploadContextValue {
-  /** Opens the pane's file picker. */
+interface AvatarPickerUploadState {
+  /** Opens the pane's file picker; a file picked there goes to the pane's `onUpload`, or becomes the image. */
   choose: () => void;
   /** True while `onUpload` is pending. */
   uploading: boolean;
 }
 
-const AvatarPickerUploadContext = React.createContext<AvatarPickerUploadContextValue | null>(null);
+const AvatarPickerUploadContext = React.createContext<AvatarPickerUploadState | null>(null);
+
+/**
+ * The upload pane's state, for the children of `AvatarPickerUploadContent` that change with it, such as a
+ * spinner or an "Uploading..." title while `uploading`.
+ * @throws {Error} outside an `AvatarPickerUploadContent`
+ */
+function useAvatarPickerUpload(): AvatarPickerUploadState {
+  const context = React.useContext(AvatarPickerUploadContext);
+  if (!context) throw new Error('useAvatarPickerUpload must be used within <AvatarPickerUploadContent>');
+  return context;
+}
 
 interface AvatarPickerUploadContentProps extends Omit<React.ComponentProps<typeof TabsContent>, 'value'> {
   /**
@@ -232,7 +243,8 @@ interface AvatarPickerUploadContentProps extends Omit<React.ComponentProps<typeo
  * The pane carries its state for the children's
  * `group-data-<state>/avatar-picker-upload:` classes: `data-uploading` (and
  * `aria-busy`) while `onUpload` is pending, `data-dragging` while files are held
- * over it, and `data-has-image` while the avatar is an image.
+ * over it, and `data-has-image` while the avatar is an image. Its children read `uploading` and `choose` through
+ * `useAvatarPickerUpload`.
  */
 function AvatarPickerUploadContent({
   className,
@@ -524,6 +536,7 @@ export {
   AvatarPickerColorContent,
   AvatarPickerColorGroup,
   AvatarPickerColorField,
+  useAvatarPickerUpload,
 };
 export type {
   AvatarPickerValue,
@@ -531,5 +544,6 @@ export type {
   AvatarPickerProps,
   AvatarPickerUploadContentProps,
   AvatarPickerUploadPreviewProps,
+  AvatarPickerUploadState,
   AvatarPickerColorGroupProps,
 };
