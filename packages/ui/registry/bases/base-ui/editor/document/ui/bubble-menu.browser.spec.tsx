@@ -1,5 +1,7 @@
+import { HttpResponse, http } from 'msw';
+import { setupWorker } from 'msw/browser';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
@@ -7,6 +9,7 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { findElement } from '../../../../../../src/test/document-editor';
+import STAND_IN_IMAGE from '../../../../../../test/visual-stand-in.svg?raw';
 import { playMotion } from '../../../../../../test/motion';
 import { clickTooltipOf } from '../../../../../../test/tooltip';
 import { heldUpload, pasteImage } from '../../../../../../test/uploads';
@@ -16,6 +19,18 @@ import { standardKit } from '../features/standard/index';
 import { table } from '../features/table/index';
 import { DocumentEditor } from '../react/document-editor';
 import { BubbleMenu, type BubbleMenuProps } from './bubble-menu';
+
+// The documents' images are answered here, so the image block is laid out when the image arrives; left to the
+// network, `cdn.test` fails whenever the machine's resolver gives up, and a block hovered before that has moved.
+const imageHost = setupWorker(
+  http.get(
+    'https://cdn.test/*',
+    () => new HttpResponse(STAND_IN_IMAGE, { headers: { 'Content-Type': 'image/svg+xml' } }),
+  ),
+);
+
+beforeAll(() => imageHost.start({ quiet: true, onUnhandledRequest: 'bypass' }));
+afterAll(() => imageHost.stop());
 
 const notes: DocJSON = {
   type: 'doc',
@@ -131,6 +146,12 @@ describe('the bubble menu', () => {
 
   it('stays hidden over a selected image', async () => {
     const editor = await mount([standardKit(), image()]);
+    await expect
+      .poll(() => {
+        const drawn = page.getByRole('img', { name: 'Bay' }).element() as HTMLImageElement;
+        return drawn.complete && drawn.naturalWidth > 0;
+      })
+      .toBe(true);
     // The image's own controls cover it, so it is picked up by its grip, whose menu is then closed.
     // The pointer rests on the image's block, which holds the image with its Edit control and
     // resize handles over it.
