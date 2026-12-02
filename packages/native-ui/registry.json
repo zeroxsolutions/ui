@@ -7467,7 +7467,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A value, or a range of values, picked by dragging a thumb along a track, each thumb announced as adjustable with its value.",
-      "registryDependencies": ["@zui/utils", "@zui/direction"],
+      "registryDependencies": ["@zui/utils", "@zui/direction", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/ui/slider.tsx",
@@ -7482,7 +7482,15 @@
       "title": "Calendar",
       "description": "A month's grid of days on which a day, several days or a range is selected, with today marked and buttons to the previous and next month.",
       "dependencies": ["date-fns", "lucide-react-native"],
-      "registryDependencies": ["@zui/utils", "@zui/button", "@zui/icon", "@zui/select", "@zui/text", "@zui/direction"],
+      "registryDependencies": [
+        "@zui/utils",
+        "@zui/button",
+        "@zui/icon",
+        "@zui/select",
+        "@zui/text",
+        "@zui/direction",
+        "@zui/key-events"
+      ],
       "files": [
         {
           "path": "src/registry/ui/calendar.tsx",
@@ -7497,7 +7505,14 @@
       "title": "Carousel",
       "description": "A row of slides that a swipe or its named previous and next buttons scroll through one snap at a time, with Embla's api.",
       "dependencies": ["lucide-react-native", "react-native-reanimated", "react-native-worklets"],
-      "registryDependencies": ["@zui/utils", "@zui/motion", "@zui/button", "@zui/icon", "@zui/direction"],
+      "registryDependencies": [
+        "@zui/utils",
+        "@zui/motion",
+        "@zui/button",
+        "@zui/icon",
+        "@zui/direction",
+        "@zui/key-events"
+      ],
       "files": [
         {
           "path": "src/registry/ui/carousel.tsx",
@@ -7512,7 +7527,7 @@
       "title": "Resizable",
       "description": "Panels side by side or stacked, sized in percent of their group, with handles that drag the room between two, each announced as adjustable and moved by the arrow keys on the web.",
       "dependencies": ["react-native-reanimated", "react-native-worklets"],
-      "registryDependencies": ["@zui/utils", "@zui/focus-visible", "@zui/direction"],
+      "registryDependencies": ["@zui/utils", "@zui/focus-visible", "@zui/direction", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/ui/resizable.tsx",
@@ -7538,7 +7553,8 @@
         "@zui/motion",
         "@zui/icon",
         "@zui/spinner",
-        "@zui/text"
+        "@zui/text",
+        "@zui/key-events"
       ],
       "files": [
         {
@@ -8331,7 +8347,7 @@
       "description": "Recharts' chart parts in Recharts' names, drawn with react-native-svg: bar, line, area, pie, radar and radial bar charts with their axes, grid, tooltip and legend, coloured through the palette a ChartContainer provides.",
       "dependencies": ["d3-scale", "d3-shape", "react-native-reanimated", "react-native-svg"],
       "devDependencies": ["@types/d3-scale", "@types/d3-shape"],
-      "registryDependencies": ["@zui/motion", "@zui/text-children"],
+      "registryDependencies": ["@zui/motion", "@zui/text-children", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/lib/charts.tsx",
@@ -8495,6 +8511,19 @@
           "path": "src/registry/ui/message.tsx",
           "type": "registry:ui",
           "target": "@ui/message.tsx"
+        }
+      ]
+    },
+    {
+      "name": "key-events",
+      "type": "registry:lib",
+      "title": "Key events",
+      "description": "The types of the key handlers a View takes on the web, and on Android where the app turns key events on, which React Native 0.85's types leave out.",
+      "files": [
+        {
+          "path": "src/registry/lib/key-events.ts",
+          "type": "registry:lib",
+          "target": "@lib/key-events.ts"
         }
       ]
     },
@@ -9418,7 +9447,7 @@
       "title": "Width handle",
       "description": "A vertical resize grip for a panel outside any Resizable group, which reports its drag only once the finger has moved 4px, toggles on a double tap and is announced as adjustable.",
       "categories": ["data-entry", "resize-handle"],
-      "registryDependencies": ["@zui/focus-visible", "@zui/resize-drag", "@zui/utils"],
+      "registryDependencies": ["@zui/focus-visible", "@zui/resize-drag", "@zui/utils", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/components/data-entry/width-handle.tsx",
@@ -9545,7 +9574,8 @@
         "@zui/lucide-chevron-right-icon",
         "@zui/text",
         "@zui/text-children",
-        "@zui/utils"
+        "@zui/utils",
+        "@zui/key-events"
       ],
       "files": [
         {

@@ -16,7 +16,8 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
-import { Platform, Pressable, View, type GestureResponderEvent, type KeyDownEvent } from 'react-native';
+import { Platform, Pressable, View, type GestureResponderEvent } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../../lib/key-events';
 import { ChevronRightIcon } from '../../icons/lucide/chevron-right-icon';
 import { useFocusVisible } from '../../lib/focus-visible';
 import { iconTrigger, type IconHandle } from '../../lib/icon-motion';
@@ -167,20 +168,21 @@ function handleTreeKey(key: string, items: readonly FileTreeEntry[], tree: FileT
   }
 }
 
-type FileTreeProps = ComponentProps<typeof View> & {
-  /** Selected item value (controlled). */
-  value?: string;
-  /** Initially-selected value (uncontrolled). */
-  defaultValue?: string;
-  /** Called with the value of every item selected, controlled or not. */
-  onValueChange?: (value: string) => void;
-  /** Expanded folder values (controlled). */
-  expanded?: string[];
-  /** Initially-expanded folder values (uncontrolled). */
-  defaultExpanded?: string[];
-  /** Called with the whole expanded set on every open or close, controlled or not. */
-  onExpandedChange?: (expanded: string[]) => void;
-};
+type FileTreeProps = ComponentProps<typeof View> &
+  Pick<KeyDownProps, 'onKeyDown'> & {
+    /** Selected item value (controlled). */
+    value?: string;
+    /** Initially-selected value (uncontrolled). */
+    defaultValue?: string;
+    /** Called with the value of every item selected, controlled or not. */
+    onValueChange?: (value: string) => void;
+    /** Expanded folder values (controlled). */
+    expanded?: string[];
+    /** Initially-expanded folder values (uncontrolled). */
+    defaultExpanded?: string[];
+    /** Called with the whole expanded set on every open or close, controlled or not. */
+    onExpandedChange?: (expanded: string[]) => void;
+  };
 
 // `TreeItem` (data-display/tree-item) draws a similar row and is kept a separate tree until a change shows the two
 // move together.
@@ -285,11 +287,13 @@ function FileTree({
           <View
             role="tree"
             className={cn('cn-file-tree', className)}
-            onKeyDown={(event: KeyDownEvent) => {
-              onKeyDown?.(event);
-              if (event.isDefaultPrevented()) return;
-              if (handleTreeKey(event.nativeEvent.key, visibleItems(), tree)) event.preventDefault();
-            }}
+            {...({
+              onKeyDown: (event: KeyDownEvent) => {
+                onKeyDown?.(event);
+                if (event.isDefaultPrevented()) return;
+                if (handleTreeKey(event.nativeEvent.key, visibleItems(), tree)) event.preventDefault();
+              },
+            } satisfies KeyDownProps)}
             {...props}
           >
             {withPaths(children, [])}

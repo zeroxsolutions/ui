@@ -42,10 +42,10 @@ import {
   View,
   type AccessibilityActionEvent,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
   type PointerEvent,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from './key-events';
 import Animated, {
   Easing,
   useAnimatedProps,
@@ -1060,7 +1060,7 @@ function ChartsSurface({
       onPointerLeave={(event: PointerEvent) => {
         if (event.nativeEvent.pointerType === 'mouse') onActive(undefined);
       }}
-      onKeyDown={onKeyDown}
+      {...({ onKeyDown } satisfies KeyDownProps)}
       onBlur={() => onActive(undefined)}
       className="absolute inset-0"
     />

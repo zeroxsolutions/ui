@@ -19,11 +19,11 @@ import {
   View,
   type AccessibilityActionEvent,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useFocusVisible } from '../lib/focus-visible';
 import { cn } from '../lib/utils';
@@ -906,17 +906,18 @@ function ResizablePanel({
   );
 }
 
-type ResizableHandleProps = Omit<ViewProps, 'id' | 'role'> & {
-  /** Draws a grip on the handle. */
-  withHandle?: boolean;
-  /** Blocks resizing by this handle; the panels either side may still move as another handle drags them. */
-  disabled?: boolean;
-  /** Keeps a double tap or double click from resetting the panel before the handle to its `defaultSize`. */
-  disableDoubleClick?: boolean;
-  elementRef?: Ref<ViewInstance>;
-  /** Identifies the handle; a generated one when left out. */
-  id?: string | number;
-};
+type ResizableHandleProps = Omit<ViewProps, 'id' | 'role'> &
+  Pick<KeyDownProps, 'onKeyDown'> & {
+    /** Draws a grip on the handle. */
+    withHandle?: boolean;
+    /** Blocks resizing by this handle; the panels either side may still move as another handle drags them. */
+    disabled?: boolean;
+    /** Keeps a double tap or double click from resetting the panel before the handle to its `defaultSize`. */
+    disableDoubleClick?: boolean;
+    elementRef?: Ref<ViewInstance>;
+    /** Identifies the handle; a generated one when left out. */
+    id?: string | number;
+  };
 
 /**
  * The browser's own handling a handle turns off, and the cursor it shows: a drag on the handle would
@@ -1062,7 +1063,7 @@ function ResizableHandle({
       onResponderMove={onResponderMove}
       onResponderRelease={onResponderEnd}
       onResponderTerminate={() => onResponderEnd(undefined)}
-      onKeyDown={handleKeyDown}
+      {...({ onKeyDown: handleKeyDown } satisfies KeyDownProps)}
       onFocus={(event) => {
         focusVisibleOnFocus(event);
         onFocus?.(event);

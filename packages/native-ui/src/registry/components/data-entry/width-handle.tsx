@@ -4,9 +4,9 @@ import {
   View,
   type AccessibilityActionEvent,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type ViewStyle,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../../lib/key-events';
 import { useFocusVisible } from '../../lib/focus-visible';
 import { shouldStartDrag } from '../../lib/resize-drag';
 import { cn } from '../../lib/utils';
@@ -23,20 +23,21 @@ const WEB_TARGET = 4;
 /** The least width a style draws the line at; a wider line takes a touch over as much more. */
 const LINE = 1;
 
-type WidthHandleProps = ComponentProps<typeof View> & {
-  /** Width delta in px since the last move or adjustment; apply it to the panel's size. */
-  onDrag: (dx: number) => void;
-  /** Called on a double tap and on Enter, such as to collapse or open the panel. */
-  onToggle: () => void;
-  /** The panel's current width in px, announced as the handle's value. */
-  value: number;
-  /** The narrowest width the caller allows, announced as the handle's minimum. */
-  min?: number;
-  /** The widest width the caller allows, announced as the handle's maximum. */
-  max?: number;
-  /** Pixels one arrow press or one screen-reader adjustment resizes by; 10 when omitted. */
-  step?: number;
-};
+type WidthHandleProps = ComponentProps<typeof View> &
+  Pick<KeyDownProps, 'onKeyDown'> & {
+    /** Width delta in px since the last move or adjustment; apply it to the panel's size. */
+    onDrag: (dx: number) => void;
+    /** Called on a double tap and on Enter, such as to collapse or open the panel. */
+    onToggle: () => void;
+    /** The panel's current width in px, announced as the handle's value. */
+    value: number;
+    /** The narrowest width the caller allows, announced as the handle's minimum. */
+    min?: number;
+    /** The widest width the caller allows, announced as the handle's maximum. */
+    max?: number;
+    /** Pixels one arrow press or one screen-reader adjustment resizes by; 10 when omitted. */
+    step?: number;
+  };
 
 /** Where a drag stands: where the finger went down, where it last reported, and whether it has passed the threshold. */
 interface Drag {
@@ -154,7 +155,7 @@ function WidthHandle({
       onResponderTerminate={() => {
         drag.current = undefined;
       }}
-      onKeyDown={handleKeyDown}
+      {...({ onKeyDown: handleKeyDown } satisfies KeyDownProps)}
       onFocus={(event) => {
         focusVisibleOnFocus(event);
         onFocus?.(event);

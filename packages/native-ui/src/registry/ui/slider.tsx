@@ -3,10 +3,10 @@ import {
   View,
   type AccessibilityActionEvent,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
   type ViewProps,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import { cn } from '../lib/utils';
 import { useDirectionSides } from './direction';
 
@@ -384,7 +384,7 @@ function Slider({
               if (event.nativeEvent.actionName === 'decrement') nudge(index, -step);
             }}
             focusable={!disabled}
-            onKeyDown={(event: KeyDownEvent) => onKeyDown(index, event)}
+            {...({ onKeyDown: (event: KeyDownEvent) => onKeyDown(index, event) } satisfies KeyDownProps)}
             pointerEvents="none"
             onLayout={(event: LayoutChangeEvent) => {
               const { width, height } = event.nativeEvent.layout;
