@@ -1,6 +1,6 @@
 'use client';
 
-import { ViewTransition, type ComponentProps, type ReactNode } from 'react';
+import { ViewTransition, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
 import {
   GroupedSidebar,
@@ -33,7 +33,8 @@ function SiteSidebar({ groups, activeViewTransition = true, children, ...props }
   const pathname = useHost().usePathname();
 
   return (
-    <SidebarProvider className="contents">
+    // The provider writes upstream's 16rem as `--sidebar-width`; the page's column already set the width it draws at.
+    <SidebarProvider className="contents" style={{ '--sidebar-width': 'inherit' } as CSSProperties}>
       <GroupedSidebar data-slot="site-sidebar" aria-label="Docs" tree={[]} {...props}>
         {children}
         {groups.map((group) => (
