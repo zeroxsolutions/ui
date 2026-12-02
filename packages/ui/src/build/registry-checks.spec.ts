@@ -192,6 +192,20 @@ describe('declarationProblems', () => {
     ]);
   });
 
+  it('names a hooks/ file its own hook item ships by that item, as it does a lib item', () => {
+    const motion: RegistryItem = {
+      name: 'use-prefers-reduced-motion',
+      type: 'registry:hook',
+      files: [{ path: `${BASE}/hooks/use-prefers-reduced-motion.ts`, type: 'registry:hook' }],
+    };
+    const owners = ownersOf([motion, ...['chevron-right-icon', 'copy-icon', 'check-icon'].map(icon)]);
+    expect(declarationProblems(motion, owners)).toEqual([]);
+    expect(declarationProblems(treeItem, owners)).toEqual([
+      'tree-item: files declares registry/bases/base-ui/hooks/use-prefers-reduced-motion.ts (registry:hook), which its files do not import',
+      'tree-item: registryDependencies lacks @zui/use-prefers-reduced-motion',
+    ]);
+  });
+
   it('reports a shipped file no file of the item imports', () => {
     const item = {
       ...treeItem,

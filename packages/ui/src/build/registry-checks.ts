@@ -117,9 +117,13 @@ export function registryChecks(root: string) {
     return at === -1 ? entry : entry.slice(0, at);
   }
 
-  /** A lib item publishing one lib/, hooks/ or types/ file, which items importing that file name instead of copying it. */
+  /** A lib or hook item publishing one lib/, hooks/ or types/ file, which items importing that file name instead of copying it. */
   function isOwnLib(item: RegistryItem): boolean {
-    return item.type === 'registry:lib' && item.files.length === 1 && SHIPPED.test(item.files[0]?.path ?? '');
+    return (
+      (item.type === 'registry:lib' || item.type === 'registry:hook') &&
+      item.files.length === 1 &&
+      SHIPPED.test(item.files[0]?.path ?? '')
+    );
   }
 
   /** Each component, block or editor file an item ships, and each file a one-file lib item publishes, mapped to that item's name. */
