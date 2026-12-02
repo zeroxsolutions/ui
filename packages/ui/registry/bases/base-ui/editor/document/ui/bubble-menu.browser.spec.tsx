@@ -29,7 +29,7 @@ const imageHost = setupWorker(
   ),
 );
 
-beforeAll(() => imageHost.start({ quiet: true, onUnhandledRequest: 'bypass' }));
+beforeAll(() => imageHost.start({ quiet: true, onUnhandledFrame: 'bypass' }));
 afterAll(() => imageHost.stop());
 
 const notes: DocJSON = {
