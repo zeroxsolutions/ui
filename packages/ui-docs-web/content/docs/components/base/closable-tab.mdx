@@ -29,7 +29,7 @@ pnpm dlx shadcn@latest add @zui/closable-tab
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button item utils @zui/unsaved-indicator @zui/lucide-x-icon
+pnpm dlx shadcn@latest add button item utils @zui/family-context @zui/unsaved-indicator @zui/lucide-x-icon
 ```
 
 <Step>Copy the component into `components/navigation/closable-tab.tsx`.</Step>
@@ -50,13 +50,14 @@ pnpm dlx shadcn@latest add button item utils @zui/unsaved-indicator @zui/lucide-
 import {
   ClosableTab,
   ClosableTabCloseButton,
+  ClosableTabList,
   ClosableTabTitle,
   ClosableTabTrigger,
 } from '@/components/navigation/closable-tab';
 ```
 
 ```tsx
-<div role="tablist" aria-label="Open files">
+<ClosableTabList aria-label="Open files">
   <ClosableTab active dirty>
     <ClosableTabTrigger aria-controls="page-panel" onClick={show}>
       <ItemContent>
@@ -67,23 +68,23 @@ import {
       <ClosableTabCloseButton aria-label="Close page.tsx" onClick={close} />
     </ItemActions>
   </ClosableTab>
-</div>
+</ClosableTabList>
 ```
 
-The consumer composes the parts with upstream `ItemContent` and `ItemActions`, and places the tabs in an element
-of role `tablist` with a name. Use it for one tab of a strip whose tabs close, such as a strip of open files; give
-it `active` while its content is on show and `dirty` while that content has unsaved changes. Keep one tab of the
-strip active, since the active tab is the strip's one Tab stop.
+The consumer composes the parts with upstream `ItemContent` and `ItemActions`, and places the tabs in a named
+`ClosableTabList`. Use it for a strip whose tabs close, such as a strip of open files; give a tab `active` while
+its content is on show and `dirty` while that content has unsaved changes.
 
 ## Composition
 
 ```text
-ClosableTab
-|-- ClosableTabTrigger
-|   `-- ItemContent
-|       `-- ClosableTabTitle
-`-- ItemActions
-    `-- ClosableTabCloseButton
+ClosableTabList
+`-- ClosableTab
+    |-- ClosableTabTrigger
+    |   `-- ItemContent
+    |       `-- ClosableTabTitle
+    `-- ItemActions
+        `-- ClosableTabCloseButton
 ```
 
 ## API reference
@@ -101,13 +102,20 @@ except `variant` and `size`, which it fixes to `outline` and `xs`, plus:
 It sets `data-slot="closable-tab"`, `data-active` while active, `data-dirty` while dirty, and `data-hovered`
 while a mouse or a pen rests on it. A finger never sets it, so a tap leaves the unsaved dot in place.
 
+### ClosableTabList
+
+The strip: a `div` of role `tablist` that takes every prop a `div` takes; name it with `aria-label` or
+`aria-labelledby`. It is one Tab stop: the tab the keyboard left it on, else the active tab, else the first. The
+arrow keys, Home and End move the focus along its tabs, and Delete closes the focused tab as its close button
+does. When a tab closes while it or its close button holds the focus, the focus moves to the tab after it, or the
+one before it at the end. It sets `data-slot="closable-tab-list"`.
+
 ### ClosableTabTrigger
 
 The tab itself: a `div` of role `tab` that takes every prop a `div` takes. Its `onClick` shows the tab's
-content; name that content with `aria-controls`. It is selected while its `ClosableTab` is active, and only the
-active tab's trigger is in the Tab order. The arrow keys, Home and End move the focus along the triggers of the
-nearest `tablist`, and Enter or Space activates the focused one as a click does. It sets
-`data-slot="closable-tab-trigger"`.
+content; name that content with `aria-controls`. It is selected while its `ClosableTab` is active, and Enter or
+Space activates it as a click does; its `ClosableTabList` decides which tab is the Tab stop. It throws outside a
+`ClosableTabList`. It sets `data-slot="closable-tab-trigger"`.
 
 ### ClosableTabTitle
 
@@ -123,5 +131,6 @@ close icon.
 It is named "Close" unless given its own `aria-label`. On a dirty tab it shows the unsaved dot; the close
 icon takes its place while the tab is hovered or active, or while the button has keyboard focus. The icon
 plays its animation only while the button itself is hovered or focused, not merely while the tab is active.
-A click on it does not reach the tab, so closing a tab does not also activate it. It sets
+It takes no Tab stop of its own: Delete on the focused tab clicks it. A click on it does not reach the tab, so
+closing a tab does not also activate it. It throws outside a `ClosableTabList`. It sets
 `data-slot="closable-tab-close-button"`.

@@ -1,9 +1,9 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { View } from 'react-native';
 import { ItemActions, ItemContent } from '../../ui/item';
 import {
   ClosableTab,
   ClosableTabCloseButton,
+  ClosableTabList,
   ClosableTabTitle,
   ClosableTabTrigger,
   type ClosableTabProps,
@@ -19,6 +19,19 @@ function Example({
   onActivate,
   ...props
 }: ClosableTabProps & { name?: string; onClose?: () => void; onActivate?: () => void }) {
+  return (
+    <ClosableTabList aria-label="Open files">
+      <Tab name={name} onClose={onClose} onActivate={onActivate} {...props} />
+    </ClosableTabList>
+  );
+}
+
+function Tab({
+  name,
+  onClose,
+  onActivate,
+  ...props
+}: ClosableTabProps & { name: string; onClose?: () => void; onActivate?: () => void }) {
   return (
     <ClosableTab {...props}>
       <ClosableTabTrigger onPress={onActivate}>
@@ -36,9 +49,9 @@ function Example({
 /** Two tabs, `index.ts` on show, reporting the tab each press picks and each close button closes. */
 function Strip({ onActivate, onClose }: { onActivate: (name: string) => void; onClose: (name: string) => void }) {
   return (
-    <View role="tablist" aria-label="Open files">
+    <ClosableTabList aria-label="Open files">
       {['index.ts', 'page.tsx'].map((name) => (
-        <Example
+        <Tab
           key={name}
           name={name}
           active={name === 'index.ts'}
@@ -46,7 +59,7 @@ function Strip({ onActivate, onClose }: { onActivate: (name: string) => void; on
           onClose={() => onClose(name)}
         />
       ))}
-    </View>
+    </ClosableTabList>
   );
 }
 
@@ -74,14 +87,48 @@ describe('ClosableTab', () => {
     const user = userEvent.setup();
     const onClose = jest.fn();
     await render(
-      <ClosableTab>
-        <ClosableTabCloseButton onPress={onClose} />
-      </ClosableTab>,
+      <ClosableTabList aria-label="Open files">
+        <ClosableTab>
+          <ClosableTabCloseButton onPress={onClose} />
+        </ClosableTab>
+      </ClosableTabList>,
     );
 
     await user.press(screen.getByRole('button', { name: 'Close' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ClosableTabList', () => {
+  it('draws the strip as a tablist named by its label', async () => {
+    await render(<Strip onActivate={jest.fn()} onClose={jest.fn()} />);
+
+    // A tablist is a container, not one accessibility element, so the role queries do not match it by role.
+    expect(screen.getByLabelText('Open files')).toHaveProp('role', 'tablist');
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+  });
+
+  it('names its strip when a trigger or a close button is drawn outside one', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(
+        render(
+          <ClosableTab>
+            <ClosableTabTrigger />
+          </ClosableTab>,
+        ),
+      ).rejects.toThrow('ClosableTabTrigger must be inside ClosableTabList');
+      await expect(
+        render(
+          <ClosableTab>
+            <ClosableTabCloseButton />
+          </ClosableTab>,
+        ),
+      ).rejects.toThrow('ClosableTabCloseButton must be inside ClosableTabList');
+    } finally {
+      error.mockRestore();
+    }
   });
 });
 
@@ -112,11 +159,13 @@ describe('ClosableTabCloseButton handlers', () => {
   it('runs its own press-in handler', async () => {
     const onPressIn = jest.fn();
     await render(
-      <ClosableTab>
-        <ItemActions>
-          <ClosableTabCloseButton aria-label="Close page.tsx" onPressIn={onPressIn} />
-        </ItemActions>
-      </ClosableTab>,
+      <ClosableTabList aria-label="Open files">
+        <ClosableTab>
+          <ItemActions>
+            <ClosableTabCloseButton aria-label="Close page.tsx" onPressIn={onPressIn} />
+          </ItemActions>
+        </ClosableTab>
+      </ClosableTabList>,
     );
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Close page.tsx' }));

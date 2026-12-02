@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, type ComponentProps, type ReactNode } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { XIcon } from '../../icons/lucide/x-icon';
 import { iconTrigger, type IconHandle } from '../../lib/icon-motion';
 import { cn } from '../../lib/utils';
@@ -11,6 +11,29 @@ import { UnsavedIndicator } from '../feedback/unsaved-indicator';
 /** Whether the tab is active and dirty, which the web reads off the root's `data-active` and `data-dirty`. */
 const ClosableTabContext = createContext({ active: false, dirty: false });
 
+/** What a part reads with no strip above it: a value of its own, so no strip's value equals it. */
+const OUTSIDE_STRIP = Symbol('outside ClosableTabList');
+
+/** Set by the strip, so a trigger or a close button drawn outside one throws rather than reading as a tab of none. */
+const ClosableTabListContext = createContext<true | typeof OUTSIDE_STRIP>(OUTSIDE_STRIP);
+
+/** Throws, naming `part`, where no `ClosableTabList` is above it. */
+function useClosableTabList(part: string): void {
+  if (useContext(ClosableTabListContext) === OUTSIDE_STRIP) throw new Error(`${part} must be inside ClosableTabList`);
+}
+
+/**
+ * The strip, a row of role `tablist`; name it with `aria-label`. A phone moves no keyboard focus along it, so it
+ * holds the tabs and the role, where the web's also roves the focus and keeps it when a tab closes.
+ */
+function ClosableTabList({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+  return (
+    <ClosableTabListContext.Provider value>
+      <View role="tablist" className={cn('cn-closable-tab-list flex-row items-center', className)} {...props} />
+    </ClosableTabListContext.Provider>
+  );
+}
+
 type ClosableTabProps = Omit<ComponentProps<typeof Item>, 'variant' | 'size'> & {
   /** The tab whose content is on show. */
   active?: boolean;
@@ -20,14 +43,16 @@ type ClosableTabProps = Omit<ComponentProps<typeof Item>, 'variant' | 'size'> & 
 
 /**
  * One tab of a strip, with a button that closes it: an outline extra-small Item as wide as its content. Compose the
- * parts with `ItemContent` and `ItemActions`, and place the tabs in a view of role `tablist`:
+ * parts with `ItemContent` and `ItemActions`, and place the tabs in a `ClosableTabList`:
  *
- *   <ClosableTab active dirty>
- *     <ClosableTabTrigger onPress={show}>
- *       <ItemContent><ClosableTabTitle>page.tsx</ClosableTabTitle></ItemContent>
- *     </ClosableTabTrigger>
- *     <ItemActions><ClosableTabCloseButton aria-label="Close page.tsx" onPress={close} /></ItemActions>
- *   </ClosableTab>
+ *   <ClosableTabList aria-label="Open files">
+ *     <ClosableTab active dirty>
+ *       <ClosableTabTrigger onPress={show}>
+ *         <ItemContent><ClosableTabTitle>page.tsx</ClosableTabTitle></ItemContent>
+ *       </ClosableTabTrigger>
+ *       <ItemActions><ClosableTabCloseButton aria-label="Close page.tsx" onPress={close} /></ItemActions>
+ *     </ClosableTab>
+ *   </ClosableTabList>
  */
 function ClosableTab({ active = false, dirty = false, className, ...props }: ClosableTabProps): ReactNode {
   return (
@@ -40,8 +65,10 @@ function ClosableTab({ active = false, dirty = false, className, ...props }: Clo
 /**
  * The tab itself, a `Pressable` of role `tab` holding the tab's content; its `onPress` shows the tab's content. It is
  * selected while the root is `active`. The close button sits beside it, so a screen reader reaches both.
+ * @throws {Error} outside a `ClosableTabList`
  */
 function ClosableTabTrigger({ className, ...props }: ComponentProps<typeof Pressable>): ReactNode {
+  useClosableTabList('ClosableTabTrigger');
   const { active } = useContext(ClosableTabContext);
   return (
     <Pressable
@@ -70,12 +97,14 @@ function ClosableTabTitle({ className, ...props }: ComponentProps<typeof ItemTit
  * the unsaved dot sits before it, where the web shows the dot in the X's place until the tab is hovered. A press
  * goes to the innermost pressable alone, so closing a tab does not also activate it. The X plays when the button
  * is pressed in or focused, after a caller's own `onPressIn` and `onFocus`.
+ * @throws {Error} outside a `ClosableTabList`
  */
 function ClosableTabCloseButton({
   onPressIn,
   onFocus,
   ...props
 }: Omit<ComponentProps<typeof Button>, 'children'>): ReactNode {
+  useClosableTabList('ClosableTabCloseButton');
   const { active, dirty } = useContext(ClosableTabContext);
   const icon = useRef<IconHandle>(null);
   return (
@@ -94,5 +123,5 @@ function ClosableTabCloseButton({
   );
 }
 
-export { ClosableTab, ClosableTabTrigger, ClosableTabTitle, ClosableTabCloseButton };
+export { ClosableTab, ClosableTabList, ClosableTabTrigger, ClosableTabTitle, ClosableTabCloseButton };
 export type { ClosableTabProps };

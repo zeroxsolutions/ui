@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
 
 import {
   ClosableTab,
   ClosableTabCloseButton,
+  ClosableTabList,
   ClosableTabTitle,
   ClosableTabTrigger,
 } from '@/components/navigation/closable-tab';
@@ -23,7 +23,7 @@ function ClosableTabDemo(): ReactNode {
   };
 
   return (
-    <View role="tablist" aria-label="Open files" className="flex-row items-center gap-2">
+    <ClosableTabList aria-label="Open files">
       {open.map((file) => (
         <ClosableTab key={file} active={file === active} dirty={DIRTY.has(file)}>
           <ClosableTabTrigger onPress={() => setActive(file)}>
@@ -36,7 +36,7 @@ function ClosableTabDemo(): ReactNode {
           </ItemActions>
         </ClosableTab>
       ))}
-    </View>
+    </ClosableTabList>
   );
 }
 

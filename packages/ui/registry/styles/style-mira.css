@@ -336,6 +336,11 @@
   }
 
   /* MARK: Closable Tab */
+  /* cn-item-group's gap between extra-small items, between the tabs of a strip */
+  .cn-closable-tab-list {
+    @apply gap-2;
+  }
+
   /* cn-item's focus ring, drawn on the tab while its trigger holds keyboard focus */
   .cn-closable-tab-focus-ring {
     @apply has-[[data-slot=closable-tab-trigger]:focus-visible]:border-ring has-[[data-slot=closable-tab-trigger]:focus-visible]:ring-ring/50 has-[[data-slot=closable-tab-trigger]:focus-visible]:ring-3;
