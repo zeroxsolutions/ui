@@ -20,7 +20,7 @@
     "get-east-asian-width": "1.7.0",
     "katex": "catalog:",
     "mermaid": "^11.16.0",
-    "postcss": "^8.5.32",
+    "postcss": "catalog:",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "zod": "^4.6.7"

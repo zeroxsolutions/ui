@@ -6,6 +6,8 @@
     "types": ["jest", "node"],
     "lib": ["es2023", "dom"],
     "moduleSuffixes": [".nativewind", ""],
+    // content-css.testing.ts runs under node, which resolves an import only by its written extension.
+    "allowImportingTsExtensions": true,
     "paths": { "@/*": ["./dist/src/nativewind-vega/*"], "@styles/*": ["./dist/src/nativewind-*"] }
   },
   "files": ["src/test-setup.ts"],

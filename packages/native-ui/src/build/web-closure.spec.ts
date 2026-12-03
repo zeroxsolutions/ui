@@ -10,6 +10,8 @@ const TREES = join(PROJECT, 'dist/src');
 /** The tree the demos, the specs and `tsconfig.examples.json` resolve `@/` to. */
 const CHECKED_TREE = join(TREES, 'nativewind-vega');
 const EMAIL_EDITOR = 'editor/profiles/email/email-editor.tsx';
+/** The files build-registry writes into a tree's closure for its style: its name, and its content's CSS. */
+const STYLE_FILES = new Set(['content-style.ts', 'content.css']);
 
 /** Every file under `folder`, relative to it. */
 function filesUnder(folder: string): string[] {
@@ -66,9 +68,9 @@ describe('rewriteWebImports', () => {
 describe('the web closure each tree holds', () => {
   const webFolder = (tree: string): string => join(TREES, tree, WEB_ROOT);
 
-  it('holds the web sources with only their alias rewritten, alike in every tree but content-style.ts', () => {
+  it('holds the web sources with only their alias rewritten, alike in every tree but its style files', () => {
     const checked = filesUnder(join(CHECKED_TREE, WEB_ROOT));
-    const copied = checked.filter((file) => file !== 'content-style.ts');
+    const copied = checked.filter((file) => !STYLE_FILES.has(file));
 
     // The checked tree holds the web's sources as they are, only their alias rewritten.
     expect(copied).toContain(EMAIL_EDITOR);
@@ -88,6 +90,10 @@ describe('the web closure each tree holds', () => {
       }
       const { CONTENT_STYLE } = require(join(webFolder(tree), 'content-style.ts')) as { CONTENT_STYLE: string };
       expect(CONTENT_STYLE).toBe(tree.slice(tree.indexOf('-') + 1));
+      // Each engine's tree of a style draws its content with the same sheet.
+      expect(readFileSync(join(webFolder(tree), 'content.css'), 'utf8')).toBe(
+        readFileSync(join(TREES, `nativewind-${CONTENT_STYLE}`, WEB_ROOT, 'content.css'), 'utf8'),
+      );
     }
   });
 

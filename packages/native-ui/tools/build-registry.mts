@@ -5,7 +5,8 @@
  * The same sources, and the files the theme item writes, also go to `dist/src/<engine>-<style>/` laid
  * out as an app holds them after `shadcn add`, with the demos of `src/examples` beside them in
  * `examples/`, for the native preview to import through `@/`. Each such tree also holds the web editor's
- * modules a native editor draws in a DOM component, at `components/editor/web/`.
+ * modules a native editor draws in a DOM component, at `components/editor/web/`, with the CSS they are
+ * drawn with in that style, and a `css.d.ts` that lets the DOM component import it.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,10 +14,11 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import type { Registry, RegistryItem } from 'shadcn/schema';
+import { compileContentCss } from '../src/build/content-css.ts';
 import { aliasImports, emitSource, type UpstreamStyle } from '../src/build/emit.ts';
 import { appPath, nativewindGlobalCss, type CssTree } from '../src/build/sources.ts';
 import { parseSlotMap, type SlotMap } from '../src/build/slot-map.ts';
-import { styleSheetIds } from '../src/build/style-sheet.ts';
+import { STYLES, styleSheetIds, type Style } from '../src/build/style-sheet.ts';
 import {
   STATUS_TOKENS,
   parseRadiusScale,
@@ -37,10 +39,9 @@ function snapshot(file: string): string {
 const SOURCE_ROOT = 'src/';
 /** The demos, written as an app writes them; their `@/` resolves to the tree they are copied into. */
 const EXAMPLES = join(PROJECT, 'src/examples');
+/** The declaration of a stylesheet import, which a tree's DOM component makes. */
+const CSS_DECLARATION = join(PROJECT, 'src/css.d.ts');
 const SPEC_FILE = /\.spec\.[jt]sx?$/;
-/** Each upstream style the registries are built in, read from upstream's sheet and zui's (`styleSheetIds`). */
-const STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
-type Style = (typeof STYLES)[number];
 
 const ENGINES = ['nativewind', 'uniwind'] as const satisfies readonly Engine[];
 
@@ -257,6 +258,7 @@ function buildRegistry(
     }
     writeFileSync(join(registryRoot, 'registry.json'), `${JSON.stringify({ ...registry, items }, null, 2)}\n`);
     cpSync(EXAMPLES, join(sourcesRoot, 'examples'), { recursive: true, filter: (path) => !SPEC_FILE.test(path) });
+    cpSync(CSS_DECLARATION, join(sourcesRoot, 'css.d.ts'));
     for (const [file, content] of webFiles) writeFileWithFolders(join(sourcesRoot, WEB_ROOT, file), content);
     writeFileWithFolders(
       join(sourcesRoot, WEB_ROOT, 'content-style.ts'),
@@ -271,7 +273,7 @@ function buildRegistry(
   }
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const registry = JSON.parse(readFileSync(join(PROJECT, 'registry.json'), 'utf8')) as Registry;
   const { devDependencies } = JSON.parse(readFileSync(join(PROJECT, 'package.json'), 'utf8')) as {
     devDependencies: Record<string, string>;
@@ -306,7 +308,15 @@ function main(): void {
         webFiles,
       );
     }
+    // Every engine's tree holds the same closure, so one compile serves them all.
+    const contentCss = await compileContentCss(
+      styleName,
+      join(PROJECT, 'dist/src', `${ENGINES[0]}-${styleName}`, WEB_ROOT),
+    );
+    for (const engine of ENGINES) {
+      writeFileSync(join(PROJECT, 'dist/src', `${engine}-${styleName}`, WEB_ROOT, 'content.css'), contentCss);
+    }
   }
 }
 
-main();
+await main();

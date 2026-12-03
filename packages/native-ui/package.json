@@ -87,6 +87,7 @@
     "@expo/vector-icons": "15.1.1",
     "@react-native/jest-preset": "0.85.3",
     "@shikijs/langs": "catalog:",
+    "@tailwindcss/postcss": "catalog:",
     "@testing-library/react-native": "catalog:",
     "@tiptap/core": "catalog:tiptap",
     "@tiptap/extension-highlight": "catalog:tiptap",
@@ -103,6 +104,7 @@
     "@types/d3-scale": "4.0.9",
     "@types/d3-shape": "3.2.0",
     "@types/jest": "catalog:",
+    "@types/jsdom": "21.1.7",
     "@types/react-dom": "catalog:",
     "babel-jest": "catalog:",
     "babel-preset-expo": "catalog:expo",
@@ -116,10 +118,13 @@
     "jest-environment-jsdom": "~30.5.2",
     "jest-expo": "catalog:expo",
     "jest-util": "~30.5.1",
+    "jsdom": "26.1.0",
     "katex": "catalog:",
     "lucide-react": "catalog:",
     "motion": "catalog:",
     "nativewind": "4.2.7",
+    "postcss": "catalog:",
+    "postcss-selector-parser": "^7.2.1",
     "react": "catalog:expo",
     "react-dom": "catalog:expo",
     "react-markdown": "catalog:",
@@ -154,14 +159,21 @@
           "{projectRoot}/src/registry/**/*",
           "{projectRoot}/src/examples/**/*",
           "{workspaceRoot}/packages/ui/package.json",
-          "{workspaceRoot}/packages/ui/src/build/style-source.ts",
           "{workspaceRoot}/packages/ui/registry/bases/base-ui/**/*",
           "!{workspaceRoot}/packages/ui/registry/bases/base-ui/**/*.spec.[jt]s?(x)",
           "!{projectRoot}/src/**/*.spec.[jt]s?(x)",
           {
             "externalDependencies": [
               "expo",
-              "shadcn"
+              "shadcn",
+              "@tailwindcss/postcss",
+              "postcss",
+              "postcss-selector-parser",
+              "tailwindcss",
+              "tw-animate-css",
+              "@tailwindcss/typography",
+              "katex",
+              "@fontsource-variable/geist"
             ]
           }
         ],

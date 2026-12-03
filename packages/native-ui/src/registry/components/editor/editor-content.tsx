@@ -40,6 +40,7 @@ import {
   EmailEditorFooter,
 } from '@/components/editor/web/editor/profiles/email/email-editor';
 import { SmsEditor, SmsEditorContent } from '@/components/editor/web/editor/profiles/sms/sms-editor';
+import '@/components/editor/web/content.css';
 import type {
   ContentValue,
   EditorContentHandle,

@@ -105,6 +105,9 @@ catalogs:
     next-themes:
       specifier: ^0.4.6
       version: 0.4.6
+    postcss:
+      specifier: ^8.5.32
+      version: 8.5.32
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -1301,7 +1304,7 @@ importers:
         specifier: ^11.16.0
         version: 11.16.0
       postcss:
-        specifier: ^8.5.32
+        specifier: 'catalog:'
         version: 8.5.32
       remark:
         specifier: ^15.0.1
@@ -1537,6 +1540,9 @@ importers:
       '@shikijs/langs':
         specifier: 'catalog:'
         version: 4.6.0
+      '@tailwindcss/postcss':
+        specifier: 'catalog:'
+        version: 4.3.5
       '@testing-library/react-native':
         specifier: 'catalog:'
         version: 14.1.0(jest@30.3.0(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(ts-node@10.9.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(@types/node@24.19.2)(typescript@6.0.3)))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)(test-renderer@1.2.0(@types/react@19.3.0)(react@19.2.3))
@@ -1585,6 +1591,9 @@ importers:
       '@types/jest':
         specifier: 'catalog:'
         version: 30.0.0
+      '@types/jsdom':
+        specifier: 21.1.7
+        version: 21.1.7
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.0)
@@ -1633,6 +1642,9 @@ importers:
       jest-util:
         specifier: ~30.5.1
         version: 30.5.1
+      jsdom:
+        specifier: 26.1.0
+        version: 26.1.0
       katex:
         specifier: 'catalog:'
         version: 0.19.1
@@ -1645,6 +1657,12 @@ importers:
       nativewind:
         specifier: 4.2.7
         version: 4.2.7(332031c319ec26c20a6da69b460fdc92)
+      postcss:
+        specifier: 'catalog:'
+        version: 8.5.32
+      postcss-selector-parser:
+        specifier: ^7.2.1
+        version: 7.2.1
       react:
         specifier: catalog:expo
         version: 19.2.3
