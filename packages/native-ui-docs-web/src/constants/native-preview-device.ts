@@ -7,7 +7,7 @@ import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
  * `null`, an engine's pages offer no way to open a demo on a phone.
  *
  * Both are `null` because the native preview is built on SDK 56 and the Expo Go in the stores opens SDK 58
- * only, so no store app opens these demos. Set them back when a store's Expo Go opens SDK 56 again.
+ * only, so no store app opens these demos. Set them back when the preview is on the SDK the stores' Expo Go opens.
  */
 export const EXPO_PROJECT_IDS: Record<NativeEngine, string | null> = {
   nativewind: null,
