@@ -1,4 +1,4 @@
-import { demos as novaDemos } from '@styles/nova/examples';
+import { demos as novaDemos, editorDemoNames } from '@styles/nova/examples';
 
 import { DEMO_NAMES, findDemo } from './find-demo';
 
@@ -26,7 +26,7 @@ describe('findDemo', () => {
 });
 
 describe('DEMO_NAMES', () => {
-  it('lists the demos every style draws', () => {
-    expect(DEMO_NAMES).toEqual(Object.keys(novaDemos));
+  it("lists the demos every style draws, the editors' last", () => {
+    expect(DEMO_NAMES).toEqual([...Object.keys(novaDemos), ...editorDemoNames]);
   });
 });

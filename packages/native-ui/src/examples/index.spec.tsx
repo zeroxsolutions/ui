@@ -2,7 +2,8 @@ import { render } from '@testing-library/react-native';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Registry } from 'shadcn/schema';
-import { demos } from './index';
+import { editorDemos } from './editor-demos';
+import { demos, editorDemoNames } from './index';
 
 jest.mock('./lucide-icon-modules', () =>
   jest
@@ -36,10 +37,13 @@ const drawnItems = registry.items
   .filter((item) => DRAWN_TYPES.has(item.type) && !isAnimatedIcon(item))
   .map((item) => item.name);
 
+/** Every demo the preview draws: the list's, and the editors' it loads apart. */
+const allDemos = { ...demos, ...editorDemos };
+
 describe('demos', () => {
   it('has a <name>-demo for the theme and every ui, component and block item of the registry, the galleries, the unlisted editors, and nothing else', () => {
     expect(drawnItems.length).toBeGreaterThan(0);
-    expect(Object.keys(demos).sort()).toEqual(
+    expect(Object.keys(allDemos).sort()).toEqual(
       [
         ...drawnItems.map((name) => `${name}-demo`),
         ...GALLERY_DEMOS,
@@ -49,11 +53,16 @@ describe('demos', () => {
     );
   });
 
+  it("names the editors' demos the list leaves out", () => {
+    expect([...editorDemoNames].sort()).toEqual(Object.keys(editorDemos).sort());
+    expect(Object.keys(demos).filter((name) => editorDemoNames.includes(name))).toEqual([]);
+  });
+
   it.each(drawnItems)('keeps the %s demo in its own <name>-demo.tsx', (name) => {
     expect(existsSync(join(__dirname, `${name}-demo.tsx`))).toBe(true);
   });
 
-  it.each(Object.entries(demos))('renders %s without throwing', async (_name, Demo) => {
+  it.each(Object.entries(allDemos))('renders %s without throwing', async (_name, Demo) => {
     await expect(render(<Demo />)).resolves.toBeDefined();
   });
 });

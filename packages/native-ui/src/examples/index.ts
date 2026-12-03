@@ -43,8 +43,6 @@ import { DetailCardDemo } from './detail-card-demo';
 import { DialogDemo } from './dialog-demo';
 import { DirectionControlsDemo } from './direction-controls-demo';
 import { DirectionDemo } from './direction-demo';
-import { DocumentEditorDemo } from './document-editor-demo';
-import { DocumentEditorTableDemo } from './document-editor-table-demo';
 import { DrawerDemo } from './drawer-demo';
 import { DropdownMenuDemo } from './dropdown-menu-demo';
 import { EmojiAppearanceToggleGroupDemo } from './emoji-appearance-toggle-group-demo';
@@ -127,7 +125,10 @@ import { UnsavedChangesToolbarDemo } from './unsaved-changes-toolbar-demo';
 import { UnsavedIndicatorDemo } from './unsaved-indicator-demo';
 import { WidthHandleDemo } from './width-handle-demo';
 
-/** Each demo by its name, the file's name without `.tsx`, such as `button-demo`. */
+/**
+ * Each demo by its name, the file's name without `.tsx`, such as `button-demo`, but for the editors', which
+ * `editor-demos.ts` holds.
+ */
 const demos: Readonly<Record<string, ComponentType>> = {
   'accordion-demo': AccordionDemo,
   'alert-demo': AlertDemo,
@@ -166,8 +167,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'dialog-demo': DialogDemo,
   'direction-controls-demo': DirectionControlsDemo,
   'direction-demo': DirectionDemo,
-  'document-editor-demo': DocumentEditorDemo,
-  'document-editor-table-demo': DocumentEditorTableDemo,
   'drawer-demo': DrawerDemo,
   'dropdown-menu-demo': DropdownMenuDemo,
   'emoji-appearance-toggle-group-demo': EmojiAppearanceToggleGroupDemo,
@@ -258,4 +257,10 @@ const demos: Readonly<Record<string, ComponentType>> = {
  */
 const selfScrollingDemos: ReadonlySet<string> = new Set(['icon-gallery-demo']);
 
-export { demos, selfScrollingDemos };
+/**
+ * The names of the demos `editor-demos.ts` holds, which `demos` leaves out so that importing it does not bring the
+ * web editor, and which every style draws as it draws the rest.
+ */
+const editorDemoNames: readonly string[] = ['document-editor-demo', 'document-editor-table-demo'];
+
+export { demos, editorDemoNames, selfScrollingDemos };
