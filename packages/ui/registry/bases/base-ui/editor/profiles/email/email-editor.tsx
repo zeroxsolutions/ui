@@ -697,9 +697,10 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   useEffect(() => {
     if (!editor || chrome !== 'host') return;
     return onEmailLinkRequest(editor, (target) => {
-      const drawn = emailLinkTargetRect(editor, target);
-      if (!drawn) return;
-      const { top, left, bottom, right } = drawn;
+      // A button the view has not drawn yet hangs the panel from the content instead, so the host still opens it.
+      const drawn =
+        emailLinkTargetRect(editor, target) ?? contextOf(editor)?.engine.view.dom.getBoundingClientRect() ?? null;
+      const { top, left, bottom, right } = drawn ?? { top: 0, left: 0, bottom: 0, right: 0 };
       live.current.onChromeRequest?.({
         type: 'link',
         href: target.kind === 'button' || target.linked ? target.href : null,

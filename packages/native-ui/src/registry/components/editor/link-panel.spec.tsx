@@ -1,9 +1,10 @@
 import { PortalHost } from '@rn-primitives/portal';
 import { act, configure, render, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo, Dimensions, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
 import type { ChromeRequest } from '@/components/editor/web/editor/native/protocol';
 import { fakeEditorBridge } from '../../lib/editor-bridge.testing';
+import { AppScreen, measureAt, windowOf } from '../../ui/overlay.testing';
 import { EditorPanel, EditorPanelHeader, EditorPanelTitle } from './editor-panel';
 import { LinkPanel } from './link-panel';
 
@@ -129,33 +130,54 @@ describe('LinkPanel', () => {
     expect(bridge.runs).toEqual([]);
   });
 
+  it("takes an email's address for a link request, though the host passes no variables", async () => {
+    const user = userEvent.setup();
+    const bridge = fakeEditorBridge({ request: ON_TEXT });
+    await render(<LinkPanel bridge={bridge} href={null} />);
+
+    await user.type(address(), 'tel:+15550100');
+    expect(
+      screen.getByText('This link must start with https://, http://, mailto: or a link variable'),
+    ).toBeOnTheScreen();
+    await user.clear(address());
+    await user.type(address(), 'https://example.test');
+    await user.press(apply());
+
+    expect(bridge.runs).toEqual([['applyLink', { href: 'https://example.test' }]]);
+  });
+
+  it('starts again from the new link when retargeted', async () => {
+    const user = userEvent.setup();
+    const bridge = fakeEditorBridge();
+    const view = await render(<LinkPanel bridge={bridge} href="https://one.example.test" />);
+    await user.clear(address());
+    await user.type(address(), 'https://typed.example.test');
+
+    await view.rerender(<LinkPanel bridge={bridge} href="https://two.example.test" />);
+
+    expect(address()).toHaveDisplayValue('https://two.example.test');
+  });
+
   describe('in an EditorPanel', () => {
     beforeEach(() => {
       jest.useFakeTimers();
       jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-      jest
-        .spyOn(View.prototype as unknown as { measure: (callback: (...args: number[]) => void) => void }, 'measure')
-        .mockImplementation((callback) => callback(0, 0, 40, 20, 0, 0));
+      measureAt(ON_TEXT.rect);
     });
 
-    afterEach(() => {
+    afterEach(async () => {
+      // The panel is still drawn here, and follows the window as it changes.
+      await act(async () => windowOf(750, 1334));
       jest.useRealTimers();
       jest.restoreAllMocks();
-      windowOf(750, 1334);
     });
-
-    function windowOf(width: number, height: number) {
-      Dimensions.set({
-        window: { width, height, scale: 2, fontScale: 1 },
-        screen: { width, height, scale: 2, fontScale: 1 },
-      });
-    }
 
     it("keeps an open panel's state when the layout switches", async () => {
       windowOf(375, 812);
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       await render(
         <>
+          <AppScreen />
           <EditorPanel open onOpenChange={() => undefined} anchor={ON_TEXT.rect}>
             <EditorPanelHeader>
               <EditorPanelTitle>Link</EditorPanelTitle>
@@ -169,11 +191,14 @@ describe('LinkPanel', () => {
       // The panel's title names its dialog Link too, so the field is found by its hint.
       const field = () => screen.getByPlaceholderText('https://example.com');
       await user.type(field(), 'https://typed.example.test');
+      // A sheet hides the screen behind it; the popover the wider window draws does not.
+      expect(screen.getByTestId('app-screen')).toHaveProp('aria-hidden', true);
 
       await act(async () => windowOf(1024, 768));
       await act(() => jest.advanceTimersByTimeAsync(600));
 
       expect(screen.getByRole('heading', { name: 'Link' })).toBeOnTheScreen();
+      expect(screen.getByTestId('app-screen')).toHaveProp('aria-hidden', false);
       expect(field()).toHaveDisplayValue('https://typed.example.test');
     });
   });

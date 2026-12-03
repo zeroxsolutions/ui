@@ -238,13 +238,15 @@ function EditorPanelTitle({ className, ...props }: EditorPanelTitleProps): React
 
 /**
  * A value a panel's content keeps while the panel is open, such as a typed address, which outlives the remount a
- * switch between a sheet and a popover makes; `key` names it among the panel's values. Outside an EditorPanel it
- * is the component's own state.
+ * switch between a sheet and a popover makes. `key` names it among the panel's values; a new key, as for a panel
+ * retargeted to another link, starts again from `initial`. Outside an EditorPanel it is the component's own state.
  */
 function useEditorPanelState<T>(key: string, initial: T): [T, (next: T) => void] {
   const kept = useContext(EditorPanelKeptContext);
-  const [own, setOwn] = useState(initial);
-  if (kept === null) return [own, setOwn];
+  const [own, setOwn] = useState<{ key: string; value: T }>({ key, value: initial });
+  if (kept === null) {
+    return [own.key === key ? own.value : initial, (next) => setOwn({ key, value: next })];
+  }
   const value = Object.hasOwn(kept.values, key) ? (kept.values[key] as T) : initial;
   return [value, (next) => kept.keep(key, next)];
 }

@@ -71,15 +71,14 @@ function toolbarItemsOf(
 /** The marks a link is stored as: the document's, and an email's, whose href may hold variables. */
 const LINK_MARKS = ['link', 'emailLink'] as const;
 
-/** The address of the link the selection is in, or null where it is in none. */
+/**
+ * The address of the link the selection is in, or null where it is in none. The engine, which holds the mark's
+ * attributes, is found through the page's views, so it is looked for only once the selection is in a link.
+ */
 function linkAt(editor: IEditor): ContentSnapshot['link'] {
-  const engine = engineOf(editor);
-  for (const mark of LINK_MARKS) {
-    if (!engine?.schema.marks[mark] || !editor.isActive(mark)) continue;
-    const href: unknown = engine.getAttributes(mark).href;
-    return { href: typeof href === 'string' ? href : null };
-  }
-  return { href: null };
+  const mark = LINK_MARKS.find((name) => editor.isActive(name));
+  const href: unknown = mark === undefined ? null : engineOf(editor)?.getAttributes(mark).href;
+  return { href: typeof href === 'string' ? href : null };
 }
 
 /** The editor's state as a host's chrome reads it, sent across the WebView at most once a frame. */

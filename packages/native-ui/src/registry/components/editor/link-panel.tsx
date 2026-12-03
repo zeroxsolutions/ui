@@ -19,11 +19,7 @@ interface LinkPanelProps {
   messages?: Partial<ProfileEditorMessages>;
   /** The address of the link the panel opens on, which it starts with; null where the selection holds none. */
   href: string | null;
-  /**
-   * An email's declared variables. Given, the panel takes an address as an email does, which may open with a
-   * declared `url` variable, offers those variables with one press, and answers the email's `link` request with
-   * `applyLink`. Absent, it takes the Document Editor's addresses and runs `setLink` and `unsetLink`.
-   */
+  /** An email's declared variables: an email's link may open with a declared `url` one. Default: none. */
   declarations?: readonly VariableDeclaration[];
 }
 
@@ -31,22 +27,25 @@ interface LinkPanelProps {
  * The address of the link on the selection, typed into one field, with Apply and, over a text's link, Remove
  * link. An address the editor would not open is refused as it is typed, in the web editor's own words, and
  * applies nothing. Where the content's `link` request says why the address cannot change, the panel says so and
- * takes none. The typed address is kept by the EditorPanel around it while it is open.
+ * takes none. An email asks for the panel with a `link` request, and the panel takes an email's addresses and
+ * answers with `applyLink`; the Document Editor's toolbar opens it with no request, and it takes the document's
+ * addresses and runs `setLink` and `unsetLink`. The typed address is kept by the EditorPanel around it while it is
+ * open, and starts again from `href` when the panel is retargeted.
  */
-function LinkPanel({ bridge, messages, href, declarations }: LinkPanelProps): ReactNode {
+function LinkPanel({ bridge, messages, href, declarations = [] }: LinkPanelProps): ReactNode {
   const words = editorWordsOf(messages);
-  const [typed, setTyped] = useEditorPanelState('link-panel-href', href ?? '');
   const request = bridge.request?.type === 'link' ? bridge.request : null;
-  const email = declarations !== undefined;
+  const email = request !== null;
   const target = request?.target === 'button' ? 'button' : 'text';
+  const [typed, setTyped] = useEditorPanelState(`link-panel-href:${target}:${href ?? ''}`, href ?? '');
   const reason = request?.problems ?? null;
 
   const problemsOf = (address: string): string[] => {
-    if (declarations !== undefined) return emailLinkProblems(address, declarations, target, words);
+    if (email) return emailLinkProblems(address, declarations, target, words);
     return address.trim() === '' || linkHref(address.trim()) !== null ? [] : [words.documentLinkInvalid];
   };
   const problems = problemsOf(typed);
-  const urls = (declarations ?? []).filter((declaration) => declaration.type === 'url');
+  const urls = declarations.filter((declaration) => declaration.type === 'url');
 
   const apply = (address: string) => {
     const value = address.trim();

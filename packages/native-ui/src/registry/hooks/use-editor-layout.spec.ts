@@ -1,14 +1,6 @@
 import { renderHook } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { windowOf } from '../ui/overlay.testing';
 import { useEditorLayout } from './use-editor-layout';
-
-/** Lays the window out at `width` by `height` px, as a phone or a tablet held either way would. */
-function windowOf(width: number, height: number) {
-  Dimensions.set({
-    window: { width, height, scale: 2, fontScale: 1 },
-    screen: { width, height, scale: 2, fontScale: 1 },
-  });
-}
 
 afterEach(() => {
   windowOf(750, 1334);

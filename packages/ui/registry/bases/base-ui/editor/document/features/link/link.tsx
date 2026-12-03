@@ -1,10 +1,12 @@
 import { Link } from '@tiptap/extension-link';
+import { Extension, facadeFor, type Editor, type EngineHandle } from '@zeroxsolutions/editor-core/document/advanced';
 import { LinkIcon } from '@/registry/bases/base-ui/icons/lucide/link-icon';
 import { z } from 'zod';
 import {
   defineFeature,
   type BubbleItem,
   type EditorFeature,
+  type IEditor,
   type MarkCodec,
 } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ReactMarkCodec } from '../../../react-types';
@@ -86,24 +88,57 @@ const linkBubbleItem: BubbleItem = {
   activeWhen: 'link',
 };
 
+/** The live engines built with the link feature, so its commands reach the engine behind their facade. */
+const linkEngines = new Set<Editor>();
+
+/** Keeps `linkEngines` to the engines alive. */
+const linkEngineRegistry = Extension.create({
+  name: 'linkEngineRegistry',
+  onCreate() {
+    linkEngines.add(this.editor);
+  },
+  onDestroy() {
+    linkEngines.delete(this.editor);
+  },
+});
+
+/** The engine behind `editor`, or undefined for one not built with the link feature. */
+function linkEngineOf(editor: IEditor): Editor | undefined {
+  for (const engine of linkEngines) {
+    if (facadeFor(engine as unknown as EngineHandle) === editor) return engine;
+  }
+  return undefined;
+}
+
 export function link(): EditorFeature {
   return defineFeature({
     id: 'link',
     markCodecs: [linkCodec as MarkCodec],
     commands: {
+      // A bare caret inside a link changes or removes the whole link, as the email's link does: a mark set or
+      // unset at a caret alone would only be stored for the next typed text.
       setLink: {
         args: linkArgs,
-        run: (editor, args) =>
-          linkHref(args.href) !== null && editor.run('setMark', { name: 'link', attrs: { href: args.href } }),
+        run: (editor, args) => {
+          if (linkHref(args.href) === null) return false;
+          const engine = linkEngineOf(editor);
+          if (!engine) return editor.run('setMark', { name: 'link', attrs: { href: args.href } });
+          return engine.chain().focus().extendMarkRange('link').setMark('link', { href: args.href }).run();
+        },
         can: (editor, args) => linkHref(args.href) !== null && editor.can('setMark', { name: 'link', attrs: args }),
       },
       unsetLink: {
-        run: (editor) => editor.run('unsetMark', { name: 'link' }),
+        run: (editor) => {
+          const engine = linkEngineOf(editor);
+          if (!engine) return editor.run('unsetMark', { name: 'link' });
+          return engine.chain().focus().extendMarkRange('link').unsetMark('link').run();
+        },
       },
     },
     bubble: [linkBubbleItem],
     advanced: {
       engineExtensions: [
+        linkEngineRegistry,
         Link.configure({
           openOnClick: false,
           autolink: true,

@@ -365,4 +365,36 @@ describe('createContentBridge', () => {
     });
     expect(bridged.emitted.at(-1)!.can['textColor:green']).toBe(true);
   });
+
+  it('changes and removes the whole link a bare caret is in', async () => {
+    const bridged = await mountDocument(
+      [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'Read the docs',
+              marks: [{ type: 'link', attrs: { href: 'https://docs.example.test' } }],
+            },
+            { type: 'text', text: ' today' },
+          ],
+        },
+      ],
+      undefined,
+      [standardKit(), link()],
+    );
+    const textbox = page.getByRole('textbox');
+    await caretIn(bridged, 'Read the docs');
+    expect(bridged.editor.getSelection().empty).toBe(true);
+
+    expect(bridged.bridge.run({ name: 'setLink', args: { href: 'https://next.example.test' } })).toBe(true);
+    await expect
+      .element(textbox.getByRole('link', { name: 'Read the docs' }))
+      .toHaveAttribute('href', 'https://next.example.test');
+
+    expect(bridged.bridge.run({ name: 'unsetLink' })).toBe(true);
+    await expect.element(textbox.getByRole('link')).not.toBeInTheDocument();
+    await expect.element(textbox.getByText('Read the docs today')).toBeInTheDocument();
+  });
 });
