@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
@@ -48,11 +48,11 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   features?: StandardFeatureName[];
   /** The document the editor opens with, read once. */
   content?: DocJSON;
-  /** Whether typing changes the document. Default: true. Read once. */
+  /** Whether typing changes the document. Default: true. */
   editable?: boolean;
-  /** Called once, as the content is first ready. */
+  /** Called once, with the content's first snapshot, once the web editor is built. */
   onReady?(editor: DocumentEditorHandle): void;
-  /** Called with each step-sized delta as the document changes, at most once a frame for each delta. */
+  /** Called with each step-sized delta as the document changes; the deltas of one frame arrive together. */
   onChange?(delta: Delta): void;
   /** The block menu's accessible name, in the host's words. Default: `Block actions`. */
   blockMenuLabel?: string;
@@ -82,24 +82,25 @@ function DocumentEditor({
   callbacks.current = { onReady, onChange };
   const last = useRef<ContentSnapshot | null>(null);
   const readied = useRef(false);
-  const config = useRef<ContentConfig>({ features, editable, blockMenuLabel, gripLabel }).current;
+  // The web builds its features once too; the rest the content applies as they change.
+  const [builtFeatures] = useState(features);
+  const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel };
 
   const contentProps: EditorContentBridgeProps = {
     ...bridge.contentProps,
     onSnapshot: (snapshot) => {
       last.current = snapshot;
       bridge.contentProps.onSnapshot(snapshot);
+      // The content's bridge sends its first snapshot as it starts, once the web editor is built.
+      if (!readied.current) {
+        readied.current = true;
+        callbacks.current.onReady?.({
+          run: bridge.run,
+          can: (key) => last.current?.can[key] ?? false,
+          getJSON: () => last.current?.doc ?? null,
+        });
+      }
       for (const delta of snapshot.deltas) callbacks.current.onChange?.(delta);
-    },
-    onContentReady: () => {
-      bridge.contentProps.onContentReady();
-      if (readied.current) return;
-      readied.current = true;
-      callbacks.current.onReady?.({
-        run: bridge.run,
-        can: (key) => last.current?.can[key] ?? false,
-        getJSON: () => last.current?.doc ?? null,
-      });
     },
   };
 

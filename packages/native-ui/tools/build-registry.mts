@@ -61,8 +61,6 @@ const WEB_ENTRIES = [
   'editor/document/uploads/index.ts',
 ];
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
-/** An engine's own copy of a source, such as `icon.uniwind.tsx`, which {@link sourceFor} picks. */
-const ENGINE_FILE = new RegExp(`\\.(?:${ENGINES.join('|')})\\.tsx?$`);
 
 // tailwind-merge 3 knows only Tailwind 4's class names, and NativeWind 4 runs on Tailwind 3.
 const PINNED_RANGES = {
@@ -124,16 +122,27 @@ function emitFile(path: string, engine: Engine, style: StyleSlots, radius: strin
 }
 
 /**
- * The sources under `src/registry` that no item of `registry` lists: the native editors', until their items
- * carry the web closure they import. Specs, test helpers and an engine's own file are none.
+ * The native editors' sources, which each tree holds before any registry item lists them: their items carry
+ * the web closure they import, and come once that closure is published with them.
  */
-function unlistedSources(registry: Registry): string[] {
+const EDITOR_SOURCES = [
+  'src/registry/components/editor/content-features.ts',
+  'src/registry/components/editor/document-editor.tsx',
+  'src/registry/components/editor/editor-content.tsx',
+  'src/registry/lib/editor-bridge.ts',
+  'src/registry/lib/family-context.ts',
+];
+
+/**
+ * {@link EDITOR_SOURCES}, checked against `registry`.
+ * @throws {Error} `<path> is listed by a registry item; drop it from EDITOR_SOURCES` once an item lists one
+ */
+function editorSources(registry: Registry): readonly string[] {
   const listed = new Set(registry.items.flatMap((item) => (item.files ?? []).map((file) => file.path)));
-  return readdirSync(join(PROJECT, 'src/registry'), { recursive: true, encoding: 'utf8' })
-    .map((file) => `src/registry/${file}`)
-    .filter((path) => /\.tsx?$/.test(path) && !/\.(spec|testing)\.tsx?$/.test(path) && !ENGINE_FILE.test(path))
-    .filter((path) => !listed.has(path))
-    .sort();
+  for (const path of EDITOR_SOURCES) {
+    if (listed.has(path)) throw new Error(`${path} is listed by a registry item; drop it from EDITOR_SOURCES`);
+  }
+  return EDITOR_SOURCES;
 }
 
 /**
@@ -242,7 +251,7 @@ function buildRegistry(
         ? withTheme(emitted, themeItem(colors, radii, STATUS_TOKENS, engine), engine, registryRoot, sourcesRoot)
         : emitted;
     });
-    for (const path of unlistedSources(registry)) {
+    for (const path of editorSources(registry)) {
       const emitted = emitFile(path, engine, style, themeRadius(colors, engine));
       writeFileWithFolders(join(sourcesRoot, appPath({ path: path.slice(SOURCE_ROOT.length), type: '' })), emitted);
     }

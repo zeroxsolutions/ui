@@ -42,7 +42,7 @@ type StandardFeatureName =
   | 'media'
   | 'tableOfContents';
 
-/** What the content is built with, read once as it mounts. */
+/** What the content is built with: its features and profile are read once as it mounts, the rest as they change. */
 interface ContentConfig {
   /** The standard features the document holds, before the host's own from `content-features.ts`. Default: none. */
   features?: StandardFeatureName[];

@@ -123,6 +123,41 @@ describe('DocumentEditor', () => {
     expect(onChange.mock.calls).toEqual([[first], [second]]);
   });
 
+  it('passes a change of editable to the content after it mounts', async () => {
+    function Host(): ReactNode {
+      const [editable, setEditable] = useState(true);
+      return (
+        <>
+          <DocumentEditor editable={editable} />
+          <Button onPress={() => setEditable(false)}>
+            <Text>Lock</Text>
+          </Button>
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    await render(<Host />);
+    await ready();
+    expect(content().config.editable).toBe(true);
+
+    await user.press(screen.getByText('Lock'));
+
+    expect(content().config.editable).toBe(false);
+  });
+
+  it('calls onReady once, on the first snapshot, with the document it reports', async () => {
+    const seen: (DocJSON | null)[] = [];
+    const initial = docOf('initial');
+    await render(<DocumentEditor content={initial} onReady={(editor) => seen.push(editor.getJSON())} />);
+    await ready();
+    expect(seen).toEqual([]);
+
+    await push(snapshotOf(1, initial));
+    await push(snapshotOf(2, docOf('typed')));
+
+    expect(seen).toEqual([initial]);
+  });
+
   it('sends the last document again after the content reloads', async () => {
     const initial = docOf('initial');
     await render(<DocumentEditor content={initial} />);
