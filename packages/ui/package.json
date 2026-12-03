@@ -149,7 +149,8 @@
       "test": {
         "dependsOn": [
           "^build",
-          "examples-index"
+          "examples-index",
+          "build-registry"
         ]
       },
       "typecheck": {
