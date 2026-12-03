@@ -1,40 +1,49 @@
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useId, type ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
+import { Portal } from '@rn-primitives/portal';
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 interface EditorKeyboardDockProps extends Omit<ViewProps, 'children'> {
-  /** What rides above the keyboard, such as the editor's toolbar. */
+  /** The `name` of the PortalHost to draw in, when it is not the app's own. */
+  portalHost?: string;
+  /**
+   * What rides on the keyboard, such as the editor's toolbar. It is drawn in the PortalHost, so it reads none of
+   * the contexts around the dock: a family part has its root's context provided again inside the dock.
+   */
   children?: ReactNode;
 }
 
 /**
- * Holds its children on the keyboard while it is up, and on the screen's bottom safe-area inset while it is down,
- * across the bottom of the view it is drawn in, which has to reach the bottom of the screen. Where it is drawn, it
- * leaves room as tall as its children and the keyboard, so what is drawn before it can scroll clear of both. A
- * screen with no `SafeAreaProvider` has no inset.
+ * Draws its children in the app's PortalHost, across the bottom of the screen: on the keyboard while it is up, and
+ * on the bottom safe-area inset while it is down, as an input accessory view sits. It leaves no room where it is
+ * drawn, so what it covers is the host's to keep clear. A screen with no `SafeAreaProvider` has no inset.
  */
-function EditorKeyboardDock({ style, onLayout, children, ...props }: EditorKeyboardDockProps): ReactNode {
+function EditorKeyboardDock({ portalHost, style, children, ...props }: EditorKeyboardDockProps): ReactNode {
+  const name = useId();
+  return (
+    <Portal name={`editor-keyboard-dock-${name}`} hostName={portalHost}>
+      <EditorKeyboardDockSurface style={style} {...props}>
+        {children}
+      </EditorKeyboardDockSurface>
+    </Portal>
+  );
+}
+
+/** The dock as the PortalHost draws it, where the keyboard and the host's safe-area inset are read. */
+function EditorKeyboardDockSurface({
+  style,
+  children,
+  ...props
+}: Omit<EditorKeyboardDockProps, 'portalHost'>): ReactNode {
   // Deprecated in Reanimated 4 for react-native-keyboard-controller, which would be a new native dependency.
   const keyboard = useAnimatedKeyboard();
   const inset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  const [height, setHeight] = useState(0);
   const lift = useAnimatedStyle(() => ({ bottom: Math.max(keyboard.height.value, inset) }));
-  const room = useAnimatedStyle(() => ({ height: height + Math.max(keyboard.height.value, inset) }));
   return (
-    <>
-      <Animated.View style={room} />
-      <Animated.View
-        style={[{ position: 'absolute', left: 0, right: 0 }, style, lift]}
-        onLayout={(event) => {
-          setHeight(event.nativeEvent.layout.height);
-          onLayout?.(event);
-        }}
-        {...props}
-      >
-        {children}
-      </Animated.View>
-    </>
+    <Animated.View style={[{ position: 'absolute', left: 0, right: 0 }, style, lift]} {...props}>
+      {children}
+    </Animated.View>
   );
 }
 

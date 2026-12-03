@@ -1,3 +1,4 @@
+import { PortalHost } from '@rn-primitives/portal';
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
 import { View } from 'react-native';
 import type { JsonNode } from 'test-renderer';
@@ -186,15 +187,44 @@ describe('DocumentEditorToolbar', () => {
     expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual(['Bold', 'Undo']);
   });
 
-  it('is drawn once by a DocumentEditor given no children', async () => {
+  it('is drawn under the content, inside the editor, while the content has no focus', async () => {
     const user = userEvent.setup();
-    await render(<DocumentEditor />);
-    await load();
+    await render(
+      <>
+        <DocumentEditor testID="editor" />
+        <View testID="screen">
+          <PortalHost />
+        </View>
+      </>,
+    );
+    await load({ ...snapshotWith(), focused: false });
 
-    expect(screen.getAllByRole('button', { name: 'Bold' })).toHaveLength(1);
-    await user.press(screen.getByRole('button', { name: 'Bold' }));
+    expect(within(screen.getByTestId('screen')).queryByRole('button', { name: 'Bold' })).toBeNull();
+    await user.press(within(screen.getByTestId('editor')).getByRole('button', { name: 'Bold' }));
 
     expect(mockContent.runs).toEqual([['toggleMark', { name: 'bold' }]]);
+  });
+
+  it("rides in the screen's PortalHost, out of the editor, while the content has focus", async () => {
+    const user = userEvent.setup();
+    await render(
+      <>
+        <DocumentEditor testID="editor" />
+        <View testID="screen">
+          <PortalHost />
+        </View>
+      </>,
+    );
+    await load({ ...snapshotWith(), focused: true });
+
+    expect(within(screen.getByTestId('editor')).queryByRole('button', { name: 'Bold' })).toBeNull();
+    await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Bold' }));
+    expect(mockContent.runs).toEqual([['toggleMark', { name: 'bold' }]]);
+
+    await act(async () => mockContent.props?.onSnapshot({ ...snapshotWith(), revision: 2, focused: false }));
+
+    expect(within(screen.getByTestId('screen')).queryByRole('button', { name: 'Bold' })).toBeNull();
+    expect(within(screen.getByTestId('editor')).getAllByRole('button', { name: 'Bold' })).toHaveLength(1);
   });
 });
 

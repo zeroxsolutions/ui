@@ -98,8 +98,8 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   gripLabel?: string;
   /**
    * The parts a host places, `DocumentEditorContent` and `DocumentEditorToolbar` among them. Given none, the editor
-   * draws its content, then its toolbar in an `EditorKeyboardDock` on the keyboard, so the root has to reach the
-   * bottom of the screen.
+   * draws its content, then its toolbar: under the content while the content has no focus, and on the keyboard in
+   * an `EditorKeyboardDock` while it has.
    */
   children?: ReactNode;
 }
@@ -146,15 +146,22 @@ function DocumentEditor({
     },
   };
 
+  const state: DocumentEditorState = { bridge, contentProps, config };
   return (
     <View {...props}>
-      <DocumentEditorProvider value={{ bridge, contentProps, config }}>
+      <DocumentEditorProvider value={state}>
         {children ?? (
           <>
             <DocumentEditorContent />
-            <EditorKeyboardDock>
+            {bridge.snapshot?.focused ? (
+              <EditorKeyboardDock>
+                <DocumentEditorProvider value={state}>
+                  <DocumentEditorToolbar />
+                </DocumentEditorProvider>
+              </EditorKeyboardDock>
+            ) : (
               <DocumentEditorToolbar />
-            </EditorKeyboardDock>
+            )}
           </>
         )}
       </DocumentEditorProvider>

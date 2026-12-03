@@ -1,4 +1,6 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { PortalHost } from '@rn-primitives/portal';
+import { act, render, screen, within } from '@testing-library/react-native';
+import { View } from 'react-native';
 import { makeMutable, type SharedValue } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Text } from '../../ui/text';
@@ -44,29 +46,39 @@ const PHONE = {
 };
 
 describe('EditorKeyboardDock', () => {
-  it("sits on the keyboard as it rises and falls, and on the screen's bottom inset while it is down", async () => {
+  it("rides in the screen's PortalHost, on the keyboard as it rises and falls and on the bottom inset while it is down", async () => {
     await render(
       <SafeAreaProvider initialMetrics={PHONE}>
-        <EditorKeyboardDock testID="dock">
-          <Text>Toolbar</Text>
-        </EditorKeyboardDock>
+        <View testID="editor">
+          <EditorKeyboardDock testID="dock">
+            <Text>Toolbar</Text>
+          </EditorKeyboardDock>
+        </View>
+        <View testID="screen">
+          <PortalHost />
+        </View>
       </SafeAreaProvider>,
     );
-    expect(screen.getByTestId('dock')).toHaveAnimatedStyle({ bottom: 34 });
+    expect(within(screen.getByTestId('editor')).queryByText('Toolbar')).toBeNull();
+    const dock = within(screen.getByTestId('screen')).getByTestId('dock');
+    expect(dock).toHaveTextContent('Toolbar');
+    expect(dock).toHaveAnimatedStyle({ bottom: 34 });
 
     await keyboardAt(336);
     expect(screen.getByTestId('dock')).toHaveAnimatedStyle({ bottom: 336 });
 
     await keyboardAt(0);
     expect(screen.getByTestId('dock')).toHaveAnimatedStyle({ bottom: 34 });
-    expect(screen.getByText('Toolbar')).toBeOnTheScreen();
   });
 
   it('sits at the bottom edge in a screen with no safe-area provider', async () => {
     await render(
-      <EditorKeyboardDock testID="dock">
-        <Text>Toolbar</Text>
-      </EditorKeyboardDock>,
+      <>
+        <EditorKeyboardDock testID="dock">
+          <Text>Toolbar</Text>
+        </EditorKeyboardDock>
+        <PortalHost />
+      </>,
     );
     expect(screen.getByTestId('dock')).toHaveAnimatedStyle({ bottom: 0 });
 

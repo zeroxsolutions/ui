@@ -236,6 +236,23 @@ describe('createContentBridge', () => {
     }
   });
 
+  it('reports the focus as the content takes it and loses it', async () => {
+    const bridged = await mountDocument([paragraph('Hello')]);
+    const outside = document.createElement('button');
+    outside.textContent = 'Outside';
+    document.body.append(outside);
+    expect(bridged.emitted.at(-1)!.focused).toBe(false);
+
+    await caretIn(bridged, 'Hello');
+    expect(bridged.emitted.at(-1)!.focused).toBe(true);
+
+    await userEvent.click(page.elementLocator(outside));
+    await vi.waitFor(() => expect(bridged.editor.isFocused()).toBe(false));
+    bridged.frame();
+    expect(bridged.emitted.at(-1)!.focused).toBe(false);
+    outside.remove();
+  });
+
   it('lists the toolbar a phone shows: the marks, align, colour, link, block type, undo, redo and the slash key', async () => {
     const bridged = await mountDocument([paragraph('Hello')]);
 
