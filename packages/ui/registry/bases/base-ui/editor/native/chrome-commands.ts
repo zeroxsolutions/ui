@@ -1,5 +1,5 @@
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { PARAGRAPH_SIZES, TEXT_ALIGNS } from '@zeroxsolutions/editor-core/template/layout/index';
+import { COLOR_TOKENS, PARAGRAPH_SIZES, TEXT_ALIGNS } from '@zeroxsolutions/editor-core/template/layout/index';
 
 /**
  * A command a host's chrome offers, under the key its snapshot reports it by: the content bridge reads
@@ -27,6 +27,18 @@ const HEADING_LEVELS = [1, 2, 3] as const;
 const alignedTo = (editor: IEditor, align: string): boolean =>
   editor.isActive('paragraph', { textAlign: align }) || editor.isActive('heading', { textAlign: align });
 
+/** The marks a colour swatch sets, by the name the snapshot reports their tokens under. */
+const PAINTS = [
+  { mark: 'textColor', command: 'setTextColor' },
+  { mark: 'textBackground', command: 'setTextBackground' },
+] as const;
+
+/** Whether the selection carries `mark` at `token`; `default` is a colour's absence, so it holds where none does. */
+const paintedWith = (editor: IEditor, mark: string, token: string): boolean =>
+  token === 'default'
+    ? !COLOR_TOKENS.some((other) => other !== 'default' && editor.isActive(mark, { token: other }))
+    : editor.isActive(mark, { token });
+
 /** Every command a host's chrome runs by key, in the order a toolbar lists them. */
 export const CHROME_COMMANDS: readonly ChromeCommandSpec[] = [
   ...MARKS.map((mark) => ({
@@ -47,6 +59,15 @@ export const CHROME_COMMANDS: readonly ChromeCommandSpec[] = [
     args: () => ({ size }),
     active: (editor: IEditor) => editor.isActive('paragraph', { size }),
   })),
+  // Keyed by the mark, as `textColor:red`: the swatch `default` runs its command with a null token.
+  ...PAINTS.flatMap(({ mark, command }) =>
+    COLOR_TOKENS.map((token) => ({
+      key: `${mark}:${token}`,
+      name: command,
+      args: () => ({ token: token === 'default' ? null : token }),
+      active: (editor: IEditor) => paintedWith(editor, mark, token),
+    })),
+  ),
   { key: 'setParagraph', name: 'setParagraph', active: (editor) => editor.isActive('paragraph') },
   ...HEADING_LEVELS.map((level) => ({
     key: `toggleHeading:${level}`,

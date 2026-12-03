@@ -75,8 +75,8 @@ import { emailBlockFeature } from './email-block';
 import { emailKit, emailUi, type EmailUi } from './email-kit';
 import { emailPresetFits } from './email-presets';
 import { UNLINK_ITEM_ID } from './marks';
-import { carriesKey, contextOf } from './kit-context';
-import { EmailLinkPopover } from './email-link-popover';
+import { carriesKey, contextOf, onEmailLinkRequest } from './kit-context';
+import { EmailLinkPopover, emailLinkTargetRect } from './email-link-popover';
 import { EmailPreview } from './email-preview';
 import type { EditorUpload, UploadLimits } from '../../document/uploads/upload';
 import { problemDecorations, problemMarks, type ProblemMark } from './problem-decorations';
@@ -402,6 +402,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     onValidate,
     onBlur,
     onChromeSource,
+    onChromeRequest,
   });
   live.current = {
     profile,
@@ -415,6 +416,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     onValidate,
     onBlur,
     onChromeSource,
+    onChromeRequest,
   };
 
   const hosts = useRef(new Map<string, HTMLElement>());
@@ -689,6 +691,24 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
   useSlashRequests(editing && chrome === 'host' && !locked ? editor : null, onChromeRequest, text.slashSearch);
+
+  // Where the editor draws its own chrome, `EmailLinkPopover` answers the kit's `editEmailLink`; a host answers it
+  // with `applyLink`.
+  useEffect(() => {
+    if (!editor || chrome !== 'host') return;
+    return onEmailLinkRequest(editor, (target) => {
+      const drawn = emailLinkTargetRect(editor, target);
+      if (!drawn) return;
+      const { top, left, bottom, right } = drawn;
+      live.current.onChromeRequest?.({
+        type: 'link',
+        href: target.kind === 'button' || target.linked ? target.href : null,
+        target: target.kind,
+        problems: target.reason,
+        rect: { x: left, y: top, width: right - left, height: bottom - top },
+      });
+    });
+  }, [editor, chrome]);
   const marksOf = (row: Row) => marks.filter((mark) => mark.block === (row.id ?? row.key));
 
   const tabs: EmailEditorTabsState | null =

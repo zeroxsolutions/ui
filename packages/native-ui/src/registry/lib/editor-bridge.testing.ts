@@ -1,0 +1,65 @@
+/**
+ * A stand-in `EditorBridge` for the specs of the editor's panels, which read the bridge's snapshot and request and
+ * run its commands, and need no content behind it.
+ */
+import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type { ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
+import type { EditorBridge } from './editor-bridge';
+
+/** What the stand-in reports at the caret, over an empty paragraph where nothing is active or runnable. */
+interface FakeEditorBridgeState {
+  active?: Record<string, boolean>;
+  can?: Record<string, boolean>;
+  link?: ContentSnapshot['link'];
+  request?: ChromeRequest | null;
+}
+
+/** A bridge whose `run` records each command it is asked for in `runs`, as `[name, args]`. */
+interface FakeEditorBridge extends EditorBridge {
+  runs: [string, JSONValue | undefined][];
+}
+
+/** A bridge that holds one snapshot built from `state` and records the commands run on it. */
+function fakeEditorBridge({
+  active = {},
+  can = {},
+  link = { href: null },
+  request = null,
+}: FakeEditorBridgeState = {}) {
+  const runs: FakeEditorBridge['runs'] = [];
+  const snapshot: ContentSnapshot = {
+    revision: 1,
+    doc: { type: 'doc', content: [{ type: 'paragraph' }] },
+    deltas: [],
+    selection: { from: 1, to: 1, empty: true },
+    focused: true,
+    active,
+    can,
+    toolbarItems: [],
+    link,
+  };
+  const bridge: FakeEditorBridge = {
+    runs,
+    contentRef: { current: null },
+    snapshot,
+    run: (name, args) => void runs.push([name, args]),
+    can: (key) => can[key] ?? false,
+    isActive: (key) => active[key] ?? false,
+    request,
+    dismissRequest: () => undefined,
+    contentProps: {
+      value: null,
+      echoOf: null,
+      epoch: 1,
+      style: 'vega',
+      theme: 'light',
+      onSnapshot: () => undefined,
+      onRequest: () => undefined,
+      onContentReady: () => undefined,
+    },
+  };
+  return bridge;
+}
+
+export { fakeEditorBridge };
+export type { FakeEditorBridge, FakeEditorBridgeState };

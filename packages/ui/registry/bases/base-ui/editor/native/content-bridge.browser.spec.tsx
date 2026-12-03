@@ -5,6 +5,7 @@ import type { Delta, DocJSON, IEditor, NodeJSON } from '@zeroxsolutions/editor-c
 import { emailProfile, type EditorEmailBlock } from '@zeroxsolutions/editor-core/profiles/index';
 import '../../../../../test/nova-style.css';
 import '../styles.css';
+import { link } from '../document/features/link/index';
 import { standardKit } from '../document/features/standard/index';
 import { DEFAULT_LAYOUT_WORDS } from '../document/layout/layout-words';
 import { DocumentEditor } from '../document/react/document-editor';
@@ -51,13 +52,17 @@ function bridgeOn(editor: IEditor, messages?: Partial<ProfileEditorMessages>): B
   return { editor, bridge, emitted, frame };
 }
 
-async function mountDocument(content: NodeJSON[], messages?: Partial<ProfileEditorMessages>): Promise<Bridged> {
+async function mountDocument(
+  content: NodeJSON[],
+  messages?: Partial<ProfileEditorMessages>,
+  features = [standardKit()],
+): Promise<Bridged> {
   let ready: IEditor | null = null;
   await render(
     <div className="style-nova p-12">
       <DocumentEditor
         chrome="host"
-        features={[standardKit()]}
+        features={features}
         content={{ type: 'doc', content }}
         onReady={(editor) => (ready = editor)}
       />
@@ -315,5 +320,49 @@ describe('createContentBridge', () => {
     expect(item('italic')).toMatchObject({ active: false });
     expect(item('undo')).toMatchObject({ can: true });
     expect(item('slash')).toMatchObject({ can: true });
+  });
+
+  it('reports the address of the link at the caret, and none past it', async () => {
+    const bridged = await mountDocument(
+      [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Docs', marks: [{ type: 'link', attrs: { href: 'https://docs.example.test' } }] },
+            { type: 'text', text: ' and more' },
+          ],
+        },
+      ],
+      undefined,
+      [standardKit(), link()],
+    );
+
+    await caretIn(bridged, 'Docs');
+    expect(bridged.emitted.at(-1)!.link).toEqual({ href: 'https://docs.example.test' });
+
+    await userEvent.click(page.getByRole('textbox').getByText('and more'));
+    await vi.waitFor(() => expect(bridged.editor.getSelection().from).toBeGreaterThan(6));
+    bridged.frame();
+    expect(bridged.emitted.at(-1)!.link).toEqual({ href: null });
+  });
+
+  it('reports the text colour and background at the caret by token', async () => {
+    const bridged = await mountDocument([paragraph('Hello')]);
+    await userEvent.dblClick(page.getByRole('textbox').getByText('Hello'));
+    await expect.poll(() => getSelection()?.toString()).toBe('Hello');
+    bridged.frame();
+    expect(bridged.emitted.at(-1)!.active).toMatchObject({ 'textColor:default': true, 'textColor:red': false });
+
+    bridged.bridge.run({ name: 'setTextColor', args: { token: 'red' } });
+    bridged.bridge.run({ name: 'setTextBackground', args: { token: 'blue' } });
+    bridged.frame();
+
+    expect(bridged.emitted.at(-1)!.active).toMatchObject({
+      'textColor:red': true,
+      'textColor:default': false,
+      'textBackground:blue': true,
+      'textBackground:red': false,
+    });
+    expect(bridged.emitted.at(-1)!.can['textColor:green']).toBe(true);
   });
 });

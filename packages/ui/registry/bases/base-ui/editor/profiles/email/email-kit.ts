@@ -102,6 +102,7 @@ import {
   ownBlockMenus,
   type OwnBlockMenu,
   requestEmailLink,
+  selectEmailLinkTarget,
   type EngineState,
   type Found,
   type KitContext,
@@ -969,6 +970,20 @@ export function emailKit(
           return !!target && requestEmailLink(editor, target);
         },
         can: (editor) => hasEmailLinkPopover(editor) && linkTarget(editor) !== undefined,
+      },
+      // A host's link panel answers `editEmailLink` through here: what the link edits is read again from the
+      // selection, which the panel left alone. A null href takes the text's link off.
+      applyLink: {
+        args: z.object({ href: z.string().trim().min(1).nullable() }),
+        run: (editor, { href }: { href: string | null }) => {
+          const target = linkTarget(editor);
+          if (!target || target.reason !== null) return false;
+          if (href === null && !(target.kind === 'text' && target.linked)) return false;
+          if (!selectEmailLinkTarget(editor, target)) return false;
+          if (href === null) return editor.run('unsetEmailLink');
+          return editor.run(target.kind === 'button' ? 'setButtonLink' : 'setEmailLink', { href });
+        },
+        can: (editor) => linkTarget(editor)?.reason === null,
       },
       setColumnsRatio: {
         args: z.object({ ratio: z.array(z.number().int().min(1).max(12)).min(2) }),

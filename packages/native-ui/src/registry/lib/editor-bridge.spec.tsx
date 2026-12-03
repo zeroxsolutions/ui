@@ -52,6 +52,7 @@ function snapshotOf(revision: number, doc: DocJSON, deltas: Delta[] = []): Conte
     active: {},
     can: {},
     toolbarItems: [],
+    link: { href: null },
   };
 }
 

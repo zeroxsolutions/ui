@@ -127,13 +127,21 @@ function emitFile(path: string, engine: Engine, style: StyleSlots, radius: strin
  * the web closure they import, and come once that closure is published with them.
  */
 const EDITOR_SOURCES = [
+  'src/registry/components/editor/align-panel.tsx',
+  'src/registry/components/editor/block-type-panel.tsx',
+  'src/registry/components/editor/color-panel.tsx',
   'src/registry/components/editor/content-features.ts',
   'src/registry/components/editor/document-editor.tsx',
   'src/registry/components/editor/editor-content.tsx',
   'src/registry/components/editor/editor-keyboard-dock.tsx',
+  'src/registry/components/editor/editor-panel.tsx',
   'src/registry/components/editor/editor-toolbar.tsx',
+  'src/registry/components/editor/link-panel.tsx',
+  'src/registry/hooks/use-editor-layout.ts',
+  'src/registry/lib/content-focus.ts',
   'src/registry/lib/editor-bridge.ts',
   'src/registry/lib/editor-portal-container.ts',
+  'src/registry/lib/editor-words.ts',
   'src/registry/lib/family-context.ts',
 ];
 

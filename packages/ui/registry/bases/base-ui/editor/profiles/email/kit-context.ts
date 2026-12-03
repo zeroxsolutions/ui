@@ -213,6 +213,18 @@ function linkRuns(state: EngineState, pos: number): { from: number; to: number }
   return runs;
 }
 
+/** Puts the editor's selection back on what a link popover edits, which the popover's own focus left alone. */
+export function selectEmailLinkTarget(editor: IEditor, target: EmailLinkTarget): boolean {
+  const engine = contextOf(editor)?.engine;
+  if (!engine) return false;
+  const chain = engine.chain().focus();
+  return (
+    target.kind === 'button'
+      ? chain.setNodeSelection(target.pos)
+      : chain.setTextSelection({ from: target.from, to: target.to })
+  ).run();
+}
+
 /** Whether a link popover is listening to `editor`, so `editEmailLink` has one to open. */
 export function hasEmailLinkPopover(editor: IEditor): boolean {
   return (contextOf(editor)?.context.linkListeners.size ?? 0) > 0;

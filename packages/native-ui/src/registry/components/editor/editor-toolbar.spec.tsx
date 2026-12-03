@@ -62,6 +62,7 @@ function snapshotWith(
     active: {},
     can: {},
     toolbarItems,
+    link: { href: null },
   };
 }
 

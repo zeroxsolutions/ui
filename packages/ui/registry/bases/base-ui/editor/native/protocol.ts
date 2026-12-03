@@ -23,7 +23,13 @@ export type ChromeRequest =
   /** The author typed `/` and then `query`; the host shows the slash menu, filtered by `query`, at `rect`. */
   | { type: 'slash'; query: string; rect: ContentRect }
   /** The `/` is gone or the author dismissed the menu with Escape; the host closes the slash menu. */
-  | { type: 'slash-closed' };
+  | { type: 'slash-closed' }
+  /**
+   * An email's Link opened on the selection; the host shows the link panel at `rect`, around what the link edits,
+   * and answers with `applyLink`. `href` is the link already there, null where the text holds none; `target` is
+   * what the link edits, `'text'` or `'button'`; `problems` says why its address cannot change, null where it can.
+   */
+  | { type: 'link'; href: string | null; target: string | null; problems: string | null; rect: ContentRect };
 
 /** A command the host runs in the content, by its editor-core name with its arguments. */
 export interface ChromeCommand {

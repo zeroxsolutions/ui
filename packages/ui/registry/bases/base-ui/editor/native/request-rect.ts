@@ -17,8 +17,8 @@ export function blockRectOf(editor: IEditor, pos: number): ContentRect | null {
   return { x, y, width, height };
 }
 
-/** The engine behind `editor`, which Tiptap hangs on the element of the view it draws. */
-function engineOf(editor: IEditor): Editor | undefined {
+/** The engine behind `editor`, which Tiptap hangs on the element of the view it draws; undefined before it draws. */
+export function engineOf(editor: IEditor): Editor | undefined {
   for (const element of document.querySelectorAll<HTMLElement & { editor?: Editor }>('.ProseMirror')) {
     const engine = element.editor;
     if (engine && facadeFor(engine as unknown as EngineHandle) === editor) return engine;

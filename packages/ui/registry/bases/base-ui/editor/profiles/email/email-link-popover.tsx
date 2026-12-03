@@ -5,13 +5,13 @@ import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Field, FieldDescription, FieldError } from '@/registry/bases/base-ui/ui/field';
 import { Popover, PopoverHeader, PopoverTitle } from '@/registry/bases/base-ui/ui/popover';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { hrefProblems } from '@zeroxsolutions/editor-core/template/index';
 import { RectPopover } from '../../document/ui/rect-popover';
 import type { Point } from '../../document/ui/selection-rect';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 import { variableIcon, variableLabel } from '../variables/variable';
 import { VariableTextField } from '../variables/variable-text-field';
-import { contextOf, onEmailLinkRequest, type EmailLinkTarget } from './kit-context';
+import { emailLinkProblems } from './email-link-problems';
+import { contextOf, onEmailLinkRequest, selectEmailLinkTarget, type EmailLinkTarget } from './kit-context';
 
 interface EmailLinkPopoverProps {
   /** An editor built from `emailKit`, whose `editEmailLink` command opens the popover. */
@@ -20,8 +20,8 @@ interface EmailLinkPopoverProps {
   messages?: ProfileEditorMessages;
 }
 
-/** Where the popover hangs: under the button, or under the text the link covers. */
-function emailLinkPopoverRect(editor: IEditor, target: EmailLinkTarget): Point | null {
+/** Where a link panel hangs: around the button, or around the text the link covers; null before the view draws. */
+function emailLinkTargetRect(editor: IEditor, target: EmailLinkTarget): Point | null {
   const view = contextOf(editor)?.engine.view;
   if (!view) return null;
   if (target.kind === 'button') {
@@ -38,18 +38,6 @@ function emailLinkPopoverRect(editor: IEditor, target: EmailLinkTarget): Point |
     bottom: Math.max(start.bottom, end.bottom),
     right: end.right,
   };
-}
-
-/** Puts the editor's selection back on what the popover edits, which the popover's own focus left alone. */
-function selectEmailLinkTarget(editor: IEditor, target: EmailLinkTarget): boolean {
-  const engine = contextOf(editor)?.engine;
-  if (!engine) return false;
-  const chain = engine.chain().focus();
-  return (
-    target.kind === 'button'
-      ? chain.setNodeSelection(target.pos)
-      : chain.setTextSelection({ from: target.from, to: target.to })
-  ).run();
 }
 
 /**
@@ -73,7 +61,7 @@ function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }: Email
   useEffect(
     () =>
       onEmailLinkRequest(editor, (target) => {
-        setOpen({ target, rect: emailLinkPopoverRect(editor, target) });
+        setOpen({ target, rect: emailLinkTargetRect(editor, target) });
         setHref(target.href);
       }),
     [editor],
@@ -92,20 +80,10 @@ function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }: Email
 
   const context = contextOf(editor)?.context;
   const declarations = () => context?.declarations() ?? [];
-  const typeOf = (name: string) => declarations().find((declaration) => declaration.name === name)?.type;
   const target = open?.target;
   const trimmed = href.trim();
 
-  const problems =
-    trimmed === '' || !target
-      ? []
-      : hrefProblems(trimmed, typeOf).map((problem) =>
-          messages.problem(
-            problem.kind === 'variable-undeclared'
-              ? { kind: problem.kind, block: null, name: problem.name }
-              : { kind: target.kind === 'button' ? 'href-invalid' : 'link-invalid', block: null },
-          ),
-        );
+  const problems = target ? emailLinkProblems(href, declarations(), target.kind, messages) : [];
   const urls = declarations().filter((declaration) => declaration.type === 'url');
   const reason = target?.reason ?? null;
 
@@ -216,5 +194,5 @@ function EmailLinkPopover({ editor, messages = DEFAULT_PROFILE_MESSAGES }: Email
   );
 }
 
-export { EmailLinkPopover };
+export { EmailLinkPopover, emailLinkTargetRect };
 export type { EmailLinkPopoverProps };

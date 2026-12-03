@@ -1,8 +1,21 @@
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from '../document/layout/layout-words';
 
+/** The kinds of text the block type panel turns a block into, besides the paragraph styles the layout names. */
+export interface BlockTypeWords {
+  /** The plain paragraph. */
+  paragraph: string;
+  heading1: string;
+  heading2: string;
+  heading3: string;
+  bulletList: string;
+  orderedList: string;
+  taskList: string;
+  blockquote: string;
+}
+
 /**
- * Every word a host's formatting toolbar shows: its name and each item's. A profile editor's
- * `ProfileEditorMessages` holds them under the same keys.
+ * Every word a host's formatting toolbar and the native panels it opens show: the toolbar's name, each item's, and
+ * the panels' own. A profile editor's `ProfileEditorMessages` holds them under the same keys.
  */
 export interface ToolbarWords {
   /** The toolbar's name, which tells it from another toolbar on the page. */
@@ -29,6 +42,14 @@ export interface ToolbarWords {
   slash: string;
   /** The names of the alignment and colour controls. */
   layout: Pick<LayoutWords, 'textAlign' | 'textColor'>;
+  /** The native block type panel's choices. */
+  blockTypes: BlockTypeWords;
+  /** The native colour panel's swatch that takes the colour away. */
+  noColor: string;
+  /** The hint the native link panel's address field shows in the Document Editor, where a link holds no variable. */
+  documentLinkPlaceholder: string;
+  /** What the native link panel says of an address the Document Editor does not open, such as `javascript:`. */
+  documentLinkInvalid: string;
 }
 
 /** The toolbar's English, which a host's words are merged over. */
@@ -46,4 +67,17 @@ export const DEFAULT_TOOLBAR_WORDS: ToolbarWords = {
   redo: 'Redo',
   slash: 'Insert',
   layout: { textAlign: DEFAULT_LAYOUT_WORDS.textAlign, textColor: DEFAULT_LAYOUT_WORDS.textColor },
+  blockTypes: {
+    paragraph: 'Text',
+    heading1: 'Heading 1',
+    heading2: 'Heading 2',
+    heading3: 'Heading 3',
+    bulletList: 'Bulleted list',
+    orderedList: 'Numbered list',
+    taskList: 'To-do list',
+    blockquote: 'Quote',
+  },
+  noColor: 'None',
+  documentLinkPlaceholder: 'https://example.com',
+  documentLinkInvalid: 'The link must be a web, mail or phone address, or a path in the site',
 };

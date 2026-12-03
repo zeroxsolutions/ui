@@ -5159,6 +5159,11 @@
           "target": "@components/editor/profiles/email/email-link-popover.tsx"
         },
         {
+          "path": "registry/bases/base-ui/editor/profiles/email/email-link-problems.ts",
+          "type": "registry:component",
+          "target": "@components/editor/profiles/email/email-link-problems.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/profiles/problem-marker.tsx",
           "type": "registry:component",
           "target": "@components/editor/profiles/problem-marker.tsx"

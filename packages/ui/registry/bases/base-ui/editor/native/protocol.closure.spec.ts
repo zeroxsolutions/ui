@@ -16,6 +16,7 @@ const NATIVE_IMPORTS = [
   'document/layout/layout-words.ts',
   'native/protocol.ts',
   'native/toolbar-words.ts',
+  'profiles/email/email-link-problems.ts',
   'profiles/messages.ts',
 ];
 

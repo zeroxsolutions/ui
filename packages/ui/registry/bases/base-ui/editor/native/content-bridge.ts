@@ -2,6 +2,7 @@ import type { Delta, DocJSON, EditorSelection, IEditor } from '@zeroxsolutions/e
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import type { ChromeCommand } from './protocol';
+import { engineOf } from './request-rect';
 import { DEFAULT_TOOLBAR_WORDS, type ToolbarWords } from './toolbar-words';
 
 /** One item of a menu or a toolbar the host draws, in the content's words; the host maps its `id` to an icon. */
@@ -67,6 +68,20 @@ function toolbarItemsOf(
   }));
 }
 
+/** The marks a link is stored as: the document's, and an email's, whose href may hold variables. */
+const LINK_MARKS = ['link', 'emailLink'] as const;
+
+/** The address of the link the selection is in, or null where it is in none. */
+function linkAt(editor: IEditor): ContentSnapshot['link'] {
+  const engine = engineOf(editor);
+  for (const mark of LINK_MARKS) {
+    if (!engine?.schema.marks[mark] || !editor.isActive(mark)) continue;
+    const href: unknown = engine.getAttributes(mark).href;
+    return { href: typeof href === 'string' ? href : null };
+  }
+  return { href: null };
+}
+
 /** The editor's state as a host's chrome reads it, sent across the WebView at most once a frame. */
 export interface ContentSnapshot {
   /** Counts up from 1 with each snapshot one bridge sends. */
@@ -82,6 +97,8 @@ export interface ContentSnapshot {
   can: Record<string, boolean>;
   /** The host's toolbar, in its order and the content's words. */
   toolbarItems: readonly MenuItemSnapshot[];
+  /** The link the selection is in, which the document's link panel opens on: its address, null outside a link. */
+  link: { href: string | null };
 }
 
 /** A content bridge's hold on its editor. */
@@ -137,6 +154,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       active,
       can,
       toolbarItems: toolbarItemsOf(words, can, active),
+      link: linkAt(editor),
     });
   };
 
