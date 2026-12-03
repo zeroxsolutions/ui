@@ -18,6 +18,12 @@ const TAILWIND_MERGE = {
   uniwind: 'tailwind-merge@^3',
 } as const satisfies Record<Engine, string>;
 
+/** The version of each native package in the Expo SDK this package installs. */
+const SDK_VERSIONS = JSON.parse(readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8')) as Record<
+  string,
+  string
+>;
+
 /** The engine version each install check app ran, and so the lowest the icon item may declare. */
 const INSTALL_CHECKED_ENGINE = {
   nativewind: 'nativewind@^4.2.7',
@@ -466,7 +472,30 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     const fonts = theme?.files.find((file) => file.path.endsWith('/fonts.ts'));
 
     expect(fonts?.content).toContain('Geist_400Regular');
-    expect(theme?.dependencies).toEqual(expect.arrayContaining(['expo-font', '@expo-google-fonts/geist']));
+    expect(theme?.dependencies?.map(withoutRange)).toEqual(
+      expect.arrayContaining(['expo-font', '@expo-google-fonts/geist']),
+    );
+  });
+
+  it('pins every native package an item installs to the SDK the registry is built on', () => {
+    const native = items.flatMap((built) =>
+      (built.dependencies ?? []).flatMap((dependency) => {
+        const name = withoutRange(dependency);
+        return name in SDK_VERSIONS ? [{ item: built.name, dependency }] : [];
+      }),
+    );
+
+    expect(native.length).toBeGreaterThan(0);
+    expect(native).toEqual(
+      native.map(({ item, dependency }) => ({
+        item,
+        dependency: `${withoutRange(dependency)}@${SDK_VERSIONS[withoutRange(dependency)]}`,
+      })),
+    );
+  });
+
+  it('no item lists devDependencies', () => {
+    expect(items.filter((built) => built.devDependencies !== undefined).map((built) => built.name)).toEqual([]);
   });
 });
 
