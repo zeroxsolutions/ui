@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EXPO_GO_SDK } from '../constants/native-preview-device';
-import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 
 import {
   expoGoUrl,
@@ -15,12 +14,6 @@ import {
   previewHeightOf,
   previewTheme,
 } from './native-preview';
-
-/** Each engine's preview app config, where `eas init` wrote the project its updates are published to. */
-const PREVIEW_APP_CONFIGS = {
-  nativewind: join(import.meta.dirname, '../../../../apps/native-preview/app.json'),
-  uniwind: join(import.meta.dirname, '../../../../apps/native-preview-uniwind/app.json'),
-};
 
 /** The module that posts the height message, in the preview screen both native previews draw. */
 const FRAME_HEIGHT_SOURCE = join(import.meta.dirname, '../../../../packages/native-ui/src/preview/frame-height.ts');
@@ -145,17 +138,14 @@ describe('EXPO_GO_SDK', () => {
 });
 
 describe('EXPO_PROJECT_IDS', () => {
-  it.each(Object.entries(PREVIEW_APP_CONFIGS))(
-    'is the EAS project the %s preview publishes its updates to, so the QR opens them',
-    async (engine, path) => {
-      const config = JSON.parse(readFileSync(path, 'utf8')) as {
-        expo: { extra: { eas: { projectId: string } } };
-      };
+  it.each(['nativewind', 'uniwind'] as const)(
+    "names no project for the %s preview while the store's Expo Go opens SDK 58 only, so no page shows a QR",
+    async (engine) => {
       const { EXPO_PROJECT_IDS } = await vi.importActual<typeof import('../constants/native-preview-device')>(
         '../constants/native-preview-device',
       );
 
-      expect(EXPO_PROJECT_IDS[engine as NativeEngine]).toBe(config.expo.extra.eas.projectId);
+      expect(EXPO_PROJECT_IDS[engine]).toBeNull();
     },
   );
 });

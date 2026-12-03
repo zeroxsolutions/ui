@@ -17,13 +17,14 @@ vi.mock('../../constants/native-preview-device', async (importActual) => ({
   EXPO_PROJECT_IDS: device.ids,
 }));
 
-// The engines' real projects, until a case takes one away.
-beforeEach(async () => {
-  const actual = await vi.importActual<typeof import('../../constants/native-preview-device')>(
-    '../../constants/native-preview-device',
-  );
+// A project for each engine, until a case takes one away. The real ones are `null` while the stores' Expo Go
+// opens SDK 58 only, which would hide the platform picker in every case here.
+beforeEach(() => {
   // In place: the mocked module holds this one object.
-  Object.assign(device.ids, actual.EXPO_PROJECT_IDS);
+  Object.assign(device.ids, {
+    nativewind: '0f6c4b9e-2d1a-4c3b-9e8f-7a6b5c4d3e2f',
+    uniwind: '5d2e8a14-7b3c-4f90-a1d6-3c8e9b0f2a47',
+  });
 });
 
 afterEach(() => {
