@@ -255,3 +255,14 @@ describe('undo and redo', () => {
     expect(editor.getText()).toBe('ab');
   });
 });
+
+describe('toggleMark', () => {
+  it('cannot run for a mark the schema lacks, so a chrome asking about it reads false', () => {
+    const element = document.createElement('div');
+    document.body.append(element);
+    const editor = createDocumentEditor({ content: { type: 'doc', content: [paragraph('a')] }, element });
+    mounted.push(editor);
+
+    expect(editor.can('toggleMark', { name: 'subscript' })).toBe(false);
+  });
+});

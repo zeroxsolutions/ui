@@ -306,7 +306,8 @@ export function makeBuiltInCommands(handle: EngineHandle): Record<string, Resolv
     toggleMark: {
       args: named,
       run: ({ name, attrs: a }) => editor.chain().focus().toggleMark(name, attrsOf(a)).run(),
-      can: ({ name, attrs: a }) => editor.can().toggleMark(name, attrsOf(a)),
+      // Tiptap throws for a mark its schema lacks, where `can` answers whether the command could run.
+      can: ({ name, attrs: a }) => name in editor.schema.marks && editor.can().toggleMark(name, attrsOf(a)),
     },
     setMark: {
       args: named,
