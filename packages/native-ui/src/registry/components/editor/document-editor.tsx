@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
@@ -30,6 +30,7 @@ import { createFamilyContext } from '../../lib/family-context';
 import { Icon, type IconProps } from '../../ui/icon';
 import EditorContent from './editor-content';
 import { EditorKeyboardDock } from './editor-keyboard-dock';
+import { EditorPanels } from './editor-panels';
 import { EditorToolbar, EditorToolbarItem, EditorToolbarSeparator, EditorToolbarTrigger } from './editor-toolbar';
 
 /**
@@ -57,6 +58,10 @@ interface DocumentEditorState {
   bridge: EditorBridge;
   contentProps: EditorContentBridgeProps;
   config: ContentConfig;
+  /** The view the content draws in, which the panels measure a request's rect from. */
+  contentView: RefObject<View | null>;
+  /** Opens the panel a toolbar's key names, over any the content asked for. */
+  openPanel(panel: EditorPanelName): void;
 }
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
@@ -99,7 +104,7 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   /**
    * The parts a host places, `DocumentEditorContent` and `DocumentEditorToolbar` among them. Given none, the editor
    * draws its content, then its toolbar: under the content while the content has no focus, and on the keyboard in
-   * an `EditorKeyboardDock` while it has.
+   * an `EditorKeyboardDock` while it has. Either way it opens the panels its toolbar's keys and its content ask for.
    */
   children?: ReactNode;
 }
@@ -130,6 +135,12 @@ function DocumentEditor({
   // The web builds its features once too; the rest the content applies as they change.
   const [builtFeatures] = useState(features);
   const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel };
+  const contentView = useRef<View>(null);
+  const [panel, setPanel] = useState<EditorPanelName | null>(null);
+  const openPanel = (name: EditorPanelName) => {
+    bridge.dismissRequest();
+    setPanel(name);
+  };
 
   const contentProps: EditorContentBridgeProps = {
     ...bridge.contentProps,
@@ -149,7 +160,7 @@ function DocumentEditor({
     },
   };
 
-  const state: DocumentEditorState = { bridge, contentProps, config };
+  const state: DocumentEditorState = { bridge, contentProps, config, contentView, openPanel };
   return (
     <View {...props}>
       <DocumentEditorProvider value={state}>
@@ -168,28 +179,34 @@ function DocumentEditor({
           </>
         )}
       </DocumentEditorProvider>
+      <EditorPanels bridge={bridge} open={panel} onOpenChange={setPanel} contentView={contentView} />
     </View>
   );
 }
 
 /** The document itself, the web editor's content drawn in a WebView. */
 function DocumentEditorContent(): ReactNode {
-  const { bridge, contentProps, config } = useDocumentEditor('DocumentEditorContent');
-  return <EditorContent kind="document" ref={bridge.contentRef} {...contentProps} config={config} dom={CONTENT_DOM} />;
+  const { bridge, contentProps, config, contentView } = useDocumentEditor('DocumentEditorContent');
+  // Android drops a view that only lays out its children, and a dropped view cannot be measured.
+  return (
+    <View ref={contentView} collapsable={false}>
+      <EditorContent kind="document" ref={bridge.contentRef} {...contentProps} config={config} dom={CONTENT_DOM} />
+    </View>
+  );
 }
 
 interface DocumentEditorToolbarProps extends Omit<ViewProps, 'children'> {
-  /** Called with the panel a key of the toolbar opens, such as `slash`. */
+  /** Called with the panel a key of the toolbar opens, such as `slash`, as the editor opens it. */
   onOpen?(panel: EditorPanelName): void;
 }
 
 /**
  * The editor's formatting toolbar, wherever the host places it: `EditorToolbar` drawing the items the content
- * reports, in its order and words, each running its command in the content or opening its panel through `onOpen`.
- * It draws nothing until the content sends its first snapshot.
+ * reports, in its order and words, each running its command in the content or opening its panel, which `onOpen`
+ * hears. It draws nothing until the content sends its first snapshot.
  */
 function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps): ReactNode {
-  const { bridge, config } = useDocumentEditor('DocumentEditorToolbar');
+  const { bridge, config, openPanel } = useDocumentEditor('DocumentEditorToolbar');
   if (bridge.snapshot === null) return null;
   const controls: ReactNode[] = [];
   // A group opens after a rule only once a control is drawn before it and one of its own is drawn.
@@ -203,7 +220,14 @@ function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps)
       <Fragment key={item.id}>
         {opensGroup && controls.length > 0 && <EditorToolbarSeparator />}
         {'panel' in control ? (
-          <EditorToolbarTrigger label={item.label} disabled={!item.can} onPress={() => onOpen?.(control.panel)}>
+          <EditorToolbarTrigger
+            label={item.label}
+            disabled={!item.can}
+            onPress={() => {
+              openPanel(control.panel);
+              onOpen?.(control.panel);
+            }}
+          >
             {icon}
           </EditorToolbarTrigger>
         ) : (

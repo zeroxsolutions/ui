@@ -23,18 +23,15 @@ test("typing in the content reaches the host's onChange", async ({ page }) => {
   await expect(page.getByText('3 words')).toBeVisible();
 });
 
-test('Bold on the docked toolbar bolds the selected word, the content keeping the focus through a held press', async ({
-  page,
-}) => {
+test('Bold on the native toolbar bolds the selected word', async ({ page }) => {
   await openDemo(page, 'document-editor-demo');
   const textbox = page.getByRole('textbox');
   await expect(textbox).toBeVisible(DRAWN);
   await textbox.click();
-  await page.keyboard.type('one two');
+  await page.keyboard.type('one');
   // The host counts the words from a snapshot sent after the one that docked the toolbar on taking the focus.
-  await expect(page.getByText('2 words')).toBeVisible();
-  for (let step = 0; step < 4; step++) await page.keyboard.press('ArrowLeft');
-  for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowLeft');
+  await expect(page.getByText('1 word', { exact: true })).toBeVisible();
+  await page.keyboard.press('Shift+Home');
   await expect
     .poll(() => textbox.evaluate((box: InPage) => box.ownerDocument.defaultView.getSelection()?.toString()))
     .toBe('one');
