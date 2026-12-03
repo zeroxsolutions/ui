@@ -8,6 +8,7 @@
 import { readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import ts from 'typescript';
+import { WEB_ROOT } from '../src/build/web-closure.ts';
 
 const PROJECT = resolve(import.meta.dirname, '..');
 const TREES = join(PROJECT, 'dist/src');
@@ -43,7 +44,14 @@ function floorOptions(): ts.CompilerOptions {
 function treeDiagnostics(tree: string, options: ts.CompilerOptions): readonly ts.Diagnostic[] {
   const root = join(TREES, tree);
   const engine = tree.slice(0, tree.indexOf('-'));
-  const rootNames = [join(PROJECT, `src/${engine}-env.d.ts`), ...ts.sys.readDirectory(root, ['.ts', '.tsx'])];
+  // The web closure holds no React Native and, but for content-style.ts, is the same in every tree;
+  // tsconfig.examples.json checks it, and a tree's program here takes only the modules of it that a
+  // native item imports.
+  const web = join(root, WEB_ROOT);
+  const rootNames = [
+    join(PROJECT, `src/${engine}-env.d.ts`),
+    ...ts.sys.readDirectory(root, ['.ts', '.tsx']).filter((file) => !file.startsWith(`${web}/`)),
+  ];
   const program = ts.createProgram(rootNames, {
     ...options,
     paths: { ...options.paths, '@/*': [`${root}/*`] },

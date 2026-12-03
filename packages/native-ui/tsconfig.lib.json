@@ -31,7 +31,11 @@
     "jest.config.cts",
     "src/**/*.spec.ts",
     "src/**/*.test.ts",
-    "src/**/*.testing.ts"
+    "src/**/*.testing.ts",
+    // The native editors import the web closure through `@/`, which only an emitted tree resolves;
+    // tsconfig.examples.json checks their emitted copies.
+    "src/registry/components/editor/**",
+    "src/registry/lib/editor-*"
   ],
   "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
   "references": [
@@ -46,6 +50,9 @@
     },
     {
       "path": "../shadcn-upstream/tsconfig.lib.json"
+    },
+    {
+      "path": "../editor-core/tsconfig.lib.json"
     }
   ]
 }

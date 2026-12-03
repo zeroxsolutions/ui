@@ -7,6 +7,9 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "lib": ["es2023", "dom"],
+    // The Vega tree's web closure holds items under `ui/` as the shadcn CLI wrote them, and some import a
+    // binding they never read, as packages/ui's own config allows.
+    "noUnusedLocals": false,
     "paths": {
       "@/*": ["../../packages/native-ui/dist/src/uniwind-vega/*"],
       "@styles/*": ["../../packages/native-ui/dist/src/uniwind-*"]

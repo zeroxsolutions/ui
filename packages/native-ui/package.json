@@ -70,21 +70,44 @@
     "unified": "catalog:"
   },
   "devDependencies": {
+    "@zeroxsolutions/editor-core": "workspace:*",
     "@zeroxsolutions/shadcn-upstream": "workspace:*",
     "@zeroxsolutions/ui": "workspace:*",
     "@babel/runtime": "~7.27.6",
+    "@base-ui/react": "catalog:",
+    "@codemirror/autocomplete": "catalog:",
+    "@codemirror/commands": "catalog:",
+    "@codemirror/language": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
     "@expo-google-fonts/geist": "catalog:",
     "@expo/cli": "56.1.27",
     "@expo/dom-webview": "56.0.6",
     "@expo/metro-runtime": "catalog:expo",
     "@expo/vector-icons": "15.1.1",
     "@react-native/jest-preset": "0.85.3",
+    "@shikijs/langs": "catalog:",
     "@testing-library/react-native": "catalog:",
+    "@tiptap/core": "catalog:tiptap",
+    "@tiptap/extension-highlight": "catalog:tiptap",
+    "@tiptap/extension-link": "catalog:tiptap",
+    "@tiptap/extension-placeholder": "catalog:tiptap",
+    "@tiptap/extension-subscript": "catalog:tiptap",
+    "@tiptap/extension-superscript": "catalog:tiptap",
+    "@tiptap/extension-table": "catalog:tiptap",
+    "@tiptap/extension-task-item": "catalog:tiptap",
+    "@tiptap/extension-task-list": "catalog:tiptap",
+    "@tiptap/pm": "catalog:tiptap",
+    "@tiptap/react": "catalog:tiptap",
+    "@tiptap/starter-kit": "catalog:tiptap",
     "@types/d3-scale": "4.0.9",
     "@types/d3-shape": "3.2.0",
     "@types/jest": "catalog:",
+    "@types/react-dom": "catalog:",
     "babel-jest": "catalog:",
     "babel-preset-expo": "catalog:expo",
+    "cmdk": "catalog:",
+    "cn": "catalog:",
     "expo": "catalog:expo",
     "expo-font": "catalog:expo",
     "expo-splash-screen": "catalog:expo",
@@ -93,6 +116,9 @@
     "jest-environment-jsdom": "~30.5.2",
     "jest-expo": "catalog:expo",
     "jest-util": "~30.5.1",
+    "katex": "catalog:",
+    "lucide-react": "catalog:",
+    "motion": "catalog:",
     "nativewind": "4.2.7",
     "react": "catalog:expo",
     "react-dom": "catalog:expo",
@@ -105,8 +131,10 @@
     "react-test-renderer": "catalog:expo",
     "shadcn": "catalog:",
     "test-renderer": "catalog:expo",
+    "tiptap-extension-global-drag-handle": "catalog:",
     "ts-jest": "^29.4.7",
-    "uniwind": "1.14.0"
+    "uniwind": "1.14.0",
+    "zod": "catalog:"
   },
   "nx": {
     "tags": [
@@ -125,6 +153,10 @@
           "{projectRoot}/src/build/**/*",
           "{projectRoot}/src/registry/**/*",
           "{projectRoot}/src/examples/**/*",
+          "{workspaceRoot}/packages/ui/package.json",
+          "{workspaceRoot}/packages/ui/src/build/style-source.ts",
+          "{workspaceRoot}/packages/ui/registry/bases/base-ui/**/*",
+          "!{workspaceRoot}/packages/ui/registry/bases/base-ui/**/*.spec.[jt]s?(x)",
           "!{projectRoot}/src/**/*.spec.[jt]s?(x)",
           {
             "externalDependencies": [
@@ -171,6 +203,7 @@
       "typecheck": {
         "dependsOn": [
           "^typecheck",
+          "^build",
           "build-registry",
           "typecheck-floor"
         ]

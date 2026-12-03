@@ -4,10 +4,11 @@
  * registry, which `shadcn build` turns into the served JSON and `shadcn registry validate` checks.
  * The same sources, and the files the theme item writes, also go to `dist/src/<engine>-<style>/` laid
  * out as an app holds them after `shadcn add`, with the demos of `src/examples` beside them in
- * `examples/`, for the native preview to import through `@/`.
+ * `examples/`, for the native preview to import through `@/`. Each such tree also holds the web editor's
+ * modules a native editor draws in a DOM component, at `components/editor/web/`.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -25,6 +26,7 @@ import {
   type UpstreamColors,
 } from '../src/build/theme.ts';
 import type { Engine } from '../src/build/translate.ts';
+import { rewriteWebImports, WEB_ROOT, webClosure } from '../src/build/web-closure.ts';
 
 const PROJECT = resolve(import.meta.dirname, '..');
 
@@ -41,6 +43,23 @@ const STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] 
 type Style = (typeof STYLES)[number];
 
 const ENGINES = ['nativewind', 'uniwind'] as const satisfies readonly Engine[];
+
+/** The `@zeroxsolutions/ui` package, whose web editor the native editors draw. */
+const UI_ROOT = dirname(fileURLToPath(import.meta.resolve('@zeroxsolutions/ui/package.json')));
+/** The modules of the web editor a native editor imports, under the web registry's `registry/bases/base-ui`. */
+const WEB_ENTRIES = [
+  ...readdirSync(join(UI_ROOT, 'registry/bases/base-ui/editor/native'))
+    .filter((file) => file.endsWith('.ts') && !SPEC_FILE.test(file))
+    .map((file) => `editor/native/${file}`),
+  'editor/document/react/document-editor.tsx',
+  'editor/document/react/document-viewer.tsx',
+  'editor/profiles/email/email-editor.tsx',
+  'editor/profiles/email/email-preview.tsx',
+  'editor/profiles/sms/sms-editor.tsx',
+  'editor/document/features/index.ts',
+  'editor/document/features/presets/index.ts',
+  'editor/document/uploads/index.ts',
+];
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 
 // tailwind-merge 3 knows only Tailwind 4's class names, and NativeWind 4 runs on Tailwind 3.
@@ -153,8 +172,23 @@ function withTheme(
 }
 
 /**
+ * The files of the web closure of {@link WEB_ENTRIES} as each tree holds them, by their path under
+ * {@link WEB_ROOT}. The style's slots stay in them: the web's sheets draw them in the DOM component.
+ */
+function webClosureFiles(): ReadonlyMap<string, string> {
+  const sources = join(UI_ROOT, 'registry/bases/base-ui');
+  return new Map(
+    webClosure(WEB_ENTRIES, UI_ROOT).files.map((file) => [
+      file,
+      rewriteWebImports(readFileSync(join(sources, file), 'utf8'), file),
+    ]),
+  );
+}
+
+/**
  * Builds and validates the registry of `engine` in `styleName` into `dist/r/styles/<engine>-<style>/`,
- * and writes its sources to `dist/src/<engine>-<style>/`.
+ * and writes its sources to `dist/src/<engine>-<style>/`, the web closure among them with a
+ * `content-style.ts` naming the style.
  * Every style takes the same theme, from the neutral colours and the site's radius scale, since no
  * style sheet defines a token of its own.
  */
@@ -166,6 +200,7 @@ function buildRegistry(
   registry: Registry,
   colors: UpstreamColors,
   radii: RadiusScale,
+  webFiles: ReadonlyMap<string, string>,
 ): void {
   const registryRoot = mkdtempSync(join(tmpdir(), `zui-${engine}-${styleName}-`));
   const sourcesRoot = join(PROJECT, 'dist/src', `${engine}-${styleName}`);
@@ -186,6 +221,11 @@ function buildRegistry(
     });
     writeFileSync(join(registryRoot, 'registry.json'), `${JSON.stringify({ ...registry, items }, null, 2)}\n`);
     cpSync(EXAMPLES, join(sourcesRoot, 'examples'), { recursive: true, filter: (path) => !SPEC_FILE.test(path) });
+    for (const [file, content] of webFiles) writeFileWithFolders(join(sourcesRoot, WEB_ROOT, file), content);
+    writeFileWithFolders(
+      join(sourcesRoot, WEB_ROOT, 'content-style.ts'),
+      `export const CONTENT_STYLE = '${styleName}';\n`,
+    );
 
     const output = join(PROJECT, 'dist/r/styles', `${engine}-${styleName}`);
     execFileSync('shadcn', ['build', '-o', output], { cwd: registryRoot, stdio: 'inherit' });
@@ -212,6 +252,7 @@ function main(): void {
   );
   const colors = JSON.parse(readFileSync(snapshot('colors-neutral.json'), 'utf8')) as UpstreamColors;
   const radii = parseRadiusScale(readFileSync(snapshot('globals.css'), 'utf8'));
+  const webFiles = webClosureFiles();
 
   rmSync(join(PROJECT, 'dist/r'), { recursive: true, force: true });
   rmSync(join(PROJECT, 'dist/src'), { recursive: true, force: true });
@@ -226,6 +267,7 @@ function main(): void {
         registry,
         colors,
         radii,
+        webFiles,
       );
     }
   }
