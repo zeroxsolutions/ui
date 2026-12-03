@@ -2,7 +2,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Linking, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -242,10 +242,7 @@ function PreviewScreen({ bundledStyle, applyColorScheme }: PreviewProps): ReactN
     >
       {Demo !== undefined && name !== undefined ? (
         <DemoBoundary key={name} name={name}>
-          {/* An editor's demo suspends on its first draw, until its chunk arrives. */}
-          <Suspense fallback={<Text className="text-muted-foreground">Loading the demo</Text>}>
-            <Demo />
-          </Suspense>
+          <Demo />
         </DemoBoundary>
       ) : (
         <PreviewDemoList missing={name} onOpen={open} />
