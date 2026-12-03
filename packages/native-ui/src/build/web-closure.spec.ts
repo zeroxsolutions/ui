@@ -66,7 +66,7 @@ describe('rewriteWebImports', () => {
 describe('the web closure each tree holds', () => {
   const webFolder = (tree: string): string => join(TREES, tree, WEB_ROOT);
 
-  it("keeps every slot the style's sheet draws", () => {
+  it('holds the web sources with only their alias rewritten, alike in every tree but content-style.ts', () => {
     const checked = filesUnder(join(CHECKED_TREE, WEB_ROOT));
     const copied = checked.filter((file) => file !== 'content-style.ts');
 

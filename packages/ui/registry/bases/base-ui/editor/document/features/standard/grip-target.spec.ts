@@ -13,6 +13,20 @@ const commandsSource = readFileSync(
   'utf8',
 );
 
+/**
+ * The version `pnpm-workspace.yaml` pins `name` at in the catalog a manifest's `specifier` names: the default
+ * catalog for `catalog:`, the named one for `catalog:<name>`.
+ */
+function catalogPin(name: string, specifier: string): string | undefined {
+  const workspace = readFileSync(resolve(UI_ROOT, '../../pnpm-workspace.yaml'), 'utf8');
+  const named = specifier.slice('catalog:'.length);
+  const entries =
+    named === ''
+      ? /^catalog:\n((?: {2}.*\n)+)/m.exec(workspace)?.[1]
+      : new RegExp(`^ {2}${named}:\\n((?: {4}.*\\n)+)`, 'm').exec(workspace)?.[1];
+  return entries === undefined ? undefined : new RegExp(`^ +"${name}": "([^"]+)"$`, 'm').exec(entries)?.[1];
+}
+
 const quoted = (list: string) => [...list.matchAll(/'([^']+)'/g)].map(([, value]) => value);
 
 describe('the grip menu and the drag handle extension it follows', () => {
@@ -42,9 +56,9 @@ describe('the grip menu and the drag handle extension it follows', () => {
     const manifest = JSON.parse(readFileSync(resolve(UI_ROOT, 'package.json'), 'utf8'));
     const registry = JSON.parse(readFileSync(resolve(UI_ROOT, 'registry.json'), 'utf8'));
     const item = registry.items.find((candidate: { name: string }) => candidate.name === 'document-editor');
-    expect(manifest.dependencies[EXTENSION]).toBe('catalog:');
-    const catalog = readFileSync(resolve(UI_ROOT, '../../pnpm-workspace.yaml'), 'utf8');
-    expect(new RegExp(`^  "${EXTENSION}": "([^"]+)"$`, 'm').exec(catalog)?.[1]).toBe(installed);
+    const specifier: string = manifest.dependencies[EXTENSION];
+    expect(specifier).toMatch(/^catalog:/);
+    expect(catalogPin(EXTENSION, specifier)).toBe(installed);
     expect(item.dependencies).toContain(`${EXTENSION}@${installed}`);
   });
 });

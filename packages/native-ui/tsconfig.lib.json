@@ -32,8 +32,6 @@
     "src/**/*.spec.ts",
     "src/**/*.test.ts",
     "src/**/*.testing.ts",
-    // The native editors import the web closure through `@/`, which only an emitted tree resolves;
-    // tsconfig.examples.json checks their emitted copies.
     "src/registry/components/editor/**",
     "src/registry/lib/editor-*"
   ],
