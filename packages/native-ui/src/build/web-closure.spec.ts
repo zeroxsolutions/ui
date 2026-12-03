@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
-import { rewriteWebImports, WEB_ROOT, webClosure } from './web-closure';
+import { rewriteWebImports, WEB_ROOT, webClosure, withPortalContainer } from './web-closure';
 
 const PROJECT = join(__dirname, '../..');
 const UI_ROOT = dirname(require.resolve('@zeroxsolutions/ui/package.json'));
@@ -68,15 +68,15 @@ describe('rewriteWebImports', () => {
 describe('the web closure each tree holds', () => {
   const webFolder = (tree: string): string => join(TREES, tree, WEB_ROOT);
 
-  it('holds the web sources with only their alias rewritten, alike in every tree but its style files', () => {
+  it('holds the web sources with only their alias and their portals rewritten, alike in every tree but its style files', () => {
     const checked = filesUnder(join(CHECKED_TREE, WEB_ROOT));
     const copied = checked.filter((file) => !STYLE_FILES.has(file));
 
-    // The checked tree holds the web's sources as they are, only their alias rewritten.
+    // The checked tree holds the web's sources as they are, only their alias and their portals rewritten.
     expect(copied).toContain(EMAIL_EDITOR);
     for (const file of copied) {
       expect(readFileSync(join(CHECKED_TREE, WEB_ROOT, file), 'utf8')).toBe(
-        rewriteWebImports(readFileSync(join(WEB_SOURCES, file), 'utf8'), file),
+        withPortalContainer(rewriteWebImports(readFileSync(join(WEB_SOURCES, file), 'utf8'), file), file),
       );
     }
     const trees = readdirSync(TREES).sort();
@@ -95,6 +95,40 @@ describe('the web closure each tree holds', () => {
         readFileSync(join(TREES, `nativewind-${CONTENT_STYLE}`, WEB_ROOT, 'content.css'), 'utf8'),
       );
     }
+  });
+
+  it("mounts every Base UI portal of the closure in the content's portal container, in every tree", () => {
+    const missing: string[] = [];
+    let portals = 0;
+    for (const tree of readdirSync(TREES).sort()) {
+      for (const file of filesUnder(webFolder(tree)).filter((path) => path.endsWith('.tsx'))) {
+        const path = join(webFolder(tree), file);
+        const source = ts.createSourceFile(
+          path,
+          readFileSync(path, 'utf8'),
+          ts.ScriptTarget.Latest,
+          true,
+          ts.ScriptKind.TSX,
+        );
+        const visit = (node: ts.Node): void => {
+          if (
+            (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+            /\.Portal$/.test(node.tagName.getText())
+          ) {
+            portals += 1;
+            const named = node.attributes.properties.some(
+              (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === 'container',
+            );
+            if (!named) missing.push(`${tree}/${file}: <${node.tagName.getText()}>`);
+          }
+          ts.forEachChild(node, visit);
+        };
+        visit(source);
+      }
+    }
+
+    expect(portals).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
   });
 
   it('a type error in the emitted closure turns typecheck red', () => {

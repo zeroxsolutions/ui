@@ -47,6 +47,7 @@ import type {
   EditorContentProps,
   StandardFeatureName,
 } from '../../lib/editor-bridge';
+import { EditorPortalContainerContext } from '../../lib/editor-portal-container';
 import { contentBlocks, contentFeatures } from './content-features';
 
 /** Each standard feature a host names, built with its default options. */
@@ -109,6 +110,7 @@ function EditorContent({
 }: EditorContentProps): ReactNode {
   const [editor, setEditor] = useState<IEditor | null>(null);
   const [source, setSource] = useState<ChromeSource | null>(null);
+  const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const bridge = useRef<ContentBridge | null>(null);
   const emit = useRef(onSnapshot);
   emit.current = onSnapshot;
@@ -151,49 +153,53 @@ function EditorContent({
 
   if (epoch === 0) return null;
   const host = { chrome: 'host', onReady: setEditor, onChromeSource: setSource, onChromeRequest: onRequest } as const;
+  const styled = theme === 'dark' ? `style-${style} dark` : `style-${style}`;
   return (
-    <div className={theme === 'dark' ? `style-${style} dark` : `style-${style}`}>
-      {kind === 'document' && (
-        <DocumentEditor
-          key={epoch}
-          {...host}
-          features={features}
-          content={applied.value as DocJSON}
-          editable={config.editable}
-          blockMenuLabel={config.blockMenuLabel}
-          gripLabel={config.gripLabel}
-        >
-          <DocumentEditorContent />
-        </DocumentEditor>
-      )}
-      {kind === 'viewer' && <DocumentViewer doc={value as DocJSON} features={features} />}
-      {kind === 'email' && (
-        <EmailEditor
-          key={epoch}
-          {...host}
-          profile={profile}
-          blocks={contentBlocks}
-          features={contentFeatures}
-          value={applied.value as EditorEmailBlock[]}
-          label={config.label ?? ''}
-          readOnly={config.readOnly}
-        >
-          <EmailEditorContent />
-          <EmailEditorFooter />
-        </EmailEditor>
-      )}
-      {kind === 'sms' && (
-        <SmsEditor
-          key={epoch}
-          {...host}
-          profile={profile}
-          value={applied.value as string}
-          label={config.label ?? ''}
-          readOnly={config.readOnly}
-        >
-          <SmsEditorContent />
-        </SmsEditor>
-      )}
+    <div className={styled}>
+      <EditorPortalContainerContext value={portalContainer}>
+        {kind === 'document' && (
+          <DocumentEditor
+            key={epoch}
+            {...host}
+            features={features}
+            content={applied.value as DocJSON}
+            editable={config.editable}
+            blockMenuLabel={config.blockMenuLabel}
+            gripLabel={config.gripLabel}
+          >
+            <DocumentEditorContent />
+          </DocumentEditor>
+        )}
+        {kind === 'viewer' && <DocumentViewer doc={value as DocJSON} features={features} />}
+        {kind === 'email' && (
+          <EmailEditor
+            key={epoch}
+            {...host}
+            profile={profile}
+            blocks={contentBlocks}
+            features={contentFeatures}
+            value={applied.value as EditorEmailBlock[]}
+            label={config.label ?? ''}
+            readOnly={config.readOnly}
+          >
+            <EmailEditorContent />
+            <EmailEditorFooter />
+          </EmailEditor>
+        )}
+        {kind === 'sms' && (
+          <SmsEditor
+            key={epoch}
+            {...host}
+            profile={profile}
+            value={applied.value as string}
+            label={config.label ?? ''}
+            readOnly={config.readOnly}
+          >
+            <SmsEditorContent />
+          </SmsEditor>
+        )}
+      </EditorPortalContainerContext>
+      <div ref={setPortalContainer} className={styled} />
     </div>
   );
 }

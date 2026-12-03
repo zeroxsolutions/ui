@@ -26,9 +26,10 @@ const GALLERY_DEMOS = ['icon-gallery-demo'];
 
 /**
  * The demos that set up what an item's own demo does not, for native-preview-e2e to drive in a browser: items laid
- * out right to left, and a questionnaire with a disabled choice and a note of several lines.
+ * out right to left, a questionnaire with a disabled choice and a note of several lines, and a document opened on a
+ * table.
  */
-const BROWSER_CASE_DEMOS = ['direction-controls-demo', 'questionnaire-review-demo'];
+const BROWSER_CASE_DEMOS = ['direction-controls-demo', 'questionnaire-review-demo', 'document-editor-table-demo'];
 /** The native editors' demos, whose items the registry lists once they carry the web editor they draw. */
 const UNLISTED_ITEM_DEMOS = ['document-editor-demo'];
 const drawnItems = registry.items

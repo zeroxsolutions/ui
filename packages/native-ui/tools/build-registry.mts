@@ -28,7 +28,7 @@ import {
   type UpstreamColors,
 } from '../src/build/theme.ts';
 import type { Engine } from '../src/build/translate.ts';
-import { rewriteWebImports, WEB_ROOT, webClosure } from '../src/build/web-closure.ts';
+import { rewriteWebImports, WEB_ROOT, webClosure, withPortalContainer } from '../src/build/web-closure.ts';
 
 const PROJECT = resolve(import.meta.dirname, '..');
 
@@ -131,6 +131,7 @@ const EDITOR_SOURCES = [
   'src/registry/components/editor/document-editor.tsx',
   'src/registry/components/editor/editor-content.tsx',
   'src/registry/lib/editor-bridge.ts',
+  'src/registry/lib/editor-portal-container.ts',
   'src/registry/lib/family-context.ts',
 ];
 
@@ -206,14 +207,15 @@ function withTheme(
 
 /**
  * The files of the web closure of {@link WEB_ENTRIES} as each tree holds them, by their path under
- * {@link WEB_ROOT}. The style's slots stay in them: the web's sheets draw them in the DOM component.
+ * {@link WEB_ROOT}. The style's slots stay in them: the web's sheets draw them in the DOM component. Each popup
+ * mounts in the content's portal container ({@link withPortalContainer}), where those sheets reach it.
  */
 function webClosureFiles(): ReadonlyMap<string, string> {
   const sources = join(UI_ROOT, 'registry/bases/base-ui');
   return new Map(
     webClosure(WEB_ENTRIES, UI_ROOT).files.map((file) => [
       file,
-      rewriteWebImports(readFileSync(join(sources, file), 'utf8'), file),
+      withPortalContainer(rewriteWebImports(readFileSync(join(sources, file), 'utf8'), file), file),
     ]),
   );
 }
