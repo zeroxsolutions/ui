@@ -50,6 +50,15 @@ const PINNED_RANGES = {
 } as const satisfies Record<Engine, Readonly<Record<string, string>>>;
 
 /**
+ * The version of each native package in the Expo SDK this package is built on. `shadcn add` passes an
+ * item's dependencies to `expo install` after `--`, which skips Expo's own version choice
+ * (shadcn-ui/ui#11275), so a bare name would install the newest SDK's package.
+ */
+const SDK_VERSIONS = JSON.parse(
+  readFileSync(fileURLToPath(import.meta.resolve('expo/bundledNativeModules.json')), 'utf8'),
+) as Readonly<Record<string, string>>;
+
+/**
  * The range an item that imports `engine` declares it at: from the exact version this package's
  * devDependencies pin, which the specs and the install check ran against, up to its next major.
  * @throws {Error} `<engine> is not pinned to an exact version in devDependencies` otherwise
@@ -94,7 +103,7 @@ function emitItem(
   registryRoot: string,
   sourcesRoot: string,
 ): RegistryItem {
-  const pins: Readonly<Record<string, string>> = PINNED_RANGES[engine];
+  const pins: Readonly<Record<string, string>> = { ...SDK_VERSIONS, ...PINNED_RANGES[engine] };
   let importsEngine = false;
   const files = (item.files ?? []).map((file) => {
     const sourcePath = sourceFor(file.path, engine);
