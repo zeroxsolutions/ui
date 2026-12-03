@@ -6,8 +6,10 @@ import { emailProfile, type EditorEmailBlock } from '@zeroxsolutions/editor-core
 import '../../../../../test/nova-style.css';
 import '../styles.css';
 import { standardKit } from '../document/features/standard/index';
+import { DEFAULT_LAYOUT_WORDS } from '../document/layout/layout-words';
 import { DocumentEditor } from '../document/react/document-editor';
 import { EmailEditor } from '../profiles/email/email-editor';
+import type { ProfileEditorMessages } from '../profiles/messages';
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import { createContentBridge, type ContentBridge, type ContentSnapshot } from './content-bridge';
@@ -29,12 +31,16 @@ interface Bridged {
   frame(): void;
 }
 
-/** Starts a bridge on `editor` whose frames run only when the spec calls `frame`, and runs its first one. */
-function bridgeOn(editor: IEditor): Bridged {
+/**
+ * Starts a bridge on `editor` whose frames run only when the spec calls `frame`, and runs its first one; `messages`
+ * are the words it names the toolbar's items in.
+ */
+function bridgeOn(editor: IEditor, messages?: Partial<ProfileEditorMessages>): Bridged {
   const held: (() => void)[] = [];
   const emitted: ContentSnapshot[] = [];
   const bridge = createContentBridge(editor, {
     source,
+    messages,
     emit: (snapshot) => emitted.push(snapshot),
     frame: (callback) => held.push(callback),
   });
@@ -45,7 +51,7 @@ function bridgeOn(editor: IEditor): Bridged {
   return { editor, bridge, emitted, frame };
 }
 
-async function mountDocument(content: NodeJSON[]): Promise<Bridged> {
+async function mountDocument(content: NodeJSON[], messages?: Partial<ProfileEditorMessages>): Promise<Bridged> {
   let ready: IEditor | null = null;
   await render(
     <div className="style-nova p-12">
@@ -61,7 +67,7 @@ async function mountDocument(content: NodeJSON[]): Promise<Bridged> {
     if (!ready) throw new Error('the editor is not ready');
     return ready;
   });
-  return bridgeOn(editor);
+  return bridgeOn(editor, messages);
 }
 
 async function mountEmail(): Promise<Bridged> {
@@ -228,5 +234,57 @@ describe('createContentBridge', () => {
     for (const { name, args } of CHROME_COMMANDS) {
       expect(() => editor.run(name, args?.(editor)), name).not.toThrow();
     }
+  });
+
+  it('lists the toolbar a phone shows: the marks, align, colour, link, block type, undo, redo and the slash key', async () => {
+    const bridged = await mountDocument([paragraph('Hello')]);
+
+    expect(bridged.emitted.at(-1)!.toolbarItems.map(({ id, label }) => [id, label])).toEqual([
+      ['bold', 'Bold'],
+      ['italic', 'Italic'],
+      ['underline', 'Underline'],
+      ['strike', 'Strikethrough'],
+      ['code', 'Inline code'],
+      ['highlight', 'Highlight'],
+      ['align', 'Text alignment'],
+      ['color', 'Text color'],
+      ['link', 'Link'],
+      ['block-type', 'Block type'],
+      ['undo', 'Undo'],
+      ['redo', 'Redo'],
+      ['slash', 'Insert'],
+    ]);
+    const groups = bridged.emitted
+      .at(-1)!
+      .toolbarItems.filter((item) => item.separatorBefore)
+      .map(({ id }) => id);
+    expect(groups).toEqual(['align', 'undo', 'slash']);
+  });
+
+  it("names the toolbar's items in the words of the messages it is given", async () => {
+    const bridged = await mountDocument([paragraph('Hello')], {
+      bold: 'Gras',
+      undo: 'Annuler',
+      layout: { ...DEFAULT_LAYOUT_WORDS, textColor: 'Couleur' },
+    });
+    const labels = new Map(bridged.emitted.at(-1)!.toolbarItems.map(({ id, label }) => [id, label]));
+
+    expect([labels.get('bold'), labels.get('undo'), labels.get('color')]).toEqual(['Gras', 'Annuler', 'Couleur']);
+  });
+
+  it("reports a toolbar item's command as it stands at the caret", async () => {
+    const bridged = await mountDocument([paragraph('Hello')]);
+    const item = (id: string) => bridged.emitted.at(-1)!.toolbarItems.find((entry) => entry.id === id);
+    expect(item('undo')).toMatchObject({ can: false });
+
+    await userEvent.dblClick(page.getByRole('textbox').getByText('Hello'));
+    await expect.poll(() => getSelection()?.toString()).toBe('Hello');
+    bridged.bridge.run({ name: 'toggleMark', args: { name: 'bold' } });
+    bridged.frame();
+
+    expect(item('bold')).toMatchObject({ can: true, active: true });
+    expect(item('italic')).toMatchObject({ active: false });
+    expect(item('undo')).toMatchObject({ can: true });
+    expect(item('slash')).toMatchObject({ can: true });
   });
 });

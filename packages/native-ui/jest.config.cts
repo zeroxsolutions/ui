@@ -20,6 +20,8 @@ module.exports = {
     '^(?:[.]|[.][.]/[.][.]/ui)/skeleton$': '<rootDir>/src/registry/ui/skeleton.nativewind.tsx',
     '^(?:[.]|[.][.]/lib)/chart-theme$': '<rootDir>/src/registry/lib/chart-theme.nativewind.ts',
     '^(?:[.]|[.][.]/lib)/color-scheme$': '<rootDir>/src/registry/lib/color-scheme.nativewind.ts',
+    // editor-core exports its subpaths to `import` only, which Jest's `require` does not match; its tests build it first.
+    '^@zeroxsolutions/editor-core/(.*)$': '<rootDir>/../editor-core/dist/$1',
     // The demos import the items as an app does; build-registry writes NativeWind's Vega sources there.
     '^@/(.*)$': '<rootDir>/dist/src/nativewind-vega/$1',
     // The preview imports each style's demos through `@styles/<style>/`, which each preview app points at

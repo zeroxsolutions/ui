@@ -95,6 +95,14 @@ export interface ProfileEditorMessages {
   linkVariables: string;
   /** The popover's button that sets the link. */
   applyLink: string;
+  /** The native toolbar's key that takes back the last edit. */
+  undo: string;
+  /** The native toolbar's key that puts back the edit undo took. */
+  redo: string;
+  /** The native toolbar's key that opens the kinds of text the block at the caret can become. */
+  blockType: string;
+  /** The native toolbar's key that opens the slash menu at the caret. */
+  slash: string;
   /** The toolbar's variable picker. */
   variable: string;
   findVariable: string;
@@ -257,6 +265,10 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
   linkPlaceholder: 'URL or {{variable}}',
   linkVariables: 'Variables',
   applyLink: 'Apply',
+  undo: 'Undo',
+  redo: 'Redo',
+  blockType: 'Block type',
+  slash: 'Insert',
   variable: 'Variable',
   findVariable: 'Find a variable',
   noVariables: 'No variables found',

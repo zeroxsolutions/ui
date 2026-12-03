@@ -51,6 +51,7 @@ function snapshotOf(revision: number, doc: DocJSON, deltas: Delta[] = []): Conte
     focused: true,
     active: {},
     can: {},
+    toolbarItems: [],
   };
 }
 

@@ -1,18 +1,36 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { JSONValue } from '@/components/editor/web/editor/native/protocol';
+import { DEFAULT_PROFILE_MESSAGES } from '@/components/editor/web/editor/profiles/messages';
+import { CodeIcon } from '../../icons/lucide/code-icon';
+import { Heading1Icon } from '../../icons/lucide/heading-1-icon';
+import { HighlighterIcon } from '../../icons/lucide/highlighter-icon';
+import { ItalicIcon } from '../../icons/lucide/italic-icon';
+import { LetterBIcon } from '../../icons/lucide/letter-b-icon';
+import { LinkIcon } from '../../icons/lucide/link-icon';
+import { PaletteIcon } from '../../icons/lucide/palette-icon';
+import { PlusIcon } from '../../icons/lucide/plus-icon';
+import { RedoIcon } from '../../icons/lucide/redo-icon';
+import { StrikethroughIcon } from '../../icons/lucide/strikethrough-icon';
+import { TextAlignStartIcon } from '../../icons/lucide/text-align-start-icon';
+import { UnderlineIcon } from '../../icons/lucide/underline-icon';
+import { UndoIcon } from '../../icons/lucide/undo-icon';
 import {
   useEditorBridge,
   type ContentConfig,
   type EditorBridge,
   type EditorContentBridgeProps,
+  type EditorPanelName,
   type StandardFeatureName,
 } from '../../lib/editor-bridge';
 import { createFamilyContext } from '../../lib/family-context';
+import { Icon, type IconProps } from '../../ui/icon';
 import EditorContent from './editor-content';
+import { EditorKeyboardDock } from './editor-keyboard-dock';
+import { EditorToolbar, EditorToolbarItem, EditorToolbarSeparator, EditorToolbarTrigger } from './editor-toolbar';
 
 /**
  * The WebView's own settings: iOS otherwise draws its form bar between the keyboard and the toolbar, and insets
@@ -43,6 +61,26 @@ interface DocumentEditorState {
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
 
+/** What a toolbar item the content reports does when pressed: run a command, or open a panel. */
+type ToolbarControl = { icon: IconProps['as'] } & ({ command: string; args?: JSONValue } | { panel: EditorPanelName });
+
+/** The toolbar's controls, by the id the content reports each item by; an item with no row here is not drawn. */
+const TOOLBAR_CONTROLS: Readonly<Record<string, ToolbarControl>> = {
+  bold: { icon: LetterBIcon, command: 'toggleMark', args: { name: 'bold' } },
+  italic: { icon: ItalicIcon, command: 'toggleMark', args: { name: 'italic' } },
+  underline: { icon: UnderlineIcon, command: 'toggleMark', args: { name: 'underline' } },
+  strike: { icon: StrikethroughIcon, command: 'toggleMark', args: { name: 'strike' } },
+  code: { icon: CodeIcon, command: 'toggleMark', args: { name: 'code' } },
+  highlight: { icon: HighlighterIcon, command: 'toggleMark', args: { name: 'highlight' } },
+  align: { icon: TextAlignStartIcon, panel: 'align' },
+  color: { icon: PaletteIcon, panel: 'color' },
+  link: { icon: LinkIcon, panel: 'link' },
+  'block-type': { icon: Heading1Icon, panel: 'block-type' },
+  undo: { icon: UndoIcon, command: 'undo' },
+  redo: { icon: RedoIcon, command: 'redo' },
+  slash: { icon: PlusIcon, panel: 'slash' },
+};
+
 interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   /** The standard features the document holds, by name, before the app's own from `content-features.ts`. Read once. */
   features?: StandardFeatureName[];
@@ -58,7 +96,10 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   blockMenuLabel?: string;
   /** The accessible name of the grip beside a block. Default: `Block handle`. */
   gripLabel?: string;
-  /** The parts a host places, `DocumentEditorContent` among them. Given none, the editor draws its content. */
+  /**
+   * The parts a host places, `DocumentEditorContent` and `DocumentEditorToolbar` among them. Given none, the editor
+   * draws its content, then its toolbar in an `EditorKeyboardDock`.
+   */
   children?: ReactNode;
 }
 
@@ -107,7 +148,14 @@ function DocumentEditor({
   return (
     <View {...props}>
       <DocumentEditorProvider value={{ bridge, contentProps, config }}>
-        {children ?? <DocumentEditorContent />}
+        {children ?? (
+          <>
+            <DocumentEditorContent />
+            <EditorKeyboardDock>
+              <DocumentEditorToolbar />
+            </EditorKeyboardDock>
+          </>
+        )}
       </DocumentEditorProvider>
     </View>
   );
@@ -119,5 +167,43 @@ function DocumentEditorContent(): ReactNode {
   return <EditorContent kind="document" ref={bridge.contentRef} {...contentProps} config={config} dom={CONTENT_DOM} />;
 }
 
-export { DocumentEditor, DocumentEditorContent };
-export type { DocumentEditorHandle, DocumentEditorProps };
+interface DocumentEditorToolbarProps extends Omit<ViewProps, 'children'> {
+  /** Called with the panel a key of the toolbar opens, such as `slash`. */
+  onOpen?(panel: EditorPanelName): void;
+}
+
+/**
+ * The editor's formatting toolbar, wherever the host places it: `EditorToolbar` drawing the items the content
+ * reports, in its order and words, each running its command in the content or opening its panel through `onOpen`.
+ * It draws nothing until the content sends its first snapshot.
+ */
+function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps): ReactNode {
+  const { bridge, config } = useDocumentEditor('DocumentEditorToolbar');
+  if (bridge.snapshot === null) return null;
+  return (
+    <EditorToolbar label={DEFAULT_PROFILE_MESSAGES.formatting} disabled={config.editable === false} {...props}>
+      {bridge.snapshot.toolbarItems.map((item) => {
+        const control = TOOLBAR_CONTROLS[item.id];
+        if (control === undefined) return null;
+        const icon = <Icon as={control.icon} />;
+        return (
+          <Fragment key={item.id}>
+            {item.separatorBefore && <EditorToolbarSeparator />}
+            {'panel' in control ? (
+              <EditorToolbarTrigger label={item.label} disabled={!item.can} onPress={() => onOpen?.(control.panel)}>
+                {icon}
+              </EditorToolbarTrigger>
+            ) : (
+              <EditorToolbarItem item={item} onPress={() => bridge.run(control.command, control.args)}>
+                {icon}
+              </EditorToolbarItem>
+            )}
+          </Fragment>
+        );
+      })}
+    </EditorToolbar>
+  );
+}
+
+export { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar };
+export type { DocumentEditorHandle, DocumentEditorProps, DocumentEditorToolbarProps };

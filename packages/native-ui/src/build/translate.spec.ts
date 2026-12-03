@@ -1594,6 +1594,7 @@ describe('translateClasses for the slots luma, sera and rhea write in their own 
 /** zui's slots whose ring a device draws as a border, with the modifier a style puts it behind and its state. */
 const RING_SLOTS = [
   { name: 'cn-floating-toolbar', before: '', state: '', ring: 'ring' },
+  { name: 'cn-editor-toolbar', before: '', state: '', ring: 'ring' },
   { name: 'cn-collapsible-card-surface', before: '', state: '', ring: 'ring' },
   { name: 'cn-unsaved-changes-toolbar', before: '', state: '', ring: 'ring' },
   { name: 'cn-unsaved-changes-toolbar', before: 'data-[state=attention]:', state: 'state=attention', ring: 'ring' },

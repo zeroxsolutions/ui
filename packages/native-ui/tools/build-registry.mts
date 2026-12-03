@@ -130,6 +130,8 @@ const EDITOR_SOURCES = [
   'src/registry/components/editor/content-features.ts',
   'src/registry/components/editor/document-editor.tsx',
   'src/registry/components/editor/editor-content.tsx',
+  'src/registry/components/editor/editor-keyboard-dock.tsx',
+  'src/registry/components/editor/editor-toolbar.tsx',
   'src/registry/lib/editor-bridge.ts',
   'src/registry/lib/editor-portal-container.ts',
   'src/registry/lib/family-context.ts',

@@ -324,11 +324,12 @@ const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 
 /**
  * zui's slots whose ring a device draws as a border as wide, of the ring's colour, in each state the style rings them
- * in: the edge of the floating toolbar and of the unsaved changes toolbar, which calls attention by its colour, of a
- * collapsible card, an offline status dot, the line of a pressed pressable card and each keyboard focus ring.
+ * in: the edge of the floating toolbar, of the editor's toolbar and of the unsaved changes toolbar, which calls
+ * attention by its colour, of a collapsible card, an offline status dot, the line of a pressed pressable card and each keyboard focus ring.
  */
 const RING_SLOTS: ReadonlySet<string> = new Set([
   'cn-floating-toolbar',
+  'cn-editor-toolbar',
   'cn-unsaved-changes-toolbar',
   'cn-collapsible-card-surface',
   'cn-status-indicator',
