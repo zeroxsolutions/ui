@@ -227,13 +227,14 @@ describe('turnBlockInto on an aligned line', () => {
 
 describe('undo and redo', () => {
   // jsdom lays nothing out, and its Range has no rects, so ProseMirror's scroll to a focused selection throws.
+  const { getClientRects, getBoundingClientRect } = Range.prototype;
   beforeEach(() => {
     Range.prototype.getClientRects = () => document.createElement('span').getClientRects();
     Range.prototype.getBoundingClientRect = () => new DOMRect();
   });
   afterEach(() => {
-    delete (Range.prototype as Partial<Range>).getClientRects;
-    delete (Range.prototype as Partial<Range>).getBoundingClientRect;
+    Range.prototype.getClientRects = getClientRects;
+    Range.prototype.getBoundingClientRect = getBoundingClientRect;
   });
 
   it('take back an edit and put it again, each saying whether it can run', () => {
