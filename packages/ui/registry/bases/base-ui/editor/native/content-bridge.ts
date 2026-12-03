@@ -35,15 +35,6 @@ interface ContentBridgeOptions {
   frame?(callback: () => void): void;
 }
 
-/** `read()`, or false where the editor throws, as Tiptap does asking `can` of a mark its schema lacks. */
-function safely(read: () => boolean): boolean {
-  try {
-    return read();
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Sends `editor`'s state to a host as it changes, one snapshot per frame however many transactions the frame
  * holds, and one as it starts, and runs the host's commands in it. The host owns an email's or an SMS's value
@@ -62,8 +53,8 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     const active: Record<string, boolean> = {};
     const can: Record<string, boolean> = {};
     for (const { key, name, args, active: holds } of CHROME_COMMANDS) {
-      can[key] = safely(() => editor.can(name, args?.(editor)));
-      if (holds) active[key] = safely(() => holds(editor));
+      can[key] = editor.can(name, args?.(editor));
+      if (holds) active[key] = holds(editor);
     }
     revision += 1;
     const held = deltas;

@@ -1,6 +1,6 @@
 import type { EmailBlockKind, ProblemKind, ProfileProblem } from '@zeroxsolutions/editor-core/profiles/index';
 import type { RenderProblem, RenderProblemKind } from '@zeroxsolutions/editor-core/template/email/index';
-import { DEFAULT_IMAGE_WORDS, type ImageWords } from '../document/features/image/image';
+import { DEFAULT_IMAGE_WORDS, type ImageWords } from '../document/features/image/image-words';
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from '../document/layout/layout-words';
 import { DEFAULT_UPLOAD_MESSAGES, type UploadMessages } from '../document/uploads/upload';
 

@@ -8,6 +8,7 @@ import '../styles.css';
 import { standardKit } from '../document/features/standard/index';
 import { DocumentEditor } from '../document/react/document-editor';
 import { EmailEditor } from '../profiles/email/email-editor';
+import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import { createContentBridge, type ContentBridge, type ContentSnapshot } from './content-bridge';
 
@@ -187,5 +188,45 @@ describe('createContentBridge', () => {
     expect(bridged.bridge.run({ name: 'redo' })).toBe(true);
     bridged.frame();
     expect(firstText(bridged.emitted.at(-1)!.doc)).toBe('abc');
+  });
+
+  it('sends a snapshot as it starts, revision 1, and counts up from there', async () => {
+    const { editor } = await mountDocument([paragraph('Hello')]);
+    const held: (() => void)[] = [];
+    const emitted: ContentSnapshot[] = [];
+    const bridge = createContentBridge(editor, {
+      source,
+      emit: (snapshot) => emitted.push(snapshot),
+      frame: (callback) => held.push(callback),
+    });
+    expect(emitted).toEqual([]);
+
+    for (const callback of held.splice(0)) callback();
+    expect(emitted.map((snapshot) => snapshot.revision)).toEqual([1]);
+    expect(firstText(emitted[0].doc)).toBe('Hello');
+
+    bridge.run({ name: 'selectAll' });
+    for (const callback of held.splice(0)) callback();
+    expect(emitted.map((snapshot) => snapshot.revision)).toEqual([1, 2]);
+  });
+
+  it('sends nothing once disposed, the frame it asked for included', async () => {
+    const bridged = await mountDocument([paragraph('Hello')]);
+    const sent = bridged.emitted.length;
+
+    expect(bridged.bridge.run({ name: 'selectAll' })).toBe(true);
+    bridged.bridge.dispose();
+    bridged.frame();
+
+    expect(bridged.emitted).toHaveLength(sent);
+    expect(bridged.bridge.run({ name: 'selectAll' })).toBe(false);
+  });
+
+  it("asks each chrome command's can with arguments its command takes", async () => {
+    const { editor } = await mountDocument([paragraph('Hello')]);
+
+    for (const { name, args } of CHROME_COMMANDS) {
+      expect(() => editor.run(name, args?.(editor)), name).not.toThrow();
+    }
   });
 });

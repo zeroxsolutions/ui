@@ -15,6 +15,7 @@ const NATIVE_IMPORTS = [
   'document/uploads/upload.ts',
   'document/layout/layout-words.ts',
   'native/protocol.ts',
+  'profiles/messages.ts',
 ];
 
 /** Packages React Native cannot load outside a DOM component. */

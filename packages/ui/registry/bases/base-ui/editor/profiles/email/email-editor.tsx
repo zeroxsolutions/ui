@@ -57,7 +57,7 @@ import { presetsFeature } from '../../document/features/presets/presets-feature'
 import { DocumentEditor } from '../../document/react/document-editor';
 import { ChromeHostProvider } from '../../native/chrome-host';
 import type { ChromeSource } from '../../native/chrome-source';
-import type { ChromeRequest, EditorChrome } from '../../native/protocol';
+import type { ChromeRequest, EditorChrome, JSONValue } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { ChromeControl } from '../../document/ui/chrome-control';
@@ -273,6 +273,15 @@ function withoutSavedKeys(blocks: readonly EditorEmailBlock[]): unknown[] {
     ...(block.id === null ? { key } : {}),
     ...(lanes ? { lanes: lanes.map(withoutSavedKeys) } : {}),
   }));
+}
+
+/**
+ * The blocks as a `JSONValue`, in a copy a host cannot change in place. The type is asserted, not checked:
+ * `JSON.parse` answers `any`, and what it parses is what `JSON.stringify` wrote, which is JSON whatever the blocks'
+ * `unknown` fields hold.
+ */
+function jsonCopyOf(blocks: readonly EditorEmailBlock[]): JSONValue {
+  return JSON.parse(JSON.stringify(blocks)) as JSONValue;
 }
 
 /** Whether two values hold the same content, saved blocks compared by id alone. */
@@ -671,8 +680,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       slash: () => slashItems.current,
       blockMenu: () => setup.ui.blockMenu,
       variables: () => live.current.profile.variables,
-      // The blocks are JSON, as `onChange` hands them to a host; the copy keeps the host from changing them in place.
-      value: () => (reported.current === null ? null : JSON.parse(JSON.stringify(reported.current))),
+      value: () => (reported.current === null ? null : jsonCopyOf(reported.current)),
       problems: () => validated.current ?? [],
     });
   }, [editor, chrome, setup]);
