@@ -106,7 +106,10 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
 
 /**
  * The Document Editor: the web editor drawn in a DOM component, whose bridge the root holds for its parts. As on
- * the web, `content` is read once and the host follows the document through `onChange` and `getJSON`.
+ * the web, `content` is read once and the host follows the document through `onChange` and `getJSON`. Given no
+ * children, its root is shorter by the toolbar's height while the content has the focus, as the toolbar then rides
+ * on the keyboard in the app's PortalHost, so what the host draws below the editor moves as the focus comes and
+ * goes; a host that wants nothing to move places `DocumentEditorToolbar` itself.
  */
 function DocumentEditor({
   features,

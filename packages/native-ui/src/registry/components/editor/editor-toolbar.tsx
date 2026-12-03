@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { Platform, View, type ViewProps } from 'react-native';
 import type { MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import { createFamilyContext } from '../../lib/family-context';
 import { cn } from '../../lib/utils';
@@ -14,6 +14,15 @@ interface EditorToolbarState {
 }
 
 const [EditorToolbarProvider, useEditorToolbar] = createFamilyContext<EditorToolbarState>('EditorToolbar');
+
+/**
+ * On the web, where the content shares the toolbar's document, a mousedown on a control would move the focus to it
+ * and blur the content, losing the press as the toolbar moves; the web editor's own controls keep the focus the
+ * same way. React Native types no `onMouseDown`, and React Native Web passes a View's to its element. A native
+ * control does not take the focus from the WebView, so native draws the toolbar as it is.
+ */
+const KEEPS_CONTENT_FOCUS =
+  Platform.OS === 'web' ? { onMouseDown: (event: { preventDefault(): void }) => event.preventDefault() } : {};
 
 interface EditorToolbarProps extends Omit<ViewProps, 'children'> {
   /** The toolbar's accessible name, which tells it from another toolbar on the screen. */
@@ -37,6 +46,7 @@ function EditorToolbar({ label, disabled = false, className, children, ...props 
       aria-label={label}
       aria-disabled={disabled || undefined}
       className={cn('cn-editor-toolbar cn-editor-toolbar-surface flex-row flex-wrap items-center', className)}
+      {...KEEPS_CONTENT_FOCUS}
       {...props}
     >
       <EditorToolbarProvider value={{ disabled }}>{children}</EditorToolbarProvider>

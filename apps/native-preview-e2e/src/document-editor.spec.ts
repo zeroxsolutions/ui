@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 
 import { DRAWN, openDemo } from './test/preview';
 
+/** What a spec reads of an element's page, which this project types without the DOM's own library. */
+interface InPage {
+  ownerDocument: {
+    defaultView: {
+      requestAnimationFrame(next: () => void): number;
+      getSelection(): { toString(): string } | null;
+    };
+  };
+}
+
 test("typing in the content reaches the host's onChange", async ({ page }) => {
   await openDemo(page, 'document-editor-demo');
   const textbox = page.getByRole('textbox');
@@ -11,6 +21,40 @@ test("typing in the content reaches the host's onChange", async ({ page }) => {
   await page.keyboard.type('one two three');
 
   await expect(page.getByText('3 words')).toBeVisible();
+});
+
+test('Bold on the docked toolbar bolds the selected word, the content keeping the focus through a held press', async ({
+  page,
+}) => {
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox');
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.click();
+  await page.keyboard.type('one two');
+  // The host counts the words from a snapshot sent after the one that docked the toolbar on taking the focus.
+  await expect(page.getByText('2 words')).toBeVisible();
+  for (let step = 0; step < 4; step++) await page.keyboard.press('ArrowLeft');
+  for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowLeft');
+  await expect
+    .poll(() => textbox.evaluate((box: InPage) => box.ownerDocument.defaultView.getSelection()?.toString()))
+    .toBe('one');
+  // Hovering waits for Bold to stand still, then leaves the pointer over it. A person holds a press for several
+  // frames, long enough for the content's snapshot of a blur to reach the host.
+  await page.getByRole('button', { name: 'Bold' }).hover();
+  await page.mouse.down();
+  await textbox.evaluate(
+    (box: InPage) =>
+      new Promise<void>((resolve) => {
+        const view = box.ownerDocument.defaultView;
+        let frames = 3;
+        const next = (): void => void (--frames === 0 ? resolve() : view.requestAnimationFrame(next));
+        view.requestAnimationFrame(next);
+      }),
+  );
+  await page.mouse.up();
+
+  await expect(textbox.locator('strong')).toHaveText('one');
+  await expect(textbox).toBeFocused();
 });
 
 test('a tooltip in the content is drawn in the style', async ({ page }) => {

@@ -3,6 +3,7 @@ import type { ViewProps } from 'react-native';
 import { Portal } from '@rn-primitives/portal';
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { usePortalHostCheck } from '../../lib/overlay';
 
 interface EditorKeyboardDockProps extends Omit<ViewProps, 'children'> {
   /** The `name` of the PortalHost to draw in, when it is not the app's own. */
@@ -17,12 +18,15 @@ interface EditorKeyboardDockProps extends Omit<ViewProps, 'children'> {
 /**
  * Draws its children in the app's PortalHost, across the bottom of the screen: on the keyboard while it is up, and
  * on the bottom safe-area inset while it is down, as an input accessory view sits. It leaves no room where it is
- * drawn, so what it covers is the host's to keep clear. A screen with no `SafeAreaProvider` has no inset.
+ * drawn, so what it covers is the host's to keep clear. A screen with no `SafeAreaProvider` has no inset; one with
+ * no PortalHost draws nothing, which development reports.
  */
 function EditorKeyboardDock({ portalHost, style, children, ...props }: EditorKeyboardDockProps): ReactNode {
   const name = useId();
+  const hostCheck = usePortalHostCheck(true, 'EditorKeyboardDock', portalHost);
   return (
     <Portal name={`editor-keyboard-dock-${name}`} hostName={portalHost}>
+      {hostCheck}
       <EditorKeyboardDockSurface style={style} {...props}>
         {children}
       </EditorKeyboardDockSurface>
