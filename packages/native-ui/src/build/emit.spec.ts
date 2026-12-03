@@ -494,6 +494,16 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     );
   });
 
+  it("installs the chart's d3 types at the versions native-ui compiles it against", () => {
+    const { devDependencies } = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')) as {
+      devDependencies: Record<string, string>;
+    };
+
+    expect(item('charts')?.dependencies).toEqual(
+      expect.arrayContaining(['@types/d3-scale', '@types/d3-shape'].map((name) => `${name}@${devDependencies[name]}`)),
+    );
+  });
+
   it('no item lists devDependencies', () => {
     expect(items.filter((built) => built.devDependencies !== undefined).map((built) => built.name)).toEqual([]);
   });
