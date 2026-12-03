@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { redo, undo } from '@tiptap/pm/history';
 import { Fragment } from '@tiptap/pm/model';
 import { NodeSelection, type Selection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import { z } from 'zod';
@@ -504,5 +505,16 @@ export function makeBuiltInCommands(handle: EngineHandle): Record<string, Resolv
     toggleTaskList: { run: () => runEngine('toggleTaskList') },
     toggleBlockquote: { run: () => runEngine('toggleBlockquote') },
     setHorizontalRule: { run: () => runEngine('setHorizontalRule') },
+
+    // The history a feature installs, Tiptap's undo-redo or a bare history plugin; with none, neither can run.
+    // Neither takes the focus, so a host's toolbar undoes without raising a keyboard the author had closed.
+    undo: {
+      run: () => undo(editor.state, editor.view.dispatch),
+      can: () => undo(editor.state),
+    },
+    redo: {
+      run: () => redo(editor.state, editor.view.dispatch),
+      can: () => redo(editor.state),
+    },
   };
 }

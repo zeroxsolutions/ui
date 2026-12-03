@@ -1,3 +1,4 @@
+import { history } from '@tiptap/pm/history';
 import { NodeSelection } from '@tiptap/pm/state';
 import { z } from 'zod';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -221,5 +222,36 @@ describe('turnBlockInto on an aligned line', () => {
     );
     expect(editor.run('turnBlockInto', { name: 'paragraph' })).toBe(true);
     expect((editor.getJSON().content ?? []).map(alignOf)).toEqual(['center', null]);
+  });
+});
+
+describe('undo and redo', () => {
+  it('take back an edit and put it again, each saying whether it can run', () => {
+    let engine: Editor | undefined;
+    const element = document.createElement('div');
+    document.body.append(element);
+    const editor = createDocumentEditor({
+      features: [{ id: 'history', advanced: { prosePlugins: [history()] } }],
+      content: { type: 'doc', content: [paragraph('a')] },
+      element,
+      onEngine: (raw) => {
+        engine = raw as Editor;
+      },
+    });
+    mounted.push(editor);
+    expect(editor.can('undo')).toBe(false);
+
+    engine!.commands.setTextSelection(2);
+    engine!.commands.insertContent('b');
+    expect(editor.getText()).toBe('ab');
+    expect(editor.can('undo')).toBe(true);
+    expect(editor.can('redo')).toBe(false);
+
+    expect(editor.run('undo')).toBe(true);
+    expect(editor.getText()).toBe('a');
+    expect(editor.can('redo')).toBe(true);
+
+    expect(editor.run('redo')).toBe(true);
+    expect(editor.getText()).toBe('ab');
   });
 });
