@@ -1,3 +1,4 @@
+import { hasReducedMotionListener, initPrefersReducedMotion, prefersReducedMotion } from 'motion/react';
 import { afterAll, beforeAll, beforeEach, expect, vi } from 'vitest';
 import { cdp } from 'vitest/browser';
 
@@ -10,25 +11,47 @@ const WATCH_MS = 600;
 /**
  * Lets Motion play for the cases of the calling `describe`, as for a reader who asked for no reduced motion. The
  * browser project runs as one who did, so every other spec keeps a still page; the setting is put back after.
+ * Each case starts with the pointer off every control; `letMotionPlay` leaves the pointer alone.
  */
 export function playMotion(): void {
-  beforeAll(async () => {
-    await cdp().send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
-    });
-    await vi.waitFor(() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) throw new Error('motion is still reduced');
-    });
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  });
+  letMotionPlay();
   // The pointer rests where the last case left it, and a control drawn under it takes the pointer's enter before its
   // icon is drawn, so a hover would not be a change; it is moved past the page's far corner first.
   beforeEach(async () => {
     await mouse('move', { x: innerWidth - 1, y: innerHeight - 1 });
   });
-  afterAll(async () => {
-    await cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+}
+
+/**
+ * Lets Motion play for the calling `describe`, as `playMotion` does, without moving the pointer before each case: for
+ * a `describe` whose cases only read what its `beforeAll` saw, where a move per case costs a round trip to the
+ * browser and changes nothing.
+ */
+export function letMotionPlay(): void {
+  beforeAll(async () => {
+    await emulateReducedMotion(false);
   });
+  afterAll(async () => {
+    await emulateReducedMotion(true);
+  });
+}
+
+/**
+ * Emulates a reader who asked for reduced motion, or for none, and resolves once Motion reads the same answer.
+ * Motion takes the media query's change a frame or more after `matchMedia` reports it, and `useReducedMotion` keeps
+ * whatever a component's first render read, so an icon drawn in between stays still, or moves, for its whole life.
+ */
+export async function emulateReducedMotion(reduced: boolean): Promise<void> {
+  await cdp().send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }],
+  });
+  if (!hasReducedMotionListener.current) initPrefersReducedMotion();
+  await vi.waitFor(
+    () => {
+      if (prefersReducedMotion.current !== reduced) throw new Error(`Motion still reads reduced motion as ${!reduced}`);
+    },
+    { timeout: 5000 },
+  );
 }
 
 /** The svg drawn inside `control`, as markup, so a frame of an animation reads differently from the rest drawing. */

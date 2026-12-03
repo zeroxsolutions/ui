@@ -9,9 +9,11 @@ import { defineConfig } from 'vitest/config';
 
 /**
  * Input or reads that reach the browser's clipboard, directly or through `test/uploads.ts`'s `pasteImage`, and the
- * motion a spec lets play, through `test/motion.ts`'s `playMotion` or the media it emulates itself.
+ * motion a spec lets play, through `test/motion.ts`'s `playMotion`, `letMotionPlay` or `emulateReducedMotion`, or the
+ * media it emulates itself.
  */
-const SERIAL_USE = /userEvent\.(copy|cut|paste)\(|navigator\.clipboard|pasteImage\(|playMotion\(|setEmulatedMedia/;
+const SERIAL_USE =
+  /userEvent\.(copy|cut|paste)\(|navigator\.clipboard|pasteImage\(|playMotion\(|letMotionPlay\(|emulateReducedMotion\(|setEmulatedMedia/;
 
 /**
  * The browser specs that run one at a time: every page of one browser shares the clipboard, so a spec copying in one

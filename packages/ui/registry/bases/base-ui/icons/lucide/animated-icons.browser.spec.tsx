@@ -3,9 +3,9 @@ import { frameData, visualElementStore } from 'motion/react';
 import { createRef, type ComponentType, type ReactNode, type Ref, type RefObject } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { cdp, userEvent } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
 
-import { drawingIn, playMotion } from '../../../../../test/motion';
+import { drawingIn, emulateReducedMotion, letMotionPlay } from '../../../../../test/motion';
 import { centreOf, mouse } from '../../../../../test/pointer';
 import { drawingsOver } from '../../../../../src/test/drawings-over';
 import { usePlayWhile, type AnimatedIconHandle } from '@/registry/bases/base-ui/hooks/use-animated-icon';
@@ -71,9 +71,7 @@ describe('animated icons in a browser', () => {
 
   beforeAll(async () => {
     // The suite runs as a reader who asked for reduced motion, under which the icons start nothing.
-    await cdp().send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
-    });
+    await emulateReducedMotion(false);
     await until(isMotionIdle, 'a frame loop from before the suite');
     for (const method of ['warn', 'error'] as const) {
       vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
@@ -112,9 +110,7 @@ describe('animated icons in a browser', () => {
   }, PLAY_TIMEOUT_MS * 3);
 
   afterAll(async () => {
-    await cdp().send('Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-    });
+    await emulateReducedMotion(true);
   });
 
   it('plays the set without a warning or an error in the console', () => {
@@ -288,8 +284,9 @@ function ownDrawing(element: Element): string {
 const buttonOf = (name: string): Element => document.querySelector(`[data-icon="${name}"]`) as Element;
 
 /**
- * Every icon is drawn and started at once, then read on every frame for the play window: an icon whose motion starts
- * only after a delay is still caught. An icon counts as played when its drawing on some frame differs from its rest
+ * Every icon is drawn and started at once, then read on every frame until each has played and moved every element it
+ * animates, or Motion has stopped drawing: an icon whose motion starts only after a delay is still caught, however
+ * slowly the browser draws its frames. An icon counts as played when its drawing on some frame differs from its rest
  * drawing, and each element Motion animates in it must itself be drawn otherwise on some frame, so a part left out
  * of the motion fails. At rest, read after the icons are stopped, each element of the icon's Lucide glyph must be
  * drawn whole by some element of the icon: at full opacity, fully drawn, and neither moved, turned nor scaled,
@@ -297,7 +294,7 @@ const buttonOf = (name: string): Element => document.querySelector(`[data-icon="
  * DRAWN_OTHERWISE. A decoration outside the glyph is not checked.
  */
 describe('the walk', () => {
-  playMotion();
+  letMotionPlay();
 
   const played = new Set<string>();
   const unwhole = new Map<string, string[]>();
@@ -355,15 +352,30 @@ describe('the walk', () => {
     }
     const restOf = new Map([...animated.values()].flat().map((element) => [element, ownDrawing(element)]));
     const moved = new Set<Element>();
+    const unplayed = new Set(cases.keys());
+    const unmoved = new Map(restOf);
     for (const handle of handles) handle.current?.startAnimation();
-    await drawingsOver(() => {
-      buttons.forEach((button, index) => {
-        if (drawingIn(button) !== rest[index]) played.add(cases[index].name);
-      });
-      for (const [element, drawing] of restOf)
-        if (!moved.has(element) && ownDrawing(element) !== drawing) moved.add(element);
-      return '';
-    }, PLAY_WINDOW_MS);
+    // Each icon and element is read until it has left its rest drawing once. The watch ends when nothing is left to
+    // see, or when Motion has drawn no frame across two of the browser's, after which nothing would change.
+    const deadline = performance.now() + PLAY_TIMEOUT_MS;
+    let motionAt = frameData.timestamp;
+    let idleFrames = 0;
+    while (performance.now() < deadline && idleFrames < 2) {
+      for (const index of unplayed) {
+        if (drawingIn(buttons[index]) === rest[index]) continue;
+        played.add(cases[index].name);
+        unplayed.delete(index);
+      }
+      for (const [element, drawing] of unmoved) {
+        if (ownDrawing(element) === drawing) continue;
+        moved.add(element);
+        unmoved.delete(element);
+      }
+      if (unplayed.size === 0 && ![...unmoved.keys()].some(holdsValues)) break;
+      await new Promise(requestAnimationFrame);
+      idleFrames = frameData.timestamp === motionAt ? idleFrames + 1 : 0;
+      motionAt = frameData.timestamp;
+    }
     for (const [name, elements] of animated) {
       const valued = elements.filter(holdsValues);
       animated.set(name, valued);
@@ -397,7 +409,7 @@ describe('the walk', () => {
 });
 
 describe('hovering an icon', () => {
-  playMotion();
+  letMotionPlay();
 
   const played = new Map<string, boolean>();
 
