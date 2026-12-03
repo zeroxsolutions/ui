@@ -36,6 +36,8 @@ import type {
   SlashItem,
 } from '@zeroxsolutions/editor-core/document/core/index';
 import { collectUiContributions, type UiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
+import { ChromeHostProvider, useChromeHost } from '../../native/chrome-host';
+import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { attachRef } from '../../shared/attach-ref';
@@ -96,6 +98,8 @@ type DocumentEditorProps = Omit<ComponentProps<'div'>, 'content' | 'onChange'> &
   chrome?: EditorChrome;
   /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
   onChromeRequest?(request: ChromeRequest): void;
+  /** Called once with `chrome: 'host'` as the editor is ready, with what its menus offer, which a host's chrome reads. */
+  onChromeSource?(source: ChromeSource): void;
   /**
    * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar`, `DocumentEditorBubbleMenu`,
    * `DocumentEditorSlashMenu` and `DocumentEditorBlockMenu`, among its own markup. Given none, the editor draws its
@@ -119,14 +123,15 @@ function DocumentEditor({
   gripLabel = 'Block handle',
   chrome = 'web',
   onChromeRequest,
+  onChromeSource,
   children,
   ref,
   ...props
 }: DocumentEditorProps): ReactNode {
   const [engine, setEngine] = useState<unknown>(null);
   const [editor, setEditor] = useState<IEditor | null>(null);
-  const callbacks = useRef({ onReady, onChange });
-  callbacks.current = { onReady, onChange };
+  const callbacks = useRef({ onReady, onChange, onChromeSource });
+  callbacks.current = { onReady, onChange, onChromeSource };
   // The features are read once, as the build below reads them, so their items are too.
   const [contributions] = useState(() => collectUiContributions(features ?? []));
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -161,17 +166,34 @@ function DocumentEditor({
   // A profile editor passes `chrome` with no `onChromeRequest` and asks in its own words, so only one of them asks.
   useSlashRequests(chrome === 'host' && onChromeRequest ? editor : null, onChromeRequest, 'Type to search');
 
+  useEffect(() => {
+    if (!editor || chrome !== 'host') return;
+    callbacks.current.onChromeSource?.({
+      slash: () => contributions.slash,
+      blockMenu: () => contributions.blockMenu,
+      variables: () => [],
+      value: () => null,
+      problems: () => [],
+    });
+  }, [editor, chrome, contributions]);
+
+  // A profile editor's node views reach the host it was given, through the provider it draws this editor inside.
+  const host = useChromeHost();
+  const request = onChromeRequest ?? host.request;
+
   return (
     <div data-slot="document-editor" {...props} ref={attach}>
       <DocumentEditorProvider
         value={{ editor, engine, chrome, contributions, gripLabel, blockMenuLabel, root, surface, setSurface }}
       >
-        {children ?? (
-          <>
-            <DocumentEditorContent />
-            <DocumentEditorBlockMenu />
-          </>
-        )}
+        <ChromeHostProvider chrome={chrome} request={request}>
+          {children ?? (
+            <>
+              <DocumentEditorContent />
+              <DocumentEditorBlockMenu />
+            </>
+          )}
+        </ChromeHostProvider>
       </DocumentEditorProvider>
     </div>
   );

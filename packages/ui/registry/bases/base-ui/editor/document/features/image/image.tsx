@@ -37,6 +37,7 @@ import {
 import { blockLayoutAttrs } from '../../blocks/block-layout-attrs';
 import { BlockLayoutFrame, type BlockLayoutPlace } from '../../blocks/block-layout-frame';
 import { layoutWordsOf, type LayoutWords } from '../../layout/layout-words';
+import { DEFAULT_IMAGE_WORDS, type ImageWords } from './image-words';
 
 /**
  * A block image — a pure custom node (no engine extension): declarative
@@ -79,27 +80,6 @@ function imageWidthOf(width: unknown): LayoutWidth | null {
   if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0) return null;
   return width > 1 ? widthFromPixels(width, DOCUMENT_CONTENT_WIDTH) : width;
 }
-
-/** The words the image block draws: its popover's button and fields, and an image with no address. */
-interface ImageWords {
-  readonly edit: string;
-  readonly address: string;
-  readonly alt: string;
-  readonly altPlaceholder: string;
-  readonly caption: string;
-  readonly link: string;
-  readonly empty: string;
-}
-
-const DEFAULT_IMAGE_WORDS: ImageWords = {
-  edit: 'Edit',
-  address: 'Image address',
-  alt: 'Alt text',
-  altPlaceholder: 'Describe the image',
-  caption: 'Caption',
-  link: 'Link',
-  empty: 'Empty image',
-};
 
 /** `words` over the English; a getter is read each time the block draws, so a host's language change shows. */
 function imageWordsOf(words: Partial<ImageWords> | (() => ImageWords) | undefined): ImageWords {

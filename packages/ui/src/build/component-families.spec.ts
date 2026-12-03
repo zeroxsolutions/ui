@@ -50,6 +50,8 @@ const KEPT: Record<string, string> = {
     'draws no element of its own, as the Tooltip it wraps draws none',
   'no-data-slot registry/bases/base-ui/editor/document/ui/editor-tooltip.tsx EditorTooltipProvider':
     'draws no element of its own, only the delay its children read',
+  'no-data-slot registry/bases/base-ui/editor/native/chrome-host.tsx ChromeHostProvider':
+    'draws no element of its own, only the context its node views read the host from',
   'no-data-slot registry/bases/base-ui/editor/composer/triggers/trigger-layer.tsx TriggerLayer':
     'draws no element of its own; each menu it mounts opens over the page with its own data-slot',
   'no-data-slot registry/bases/base-ui/editor/shared/theme/editor-theme-provider.tsx EditorThemeProvider':

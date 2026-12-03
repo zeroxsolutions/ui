@@ -55,6 +55,8 @@ import {
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { presetsFeature } from '../../document/features/presets/presets-feature';
 import { DocumentEditor } from '../../document/react/document-editor';
+import { ChromeHostProvider } from '../../native/chrome-host';
+import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
@@ -176,6 +178,11 @@ interface EmailEditorBaseProps {
   chrome?: EditorChrome;
   /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
   onChromeRequest?(request: ChromeRequest): void;
+  /**
+   * Called once with `chrome: 'host'` as the editor is ready, with what its menus offer, the declared variables,
+   * the blocks it last reported and its problems, which a host's chrome reads.
+   */
+  onChromeSource?(source: ChromeSource): void;
   /**
    * The parts a host places among its own markup: `EmailEditorToolbar`, `EmailEditorTabs`, `EmailEditorContent`,
    * `EmailEditorPreview` and `EmailEditorFooter`. Given none, the editor draws the toolbar and the tabs in one row,
@@ -359,6 +366,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   onReady,
   chrome = 'web',
   onChromeRequest,
+  onChromeSource,
   children,
 }: EmailEditorProps<LayoutProps>): ReactNode {
   const idBase = useId();
@@ -384,8 +392,21 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     onChange,
     onValidate,
     onBlur,
+    onChromeSource,
   });
-  live.current = { profile, required, structure, renderer, previewInput, text, upload, onChange, onValidate, onBlur };
+  live.current = {
+    profile,
+    required,
+    structure,
+    renderer,
+    previewInput,
+    text,
+    upload,
+    onChange,
+    onValidate,
+    onBlur,
+    onChromeSource,
+  };
 
   const hosts = useRef(new Map<string, HTMLElement>());
   const host = useCallback((key: string) => {
@@ -642,6 +663,20 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     next.focus();
   };
 
+  const slashItems = useRef(items.slash);
+  slashItems.current = items.slash;
+  useEffect(() => {
+    if (!editor || chrome !== 'host') return;
+    live.current.onChromeSource?.({
+      slash: () => slashItems.current,
+      blockMenu: () => setup.ui.blockMenu,
+      variables: () => live.current.profile.variables,
+      // The blocks are JSON, as `onChange` hands them to a host; the copy keeps the host from changing them in place.
+      value: () => (reported.current === null ? null : JSON.parse(JSON.stringify(reported.current))),
+      problems: () => validated.current ?? [],
+    });
+  }, [editor, chrome, setup]);
+
   const locked = structure === 'locked';
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
@@ -701,74 +736,81 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       {...focus}
       onKeyDownCapture={keyDown}
     >
-      <EmailEditorProvider value={state}>
-        {children !== undefined ? (
-          tabbed(children)
-        ) : (
-          <>
-            {tabs ? (
-              tabbed(
-                <>
-                  <div data-slot="email-editor-bar" className="flex items-center gap-3">
-                    <EmailEditorToolbar className="min-w-0 self-start" />
-                    <EmailEditorTabs className="ms-auto shrink-0" />
-                  </div>
-                  <EmailEditorContent />
-                  <EmailEditorPreview />
-                </>,
-              )
-            ) : (
-              <>
-                <EmailEditorToolbar className="min-w-0 self-start" />
-                <EmailEditorContent />
-              </>
-            )}
-            <EmailEditorFooter />
-          </>
-        )}
-      </EmailEditorProvider>
-      {surface &&
-        createPortal(
-          <DocumentEditor
-            features={setup.features}
-            content={initialContent}
-            editable={!readOnly}
-            chrome={chrome}
-            blockMenuLabel={text.blockActions}
-            gripLabel={text.blockHandle}
-            onReady={(ready) => {
-              setEditor(ready);
-              onReady?.(ready);
-            }}
-          />,
-          surface,
-        )}
-      {menus && <TriggerLayer editor={editor} triggers={[variables]} />}
-      {menus && !locked && (
-        <SlashMenu editor={editor} items={items.slash} placeholder={text.slashSearch} emptyText={text.slashEmpty} />
-      )}
-      {menus && (
-        <EmailEditorBubbleMenu editor={editor} items={items.bubble} container={root} label={text.selectionFormatting} />
-      )}
-      {menus && <EmailLinkPopover editor={editor} messages={text} />}
-      <EditorTooltipProvider>
-        {rows.map((row) =>
-          createPortal(
+      <ChromeHostProvider chrome={chrome} request={onChromeRequest}>
+        <EmailEditorProvider value={state}>
+          {children !== undefined ? (
+            tabbed(children)
+          ) : (
             <>
-              {marksOf(row).map((mark) => (
-                <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
-              ))}
-              {renderBlockAdornment && (
-                <span data-slot="email-editor-block-adornment" className="contents">
-                  {renderBlockAdornment(row.id, row.key)}
-                </span>
+              {tabs ? (
+                tabbed(
+                  <>
+                    <div data-slot="email-editor-bar" className="flex items-center gap-3">
+                      <EmailEditorToolbar className="min-w-0 self-start" />
+                      <EmailEditorTabs className="ms-auto shrink-0" />
+                    </div>
+                    <EmailEditorContent />
+                    <EmailEditorPreview />
+                  </>,
+                )
+              ) : (
+                <>
+                  <EmailEditorToolbar className="min-w-0 self-start" />
+                  <EmailEditorContent />
+                </>
               )}
-            </>,
-            host(row.key),
-            row.key,
-          ),
+              <EmailEditorFooter />
+            </>
+          )}
+        </EmailEditorProvider>
+        {surface &&
+          createPortal(
+            <DocumentEditor
+              features={setup.features}
+              content={initialContent}
+              editable={!readOnly}
+              chrome={chrome}
+              blockMenuLabel={text.blockActions}
+              gripLabel={text.blockHandle}
+              onReady={(ready) => {
+                setEditor(ready);
+                onReady?.(ready);
+              }}
+            />,
+            surface,
+          )}
+        {menus && <TriggerLayer editor={editor} triggers={[variables]} />}
+        {menus && !locked && (
+          <SlashMenu editor={editor} items={items.slash} placeholder={text.slashSearch} emptyText={text.slashEmpty} />
         )}
-      </EditorTooltipProvider>
+        {menus && (
+          <EmailEditorBubbleMenu
+            editor={editor}
+            items={items.bubble}
+            container={root}
+            label={text.selectionFormatting}
+          />
+        )}
+        {menus && <EmailLinkPopover editor={editor} messages={text} />}
+        <EditorTooltipProvider>
+          {rows.map((row) =>
+            createPortal(
+              <>
+                {marksOf(row).map((mark) => (
+                  <ProblemMarker key={mark.id} id={mark.id} messages={mark.messages} label={text.problemMarker} />
+                ))}
+                {renderBlockAdornment && (
+                  <span data-slot="email-editor-block-adornment" className="contents">
+                    {renderBlockAdornment(row.id, row.key)}
+                  </span>
+                )}
+              </>,
+              host(row.key),
+              row.key,
+            ),
+          )}
+        </EditorTooltipProvider>
+      </ChromeHostProvider>
     </div>
   );
 }

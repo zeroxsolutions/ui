@@ -35,6 +35,9 @@ import { sameBlockContent } from '@zeroxsolutions/editor-core/template/email/ind
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { DocumentEditor } from '../../document/react/document-editor';
 import { EditorToolbar, type EditorToolbarProps } from '../../document/ui/editor-toolbar';
+import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
+import { ChromeHostProvider } from '../../native/chrome-host';
+import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
 import { SlashMenu } from '../../document/ui/slash-menu';
@@ -81,6 +84,11 @@ interface SmsEditorProps {
   chrome?: EditorChrome;
   /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
   onChromeRequest?(request: ChromeRequest): void;
+  /**
+   * Called once with `chrome: 'host'` as the editor is ready, with what its menus offer, the declared variables, the
+   * body it last reported and its problems, which a host's chrome reads.
+   */
+  onChromeSource?(source: ChromeSource): void;
   /**
    * The parts a host places among its own markup: `SmsEditorToolbar`, `SmsEditorContent`, `SmsEditorFooter` and
    * `SmsEditorMeter`. Given none, the editor draws the toolbar, the content, then the footer holding the meter.
@@ -196,12 +204,13 @@ function SmsEditor({
   onReady,
   chrome = 'web',
   onChromeRequest,
+  onChromeSource,
   children,
 }: SmsEditorProps): ReactNode {
   const idBase = useId();
   const text = useMemo(() => profileMessages(messages), [messages]);
-  const live = useRef({ profile, label, text, onChange, onValidate, onBlur });
-  live.current = { profile, label, text, onChange, onValidate, onBlur };
+  const live = useRef({ profile, label, text, onChange, onValidate, onBlur, onChromeSource });
+  live.current = { profile, label, text, onChange, onValidate, onBlur, onChromeSource };
 
   const marksRef = useRef<readonly SmsMark[]>([]);
   const unplacedRef = useRef<readonly string[]>([]);
@@ -211,11 +220,8 @@ function SmsEditor({
       () => marksRef.current,
       () => live.current.label,
     );
-    return {
-      variables,
-      overlay,
-      features: [...smsKit(profile, { variables }), overlay.feature],
-    };
+    const features = [...smsKit(profile, { variables }), overlay.feature];
+    return { variables, overlay, features, ui: collectUiContributions(features) };
   });
 
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -353,6 +359,19 @@ function SmsEditor({
     nextMarker(markers, marker ?? caretNode() ?? target, event.shiftKey).focus();
   };
 
+  const slashItems = useRef(slash);
+  slashItems.current = slash;
+  useEffect(() => {
+    if (!editor || chrome !== 'host') return;
+    live.current.onChromeSource?.({
+      slash: () => slashItems.current,
+      blockMenu: () => setup.ui.blockMenu,
+      variables: () => live.current.profile.variables,
+      value: () => reported.current,
+      problems: () => validated.current ?? [],
+    });
+  }, [editor, chrome, setup]);
+
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
   useSlashRequests(editing && chrome === 'host' ? editor : null, onChromeRequest, text.slashSearch);
@@ -383,17 +402,19 @@ function SmsEditor({
       {...focus}
       onKeyDownCapture={keyDown}
     >
-      <SmsEditorProvider value={state}>
-        {children ?? (
-          <>
-            <SmsEditorToolbar className="min-w-0 self-start" />
-            <SmsEditorContent />
-            <SmsEditorFooter>
-              <SmsEditorMeter />
-            </SmsEditorFooter>
-          </>
-        )}
-      </SmsEditorProvider>
+      <ChromeHostProvider chrome={chrome} request={onChromeRequest}>
+        <SmsEditorProvider value={state}>
+          {children ?? (
+            <>
+              <SmsEditorToolbar className="min-w-0 self-start" />
+              <SmsEditorContent />
+              <SmsEditorFooter>
+                <SmsEditorMeter />
+              </SmsEditorFooter>
+            </>
+          )}
+        </SmsEditorProvider>
+      </ChromeHostProvider>
       {menus && <TriggerLayer editor={editor} triggers={[variables]} />}
       {menus && <SlashMenu editor={editor} items={slash} placeholder={text.slashSearch} emptyText={text.noVariables} />}
     </div>

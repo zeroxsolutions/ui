@@ -1685,6 +1685,26 @@
           "target": "@components/editor/document/ui/use-editor-changes.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/chrome-commands.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/chrome-commands.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/chrome-host.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/native/chrome-host.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/chrome-source.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/chrome-source.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/content-bridge.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/content-bridge.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/native/protocol.ts",
           "type": "registry:component",
           "target": "@components/editor/native/protocol.ts"
@@ -3248,6 +3268,11 @@
           "path": "registry/bases/base-ui/editor/document/features/image/image.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/features/image/image.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/document/features/image/image-words.ts",
+          "type": "registry:component",
+          "target": "@components/editor/document/features/image/image-words.ts"
         }
       ],
       "css": {
@@ -3425,6 +3450,11 @@
           "path": "registry/bases/base-ui/editor/document/features/link/link.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/features/link/link.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/document/features/link/link-href.ts",
+          "type": "registry:component",
+          "target": "@components/editor/document/features/link/link-href.ts"
         }
       ],
       "dependencies": ["@tiptap/extension-link", "@zeroxsolutions/editor-core", "zod"]
