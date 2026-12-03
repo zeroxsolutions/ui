@@ -46,6 +46,9 @@
     },
     {
       "path": "../../packages/fluent-emoji/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/editor-core/tsconfig.lib.json"
     }
   ]
 }
