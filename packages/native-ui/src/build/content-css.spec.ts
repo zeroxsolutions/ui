@@ -15,8 +15,20 @@ const CLOSURE = join(__dirname, '../..', 'dist/src/nativewind-vega', WEB_ROOT);
 const PARTS_MODULE = join(__dirname, 'content-css.testing.ts');
 const COMPILE_DEADLINE = 120_000;
 
-/** `compileContentCss(style, CLOSURE)` taken apart, in Node, as build-registry runs it. */
-async function compiled(style: Style): Promise<ContentCssParts> {
+/** Each style's compile, made once for every case that reads it. */
+const compiles = new Map<Style, Promise<ContentCssParts>>();
+
+/** `compileContentCss(style, CLOSURE)` taken apart, in Node, as build-registry runs it; compiled once per style. */
+function compiled(style: Style): Promise<ContentCssParts> {
+  const known = compiles.get(style);
+  if (known !== undefined) return known;
+  const compiling = compileInNode(style);
+  compiles.set(style, compiling);
+  return compiling;
+}
+
+/** `compileContentCss(style, CLOSURE)` taken apart, in a Node child process. */
+async function compileInNode(style: Style): Promise<ContentCssParts> {
   const { stdout } = await promisify(execFile)(
     process.execPath,
     [

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { DocumentEditor } from '@/components/editor/document-editor';
+import { Text } from '@/components/ui/text';
 
 /** A cell of `type` holding `text`. */
 function cell(type: 'tableHeader' | 'tableCell', text: string): NodeJSON {
@@ -23,9 +25,17 @@ const TABLE_DOCUMENT: DocJSON = {
   ],
 };
 
-/** A Document Editor opened on a table, whose block toolbar the content draws with its tooltips. */
+/**
+ * A Document Editor opened on a table, whose block toolbar the content draws with its tooltips, under a caption the
+ * host draws outside the content.
+ */
 function DocumentEditorTableDemo(): ReactNode {
-  return <DocumentEditor features={['standard', 'table']} content={TABLE_DOCUMENT} />;
+  return (
+    <View className="gap-4">
+      <Text>Quarterly figures</Text>
+      <DocumentEditor features={['standard', 'table']} content={TABLE_DOCUMENT} />
+    </View>
+  );
 }
 
 export { DocumentEditorTableDemo };

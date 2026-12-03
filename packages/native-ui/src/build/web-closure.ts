@@ -121,19 +121,23 @@ const PORTAL_CONTAINER_HOOK = 'usePortalContainer';
 
 /**
  * `source` with each Base UI `<X.Portal>` that names no `container` given `container={usePortalContainer()}`, and
- * the hook imported, so that inside a native editor's DOM content every popup mounts in the content's portal
- * container, under the root its style's sheet is scoped to. The attribute is written first, so a `container` a
- * caller spreads in still wins. A file with no such `Portal` is left as it is.
- * @throws {Error} `<file> draws a Portal and imports nothing to place the hook after`
+ * the hook imported after the file's last import, in that import's quotes and with its semicolon or none, so that
+ * inside a native editor's DOM content every popup mounts in the content's portal container, under the root its
+ * style's sheet is scoped to. The attribute is written first, so a `container` a caller spreads in still wins. A
+ * file with no such `Portal` is left as it is.
  * @param file - the source's path, whose extension says whether it holds JSX
+ * @throws {Error} `<file> draws a Portal and imports nothing to place the hook after`
+ * @throws {Error} `<file> already binds usePortalContainer`, where the import would shadow or clash with it
  */
 export function withPortalContainer(source: string, file: string): string {
   if (!file.endsWith('.tsx')) return source;
   const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const insertions: number[] = [];
-  let lastImportEnd = 0;
+  let lastImport: ts.ImportDeclaration | undefined;
+  let bindsHook = false;
   const visit = (node: ts.Node): void => {
-    if (ts.isImportDeclaration(node)) lastImportEnd = node.getEnd();
+    if (ts.isImportDeclaration(node)) lastImport = node;
+    if (ts.isIdentifier(node) && node.text === PORTAL_CONTAINER_HOOK) bindsHook = true;
     if (
       (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
       /\.Portal$/.test(node.tagName.getText())
@@ -147,10 +151,15 @@ export function withPortalContainer(source: string, file: string): string {
   };
   visit(sourceFile);
   if (insertions.length === 0) return source;
-  if (lastImportEnd === 0) throw new Error(`${file} draws a Portal and imports nothing to place the hook after`);
+  if (lastImport === undefined) throw new Error(`${file} draws a Portal and imports nothing to place the hook after`);
+  if (bindsHook) throw new Error(`${file} already binds ${PORTAL_CONTAINER_HOOK}`);
   let written = source;
   for (const at of insertions.reverse()) {
     written = `${written.slice(0, at)} container={${PORTAL_CONTAINER_HOOK}()}${written.slice(at)}`;
   }
-  return `${written.slice(0, lastImportEnd)}\nimport { ${PORTAL_CONTAINER_HOOK} } from '${PORTAL_CONTAINER_MODULE}';${written.slice(lastImportEnd)}`;
+  const quote = lastImport.moduleSpecifier.getText().charAt(0);
+  const end = lastImport.getText().endsWith(';') ? ';' : '';
+  const hookImport = `import { ${PORTAL_CONTAINER_HOOK} } from ${quote}${PORTAL_CONTAINER_MODULE}${quote}${end}`;
+  const at = lastImport.getEnd();
+  return `${written.slice(0, at)}\n${hookImport}${written.slice(at)}`;
 }

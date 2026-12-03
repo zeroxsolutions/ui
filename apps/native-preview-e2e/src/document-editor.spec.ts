@@ -23,16 +23,17 @@ test('a tooltip in the content is drawn in the style', async ({ page }) => {
   const tooltip = page.getByText('Full width', { exact: true });
   await expect(tooltip).toBeVisible();
 
-  // The content's sheet reaches only what its root holds, so the tooltip has to mount under the root that holds the
-  // document, below the page's body.
-  const sharedAncestor = await textbox.evaluate(
-    (box, drawn) => {
+  // The content's sheet reaches only what its root holds, so the tooltip has to mount under the element that holds
+  // the document and none of what the host draws, such as the demo's caption.
+  const caption = page.getByText('Quarterly figures', { exact: true });
+  await expect(caption).toBeVisible();
+  const holdsTooltipNotCaption = await textbox.evaluate(
+    (box, [drawn, hosted]) => {
       let ancestor = box.parentElement;
       while (ancestor !== null && !ancestor.contains(drawn)) ancestor = ancestor.parentElement;
-      return ancestor === null ? null : ancestor.tagName;
+      return ancestor !== null && !ancestor.contains(hosted);
     },
-    await tooltip.elementHandle(),
+    [await tooltip.elementHandle(), await caption.elementHandle()] as const,
   );
-  expect(sharedAncestor).not.toBeNull();
-  expect(sharedAncestor).not.toMatch(/^(?:BODY|HTML)$/);
+  expect(holdsTooltipNotCaption).toBe(true);
 });

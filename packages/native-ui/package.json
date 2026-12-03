@@ -158,6 +158,7 @@
           "{projectRoot}/src/build/**/*",
           "{projectRoot}/src/registry/**/*",
           "{projectRoot}/src/examples/**/*",
+          "{projectRoot}/src/css.d.ts",
           "{workspaceRoot}/packages/ui/package.json",
           "{workspaceRoot}/packages/ui/registry/bases/base-ui/**/*",
           "!{workspaceRoot}/packages/ui/registry/bases/base-ui/**/*.spec.[jt]s?(x)",

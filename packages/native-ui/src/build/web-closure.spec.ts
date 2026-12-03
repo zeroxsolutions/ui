@@ -65,6 +65,154 @@ describe('rewriteWebImports', () => {
   });
 });
 
+/**
+ * The Base UI portals of `source`, read from the file's own imports: every `Portal` read off a namespace a
+ * `@base-ui/react` module binds, since Base UI publishes a part only on its component's namespace. One drawn as
+ * `<Namespace.Portal>` is missing its container unless it names `container`; one read anywhere else, as an alias,
+ * a destructured binding or a value, and a `Portal` imported by name, are missing it too, since no element names it.
+ */
+function unplacedPortals(source: string, file: string): { portals: number; missing: string[] } {
+  const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const namespaces = new Set<string>();
+  const missing: string[] = [];
+  let portals = 0;
+  for (const statement of sourceFile.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    if (!statement.moduleSpecifier.text.startsWith('@base-ui/react')) continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (bindings === undefined || !ts.isNamedImports(bindings)) continue;
+    for (const element of bindings.elements) {
+      if ((element.propertyName ?? element.name).getText() === 'Portal') missing.push(`import ${element.getText()}`);
+      else namespaces.add(element.name.text);
+    }
+  }
+  const visit = (node: ts.Node): void => {
+    if (ts.isBindingElement(node) && (node.propertyName ?? node.name).getText() === 'Portal') {
+      missing.push(`binding ${node.getText()}`);
+    }
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      node.name.text === 'Portal' &&
+      ts.isIdentifier(node.expression) &&
+      namespaces.has(node.expression.text) &&
+      !ts.isJsxClosingElement(node.parent)
+    ) {
+      portals += 1;
+      const element = node.parent;
+      const drawn =
+        (ts.isJsxOpeningElement(element) || ts.isJsxSelfClosingElement(element)) && element.tagName === node;
+      const named =
+        drawn &&
+        element.attributes.properties.some(
+          (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === 'container',
+        );
+      if (!named) missing.push(drawn ? `<${node.getText()}>` : node.getText());
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return { portals, missing };
+}
+
+describe('withPortalContainer', () => {
+  const FILE = 'ui/tooltip.tsx';
+
+  it("gives a portal naming no container the content's, before what it spreads, and imports the hook in the file's own style", () => {
+    const source = [
+      '"use client"',
+      '',
+      'import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"',
+      'import { cn } from "cn"',
+      '',
+      'function Content(props) {',
+      '  return <TooltipPrimitive.Portal {...props}><div className={cn("a")} /></TooltipPrimitive.Portal>',
+      '}',
+      '',
+    ].join('\n');
+
+    expect(withPortalContainer(source, FILE)).toBe(
+      [
+        '"use client"',
+        '',
+        'import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"',
+        'import { cn } from "cn"',
+        'import { usePortalContainer } from "@/lib/editor-portal-container"',
+        '',
+        'function Content(props) {',
+        '  return <TooltipPrimitive.Portal container={usePortalContainer()} {...props}><div className={cn("a")} /></TooltipPrimitive.Portal>',
+        '}',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('writes the import with single quotes and a semicolon where the file does', () => {
+    const source = [
+      "import { Popover as PopoverPrimitive } from '@base-ui/react/popover';",
+      '',
+      'const Popup = () => <PopoverPrimitive.Portal />;',
+      '',
+    ].join('\n');
+
+    expect(withPortalContainer(source, 'editor/document/ui/rect-popover.tsx')).toBe(
+      [
+        "import { Popover as PopoverPrimitive } from '@base-ui/react/popover';",
+        "import { usePortalContainer } from '@/lib/editor-portal-container';",
+        '',
+        'const Popup = () => <PopoverPrimitive.Portal container={usePortalContainer()} />;',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('leaves a portal that names its own container as it is', () => {
+    const source = [
+      "import { Popover as PopoverPrimitive } from '@base-ui/react/popover';",
+      '',
+      'const Popup = ({ into }) => <PopoverPrimitive.Portal container={into} />;',
+      '',
+    ].join('\n');
+
+    expect(withPortalContainer(source, FILE)).toBe(source);
+  });
+
+  it('refuses a file that draws a portal and imports nothing', () => {
+    expect(() => withPortalContainer('const Popup = () => <PopoverPrimitive.Portal />;\n', FILE)).toThrow(
+      `${FILE} draws a Portal and imports nothing to place the hook after`,
+    );
+  });
+
+  it('refuses a file that already binds the name of the hook', () => {
+    const source = [
+      "import { Popover as PopoverPrimitive } from '@base-ui/react/popover';",
+      '',
+      'const usePortalContainer = () => undefined;',
+      'const Popup = () => <PopoverPrimitive.Portal />;',
+      '',
+    ].join('\n');
+
+    expect(() => withPortalContainer(source, FILE)).toThrow(`${FILE} already binds usePortalContainer`);
+  });
+});
+
+describe("the guard's portal finder", () => {
+  it('counts a portal imported by name, aliased or destructured as one with no container', () => {
+    const source = [
+      "import { Portal } from '@base-ui/react/portal';",
+      "import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';",
+      'const Aliased = TooltipPrimitive.Portal;',
+      'const { Portal: Destructured } = TooltipPrimitive;',
+      'const Drawn = () => <TooltipPrimitive.Portal container={null}></TooltipPrimitive.Portal>;',
+      '',
+    ].join('\n');
+
+    expect(unplacedPortals(source, 'ui/tooltip.tsx')).toEqual({
+      portals: 2,
+      missing: ['import Portal', 'TooltipPrimitive.Portal', 'binding Portal: Destructured'],
+    });
+  });
+});
+
 describe('the web closure each tree holds', () => {
   const webFolder = (tree: string): string => join(TREES, tree, WEB_ROOT);
 
@@ -102,28 +250,9 @@ describe('the web closure each tree holds', () => {
     let portals = 0;
     for (const tree of readdirSync(TREES).sort()) {
       for (const file of filesUnder(webFolder(tree)).filter((path) => path.endsWith('.tsx'))) {
-        const path = join(webFolder(tree), file);
-        const source = ts.createSourceFile(
-          path,
-          readFileSync(path, 'utf8'),
-          ts.ScriptTarget.Latest,
-          true,
-          ts.ScriptKind.TSX,
-        );
-        const visit = (node: ts.Node): void => {
-          if (
-            (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-            /\.Portal$/.test(node.tagName.getText())
-          ) {
-            portals += 1;
-            const named = node.attributes.properties.some(
-              (attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() === 'container',
-            );
-            if (!named) missing.push(`${tree}/${file}: <${node.tagName.getText()}>`);
-          }
-          ts.forEachChild(node, visit);
-        };
-        visit(source);
+        const found = unplacedPortals(readFileSync(join(webFolder(tree), file), 'utf8'), file);
+        portals += found.portals;
+        missing.push(...found.missing.map((portal) => `${tree}/${file}: ${portal}`));
       }
     }
 
