@@ -5,10 +5,14 @@ description: Set up an Expo app to install zui native items with the shadcn CLI,
 
 These steps start from a new Expo app. An existing app skips the first step and checks each of the others.
 
+The items need Expo SDK 56, React Native 0.85 and React 19.2. They pin the native packages of SDK 56, such as
+Reanimated 4.3.1, so one registry cannot serve SDK 56 and 58 at once: in an SDK 58 app the CLI's install fails with
+`ERESOLVE`, because Reanimated 4.3.1 accepts React Native 0.81 to 0.85 only.
+
 ## Create an Expo app
 
 ```bash
-npx create-expo-app@latest my-app --template blank-typescript
+npx create-expo-app@latest my-app --template blank-typescript@sdk-56
 ```
 
 ## Set up the engine
@@ -21,10 +25,18 @@ Set the engine up by its own guide, then make the changes zui needs on top of it
 
 Install NativeWind 4.2.7 or later, 4.x only, with `tailwindcss@^3.4.17`, by
 [NativeWind's Expo guide](https://www.nativewind.dev/docs/getting-started/installation). The items were tested
-on NativeWind 4.2.7. Expo SDK 57 and later run Reanimated 4, which needs `react-native-worklets` beside it:
+on NativeWind 4.2.7. Expo SDK 56 runs Reanimated 4, which needs `react-native-worklets` beside it:
 
 ```bash
 npx expo install react-native-reanimated react-native-worklets react-native-safe-area-context
+```
+
+An app that installs with pnpm also declares `react-native-css-interop`, which NativeWind's Babel preset rewrites
+the app's JSX to. pnpm does not hoist it to the app, so without it `expo export` fails to resolve
+`react-native-css-interop/jsx-runtime`:
+
+```bash
+npx expo install react-native-css-interop
 ```
 
 `className` needs NativeWind's Babel preset. In `babel.config.js`:
