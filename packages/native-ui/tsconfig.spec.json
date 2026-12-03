@@ -21,7 +21,10 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/**/*.testing.ts",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "src/registry/components/editor/**/*.ts",
+    "src/registry/components/editor/**/*.tsx",
+    "src/registry/lib/editor-*.ts"
   ],
   "references": [
     {

@@ -61,6 +61,8 @@ const WEB_ENTRIES = [
   'editor/document/uploads/index.ts',
 ];
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
+/** An engine's own copy of a source, such as `icon.uniwind.tsx`, which {@link sourceFor} picks. */
+const ENGINE_FILE = new RegExp(`\\.(?:${ENGINES.join('|')})\\.tsx?$`);
 
 // tailwind-merge 3 knows only Tailwind 4's class names, and NativeWind 4 runs on Tailwind 3.
 const PINNED_RANGES = {
@@ -108,6 +110,33 @@ function writeFileWithFolders(path: string, content: string): void {
 }
 
 /**
+ * The source at `path`, such as `src/registry/ui/button.tsx`, as `engine` in `style` emits it: its slots
+ * translated and its relative imports aliased.
+ * @param radius - the theme's `--radius` for `engine`, which a slot's radius less a length is computed from
+ */
+function emitFile(path: string, engine: Engine, style: StyleSlots, radius: string): string {
+  const sourcePath = sourceFor(path, engine);
+  const source = readFileSync(join(PROJECT, sourcePath), 'utf8');
+  return aliasImports(
+    emitSource(source, style, engine, sourcePath, style.otherStyles, radius),
+    path.slice(SOURCE_ROOT.length).replace(/^registry\//, ''),
+  );
+}
+
+/**
+ * The sources under `src/registry` that no item of `registry` lists: the native editors', until their items
+ * carry the web closure they import. Specs, test helpers and an engine's own file are none.
+ */
+function unlistedSources(registry: Registry): string[] {
+  const listed = new Set(registry.items.flatMap((item) => (item.files ?? []).map((file) => file.path)));
+  return readdirSync(join(PROJECT, 'src/registry'), { recursive: true, encoding: 'utf8' })
+    .map((file) => `src/registry/${file}`)
+    .filter((path) => /\.tsx?$/.test(path) && !/\.(spec|testing)\.tsx?$/.test(path) && !ENGINE_FILE.test(path))
+    .filter((path) => !listed.has(path))
+    .sort();
+}
+
+/**
  * @param enginePackage - the dependency an item whose emitted source imports `engine` declares, from
  * {@link engineRange}
  * @param radius - the theme's `--radius` for `engine`, which a slot's radius less a length is computed from
@@ -125,14 +154,8 @@ function emitItem(
   const pins: Readonly<Record<string, string>> = { ...SDK_VERSIONS, ...PINNED_RANGES[engine] };
   let importsEngine = false;
   const files = (item.files ?? []).map((file) => {
-    const sourcePath = sourceFor(file.path, engine);
     const registryPath = file.path.slice(SOURCE_ROOT.length);
-    const pathUnderRegistry = registryPath.replace(/^registry\//, '');
-    const source = readFileSync(join(PROJECT, sourcePath), 'utf8');
-    const emitted = aliasImports(
-      emitSource(source, style, engine, sourcePath, style.otherStyles, radius),
-      pathUnderRegistry,
-    );
+    const emitted = emitFile(file.path, engine, style, radius);
     importsEngine ||= emitted.includes(`from '${engine}'`);
 
     writeFileWithFolders(join(registryRoot, registryPath), emitted);
@@ -219,6 +242,10 @@ function buildRegistry(
         ? withTheme(emitted, themeItem(colors, radii, STATUS_TOKENS, engine), engine, registryRoot, sourcesRoot)
         : emitted;
     });
+    for (const path of unlistedSources(registry)) {
+      const emitted = emitFile(path, engine, style, themeRadius(colors, engine));
+      writeFileWithFolders(join(sourcesRoot, appPath({ path: path.slice(SOURCE_ROOT.length), type: '' })), emitted);
+    }
     writeFileSync(join(registryRoot, 'registry.json'), `${JSON.stringify({ ...registry, items }, null, 2)}\n`);
     cpSync(EXAMPLES, join(sourcesRoot, 'examples'), { recursive: true, filter: (path) => !SPEC_FILE.test(path) });
     for (const [file, content] of webFiles) writeFileWithFolders(join(sourcesRoot, WEB_ROOT, file), content);

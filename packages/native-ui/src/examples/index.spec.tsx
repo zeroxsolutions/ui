@@ -10,6 +10,10 @@ jest.mock('./lucide-icon-modules', () =>
     .lucideIconModulesModule(),
 );
 
+// A DOM component's WebView asks the dev server for its page, and Jest runs none; the content is asserted in a
+// browser, over the export.
+jest.mock('@/components/editor/editor-content', () => ({ __esModule: true, default: () => null }));
+
 const REGISTRY_PATH = join(__dirname, '../../registry.json');
 const registry = JSON.parse(readFileSync(REGISTRY_PATH, 'utf8')) as Registry;
 /** Utils draws nothing, so it has no demo; the theme's demo draws its colours and fonts. */
@@ -25,15 +29,22 @@ const GALLERY_DEMOS = ['icon-gallery-demo'];
  * out right to left, and a questionnaire with a disabled choice and a note of several lines.
  */
 const BROWSER_CASE_DEMOS = ['direction-controls-demo', 'questionnaire-review-demo'];
+/** The native editors' demos, whose items the registry lists once they carry the web editor they draw. */
+const UNLISTED_ITEM_DEMOS = ['document-editor-demo'];
 const drawnItems = registry.items
   .filter((item) => DRAWN_TYPES.has(item.type) && !isAnimatedIcon(item))
   .map((item) => item.name);
 
 describe('demos', () => {
-  it('has a <name>-demo for the theme and every ui, component and block item of the registry, the galleries, and nothing else', () => {
+  it('has a <name>-demo for the theme and every ui, component and block item of the registry, the galleries, the unlisted editors, and nothing else', () => {
     expect(drawnItems.length).toBeGreaterThan(0);
     expect(Object.keys(demos).sort()).toEqual(
-      [...drawnItems.map((name) => `${name}-demo`), ...GALLERY_DEMOS, ...BROWSER_CASE_DEMOS].sort(),
+      [
+        ...drawnItems.map((name) => `${name}-demo`),
+        ...GALLERY_DEMOS,
+        ...BROWSER_CASE_DEMOS,
+        ...UNLISTED_ITEM_DEMOS,
+      ].sort(),
     );
   });
 

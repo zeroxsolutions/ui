@@ -489,6 +489,24 @@ importers:
 
   apps/native-preview:
     dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@codemirror/autocomplete':
+        specifier: 'catalog:'
+        version: 6.20.4
+      '@codemirror/commands':
+        specifier: 'catalog:'
+        version: 6.11.1
+      '@codemirror/language':
+        specifier: 'catalog:'
+        version: 6.13.1
+      '@codemirror/state':
+        specifier: 'catalog:'
+        version: 6.7.6
+      '@codemirror/view':
+        specifier: 'catalog:'
+        version: 6.43.15
       '@expo-google-fonts/geist':
         specifier: 'catalog:'
         version: 0.4.2
@@ -570,9 +588,51 @@ importers:
       '@rn-primitives/tooltip':
         specifier: catalog:rn-primitives
         version: 1.5.2(@rn-primitives/portal@1.5.3(@types/react@19.3.0)(immer@11.1.15)(react-native-web@0.21.4(encoding@0.1.13)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)(use-sync-external-store@1.7.0(react@19.2.3)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.4(encoding@0.1.13)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)
+      '@shikijs/langs':
+        specifier: 'catalog:'
+        version: 4.6.0
       '@tanstack/react-table':
         specifier: 'catalog:'
         version: 9.3.1(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@tiptap/core':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/pm@3.34.0)
+      '@tiptap/extension-highlight':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))
+      '@tiptap/extension-link':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-placeholder':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/extensions@3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0))
+      '@tiptap/extension-subscript':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-superscript':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-table':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-task-item':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/extension-list@3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0))
+      '@tiptap/extension-task-list':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/extension-list@3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0))
+      '@tiptap/pm':
+        specifier: catalog:tiptap
+        version: 3.34.0
+      '@tiptap/react':
+        specifier: catalog:tiptap
+        version: 3.34.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@tiptap/starter-kit':
+        specifier: catalog:tiptap
+        version: 3.34.0
+      '@zeroxsolutions/editor-core':
+        specifier: workspace:*
+        version: link:../../packages/editor-core
       '@zeroxsolutions/fluent-emoji':
         specifier: workspace:*
         version: link:../../packages/fluent-emoji
@@ -588,6 +648,12 @@ importers:
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
+      cmdk:
+        specifier: 'catalog:'
+        version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
       d3-scale:
         specifier: 'catalog:'
         version: 4.0.3
@@ -624,9 +690,18 @@ importers:
       expo-updates:
         specifier: catalog:expo
         version: 56.0.28(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)
+      katex:
+        specifier: 'catalog:'
+        version: 0.19.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.76.0(@types/react@19.3.0)(react@19.2.3)
       lucide-react-native:
         specifier: 'catalog:'
         version: 1.76.0(@types/react@19.3.0)(react-native-svg@15.15.4(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)
+      motion:
+        specifier: 'catalog:'
+        version: 12.42.2(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       nativewind:
         specifier: 4.2.7
         version: 4.2.7(332031c319ec26c20a6da69b460fdc92)
@@ -672,9 +747,15 @@ importers:
       tailwind-merge:
         specifier: ^2.6.0
         version: 2.6.1
+      tiptap-extension-global-drag-handle:
+        specifier: 'catalog:'
+        version: 0.1.18
       unified:
         specifier: 'catalog:'
         version: 11.0.5
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@testing-library/react-native':
         specifier: 'catalog:'
@@ -708,6 +789,24 @@ importers:
 
   apps/native-preview-uniwind:
     dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@codemirror/autocomplete':
+        specifier: 'catalog:'
+        version: 6.20.4
+      '@codemirror/commands':
+        specifier: 'catalog:'
+        version: 6.11.1
+      '@codemirror/language':
+        specifier: 'catalog:'
+        version: 6.13.1
+      '@codemirror/state':
+        specifier: 'catalog:'
+        version: 6.7.6
+      '@codemirror/view':
+        specifier: 'catalog:'
+        version: 6.43.15
       '@expo-google-fonts/geist':
         specifier: 'catalog:'
         version: 0.4.2
@@ -789,9 +888,51 @@ importers:
       '@rn-primitives/tooltip':
         specifier: catalog:rn-primitives
         version: 1.5.2(@rn-primitives/portal@1.5.3(@types/react@19.3.0)(immer@11.1.15)(react-native-web@0.21.4(encoding@0.1.13)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)(use-sync-external-store@1.7.0(react@19.2.3)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.4(encoding@0.1.13)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)
+      '@shikijs/langs':
+        specifier: 'catalog:'
+        version: 4.6.0
       '@tanstack/react-table':
         specifier: 'catalog:'
         version: 9.3.1(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@tiptap/core':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/pm@3.34.0)
+      '@tiptap/extension-highlight':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))
+      '@tiptap/extension-link':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-placeholder':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/extensions@3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0))
+      '@tiptap/extension-subscript':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-superscript':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-table':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)
+      '@tiptap/extension-task-item':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/extension-list@3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0))
+      '@tiptap/extension-task-list':
+        specifier: catalog:tiptap
+        version: 3.34.0(@tiptap/extension-list@3.34.0(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0))
+      '@tiptap/pm':
+        specifier: catalog:tiptap
+        version: 3.34.0
+      '@tiptap/react':
+        specifier: catalog:tiptap
+        version: 3.34.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.34.0(@tiptap/pm@3.34.0))(@tiptap/pm@3.34.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@tiptap/starter-kit':
+        specifier: catalog:tiptap
+        version: 3.34.0
+      '@zeroxsolutions/editor-core':
+        specifier: workspace:*
+        version: link:../../packages/editor-core
       '@zeroxsolutions/fluent-emoji':
         specifier: workspace:*
         version: link:../../packages/fluent-emoji
@@ -807,6 +948,12 @@ importers:
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
+      cmdk:
+        specifier: 'catalog:'
+        version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
       d3-scale:
         specifier: 'catalog:'
         version: 4.0.3
@@ -843,9 +990,18 @@ importers:
       expo-updates:
         specifier: catalog:expo
         version: 56.0.28(expo@56.0.24)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)
+      katex:
+        specifier: 'catalog:'
+        version: 0.19.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.76.0(@types/react@19.3.0)(react@19.2.3)
       lucide-react-native:
         specifier: 'catalog:'
         version: 1.76.0(@types/react@19.3.0)(react-native-svg@15.15.4(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3))(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)
+      motion:
+        specifier: 'catalog:'
+        version: 12.42.2(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       react:
         specifier: catalog:expo
         version: 19.2.3
@@ -888,12 +1044,18 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      tiptap-extension-global-drag-handle:
+        specifier: 'catalog:'
+        version: 0.1.18
       unified:
         specifier: 'catalog:'
         version: 11.0.5
       uniwind:
         specifier: 1.14.0
         version: 1.14.0(@expo/metro-config@56.0.20(expo@56.0.24)(typescript@6.0.3))(metro-cache@0.87.1)(metro-transform-worker@0.87.1)(metro@0.87.1)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/jest-preset@0.85.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.2.3))(react@19.2.3)(tailwindcss@4.3.5)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@testing-library/react-native':
         specifier: 'catalog:'
@@ -21627,7 +21789,7 @@ snapshots:
       immer: 11.1.15
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.2.0
+      reselect: 5.3.0
     optionalDependencies:
       react: 19.3.1
       react-redux: 9.3.0(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1)

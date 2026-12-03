@@ -43,6 +43,7 @@ import { DetailCardDemo } from './detail-card-demo';
 import { DialogDemo } from './dialog-demo';
 import { DirectionControlsDemo } from './direction-controls-demo';
 import { DirectionDemo } from './direction-demo';
+import { DocumentEditorDemo } from './document-editor-demo';
 import { DrawerDemo } from './drawer-demo';
 import { DropdownMenuDemo } from './dropdown-menu-demo';
 import { EmojiAppearanceToggleGroupDemo } from './emoji-appearance-toggle-group-demo';
@@ -164,6 +165,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'dialog-demo': DialogDemo,
   'direction-controls-demo': DirectionControlsDemo,
   'direction-demo': DirectionDemo,
+  'document-editor-demo': DocumentEditorDemo,
   'drawer-demo': DrawerDemo,
   'dropdown-menu-demo': DropdownMenuDemo,
   'emoji-appearance-toggle-group-demo': EmojiAppearanceToggleGroupDemo,

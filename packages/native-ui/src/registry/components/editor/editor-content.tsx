@@ -1,0 +1,200 @@
+'use dom';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useDOMImperativeHandle } from 'expo/dom';
+import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
+import {
+  emailProfile,
+  smsProfile,
+  type EditorEmailBlock,
+  type EditorProfile,
+} from '@zeroxsolutions/editor-core/profiles/index';
+import { createContentBridge, type ContentBridge } from '@/components/editor/web/editor/native/content-bridge';
+import type { ChromeSource } from '@/components/editor/web/editor/native/chrome-source';
+import type { JSONValue } from '@/components/editor/web/editor/native/protocol';
+import { DocumentEditor, DocumentEditorContent } from '@/components/editor/web/editor/document/react/document-editor';
+import { DocumentViewer } from '@/components/editor/web/editor/document/react/document-viewer';
+import {
+  bookmark,
+  button,
+  callout,
+  codeBlock,
+  columns,
+  embed,
+  file,
+  image,
+  link,
+  math,
+  media,
+  mention,
+  mermaid,
+  standardKit,
+  table,
+  tableOfContents,
+  toggle,
+  toggleHeading,
+} from '@/components/editor/web/editor/document/features/index';
+import {
+  EmailEditor,
+  EmailEditorContent,
+  EmailEditorFooter,
+} from '@/components/editor/web/editor/profiles/email/email-editor';
+import { SmsEditor, SmsEditorContent } from '@/components/editor/web/editor/profiles/sms/sms-editor';
+import type {
+  ContentValue,
+  EditorContentHandle,
+  EditorContentProps,
+  StandardFeatureName,
+} from '../../lib/editor-bridge';
+import { contentBlocks, contentFeatures } from './content-features';
+
+/** Each standard feature a host names, built with its default options. */
+const STANDARD_FEATURES = {
+  standard: () => standardKit(),
+  callout: () => callout(),
+  toggle: () => toggle(),
+  link: () => link(),
+  image: () => image(),
+  table: () => table(),
+  codeBlock: () => codeBlock(),
+  mermaid: () => mermaid(),
+  math: () => math(),
+  mention: () => mention(),
+  embed: () => embed(),
+  toggleHeading: () => toggleHeading(),
+  button: () => button(),
+  columns: () => columns(),
+  bookmark: () => bookmark(),
+  file: () => file(),
+  media: () => media(),
+  tableOfContents: () => tableOfContents(),
+} as const satisfies Record<StandardFeatureName, () => EditorFeature>;
+
+/** `profile` with the app's own blocks added, which `EmailEditor` refuses unless its profile holds each one. */
+function withContentBlocks(profile: EditorProfile): EditorProfile {
+  const added = contentBlocks.map((definition) => definition.editor);
+  if (added.length === 0) return profile;
+  return {
+    ...profile,
+    kinds: [...profile.kinds, ...added.map(({ type }) => type).filter((type) => !profile.kinds.includes(type))],
+    blocks: [...(profile.blocks ?? []), ...added],
+  };
+}
+
+/** The value an email or an SMS shows, and the ready call it was taken at. */
+interface AppliedValue {
+  value: ContentValue;
+  epoch: number;
+}
+
+/**
+ * The web editor of `kind`, drawn in a DOM component for a native host that draws its chrome. It draws nothing
+ * until the host has answered its first ready call, since a WebView starts from the props it was first given.
+ * A document opens with `value`; an email or an SMS shows the last `value` that is not an echo, and a viewer
+ * shows `value` as it is.
+ */
+function EditorContent({
+  kind,
+  value,
+  echoOf,
+  epoch,
+  config,
+  style,
+  theme,
+  onSnapshot,
+  onRequest,
+  onContentReady,
+  ref,
+}: EditorContentProps): ReactNode {
+  const [editor, setEditor] = useState<IEditor | null>(null);
+  const [source, setSource] = useState<ChromeSource | null>(null);
+  const bridge = useRef<ContentBridge | null>(null);
+  const emit = useRef(onSnapshot);
+  emit.current = onSnapshot;
+  const [features] = useState(() => [
+    ...(config.features ?? []).map((name) => STANDARD_FEATURES[name]()),
+    ...contentFeatures,
+  ]);
+  const [profile] = useState(() =>
+    kind === 'sms' ? (config.profile ?? smsProfile()) : withContentBlocks(config.profile ?? emailProfile()),
+  );
+  const [applied, setApplied] = useState<AppliedValue>({ value, epoch });
+  // Each prop update crosses as new JSON, so only a change of content is a new value.
+  if (epoch !== applied.epoch || (echoOf === null && JSON.stringify(value) !== JSON.stringify(applied.value))) {
+    setApplied({ value, epoch });
+  }
+
+  useDOMImperativeHandle<EditorContentHandle>(
+    ref ?? null,
+    () => ({
+      run: (name: JSONValue, args: JSONValue) => {
+        if (typeof name === 'string') bridge.current?.run({ name, args: args ?? undefined });
+      },
+    }),
+    [],
+  );
+
+  useEffect(() => {
+    onContentReady();
+  }, []);
+
+  useEffect(() => {
+    if (editor === null || source === null) return;
+    const started = createContentBridge(editor, { source, emit: (snapshot) => emit.current(snapshot) });
+    bridge.current = started;
+    return () => {
+      started.dispose();
+      bridge.current = null;
+    };
+  }, [editor, source]);
+
+  if (epoch === 0) return null;
+  const host = { chrome: 'host', onReady: setEditor, onChromeSource: setSource, onChromeRequest: onRequest } as const;
+  return (
+    <div className={theme === 'dark' ? `style-${style} dark` : `style-${style}`}>
+      {kind === 'document' && (
+        <DocumentEditor
+          key={epoch}
+          {...host}
+          features={features}
+          content={applied.value as DocJSON}
+          editable={config.editable}
+          blockMenuLabel={config.blockMenuLabel}
+          gripLabel={config.gripLabel}
+        >
+          <DocumentEditorContent />
+        </DocumentEditor>
+      )}
+      {kind === 'viewer' && <DocumentViewer doc={value as DocJSON} features={features} />}
+      {kind === 'email' && (
+        <EmailEditor
+          key={epoch}
+          {...host}
+          profile={profile}
+          blocks={contentBlocks}
+          features={contentFeatures}
+          value={applied.value as EditorEmailBlock[]}
+          label={config.label ?? ''}
+          readOnly={config.readOnly}
+        >
+          <EmailEditorContent />
+          <EmailEditorFooter />
+        </EmailEditor>
+      )}
+      {kind === 'sms' && (
+        <SmsEditor
+          key={epoch}
+          {...host}
+          profile={profile}
+          value={applied.value as string}
+          label={config.label ?? ''}
+          readOnly={config.readOnly}
+        >
+          <SmsEditorContent />
+        </SmsEditor>
+      )}
+    </div>
+  );
+}
+
+export default EditorContent;
