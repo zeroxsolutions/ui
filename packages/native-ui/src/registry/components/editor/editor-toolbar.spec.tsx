@@ -1,5 +1,6 @@
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
 import { View } from 'react-native';
+import type { JsonNode } from 'test-renderer';
 import type { ContentSnapshot, MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
 import { Text } from '../../ui/text';
@@ -61,6 +62,13 @@ function snapshotWith(
     can: {},
     toolbarItems,
   };
+}
+
+/** The roles of the drawn tree, in document order. */
+function rolesIn(node: JsonNode | null): string[] {
+  if (node === null || typeof node === 'string') return [];
+  const own = typeof node.props.role === 'string' ? [node.props.role] : [];
+  return [...own, ...node.children.flatMap(rolesIn)];
 }
 
 /** Readies the fake content, registers its handle and sends `snapshot`. */
@@ -162,6 +170,22 @@ describe('DocumentEditorToolbar', () => {
     expect(mockContent.runs).toEqual([['toggleMark', { name: 'bold' }]]);
   });
 
+  it('rules off a group only between two controls it draws', async () => {
+    await render(placed());
+    await load(
+      snapshotWith([
+        item('not-native', 'Not native'),
+        item('bold', 'Bold', { separatorBefore: true, active: false }),
+        item('also-not-native', 'Also not native', { separatorBefore: true }),
+        item('undo', 'Undo'),
+        item('trailing', 'Trailing', { separatorBefore: true }),
+      ]),
+    );
+    // Testing Library finds by role only an accessibility element, which a rule is not, so the tree is read.
+    expect(rolesIn(screen.toJSON())).toEqual(['group', 'button', 'separator', 'button']);
+    expect(screen.getAllByRole('button').map((button) => button.props.accessibilityLabel)).toEqual(['Bold', 'Undo']);
+  });
+
   it('is drawn once by a DocumentEditor given no children', async () => {
     const user = userEvent.setup();
     await render(<DocumentEditor />);
@@ -199,10 +223,15 @@ describe('EditorToolbar', () => {
   });
 
   it('says where an item belongs when drawn outside it', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    // React logs the error it rethrows; the spec reads the throw.
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(render(<EditorToolbarItem item={item('bold', 'Bold')} onPress={() => undefined} />)).rejects.toThrow(
-      'EditorToolbarItem must be inside EditorToolbar',
-    );
+    try {
+      await expect(render(<EditorToolbarItem item={item('bold', 'Bold')} onPress={() => undefined} />)).rejects.toThrow(
+        'EditorToolbarItem must be inside EditorToolbar',
+      );
+    } finally {
+      logged.mockRestore();
+    }
   });
 });

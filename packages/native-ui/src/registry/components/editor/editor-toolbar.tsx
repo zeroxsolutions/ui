@@ -81,10 +81,17 @@ function EditorToolbarGroup({ className, ...props }: EditorToolbarGroupProps): R
   return <View role="group" className={cn('flex-row items-center', className)} {...props} />;
 }
 
-/** The rule between two groups of controls. */
+/** The rule between two groups of controls, announced as a separator, as the web's is. */
 function EditorToolbarSeparator({ className, ...props }: SeparatorProps): ReactNode {
   useEditorToolbar('EditorToolbarSeparator');
-  return <Separator orientation="vertical" className={cn('cn-editor-toolbar-separator', className)} {...props} />;
+  return (
+    <Separator
+      orientation="vertical"
+      decorative={false}
+      className={cn('cn-editor-toolbar-separator', className)}
+      {...props}
+    />
+  );
 }
 
 type EditorToolbarTriggerProps = Omit<ButtonProps, 'variant' | 'size' | 'aria-label'> & {

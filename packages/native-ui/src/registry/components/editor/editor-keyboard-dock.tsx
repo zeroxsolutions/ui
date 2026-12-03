@@ -1,5 +1,5 @@
-import { useContext, type ReactNode } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { useContext, useState, type ReactNode } from 'react';
+import type { ViewProps } from 'react-native';
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -9,20 +9,32 @@ interface EditorKeyboardDockProps extends Omit<ViewProps, 'children'> {
 }
 
 /**
- * Holds its children above the keyboard while it is up, and above the screen's bottom safe-area inset while it is
- * down. Drawn last in a view that reaches the bottom of the screen, it grows by the keyboard's height, so what is
- * drawn above it moves up with it. A screen with no `SafeAreaProvider` has no inset.
+ * Holds its children on the keyboard while it is up, and on the screen's bottom safe-area inset while it is down,
+ * across the bottom of the view it is drawn in, which has to reach the bottom of the screen. Where it is drawn, it
+ * leaves room as tall as its children and the keyboard, so what is drawn before it can scroll clear of both. A
+ * screen with no `SafeAreaProvider` has no inset.
  */
-function EditorKeyboardDock({ children, ...props }: EditorKeyboardDockProps): ReactNode {
+function EditorKeyboardDock({ style, onLayout, children, ...props }: EditorKeyboardDockProps): ReactNode {
   // Deprecated in Reanimated 4 for react-native-keyboard-controller, which would be a new native dependency.
   const keyboard = useAnimatedKeyboard();
   const inset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  const below = useAnimatedStyle(() => ({ height: Math.max(keyboard.height.value, inset) }));
+  const [height, setHeight] = useState(0);
+  const lift = useAnimatedStyle(() => ({ bottom: Math.max(keyboard.height.value, inset) }));
+  const room = useAnimatedStyle(() => ({ height: height + Math.max(keyboard.height.value, inset) }));
   return (
-    <View {...props}>
-      {children}
-      <Animated.View style={below} />
-    </View>
+    <>
+      <Animated.View style={room} />
+      <Animated.View
+        style={[{ position: 'absolute', left: 0, right: 0 }, style, lift]}
+        onLayout={(event) => {
+          setHeight(event.nativeEvent.layout.height);
+          onLayout?.(event);
+        }}
+        {...props}
+      >
+        {children}
+      </Animated.View>
+    </>
   );
 }
 

@@ -4,7 +4,7 @@ import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { JSONValue } from '@/components/editor/web/editor/native/protocol';
-import { DEFAULT_PROFILE_MESSAGES } from '@/components/editor/web/editor/profiles/messages';
+import { DEFAULT_TOOLBAR_WORDS } from '@/components/editor/web/editor/native/toolbar-words';
 import { CodeIcon } from '../../icons/lucide/code-icon';
 import { Heading1Icon } from '../../icons/lucide/heading-1-icon';
 import { HighlighterIcon } from '../../icons/lucide/highlighter-icon';
@@ -98,7 +98,8 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   gripLabel?: string;
   /**
    * The parts a host places, `DocumentEditorContent` and `DocumentEditorToolbar` among them. Given none, the editor
-   * draws its content, then its toolbar in an `EditorKeyboardDock`.
+   * draws its content, then its toolbar in an `EditorKeyboardDock` on the keyboard, so the root has to reach the
+   * bottom of the screen.
    */
   children?: ReactNode;
 }
@@ -180,27 +181,33 @@ interface DocumentEditorToolbarProps extends Omit<ViewProps, 'children'> {
 function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps): ReactNode {
   const { bridge, config } = useDocumentEditor('DocumentEditorToolbar');
   if (bridge.snapshot === null) return null;
+  const controls: ReactNode[] = [];
+  // A group opens after a rule only once a control is drawn before it and one of its own is drawn.
+  let opensGroup = false;
+  for (const item of bridge.snapshot.toolbarItems) {
+    opensGroup ||= item.separatorBefore === true;
+    const control = TOOLBAR_CONTROLS[item.id];
+    if (control === undefined) continue;
+    const icon = <Icon as={control.icon} />;
+    controls.push(
+      <Fragment key={item.id}>
+        {opensGroup && controls.length > 0 && <EditorToolbarSeparator />}
+        {'panel' in control ? (
+          <EditorToolbarTrigger label={item.label} disabled={!item.can} onPress={() => onOpen?.(control.panel)}>
+            {icon}
+          </EditorToolbarTrigger>
+        ) : (
+          <EditorToolbarItem item={item} onPress={() => bridge.run(control.command, control.args)}>
+            {icon}
+          </EditorToolbarItem>
+        )}
+      </Fragment>,
+    );
+    opensGroup = false;
+  }
   return (
-    <EditorToolbar label={DEFAULT_PROFILE_MESSAGES.formatting} disabled={config.editable === false} {...props}>
-      {bridge.snapshot.toolbarItems.map((item) => {
-        const control = TOOLBAR_CONTROLS[item.id];
-        if (control === undefined) return null;
-        const icon = <Icon as={control.icon} />;
-        return (
-          <Fragment key={item.id}>
-            {item.separatorBefore && <EditorToolbarSeparator />}
-            {'panel' in control ? (
-              <EditorToolbarTrigger label={item.label} disabled={!item.can} onPress={() => onOpen?.(control.panel)}>
-                {icon}
-              </EditorToolbarTrigger>
-            ) : (
-              <EditorToolbarItem item={item} onPress={() => bridge.run(control.command, control.args)}>
-                {icon}
-              </EditorToolbarItem>
-            )}
-          </Fragment>
-        );
-      })}
+    <EditorToolbar label={DEFAULT_TOOLBAR_WORDS.formatting} disabled={config.editable === false} {...props}>
+      {controls}
     </EditorToolbar>
   );
 }
