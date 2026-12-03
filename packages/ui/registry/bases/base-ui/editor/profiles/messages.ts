@@ -3,6 +3,7 @@ import type { RenderProblem, RenderProblemKind } from '@zeroxsolutions/editor-co
 import { DEFAULT_IMAGE_WORDS, type ImageWords } from '../document/features/image/image-words';
 import { DEFAULT_LAYOUT_WORDS, type LayoutWords } from '../document/layout/layout-words';
 import { DEFAULT_UPLOAD_MESSAGES, type UploadMessages } from '../document/uploads/upload';
+import { DEFAULT_TOOLBAR_WORDS, type ToolbarWords } from '../native/toolbar-words';
 
 /** The attributes the email block menu sets. */
 export type EmailBlockAttribute = 'align' | 'spaceAfter' | 'tone' | 'width' | 'level';
@@ -51,7 +52,7 @@ export interface CustomBlockMessages {
  * Every string the email and SMS editors draw. A host passes some of them as `messages`, in its own catalogue's
  * words, and the rest stay `DEFAULT_PROFILE_MESSAGES`'s English.
  */
-export interface ProfileEditorMessages {
+export interface ProfileEditorMessages extends ToolbarWords {
   /** What a problem says to the author, naming the variable it is about. */
   problem(problem: ProfileProblem): string;
   /** What a problem the renderer met says, and where it is; `block` is the place in the document of its block. */
@@ -95,14 +96,6 @@ export interface ProfileEditorMessages {
   linkVariables: string;
   /** The popover's button that sets the link. */
   applyLink: string;
-  /** The native toolbar's key that takes back the last edit. */
-  undo: string;
-  /** The native toolbar's key that puts back the edit undo took. */
-  redo: string;
-  /** The native toolbar's key that opens the kinds of text the block at the caret can become. */
-  blockType: string;
-  /** The native toolbar's key that opens the slash menu at the caret. */
-  slash: string;
   /** The toolbar's variable picker. */
   variable: string;
   findVariable: string;
@@ -197,6 +190,7 @@ const ENCODINGS = { gsm7: 'GSM-7', ucs2: 'UCS-2' } as const;
 
 /** The editors' English, which a host's `messages` are merged over. */
 export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
+  ...DEFAULT_TOOLBAR_WORDS,
   problem(problem) {
     const message = PROBLEMS[problem.kind];
     return problem.name === undefined ? message : `${message}: {{${problem.name}}}`;
@@ -233,7 +227,6 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
   blockGroup: 'Email',
   variableGroup: 'Variables',
   presetsGroup: 'Presets',
-  formatting: 'Formatting',
   selectionFormatting: 'Selection formatting',
   blocks: {
     paragraph: { title: 'Text', description: 'A paragraph of text' },
@@ -258,17 +251,10 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
     },
     section: { title: 'Section', description: 'Blocks set together on a background' },
   },
-  bold: 'Bold',
-  italic: 'Italic',
   removeLink: 'Remove link',
-  link: 'Link',
   linkPlaceholder: 'URL or {{variable}}',
   linkVariables: 'Variables',
   applyLink: 'Apply',
-  undo: 'Undo',
-  redo: 'Redo',
-  blockType: 'Block type',
-  slash: 'Insert',
   variable: 'Variable',
   findVariable: 'Find a variable',
   noVariables: 'No variables found',

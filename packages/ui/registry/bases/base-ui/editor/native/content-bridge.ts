@@ -1,8 +1,8 @@
 import type { Delta, DocJSON, EditorSelection, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { profileMessages, type ProfileEditorMessages } from '../profiles/messages';
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import type { ChromeCommand } from './protocol';
+import { DEFAULT_TOOLBAR_WORDS, type ToolbarWords } from './toolbar-words';
 
 /** One item of a menu or a toolbar the host draws, in the content's words; the host maps its `id` to an icon. */
 export interface MenuItemSnapshot {
@@ -28,39 +28,38 @@ interface ToolbarEntry {
   key?: string;
   /** Opens a group of the toolbar after a rule. */
   separatorBefore?: true;
-  label(messages: ProfileEditorMessages): string;
+  label(words: ToolbarWords): string;
 }
 
 /**
  * The host's toolbar, in its order: the marks, text align, colour, link, block type, undo and redo, then the key
- * that opens the slash menu. The marks no profile stores have no `ProfileEditorMessages` key, so they keep the
- * document toolbar's English.
+ * that opens the slash menu.
  */
 const TOOLBAR: readonly ToolbarEntry[] = [
-  { id: 'bold', key: 'toggleMark:bold', label: (messages) => messages.bold },
-  { id: 'italic', key: 'toggleMark:italic', label: (messages) => messages.italic },
-  { id: 'underline', key: 'toggleMark:underline', label: () => 'Underline' },
-  { id: 'strike', key: 'toggleMark:strike', label: () => 'Strikethrough' },
-  { id: 'code', key: 'toggleMark:code', label: () => 'Inline code' },
-  { id: 'highlight', key: 'toggleMark:highlight', label: () => 'Highlight' },
-  { id: 'align', separatorBefore: true, label: (messages) => messages.layout.textAlign },
-  { id: 'color', label: (messages) => messages.layout.textColor },
-  { id: 'link', label: (messages) => messages.link },
-  { id: 'block-type', label: (messages) => messages.blockType },
-  { id: 'undo', key: 'undo', separatorBefore: true, label: (messages) => messages.undo },
-  { id: 'redo', key: 'redo', label: (messages) => messages.redo },
-  { id: 'slash', separatorBefore: true, label: (messages) => messages.slash },
+  { id: 'bold', key: 'toggleMark:bold', label: (words) => words.bold },
+  { id: 'italic', key: 'toggleMark:italic', label: (words) => words.italic },
+  { id: 'underline', key: 'toggleMark:underline', label: (words) => words.underline },
+  { id: 'strike', key: 'toggleMark:strike', label: (words) => words.strikethrough },
+  { id: 'code', key: 'toggleMark:code', label: (words) => words.inlineCode },
+  { id: 'highlight', key: 'toggleMark:highlight', label: (words) => words.highlight },
+  { id: 'align', separatorBefore: true, label: (words) => words.layout.textAlign },
+  { id: 'color', label: (words) => words.layout.textColor },
+  { id: 'link', label: (words) => words.link },
+  { id: 'block-type', label: (words) => words.blockType },
+  { id: 'undo', key: 'undo', separatorBefore: true, label: (words) => words.undo },
+  { id: 'redo', key: 'redo', label: (words) => words.redo },
+  { id: 'slash', separatorBefore: true, label: (words) => words.slash },
 ];
 
 /** The toolbar's items as `can` and `active` read them at the caret; an item that opens a panel can always run. */
 function toolbarItemsOf(
-  messages: ProfileEditorMessages,
+  words: ToolbarWords,
   can: Record<string, boolean>,
   active: Record<string, boolean>,
 ): MenuItemSnapshot[] {
   return TOOLBAR.map(({ id, key, label, separatorBefore }) => ({
     id,
-    label: label(messages),
+    label: label(words),
     keywords: [],
     ...(separatorBefore ? { separatorBefore } : {}),
     can: key === undefined || can[key] === true,
@@ -98,8 +97,8 @@ interface ContentBridgeOptions {
   source: ChromeSource;
   /** Sends a snapshot to the host. */
   emit(snapshot: ContentSnapshot): void;
-  /** The words the snapshot's items are named in; the rest stay `DEFAULT_PROFILE_MESSAGES`'s English. */
-  messages?: Partial<ProfileEditorMessages>;
+  /** The words the snapshot's items are named in, such as a profile editor's messages; the rest stay English. */
+  messages?: Partial<ToolbarWords>;
   /** Calls `callback` before the next frame is drawn. Default: `requestAnimationFrame`. */
   frame?(callback: () => void): void;
 }
@@ -111,7 +110,7 @@ interface ContentBridgeOptions {
  */
 export function createContentBridge(editor: IEditor, options: ContentBridgeOptions): ContentBridge {
   const { emit, frame = (callback: () => void) => requestAnimationFrame(callback) } = options;
-  const messages = profileMessages(options.messages);
+  const words: ToolbarWords = { ...DEFAULT_TOOLBAR_WORDS, ...options.messages };
   let revision = 0;
   let deltas: Delta[] = [];
   let asked = false;
@@ -137,7 +136,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       focused: editor.isFocused(),
       active,
       can,
-      toolbarItems: toolbarItemsOf(messages, can, active),
+      toolbarItems: toolbarItemsOf(words, can, active),
     });
   };
 

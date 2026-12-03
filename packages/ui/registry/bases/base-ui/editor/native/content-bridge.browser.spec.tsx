@@ -264,12 +264,24 @@ describe('createContentBridge', () => {
   it("names the toolbar's items in the words of the messages it is given", async () => {
     const bridged = await mountDocument([paragraph('Hello')], {
       bold: 'Gras',
+      underline: 'Souligner',
+      strikethrough: 'Barrer',
+      inlineCode: 'Code en ligne',
+      highlight: 'Surligner',
       undo: 'Annuler',
       layout: { ...DEFAULT_LAYOUT_WORDS, textColor: 'Couleur' },
     });
     const labels = new Map(bridged.emitted.at(-1)!.toolbarItems.map(({ id, label }) => [id, label]));
 
-    expect([labels.get('bold'), labels.get('undo'), labels.get('color')]).toEqual(['Gras', 'Annuler', 'Couleur']);
+    expect(['bold', 'underline', 'strike', 'code', 'highlight', 'undo', 'color'].map((id) => labels.get(id))).toEqual([
+      'Gras',
+      'Souligner',
+      'Barrer',
+      'Code en ligne',
+      'Surligner',
+      'Annuler',
+      'Couleur',
+    ]);
   });
 
   it("reports a toolbar item's command as it stands at the caret", async () => {

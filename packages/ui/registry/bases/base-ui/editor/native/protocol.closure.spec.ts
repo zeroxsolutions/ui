@@ -15,6 +15,7 @@ const NATIVE_IMPORTS = [
   'document/uploads/upload.ts',
   'document/layout/layout-words.ts',
   'native/protocol.ts',
+  'native/toolbar-words.ts',
   'profiles/messages.ts',
 ];
 
