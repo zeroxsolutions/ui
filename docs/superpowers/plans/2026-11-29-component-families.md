@@ -10,7 +10,7 @@ empties for the files it owns; then the editor families, the registry components
 task), the docs blocks, the site recomposed from them, the demos, and the references. A root owns state and
 context, draws its element, and draws today's arrangement when given no children.
 
-**Tech Stack:** React 19, Base UI, Tailwind 4, cva, Vitest 4 (browser mode), jest-expo, React Native 0.88,
+**Tech Stack:** React 19, Base UI, Tailwind 4, cva, Vitest 4 (browser mode), jest-expo, React Native 0.85,
 NativeWind and Uniwind, the shadcn registry build in `packages/ui` and `packages/native-ui`.
 
 **Spec:** `docs/superpowers/specs/2026-11-29-component-families-design.md`
