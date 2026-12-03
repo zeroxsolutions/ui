@@ -1,7 +1,7 @@
 import { history } from '@tiptap/pm/history';
 import { NodeSelection } from '@tiptap/pm/state';
 import { z } from 'zod';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Extension, type Editor } from '../../advanced.js';
 import { createDocumentEditor } from '../create-document-editor.js';
 import type { EditorFeature, IEditor, NodeJSON } from '../types/index.js';
@@ -226,6 +226,16 @@ describe('turnBlockInto on an aligned line', () => {
 });
 
 describe('undo and redo', () => {
+  // jsdom lays nothing out, and its Range has no rects, so ProseMirror's scroll to a focused selection throws.
+  beforeEach(() => {
+    Range.prototype.getClientRects = () => document.createElement('span').getClientRects();
+    Range.prototype.getBoundingClientRect = () => new DOMRect();
+  });
+  afterEach(() => {
+    delete (Range.prototype as Partial<Range>).getClientRects;
+    delete (Range.prototype as Partial<Range>).getBoundingClientRect;
+  });
+
   it('take back an edit and put it again, each saying whether it can run', () => {
     let engine: Editor | undefined;
     const element = document.createElement('div');
@@ -252,6 +262,32 @@ describe('undo and redo', () => {
     expect(editor.can('redo')).toBe(true);
 
     expect(editor.run('redo')).toBe(true);
+    expect(editor.getText()).toBe('ab');
+  });
+
+  it('take the focus as the other commands do, so a toolbar pressed after a blur keeps the keyboard up', async () => {
+    let engine: Editor | undefined;
+    const element = document.createElement('div');
+    document.body.append(element);
+    const editor = createDocumentEditor({
+      features: [{ id: 'history', advanced: { prosePlugins: [history()] } }],
+      content: { type: 'doc', content: [paragraph('a')] },
+      element,
+      onEngine: (raw) => {
+        engine = raw as Editor;
+      },
+    });
+    mounted.push(editor);
+    engine!.commands.setTextSelection(2);
+    engine!.commands.insertContent('b');
+
+    editor.run('blur');
+    expect(editor.run('undo')).toBe(true);
+    await expect.poll(() => editor.isFocused()).toBe(true);
+
+    editor.run('blur');
+    expect(editor.run('redo')).toBe(true);
+    await expect.poll(() => editor.isFocused()).toBe(true);
     expect(editor.getText()).toBe('ab');
   });
 });

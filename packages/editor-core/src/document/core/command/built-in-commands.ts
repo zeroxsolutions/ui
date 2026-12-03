@@ -508,13 +508,23 @@ export function makeBuiltInCommands(handle: EngineHandle): Record<string, Resolv
     setHorizontalRule: { run: () => runEngine('setHorizontalRule') },
 
     // The history a feature installs, Tiptap's undo-redo or a bare history plugin; with none, neither can run.
-    // Neither takes the focus, so a host's toolbar undoes without raising a keyboard the author had closed.
+    // Each takes the focus as the commands above do, so a toolbar pressed on a phone keeps its keyboard up.
     undo: {
-      run: () => undo(editor.state, editor.view.dispatch),
+      run: () =>
+        editor
+          .chain()
+          .focus()
+          .command(({ state, dispatch }) => undo(state, dispatch))
+          .run(),
       can: () => undo(editor.state),
     },
     redo: {
-      run: () => redo(editor.state, editor.view.dispatch),
+      run: () =>
+        editor
+          .chain()
+          .focus()
+          .command(({ state, dispatch }) => redo(state, dispatch))
+          .run(),
       can: () => redo(editor.state),
     },
   };
