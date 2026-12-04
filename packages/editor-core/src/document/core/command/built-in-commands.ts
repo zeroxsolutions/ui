@@ -490,10 +490,15 @@ export function makeBuiltInCommands(handle: EngineHandle): Record<string, Resolv
         remember(tr.selection.from);
         return true;
       },
-      // A plugin may refuse the move, as locked structure does, so the move is tried on a copy of the state.
+      // A plugin may refuse the move, as locked structure does, so only the plugins' filters are asked. Applying the
+      // move to a copy of the state would run every plugin's `apply` and `appendTransaction`, and an upload's plugin
+      // acts on them as if the move had happened.
       can: ({ direction }) => {
         const tr = moveInto(editor.state, pickedBlock(), direction);
-        return tr !== null && editor.state.applyTransaction(tr).state !== editor.state;
+        const { state } = editor;
+        return (
+          tr !== null && state.plugins.every((plugin) => plugin.spec.filterTransaction?.call(plugin, tr, state) ?? true)
+        );
       },
     },
     // Replace the selected block with another type, keeping its text: a list or a quote becomes the
