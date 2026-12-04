@@ -75,12 +75,13 @@ interface DocumentEditorOpenPanel {
 }
 
 /**
- * Whether the root draws each panel itself: every one but the slash menu, which is the `DocumentEditorSlashMenu`
- * part's, so a host that places its own parts decides whether it is offered.
+ * Whether the root draws each panel itself: every one but the slash menu and the block menu, which are the
+ * `DocumentEditorSlashMenu` and `DocumentEditorBlockMenu` parts', so a host that places its own parts decides whether
+ * they are offered.
  */
 const DOCUMENT_EDITOR_ROOT_DRAWS: Readonly<Record<EditorPanelName, boolean>> = {
   slash: false,
-  'block-menu': true,
+  'block-menu': false,
   'block-type': true,
   align: true,
   color: true,
@@ -98,6 +99,9 @@ const DOCUMENT_EDITOR_ROOT_PANELS = (Object.keys(DOCUMENT_EDITOR_ROOT_DRAWS) as 
 
 /** The panel `DocumentEditorSlashMenu` draws. */
 const DOCUMENT_EDITOR_SLASH_PANELS: readonly EditorPanelName[] = ['slash'];
+
+/** The panel `DocumentEditorBlockMenu` draws. */
+const DOCUMENT_EDITOR_BLOCK_MENU_PANELS: readonly EditorPanelName[] = ['block-menu'];
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
 
@@ -137,10 +141,10 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   /** The accessible name of the grip beside a block. Default: `Block handle`. */
   gripLabel?: string;
   /**
-   * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar` and `DocumentEditorSlashMenu`, among
-   * its own markup. Given none, the editor draws its content, then its toolbar: under the content while the content
-   * has no focus, and on the keyboard in an `EditorKeyboardDock` while it has, and its slash menu. Either way it opens
-   * the other panels its toolbar's keys and its content ask for.
+   * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar`, `DocumentEditorSlashMenu` and
+   * `DocumentEditorBlockMenu`, among its own markup. Given none, the editor draws its content, then its toolbar: under
+   * the content while the content has no focus, and on the keyboard in an `EditorKeyboardDock` while it has, and its
+   * slash and block menus. Either way it opens the other panels its toolbar's keys and its content ask for.
    */
   children?: ReactNode;
 }
@@ -221,6 +225,7 @@ function DocumentEditor({
               <DocumentEditorToolbar />
             )}
             <DocumentEditorSlashMenu />
+            <DocumentEditorBlockMenu />
           </>
         )}
       </DocumentEditorProvider>
@@ -339,7 +344,10 @@ interface DocumentEditorSlashMenuProps {
 /**
  * The `/` insert menu in this editor: the shared slash menu panel, opened as the content asks for it after a typed
  * `/` or as the toolbar's slash key opens it, offering the features' slash items. A root given no children draws
- * it; a host that places its own parts places it too, or the editor offers no slash menu, as on the web.
+ * it; a host that places its own parts places it too, or the editor offers no slash menu, as on the web. Of the web's
+ * props it takes `emptyText` and `label` only: the content draws the `placeholder` ghost text itself, native cannot
+ * run the command of an `items` entry, which the content's own items stand for, and the rest are the web popover's,
+ * which the panel does not draw.
  */
 function DocumentEditorSlashMenu({ emptyText, label }: DocumentEditorSlashMenuProps): ReactNode {
   const { bridge, panel, closePanel, contentView } = useDocumentEditor('DocumentEditorSlashMenu');
@@ -360,5 +368,34 @@ function DocumentEditorSlashMenu({ emptyText, label }: DocumentEditorSlashMenuPr
   );
 }
 
-export { DocumentEditor, DocumentEditorContent, DocumentEditorSlashMenu, DocumentEditorToolbar };
+/**
+ * The block actions menu in this editor: the shared block menu panel, opened as the content asks for it after a tap
+ * of the grip beside a block, offering the features' block menu items for that block. A root given no children draws
+ * it; a host that places its own parts places it too, or a tap of the grip opens nothing, as on the web. It takes none
+ * of the web's props: native cannot run the command of an `items` entry, which the content's own items stand for, and
+ * the web's other props are its dropdown's, which the panel does not draw. Its list is named by the root's
+ * `blockMenuLabel`.
+ */
+function DocumentEditorBlockMenu(): ReactNode {
+  const { bridge, config, contentView } = useDocumentEditor('DocumentEditorBlockMenu');
+  return (
+    <EditorPanels
+      bridge={bridge}
+      open={null}
+      anchor={null}
+      onOpenChange={() => undefined}
+      contentView={contentView}
+      panels={DOCUMENT_EDITOR_BLOCK_MENU_PANELS}
+      label={config.blockMenuLabel}
+    />
+  );
+}
+
+export {
+  DocumentEditor,
+  DocumentEditorBlockMenu,
+  DocumentEditorContent,
+  DocumentEditorSlashMenu,
+  DocumentEditorToolbar,
+};
 export type { DocumentEditorHandle, DocumentEditorProps, DocumentEditorSlashMenuProps, DocumentEditorToolbarProps };

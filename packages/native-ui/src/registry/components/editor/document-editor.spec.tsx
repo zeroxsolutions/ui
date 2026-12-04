@@ -9,6 +9,7 @@ import { AppScreen, catchBackPress, measureAt, windowOf } from '../../ui/overlay
 import { Text } from '../../ui/text';
 import {
   DocumentEditor,
+  DocumentEditorBlockMenu,
   DocumentEditorContent,
   DocumentEditorSlashMenu,
   DocumentEditorToolbar,
@@ -101,6 +102,22 @@ const SLASH_SNAPSHOT: ContentSnapshot = {
     item('h1', 'Heading 1', { group: 'Basic', description: 'A big section heading' }),
     item('blockquote', 'Quote', { group: 'Basic' }),
     item('table', 'Table', { group: 'Advanced' }),
+  ],
+};
+
+/** What the content asks for as the author taps the grip of the document's first block. */
+const BLOCK_MENU_REQUEST: ChromeRequest = { type: 'block-menu', pos: 0, rect: { x: 4, y: 40, width: 24, height: 24 } };
+
+/** The first of two paragraphs, picked by its grip: it can move down, and not up. */
+const BLOCK_MENU_SNAPSHOT: ContentSnapshot = {
+  ...SNAPSHOT,
+  blockMenu: [
+    item('turn-into-text', 'Text', { group: 'Turn into', active: true }),
+    item('turn-into-heading-1', 'Heading 1', { group: 'Turn into', active: false }),
+    item('duplicate', 'Duplicate'),
+    item('move-up', 'Move up', { can: false }),
+    item('move-down', 'Move down'),
+    item('delete', 'Delete', { destructive: true, separatorBefore: true }),
   ],
 };
 
@@ -340,6 +357,60 @@ describe('DocumentEditor', () => {
 
     expect(screen.getByText('No matching blocks', FADING_IN)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Quote', ...FADING_IN })).toBeNull();
+  });
+
+  /** Opens the block menu as the content asks for it after a tap of the grip, and lets its rows draw. */
+  async function openBlockMenu(editor?: React.ReactNode): Promise<void> {
+    await render(<EditorScreen>{editor}</EditorScreen>);
+    await load(BLOCK_MENU_SNAPSHOT);
+    await act(async () => mockContent.props?.onRequest(BLOCK_MENU_REQUEST));
+    await finishMotion();
+  }
+
+  it("lists the block's actions and runs the pressed one with its args", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openBlockMenu();
+    const title = screen.getByRole('heading', { name: 'Block actions', ...FADING_IN });
+    const panel = dialogAround(title);
+    if (panel === null) throw new Error('The block menu is drawn in no dialog');
+    expect(
+      within(panel)
+        .getAllByRole('button', FADING_IN)
+        .map((row) => row.props.accessibilityLabel),
+    ).toEqual(['Duplicate', 'Move up', 'Move down', 'Delete']);
+    expect(within(panel).getByRole('radio', { name: 'Text', checked: true, ...FADING_IN })).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Move down', ...FADING_IN }));
+    await finishMotion();
+
+    expect(mockContent.runs).toEqual([
+      ['runBlockMenuItem', { id: 'move-down' }],
+      ['dismissRequest', { type: 'block-menu' }],
+      ['focus', null],
+    ]);
+    expect(screen.queryByRole('heading', { name: 'Block actions', ...FADING_IN })).toBeNull();
+  });
+
+  it('disables Move up on the first block', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openBlockMenu();
+    const moveUp = screen.getByRole('button', { name: 'Move up', ...FADING_IN });
+
+    expect(moveUp).toBeDisabled();
+    await user.press(moveUp);
+
+    expect(mockContent.runs).toEqual([]);
+  });
+
+  it('a host that places DocumentEditorBlockMenu still gets the block menu on a tap of the grip', async () => {
+    await openBlockMenu(
+      <DocumentEditor>
+        <DocumentEditorContent />
+        <DocumentEditorBlockMenu />
+      </DocumentEditor>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Move down', ...FADING_IN })).toBeOnTheScreen();
   });
 
   it('asks the content for the slash items only while the menu is open', async () => {

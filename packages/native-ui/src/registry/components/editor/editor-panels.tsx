@@ -83,6 +83,7 @@ const EDITOR_PANELS_BY_NAME: Partial<Record<EditorPanelName, EditorPanelsRow>> =
 const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPanelName>> = {
   slash: 'slash',
   link: 'link',
+  'block-menu': 'block-menu',
 };
 
 /**

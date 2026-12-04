@@ -149,6 +149,7 @@ const EDITOR_SOURCES = [
   'src/registry/hooks/use-editor-layout.ts',
   'src/registry/lib/content-focus.ts',
   'src/registry/lib/editor-anchor.ts',
+  'src/registry/lib/editor-block-menu-icons.ts',
   'src/registry/lib/editor-bridge.ts',
   'src/registry/lib/editor-portal-container.ts',
   'src/registry/lib/editor-slash-icons.ts',
