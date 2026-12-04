@@ -143,10 +143,19 @@ const SECTION_SNAPSHOT: ContentSnapshot = {
   can: { 'setSectionLayout:padding:large': true },
 };
 
+/** A focused paragraph of a document whose features hold presets, so its toolbar holds the Presets key. */
+const PRESETS_SNAPSHOT: ContentSnapshot = {
+  ...SNAPSHOT,
+  toolbarItems: [...SNAPSHOT.toolbarItems, item('presets', 'Presets')],
+  presets: [{ id: 'faq', label: 'FAQ', description: 'Questions that open to their answers', keywords: [], can: true }],
+};
+
 /** Where a device lays the content out in the window. */
 const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 400 };
 /** Where a device lays the toolbar's colour key out in the window. */
 const COLOR_KEY: ContentRect = { x: 400, y: 700, width: 32, height: 32 };
+/** Where a device lays the toolbar's presets key out in the window. */
+const PRESETS_KEY: ContentRect = { x: 440, y: 700, width: 32, height: 32 };
 
 /** Readies the fake content, registers its handle and sends `snapshot`. */
 async function load(snapshot: ContentSnapshot = SNAPSHOT): Promise<void> {
@@ -210,7 +219,8 @@ describe('DocumentEditor', () => {
         'measureInWindow',
       )
       .mockImplementation(function (this: { props?: Record<string, unknown> }, callback) {
-        const at = this.props?.accessibilityLabel === 'Text color' ? COLOR_KEY : CONTENT;
+        const label = this.props?.accessibilityLabel;
+        const at = label === 'Text color' ? COLOR_KEY : label === 'Presets' ? PRESETS_KEY : CONTENT;
         callback(at.x, at.y, at.width, at.height);
       });
     windowOf(375, 812);
@@ -490,6 +500,29 @@ describe('DocumentEditor', () => {
     await act(async () => mockContent.props?.onSnapshot({ ...TABLE_SNAPSHOT, revision: 3 }));
     await finishMotion();
     expect(screen.queryByRole('heading', { name: 'Block settings', ...FADING_IN })).toBeNull();
+  });
+
+  it('opens as a popover on a portrait tablet and beside the content on a landscape tablet', async () => {
+    windowOf(768, 1024);
+    measureAt(PRESETS_KEY);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(<EditorScreen />);
+    await load(PRESETS_SNAPSHOT);
+
+    await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Presets' }));
+    await finishMotion();
+    expect(screen.getByRole('heading', { name: 'Presets', ...FADING_IN })).toBeOnTheScreen();
+    expect(screen.getByTestId('app-screen', FADING_IN)).toHaveProp('aria-hidden', false);
+    expect(viewsOver(PRESETS_KEY)).toHaveLength(1);
+
+    await act(async () => windowOf(1024, 768));
+    await finishMotion();
+
+    const beside = within(screen.getByTestId('editor')).getByRole('heading', { name: 'Presets' });
+    expect(dialogAround(beside)).toBeNull();
+    // The popover at the key has closed: the one heading left is the panel's beside the content.
+    expect(screen.getAllByRole('heading', { name: 'Presets' })).toEqual([beside]);
+    expect(within(screen.getByTestId('editor')).getByRole('button', { name: 'FAQ' })).toBeOnTheScreen();
   });
 
   it('asks the content for the slash items only while the menu is open', async () => {

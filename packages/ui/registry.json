@@ -1777,6 +1777,11 @@
           "target": "@components/editor/document/features/section/section-defaults.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/document/features/presets/presets-filter.ts",
+          "type": "registry:component",
+          "target": "@components/editor/document/features/presets/presets-filter.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/native/use-slash-requests.ts",
           "type": "registry:component",
           "target": "@components/editor/native/use-slash-requests.ts"
@@ -3082,6 +3087,11 @@
           "path": "registry/bases/base-ui/editor/document/features/presets/editor-presets-panel.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/features/presets/editor-presets-panel.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/document/features/presets/editor-presets-panel-messages.ts",
+          "type": "registry:component",
+          "target": "@components/editor/document/features/presets/editor-presets-panel-messages.ts"
         }
       ]
     },

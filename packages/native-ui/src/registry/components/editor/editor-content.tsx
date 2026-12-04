@@ -34,6 +34,7 @@ import {
   toggle,
   toggleHeading,
 } from '@/components/editor/web/editor/document/features/index';
+import { documentPresets, presetsFeature } from '@/components/editor/web/editor/document/features/presets/index';
 import {
   EmailEditor,
   EmailEditorContent,
@@ -48,7 +49,7 @@ import type {
   StandardFeatureName,
 } from '../../lib/editor-bridge';
 import { EditorPortalContainerContext } from '../../lib/editor-portal-container';
-import { contentBlocks, contentFeatures } from './content-features';
+import { contentBlocks, contentFeatures, contentPresets } from './content-features';
 
 /** Each standard feature a host names, built with its default options. */
 const STANDARD_FEATURES = {
@@ -70,7 +71,17 @@ const STANDARD_FEATURES = {
   file: () => file(),
   media: () => media(),
   tableOfContents: () => tableOfContents(),
+  presets: () => presetsFeature([...documentPresets(), ...contentPresets]),
 } as const satisfies Record<StandardFeatureName, () => EditorFeature>;
+
+/**
+ * The features of the standard names a document holds and the app's own, with the app's presets offered even where
+ * the document names no `presets`.
+ */
+function documentFeatures(names: readonly StandardFeatureName[]): EditorFeature[] {
+  const ownPresets = !names.includes('presets') && contentPresets.length > 0 ? [presetsFeature(contentPresets)] : [];
+  return [...names.map((name) => STANDARD_FEATURES[name]()), ...ownPresets, ...contentFeatures];
+}
 
 /** `profile` with the app's own blocks added, which `EmailEditor` refuses unless its profile holds each one. */
 function withContentBlocks(profile: EditorProfile): EditorProfile {
@@ -114,10 +125,7 @@ function EditorContent({
   const bridge = useRef<ContentBridge | null>(null);
   const emit = useRef(onSnapshot);
   emit.current = onSnapshot;
-  const [features] = useState(() => [
-    ...(config.features ?? []).map((name) => STANDARD_FEATURES[name]()),
-    ...contentFeatures,
-  ]);
+  const [features] = useState(() => documentFeatures(config.features ?? []));
   const [profile] = useState(() =>
     kind === 'sms' ? (config.profile ?? smsProfile()) : withContentBlocks(config.profile ?? emailProfile()),
   );

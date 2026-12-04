@@ -45,6 +45,8 @@ export interface ToolbarWords {
   redo: string;
   /** The native toolbar's key that opens the slash menu at the caret. */
   slash: string;
+  /** The native toolbar's key that opens the presets panel, and the panel's name. */
+  presets: string;
   /** The names of the alignment and colour controls. */
   layout: Pick<LayoutWords, 'textAlign' | 'textColor'>;
   /** The native block type panel's choices. */
@@ -80,6 +82,7 @@ export const DEFAULT_TOOLBAR_WORDS: ToolbarWords = {
   undo: 'Undo',
   redo: 'Redo',
   slash: 'Insert',
+  presets: 'Presets',
   layout: { textAlign: DEFAULT_LAYOUT_WORDS.textAlign, textColor: DEFAULT_LAYOUT_WORDS.textColor },
   blockTypes: {
     paragraph: 'Text',

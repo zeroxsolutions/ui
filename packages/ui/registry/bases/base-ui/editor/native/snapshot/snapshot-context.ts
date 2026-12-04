@@ -12,8 +12,11 @@ export interface SnapshotContext {
   slashQuery: string | null;
   /** What the host's own slash menu, opened with no `/` typed, searches by; null while it is closed. */
   hostSlashQuery: string | null;
-  /** What the host's presets panel last searched by; empty for no search. */
-  presetQuery: string;
+  /**
+   * What the host's open presets panel searches by, empty for no search; null while it is closed, when a snapshot
+   * reads no preset.
+   */
+  presetQuery: string | null;
   /** Whether the host's layout panel is open, which the layout choices' `can` keys are read only while. */
   layoutPanel: boolean;
 }

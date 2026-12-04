@@ -13,7 +13,10 @@ function textOf(node: NodeJSON): string {
   return children.map(textOf).join(children.every((child) => child.text !== undefined) ? '' : ' ');
 }
 
-/** A Document Editor whose host counts the words on each change, and shows the document it saves. */
+/**
+ * A Document Editor whose host counts the words on each change, and shows the document it saves. It offers the
+ * library's presets whose blocks its features hold: two columns, an FAQ, and a callout with a button.
+ */
 function DocumentEditorDemo(): ReactNode {
   const editor = useRef<DocumentEditorHandle | null>(null);
   const [words, setWords] = useState(0);
@@ -27,7 +30,7 @@ function DocumentEditorDemo(): ReactNode {
   return (
     <View className="gap-4">
       <DocumentEditor
-        features={['standard']}
+        features={['standard', 'columns', 'toggleHeading', 'callout', 'button', 'presets']}
         onReady={(ready) => {
           editor.current = ready;
         }}

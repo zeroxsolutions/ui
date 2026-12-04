@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 import { DRAWN, openDemo } from './test/preview';
 
+/** A phone's window, where the editor's panels open as sheets. */
+const PHONE = { width: 375, height: 812 };
+
 /** What a spec reads of an element's page, which this project types without the DOM's own library. */
 interface InPage {
   ownerDocument: {
@@ -89,16 +92,42 @@ test('typing goes on while the slash menu is open', async ({ page }) => {
   await page.keyboard.type('/');
   const quote = page.getByRole('button', { name: 'Quote' });
   await expect(quote).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Heading 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Heading 1', exact: true })).toBeVisible();
   await page.keyboard.type('quo');
 
   await expect(textbox).toHaveText('/quo');
   await expect(textbox).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Heading 1' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Heading 1', exact: true })).toBeHidden();
   await quote.click();
 
   await expect(textbox.locator('blockquote')).toBeVisible();
   await expect(textbox).toHaveText('');
   await expect(textbox).toBeFocused();
   await expect(quote).toBeHidden();
+});
+
+test("a preset tapped on a phone lands after the caret's top-level block", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox');
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.click();
+  await page.keyboard.type('one');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('two');
+  await textbox.getByText('one', { exact: true }).click();
+
+  await page.getByRole('button', { name: 'Presets' }).click();
+  const panel = page.getByRole('dialog', { name: 'Presets' });
+  // The sheet's own element is laid out by its motion; its title is what the author sees.
+  await expect(panel.getByRole('heading', { name: 'Presets' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Callout with a button' }).click();
+
+  await expect(panel).toHaveCount(0);
+  await expect(textbox.getByText('Write a sentence or two here.')).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  const saved = JSON.parse((await page.getByRole('region', { name: 'Saved document' }).textContent()) || 'null') as {
+    content: { type: string }[];
+  } | null;
+  expect(saved?.content.map(({ type }) => type)).toEqual(['paragraph', 'callout', 'paragraph']);
 });

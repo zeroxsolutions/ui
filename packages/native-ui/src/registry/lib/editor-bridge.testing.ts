@@ -2,7 +2,11 @@
  * A stand-in `EditorBridge` for the specs of the editor's panels, which read the bridge's snapshot and request and
  * run its commands, and need no content behind it.
  */
-import type { BlockLayoutAtCaret, ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type {
+  BlockLayoutAtCaret,
+  ContentSnapshot,
+  PresetSnapshot,
+} from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import type { EditorBridge } from './editor-bridge';
 
@@ -29,6 +33,8 @@ interface FakeEditorBridgeState {
   request?: ChromeRequest | null;
   /** The layout of the block the selection is in, which the layout panel lays out. */
   layout?: BlockLayoutAtCaret | null;
+  /** The presets the open presets panel lists. */
+  presets?: readonly PresetSnapshot[];
 }
 
 /** A bridge whose `run` records each command it is asked for in `runs`, as `[name, args]`. */
@@ -43,6 +49,7 @@ function fakeEditorBridge({
   link = { href: null },
   request = null,
   layout = null,
+  presets = [],
 }: FakeEditorBridgeState = {}) {
   const runs: FakeEditorBridge['runs'] = [];
   const snapshot: ContentSnapshot = {
@@ -57,6 +64,7 @@ function fakeEditorBridge({
     link,
     ...EMPTY_SNAPSHOT_FIELDS,
     layout,
+    presets,
   };
   const bridge: FakeEditorBridge = {
     runs,

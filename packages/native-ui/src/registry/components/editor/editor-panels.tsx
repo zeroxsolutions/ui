@@ -82,9 +82,14 @@ const EDITOR_PANELS_BY_NAME: Partial<Record<EditorPanelName, EditorPanelsRow>> =
     holdsFocus: false,
   },
   presets: {
-    title: (words) => words.presetsGroup,
+    title: (words) => words.presets,
     content: lazy(() =>
-      import('./editor-presets-panel').then(({ EditorPresetsPanel }) => ({ default: EditorPresetsPanel })),
+      import('./editor-presets-panel').then(({ EditorPresetsPanel }) => ({
+        // The panel's words are its own, as on the web; a profile editor's messages name only its title.
+        default: function EditorPanelsPresets({ bridge, onDone }: EditorPanelsContentProps): ReactNode {
+          return <EditorPresetsPanel bridge={bridge} onDone={onDone} />;
+        },
+      })),
     ),
   },
 };

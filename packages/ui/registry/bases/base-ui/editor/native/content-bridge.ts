@@ -16,7 +16,7 @@ import { engineOf } from './request-rect';
 import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
 import { layoutOf } from './snapshot/layout';
-import { presetsOf } from './snapshot/presets';
+import { offersPresets, presetsOf } from './snapshot/presets';
 import { problemsOf } from './snapshot/problems';
 import { slashItemsOf } from './snapshot/slash-items';
 import { smsBodyOf } from './snapshot/sms-body';
@@ -95,13 +95,21 @@ interface ToolbarEntry {
   /** Opens a group of the toolbar after a rule. */
   separatorBefore?: true;
   label(words: ToolbarWords): string;
-  /** Whether the toolbar holds the item, by the layout the same snapshot names; always when absent. */
-  shown?(layout: BlockLayoutAtCaret | null): boolean;
+  /** Whether the toolbar holds the item, by what the same snapshot names; always when absent. */
+  shown?(at: ToolbarContext): boolean;
+}
+
+/** What the toolbar's items are shown by. */
+interface ToolbarContext {
+  /** The block the selection is in that the layout panel lays out, or null. */
+  layout: BlockLayoutAtCaret | null;
+  /** Whether the editor's features hold a preset. */
+  presets: boolean;
 }
 
 /**
  * The host's toolbar, in its order: the marks, text align, colour, link, block type, the settings of the block the
- * selection is in, undo and redo, then the key that opens the slash menu.
+ * selection is in, undo and redo, then the keys that open the slash menu and the presets.
  */
 const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'bold', key: 'toggleMark:bold', label: (words) => words.bold },
@@ -115,23 +123,24 @@ const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'link', label: (words) => words.link },
   { id: 'block-type', label: (words) => words.blockType },
   // While the selection is in a block the layout panel lays out, which the key opens.
-  { id: 'layout', label: (words) => words.blockSettings, shown: (layout) => layout !== null },
+  { id: 'layout', label: (words) => words.blockSettings, shown: ({ layout }) => layout !== null },
   { id: 'undo', key: 'undo', separatorBefore: true, label: (words) => words.undo },
   { id: 'redo', key: 'redo', label: (words) => words.redo },
   { id: 'slash', separatorBefore: true, label: (words) => words.slash },
+  { id: 'presets', label: (words) => words.presets, shown: ({ presets }) => presets },
 ];
 
 /**
- * The toolbar's items as `can` and `active` read them at the caret, with Block settings while `layout` names a block;
- * an item that opens a panel can always run.
+ * The toolbar's items as `can` and `active` read them at the caret, with Block settings while `at` names a block and
+ * Presets while the editor holds a preset; an item that opens a panel can always run.
  */
 function toolbarItemsOf(
-  layout: BlockLayoutAtCaret | null,
+  at: ToolbarContext,
   words: ToolbarWords,
   can: Record<string, boolean>,
   active: Record<string, boolean>,
 ): MenuItemSnapshot[] {
-  return TOOLBAR.filter(({ shown }) => shown?.(layout) ?? true).map(({ id, key, label, separatorBefore }) => ({
+  return TOOLBAR.filter(({ shown }) => shown?.(at) ?? true).map(({ id, key, label, separatorBefore }) => ({
     id,
     label: label(words),
     keywords: [],
@@ -225,7 +234,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     source: options.source,
     slashQuery: null,
     hostSlashQuery: null,
-    presetQuery: '',
+    presetQuery: null,
     layoutPanel: false,
   };
 
@@ -256,7 +265,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       focused: editor.isFocused(),
       active,
       can,
-      toolbarItems: toolbarItemsOf(layout, words, can, active),
+      toolbarItems: toolbarItemsOf({ layout, presets: offersPresets(context) }, words, can, active),
       link: linkAt(editor),
       slashItems: slashItemsOf(context),
       blockMenu: blockMenuOf(context),

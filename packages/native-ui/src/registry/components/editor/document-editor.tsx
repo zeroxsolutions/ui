@@ -9,6 +9,7 @@ import { CodeIcon } from '../../icons/lucide/code-icon';
 import { Heading1Icon } from '../../icons/lucide/heading-1-icon';
 import { HighlighterIcon } from '../../icons/lucide/highlighter-icon';
 import { ItalicIcon } from '../../icons/lucide/italic-icon';
+import { LayoutPanelTopIcon } from '../../icons/lucide/layout-panel-top-icon';
 import { LetterBIcon } from '../../icons/lucide/letter-b-icon';
 import { LinkIcon } from '../../icons/lucide/link-icon';
 import { PaletteIcon } from '../../icons/lucide/palette-icon';
@@ -19,6 +20,7 @@ import { StrikethroughIcon } from '../../icons/lucide/strikethrough-icon';
 import { TextAlignStartIcon } from '../../icons/lucide/text-align-start-icon';
 import { UnderlineIcon } from '../../icons/lucide/underline-icon';
 import { UndoIcon } from '../../icons/lucide/undo-icon';
+import { useEditorLayout } from '../../hooks/use-editor-layout';
 import {
   useEditorBridge,
   type ContentConfig,
@@ -32,6 +34,7 @@ import { Icon, type IconProps } from '../../ui/icon';
 import EditorContent from './editor-content';
 import { EditorKeyboardDock } from './editor-keyboard-dock';
 import { EditorPanels } from './editor-panels';
+import { EditorPresetsPanel } from './editor-presets-panel';
 import { EditorToolbar, EditorToolbarItem, EditorToolbarSeparator, EditorToolbarTrigger } from './editor-toolbar';
 
 /**
@@ -98,6 +101,9 @@ const DOCUMENT_EDITOR_ROOT_PANELS = (Object.keys(DOCUMENT_EDITOR_ROOT_DRAWS) as 
   (name) => DOCUMENT_EDITOR_ROOT_DRAWS[name],
 );
 
+/** The panels the root draws as panels while what the web shows beside the editor fits beside it. */
+const DOCUMENT_EDITOR_ROOT_PANELS_BESIDE = DOCUMENT_EDITOR_ROOT_PANELS.filter((name) => name !== 'presets');
+
 /** The panel `DocumentEditorSlashMenu` draws. */
 const DOCUMENT_EDITOR_SLASH_PANELS: readonly EditorPanelName[] = ['slash'];
 
@@ -125,6 +131,7 @@ const TOOLBAR_CONTROLS: Readonly<Record<string, ToolbarControl>> = {
   undo: { icon: UndoIcon, command: 'undo' },
   redo: { icon: RedoIcon, command: 'redo' },
   slash: { icon: PlusIcon, panel: 'slash' },
+  presets: { icon: LayoutPanelTopIcon, panel: 'presets' },
 };
 
 interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
@@ -146,7 +153,8 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
    * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar`, `DocumentEditorSlashMenu` and
    * `DocumentEditorBlockMenu`, among its own markup. Given none, the editor draws its content, then its toolbar: under
    * the content while the content has no focus, and on the keyboard in an `EditorKeyboardDock` while it has, and its
-   * slash and block menus. Either way it opens the other panels its toolbar's keys and its content ask for.
+   * slash and block menus. Either way it opens the other panels its toolbar's keys and its content ask for. The
+   * presets panel opens beside them, on the right, where the window fits it there: on a tablet in landscape.
    */
   children?: ReactNode;
 }
@@ -179,9 +187,11 @@ function DocumentEditor({
   const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel };
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
+  const { sideBySide } = useEditorLayout();
   const openPanel = (name: EditorPanelName, anchor: ContentRect | null) => {
     bridge.dismissRequest();
-    setPanel({ name, anchor });
+    // The presets beside the editor stay open after a tap, as the web's do, so their key closes them too.
+    setPanel((open) => (sideBySide && name === 'presets' && open?.name === 'presets' ? null : { name, anchor }));
   };
 
   const contentProps: EditorContentBridgeProps = {
@@ -211,33 +221,41 @@ function DocumentEditor({
     panel,
     closePanel: () => setPanel(null),
   };
+  // The row stays drawn with or without the presets, since a new parent would load the content's page again.
   return (
     <View {...props}>
-      <DocumentEditorProvider value={state}>
-        {children ?? (
-          <>
-            <DocumentEditorContent />
-            {bridge.snapshot?.focused ? (
-              <EditorKeyboardDock>
-                <DocumentEditorProvider value={state}>
+      <View className="flex-row items-start">
+        <View className="grow basis-2/3">
+          <DocumentEditorProvider value={state}>
+            {children ?? (
+              <>
+                <DocumentEditorContent />
+                {bridge.snapshot?.focused ? (
+                  <EditorKeyboardDock>
+                    <DocumentEditorProvider value={state}>
+                      <DocumentEditorToolbar />
+                    </DocumentEditorProvider>
+                  </EditorKeyboardDock>
+                ) : (
                   <DocumentEditorToolbar />
-                </DocumentEditorProvider>
-              </EditorKeyboardDock>
-            ) : (
-              <DocumentEditorToolbar />
+                )}
+                <DocumentEditorSlashMenu />
+                <DocumentEditorBlockMenu />
+              </>
             )}
-            <DocumentEditorSlashMenu />
-            <DocumentEditorBlockMenu />
-          </>
+          </DocumentEditorProvider>
+        </View>
+        {sideBySide && panel?.name === 'presets' && (
+          <EditorPresetsPanel className="basis-1/3" bridge={bridge} onDone={() => bridge.run('focus')} />
         )}
-      </DocumentEditorProvider>
+      </View>
       <EditorPanels
         bridge={bridge}
         open={panel?.name ?? null}
         anchor={panel?.anchor ?? null}
         onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
         contentView={contentView}
-        panels={DOCUMENT_EDITOR_ROOT_PANELS}
+        panels={sideBySide ? DOCUMENT_EDITOR_ROOT_PANELS_BESIDE : DOCUMENT_EDITOR_ROOT_PANELS}
       />
     </View>
   );

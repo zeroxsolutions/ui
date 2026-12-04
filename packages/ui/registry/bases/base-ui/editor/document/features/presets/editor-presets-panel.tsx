@@ -17,26 +17,12 @@ import {
   EditorMenuList,
   type EditorMenuItemProps,
 } from '../../ui/editor-menu';
+import {
+  DEFAULT_EDITOR_PRESETS_PANEL_MESSAGES,
+  type EditorPresetsPanelMessages,
+} from './editor-presets-panel-messages';
 import { startPresetDrag } from './presets-feature';
-
-/** Every string the presets panel draws. */
-interface EditorPresetsPanelMessages {
-  /** The panel's heading, which names its region and its list. */
-  title: string;
-  /** The search field's label and placeholder. */
-  search: string;
-  /** What the panel says when the editor can hold none of the presets now, or none matches the search. */
-  empty: string;
-  /** Why a listed preset's click inserts nothing: it does not fit where a click puts it, though a drop elsewhere does. */
-  notAtCaret: string;
-}
-
-const DEFAULT_EDITOR_PRESETS_PANEL_MESSAGES: EditorPresetsPanelMessages = {
-  title: 'Presets',
-  search: 'Search presets',
-  empty: 'No presets fit here',
-  notAtCaret: 'Does not fit where a click puts it; drag it to a spot that takes it',
-};
+import { presetMatches } from './presets-filter';
 
 /** More presets than this, and a panel given no parts offers a search over them. */
 const SEARCH_AFTER = 6;
@@ -108,12 +94,6 @@ function usePresetRows(
     queueMicrotask(refresh);
   });
   return { rows, refresh };
-}
-
-/** Whether `preset`'s label or one of its keywords holds `query`, in any case. */
-function matches(preset: BlockPreset, query: string): boolean {
-  const wanted = query.trim().toLocaleLowerCase();
-  return [preset.label, ...preset.keywords].some((word) => word.toLocaleLowerCase().includes(wanted));
 }
 
 /** What the root hands the parts drawn inside it. */
@@ -257,7 +237,7 @@ function EditorPresetsPanelSearch({
  */
 function EditorPresetsPanelList({ children, ...props }: ComponentProps<typeof EditorMenuList>): ReactNode {
   const { text, rows, query } = useEditorPresetsPanel('EditorPresetsPanelList');
-  const shown = rows.filter(({ preset }) => matches(preset, query));
+  const shown = rows.filter(({ preset }) => presetMatches(preset, query));
   return (
     <EditorMenu data-slot="editor-presets-panel-menu" size="fill">
       {children === undefined && shown.length === 0 ? (

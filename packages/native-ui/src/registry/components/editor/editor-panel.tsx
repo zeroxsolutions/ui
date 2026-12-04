@@ -251,5 +251,10 @@ function useEditorPanelState<T>(key: string, initial: T): [T, (next: T) => void]
   return [value, (next) => kept.keep(key, next)];
 }
 
-export { EditorPanel, EditorPanelHeader, EditorPanelTitle, useEditorPanelState };
+/** Whether the component calling it is drawn inside an EditorPanel, whose header names what it holds. */
+function useEditorPanelAround(): boolean {
+  return useContext(EditorPanelKeptContext) !== null;
+}
+
+export { EditorPanel, EditorPanelHeader, EditorPanelTitle, useEditorPanelAround, useEditorPanelState };
 export type { EditorPanelHeaderProps, EditorPanelProps, EditorPanelTitleProps };

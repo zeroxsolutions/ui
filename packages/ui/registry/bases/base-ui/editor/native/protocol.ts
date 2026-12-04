@@ -77,8 +77,8 @@ export type BridgeCommandArgs = {
   insertSlashItem: { id: string };
   /** The host's block menu runs its item `id` on the block the grip picked, with the item's own arguments. */
   runBlockMenuItem: { id: string };
-  /** The host's presets panel searches the presets by `query`. */
-  setPresetQuery: { query: string };
+  /** The host's presets panel opened, or searches the presets by `query`; null as it closes. */
+  setPresetQuery: { query: string | null };
   /** The host's presets panel inserts the preset `id` at `level` of the document. */
   insertPreset: { id: string; level: 'top' };
   /**

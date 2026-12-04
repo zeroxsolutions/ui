@@ -21,7 +21,11 @@ type ContentKind = 'document' | 'email' | 'sms' | 'viewer';
  */
 type ContentValue = JSONValue | DocJSON | EditorEmailBlock[];
 
-/** The web editor's standard features, by the name the content builds each one from with its default options. */
+/**
+ * The web editor's standard features, by the name the content builds each one from with its default options. `presets`
+ * offers the library's document presets, beside the app's own from `content-features.ts`; a preset is offered where the
+ * features hold every block of it.
+ */
 type StandardFeatureName =
   | 'standard'
   | 'callout'
@@ -40,7 +44,8 @@ type StandardFeatureName =
   | 'bookmark'
   | 'file'
   | 'media'
-  | 'tableOfContents';
+  | 'tableOfContents'
+  | 'presets';
 
 /** What the content is built with: its features and profile are read once as it mounts, the rest as they change. */
 interface ContentConfig {

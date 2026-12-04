@@ -152,6 +152,7 @@ const EDITOR_SOURCES = [
   'src/registry/lib/editor-block-menu-icons.ts',
   'src/registry/lib/editor-bridge.ts',
   'src/registry/lib/editor-portal-container.ts',
+  'src/registry/lib/editor-preset-icons.ts',
   'src/registry/lib/editor-slash-icons.ts',
   'src/registry/lib/editor-words.ts',
   'src/registry/lib/family-context.ts',
