@@ -94,6 +94,8 @@ interface BlockTypePanelProps {
   bridge: EditorBridge;
   /** The host's words, over the English. */
   messages?: Partial<ProfileEditorMessages>;
+  /** Called once the author's choice has run, which is also a press on the choice already made. */
+  onDone?(): void;
 }
 
 /**
@@ -102,7 +104,7 @@ interface BlockTypePanelProps {
  * as Lead on a heading, is disabled. Text undoes what the block is: it takes a lead or a small paragraph back to a
  * plain one, and a list or a quote back to paragraphs.
  */
-function BlockTypePanel({ bridge, messages }: BlockTypePanelProps): ReactNode {
+function BlockTypePanel({ bridge, messages, onDone }: BlockTypePanelProps): ReactNode {
   const words = editorWordsOf(messages);
   const current = BLOCK_TYPE_PANEL_PRECEDENCE.find((id) => bridge.isActive(optionOf(id).key));
   const undo = current === undefined ? PARAGRAPH : optionOf(current);
@@ -117,9 +119,11 @@ function BlockTypePanel({ bridge, messages }: BlockTypePanelProps): ReactNode {
 
   const pick = (value: string | undefined) => {
     // Pressing the kind the block already is keeps it, as a radio does.
-    if (value === undefined) return;
-    const { name, args } = commandOf(optionOf(value));
-    bridge.run(name, args);
+    if (value !== undefined) {
+      const { name, args } = commandOf(optionOf(value));
+      bridge.run(name, args);
+    }
+    onDone?.();
   };
   return (
     <ToggleGroup

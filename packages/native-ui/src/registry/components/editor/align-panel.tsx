@@ -23,18 +23,21 @@ interface AlignPanelProps {
   bridge: EditorBridge;
   /** The host's words, over the English. */
   messages?: Partial<ProfileEditorMessages>;
+  /** Called once the author's choice has run, which is also a press on the choice already made. */
+  onDone?(): void;
 }
 
 /**
  * How the lines at the caret sit: one choice per alignment, named in the host's words, the current one checked. An
  * alignment the content cannot take, such as justify in an email, is disabled.
  */
-function AlignPanel({ bridge, messages }: AlignPanelProps): ReactNode {
+function AlignPanel({ bridge, messages, onDone }: AlignPanelProps): ReactNode {
   const words = editorWordsOf(messages);
   const current = TEXT_ALIGNS.find((align) => bridge.isActive(`setTextAlign:${align}`));
   const pick = (value: string | undefined) => {
     // Pressing the alignment already picked keeps it, as a radio does.
     if (value !== undefined) bridge.run('setTextAlign', { align: value });
+    onDone?.();
   };
   return (
     <ToggleGroup type="single" spacing={1} aria-label={words.layout.textAlign} value={current} onValueChange={pick}>

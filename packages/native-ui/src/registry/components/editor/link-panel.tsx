@@ -21,6 +21,8 @@ interface LinkPanelProps {
   href: string | null;
   /** An email's declared variables: an email's link may open with a declared `url` one. Default: none. */
   declarations?: readonly VariableDeclaration[];
+  /** Called once a link is applied or removed; an address the panel refuses runs nothing and is not done. */
+  onDone?(): void;
 }
 
 /**
@@ -32,7 +34,7 @@ interface LinkPanelProps {
  * addresses and runs `setLink` and `unsetLink`. The typed address is kept by the EditorPanel around it while it is
  * open, and starts again from `href` when the panel is retargeted.
  */
-function LinkPanel({ bridge, messages, href, declarations = [] }: LinkPanelProps): ReactNode {
+function LinkPanel({ bridge, messages, href, declarations = [], onDone }: LinkPanelProps): ReactNode {
   const words = editorWordsOf(messages);
   const request = bridge.request?.type === 'link' ? bridge.request : null;
   const email = request !== null;
@@ -51,10 +53,12 @@ function LinkPanel({ bridge, messages, href, declarations = [] }: LinkPanelProps
     const value = address.trim();
     if (value === '' || reason !== null || problemsOf(value).length > 0) return;
     bridge.run(email ? 'applyLink' : 'setLink', { href: value });
+    onDone?.();
   };
   const remove = () => {
     if (email) bridge.run('applyLink', { href: null });
     else bridge.run('unsetLink');
+    onDone?.();
   };
 
   return (

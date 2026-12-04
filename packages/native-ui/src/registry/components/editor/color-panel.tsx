@@ -25,6 +25,8 @@ interface ColorPanelProps {
   bridge: EditorBridge;
   /** The host's words, over the English. */
   messages?: Partial<ProfileEditorMessages>;
+  /** Called once the author's choice has run, which is also a press on the choice already made. */
+  onDone?(): void;
 }
 
 /**
@@ -32,12 +34,12 @@ interface ColorPanelProps {
  * the host's words, the token the selection carries checked. `default`, named None, takes the colour away. A
  * swatch the selection cannot take is disabled.
  */
-function ColorPanel({ bridge, messages }: ColorPanelProps): ReactNode {
+function ColorPanel({ bridge, messages, onDone }: ColorPanelProps): ReactNode {
   const words = editorWordsOf(messages);
   return (
     <FieldGroup>
       {COLOR_PANEL_PAINTS.map((paint) => (
-        <ColorPanelSwatches key={paint.mark} bridge={bridge} paint={paint} words={words} />
+        <ColorPanelSwatches key={paint.mark} bridge={bridge} paint={paint} words={words} onDone={onDone} />
       ))}
     </FieldGroup>
   );
@@ -47,17 +49,20 @@ interface ColorPanelSwatchesProps {
   bridge: EditorBridge;
   paint: ColorPanelPaint;
   words: ProfileEditorMessages;
+  onDone?(): void;
 }
 
 /** One palette, the text's or the background's: a set of choices the legend names. */
-function ColorPanelSwatches({ bridge, paint, words }: ColorPanelSwatchesProps): ReactNode {
+function ColorPanelSwatches({ bridge, paint, words, onDone }: ColorPanelSwatchesProps): ReactNode {
   const label = paint.label(words);
   const current = COLOR_TOKENS.find((token) => bridge.isActive(`${paint.mark}:${token}`));
   const pick = (value: string | undefined) => {
     // Pressing the token already picked keeps it, as a radio does.
-    if (value === undefined) return;
-    const token = value as ColorToken;
-    bridge.run(paint.command, { token: token === 'default' ? null : token });
+    if (value !== undefined) {
+      const token = value as ColorToken;
+      bridge.run(paint.command, { token: token === 'default' ? null : token });
+    }
+    onDone?.();
   };
   return (
     <FieldSet>

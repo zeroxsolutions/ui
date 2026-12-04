@@ -43,4 +43,13 @@ describe('AlignPanel', () => {
     await user.press(screen.getByRole('radio', { name: 'Justify' }));
     expect(bridge.runs).toEqual([]);
   });
+  it('is done once an alignment is chosen', async () => {
+    const user = userEvent.setup();
+    const onDone = jest.fn();
+    await render(<AlignPanel bridge={fakeEditorBridge({ can: RUNNABLE })} onDone={onDone} />);
+
+    await user.press(screen.getByRole('radio', { name: 'Align center' }));
+
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
 });

@@ -89,4 +89,18 @@ describe('BlockTypePanel', () => {
 
     expect(screen.getByRole('radio', { name: 'Titre 1' })).toBeOnTheScreen();
   });
+  it.each(['Heading 1', 'Lead', 'Small text'])('is done once %s is chosen', async (name) => {
+    const user = userEvent.setup();
+    const onDone = jest.fn();
+    await render(
+      <BlockTypePanel
+        bridge={fakeEditorBridge({ can: ON_A_PARAGRAPH, active: { setParagraph: true } })}
+        onDone={onDone}
+      />,
+    );
+
+    await user.press(screen.getByRole('radio', { name }));
+
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
 });

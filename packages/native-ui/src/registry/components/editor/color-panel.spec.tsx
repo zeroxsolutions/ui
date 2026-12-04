@@ -68,4 +68,14 @@ describe('ColorPanel', () => {
     await user.press(red);
     expect(bridge.runs).toEqual([]);
   });
+  it('is done once a colour or None is chosen', async () => {
+    const user = userEvent.setup();
+    const onDone = jest.fn();
+    await render(<ColorPanel bridge={fakeEditorBridge({ can: RUNNABLE })} onDone={onDone} />);
+
+    await user.press(within(screen.getByLabelText('Text color')).getByRole('radio', { name: 'Red' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+    await user.press(within(screen.getByLabelText('Background')).getByRole('radio', { name: 'None' }));
+    expect(onDone).toHaveBeenCalledTimes(2);
+  });
 });

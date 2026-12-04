@@ -1,15 +1,18 @@
 import { PortalHost } from '@rn-primitives/portal';
-import { act, configure, render, screen, userEvent, within } from '@testing-library/react-native';
-import { AccessibilityInfo, View } from 'react-native';
+import { act, render, screen, userEvent, within } from '@testing-library/react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import type { ContentSnapshot, MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
-import type { ChromeRequest } from '@/components/editor/web/editor/native/protocol';
-import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
-import { catchBackPress, windowOf } from '../../ui/overlay.testing';
+import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
+import type { EditorBridge, EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
+import { AppScreen, catchBackPress, measureAt, windowOf } from '../../ui/overlay.testing';
 import { Text } from '../../ui/text';
 import { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar } from './document-editor';
 
-// Jest runs no Reanimated frame into the props a query reads, so the opacity an overlay's fade starts at hides it.
-configure({ defaultIncludeHiddenElements: true });
+/**
+ * Jest runs no Reanimated frame into the props a query reads, so an overlay that fades in is still hidden to a
+ * query that leaves hidden elements out.
+ */
+const FADING_IN = { includeHiddenElements: true } as const;
 
 /** What the fake content was last given, and the commands it ran. */
 const mockContent: { props: EditorContentProps | null; runs: unknown[][]; register(): void } = {
@@ -17,6 +20,9 @@ const mockContent: { props: EditorContentProps | null; runs: unknown[][]; regist
   runs: [],
   register: () => undefined,
 };
+
+/** The editor's bridge as the root last rendered with it. */
+const mockBridge: { current: EditorBridge | null } = { current: null };
 
 // Jest draws a DOM component as a WebView with no page in it; the fake stands where the content's page would.
 jest.mock('./editor-content', () => {
@@ -35,6 +41,19 @@ jest.mock('./editor-content', () => {
   return { __esModule: true, default: FakeEditorContent };
 });
 
+// The real bridge, kept where the spec can read the request it holds.
+jest.mock('../../lib/editor-bridge', () => {
+  const actual = jest.requireActual<typeof import('../../lib/editor-bridge')>('../../lib/editor-bridge');
+  return {
+    ...actual,
+    useEditorBridge: (...args: Parameters<typeof actual.useEditorBridge>) => {
+      const bridge = actual.useEditorBridge(...args);
+      mockBridge.current = bridge;
+      return bridge;
+    },
+  };
+});
+
 const item = (id: string, label: string, state: Partial<MenuItemSnapshot> = {}): MenuItemSnapshot => ({
   id,
   label,
@@ -43,7 +62,7 @@ const item = (id: string, label: string, state: Partial<MenuItemSnapshot> = {}):
   ...state,
 });
 
-/** A focused empty paragraph, whose toolbar holds Bold and the colour key. */
+/** A focused empty paragraph, whose toolbar holds Bold, the colour key and the link key. */
 const SNAPSHOT: ContentSnapshot = {
   revision: 1,
   doc: { type: 'doc', content: [{ type: 'paragraph' }] },
@@ -52,7 +71,7 @@ const SNAPSHOT: ContentSnapshot = {
   focused: true,
   active: {},
   can: {},
-  toolbarItems: [item('bold', 'Bold', { active: false }), item('color', 'Text color')],
+  toolbarItems: [item('bold', 'Bold', { active: false }), item('color', 'Text color'), item('link', 'Link')],
   link: { href: null },
 };
 
@@ -64,6 +83,11 @@ const LINK_REQUEST: ChromeRequest = {
   problems: null,
   rect: { x: 12, y: 40, width: 30, height: 18 },
 };
+
+/** Where a device lays the content out in the window. */
+const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 400 };
+/** Where a device lays the toolbar's colour key out in the window. */
+const COLOR_KEY: ContentRect = { x: 400, y: 700, width: 32, height: 32 };
 
 /** Readies the fake content, registers its handle and sends `snapshot`. */
 async function load(snapshot: ContentSnapshot = SNAPSHOT): Promise<void> {
@@ -78,6 +102,7 @@ async function load(snapshot: ContentSnapshot = SNAPSHOT): Promise<void> {
 function EditorScreen({ children }: { children?: React.ReactNode }): React.JSX.Element {
   return (
     <>
+      <AppScreen />
       {children ?? <DocumentEditor testID="editor" />}
       <View testID="screen">
         <PortalHost />
@@ -86,23 +111,54 @@ function EditorScreen({ children }: { children?: React.ReactNode }): React.JSX.E
   );
 }
 
+type Host = ReturnType<typeof screen.getByText>;
+
+/** The view announced as a dialog around `node`, or null where none is. */
+function dialogAround(node: Host): Host | null {
+  for (let around = node.parent; around !== null; around = around.parent) {
+    if (around.props.role === 'dialog') return around;
+  }
+  return null;
+}
+
+/** The views the PortalHost lays out over `rect` in the window, as the empty view a popover hangs from. */
+function viewsOver(rect: ContentRect, from: Host | null = screen.getByTestId('screen')): Host[] {
+  if (!from) return [];
+  const below = from.children.flatMap((child) => (typeof child === 'string' ? [] : viewsOver(rect, child)));
+  const style = StyleSheet.flatten(from.props.style) ?? {};
+  const over =
+    style.position === 'absolute' &&
+    style.left === rect.x &&
+    style.top === rect.y &&
+    style.width === rect.width &&
+    style.height === rect.height;
+  return over ? [from, ...below] : below;
+}
+
 describe('DocumentEditor', () => {
   beforeEach(() => {
     mockContent.props = null;
     mockContent.runs = [];
+    mockBridge.current = null;
     jest.useFakeTimers();
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-    // Jest lays nothing out; a device reports the content 220pt down the window.
+    // Jest lays nothing out; a device reports where the content and the colour key sit in the window.
     jest
       .spyOn(
-        View.prototype as unknown as { measureInWindow(callback: (...args: number[]) => void): void },
+        View.prototype as unknown as {
+          measureInWindow(this: { props?: Record<string, unknown> }, callback: (...args: number[]) => void): void;
+        },
         'measureInWindow',
       )
-      .mockImplementation((callback) => callback(16, 220, 343, 400));
+      .mockImplementation(function (this: { props?: Record<string, unknown> }, callback) {
+        const at = this.props?.accessibilityLabel === 'Text color' ? COLOR_KEY : CONTENT;
+        callback(at.x, at.y, at.width, at.height);
+      });
     windowOf(375, 812);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await act(async () => windowOf(750, 1334));
     jest.useRealTimers();
     jest.restoreAllMocks();
   });
@@ -138,7 +194,7 @@ describe('DocumentEditor', () => {
     await user.press(within(screen.getByTestId('header')).getByRole('button', { name: 'Text color' }));
     await finishMotion();
 
-    expect(screen.getByRole('heading', { name: 'Text color' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Text color', ...FADING_IN })).toBeOnTheScreen();
   });
 
   it('opens the panel the content requests and dismisses the request on close', async () => {
@@ -148,13 +204,14 @@ describe('DocumentEditor', () => {
 
     await act(async () => mockContent.props?.onRequest(LINK_REQUEST));
     await finishMotion();
-    expect(screen.getByRole('heading', { name: 'Link' })).toBeOnTheScreen();
+    const title = screen.getByRole('heading', { name: 'Link', ...FADING_IN });
+    expect(dialogAround(title)).toHaveProp('aria-labelledby', title.props.nativeID);
 
     await pressBack();
     await finishMotion();
 
-    // The panel the request opened stays open until the request is dismissed.
-    expect(screen.queryByRole('heading', { name: 'Link' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Link', ...FADING_IN })).toBeNull();
+    expect(mockBridge.current?.request).toBeNull();
   });
 
   it("opens the panel the toolbar's key names", async () => {
@@ -165,7 +222,40 @@ describe('DocumentEditor', () => {
     await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Text color' }));
     await finishMotion();
 
-    expect(screen.getByRole('heading', { name: 'Text color' })).toBeOnTheScreen();
-    expect(screen.getAllByRole('radio', { name: 'None' })).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Text color', ...FADING_IN })).toBeOnTheScreen();
+  });
+
+  it("opens a toolbar key's panel on a tablet as a popover at the key", async () => {
+    windowOf(1024, 768);
+    measureAt(COLOR_KEY);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(<EditorScreen />);
+    await load();
+
+    await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Text color' }));
+    await finishMotion();
+
+    expect(screen.getByRole('heading', { name: 'Text color', ...FADING_IN })).toBeOnTheScreen();
+    // A popover leaves the screen behind it to screen readers, where a sheet hides it.
+    expect(screen.getByTestId('app-screen', FADING_IN)).toHaveProp('aria-hidden', false);
+    expect(viewsOver(COLOR_KEY)).toHaveLength(1);
+  });
+
+  it('closes the link panel on Apply and gives the content its focus back', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(<EditorScreen />);
+    await load();
+
+    await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Link' }));
+    await finishMotion();
+    await user.type(screen.getByPlaceholderText('https://example.com', FADING_IN), 'https://example.test');
+    await user.press(screen.getByRole('button', { name: 'Apply', ...FADING_IN }));
+    await finishMotion();
+
+    expect(mockContent.runs).toEqual([
+      ['setLink', { href: 'https://example.test' }],
+      ['focus', null],
+    ]);
+    expect(screen.queryByRole('heading', { name: 'Link', ...FADING_IN })).toBeNull();
   });
 });

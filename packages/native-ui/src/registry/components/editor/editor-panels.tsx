@@ -17,6 +17,8 @@ interface EditorPanelsContentProps {
   bridge: EditorBridge;
   /** The host's words, over the English. */
   messages?: Partial<ProfileEditorMessages>;
+  /** Called once the panel's action has run, which closes the panel. */
+  onDone(): void;
 }
 
 /** How one panel is drawn: its title in the host's words, its content, and whether it takes the focus. */
@@ -28,9 +30,9 @@ interface EditorPanelsRow {
 }
 
 /** The link panel on the link a `link` request names, or else on the link at the caret. */
-function EditorPanelsLink({ bridge, messages }: EditorPanelsContentProps): ReactNode {
+function EditorPanelsLink({ bridge, messages, onDone }: EditorPanelsContentProps): ReactNode {
   const href = bridge.request?.type === 'link' ? bridge.request.href : (bridge.snapshot?.link.href ?? null);
-  return <LinkPanel bridge={bridge} messages={messages} href={href} />;
+  return <LinkPanel bridge={bridge} messages={messages} href={href} onDone={onDone} />;
 }
 
 /** The panels by name; a name with no row opens nothing. */
@@ -53,6 +55,12 @@ const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPane
  */
 const EDITOR_PANELS_PAGE_ORIGIN: LayoutRectangle = { x: 0, y: 0, width: 0, height: 0 };
 
+/**
+ * How long a request's panel waits for the content to be measured before it opens with no anchor, as a sheet, so
+ * a measure that goes unanswered does not keep the panel shut.
+ */
+const EDITOR_PANELS_MEASURE_DEADLINE_MS = 250;
+
 /** A panel drawn, by its name, at its anchor in the window. */
 interface EditorPanelsShown {
   name: EditorPanelName;
@@ -63,22 +71,35 @@ const sameAnchor = (a: ContentRect | null, b: ContentRect | null): boolean =>
   a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
 
 /**
- * The layout of `contentView` in the window as `request` arrived, null until it is measured, or for no request.
+ * The layout of `contentView` in the window as `request` arrived: undefined while it is measured, null where it
+ * cannot be, as with no view or no answer by the deadline.
  */
 function useEditorPanelsContentLayout(
   request: ChromeRequest | null,
   contentView: RefObject<View | null>,
-): LayoutRectangle | null {
-  const [measured, setMeasured] = useState<{ request: ChromeRequest; layout: LayoutRectangle } | null>(null);
+): LayoutRectangle | null | undefined {
+  const [measured, setMeasured] = useState<{ request: ChromeRequest; layout: LayoutRectangle | null } | null>(null);
   useEffect(() => {
     if (Platform.OS === 'web' || request === null) return;
-    contentView.current?.measureInWindow((x, y, width, height) =>
-      setMeasured({ request, layout: { x, y, width, height } }),
+    let answered = false;
+    const answer = (layout: LayoutRectangle | null) => {
+      if (answered) return;
+      answered = true;
+      setMeasured({ request, layout });
+    };
+    const deadline = setTimeout(
+      () => answer(null),
+      contentView.current === null ? 0 : EDITOR_PANELS_MEASURE_DEADLINE_MS,
     );
+    contentView.current?.measureInWindow((x, y, width, height) => answer({ x, y, width, height }));
+    return () => {
+      answered = true;
+      clearTimeout(deadline);
+    };
   }, [request, contentView]);
   if (request === null) return null;
   if (Platform.OS === 'web') return EDITOR_PANELS_PAGE_ORIGIN;
-  return measured?.request === request ? measured.layout : null;
+  return measured?.request === request ? measured.layout : undefined;
 }
 
 interface EditorPanelsProps {
@@ -88,7 +109,9 @@ interface EditorPanelsProps {
   messages?: Partial<ProfileEditorMessages>;
   /** The panel the chrome opened, such as the one a toolbar's key names; a request of the content opens over it. */
   open: EditorPanelName | null;
-  /** Called with null as the author closes the panel shown. */
+  /** Where the panel `open` names hangs on a tablet, in window coordinates, such as the key that opened it. */
+  anchor: ContentRect | null;
+  /** Called with null as the panel shown closes. */
   onOpenChange(panel: EditorPanelName | null): void;
   /** The view the content draws in, which a request's rect is measured from. */
   contentView: RefObject<View | null>;
@@ -97,10 +120,12 @@ interface EditorPanelsProps {
 /**
  * The editor's panels: the one the content's `bridge.request` names, else `open`, each an `EditorPanel` titled in
  * the host's words. A request's panel hangs from the box the request names on a tablet, and opens once the
- * content's place in the window is measured. Closing it dismisses the request and calls `onOpenChange(null)`; a
- * panel never closes itself. A closing panel is drawn until its motion ends.
+ * content's place in the window is measured, `open` staying shown meanwhile; `open` hangs from `anchor`. The
+ * author's dismissal, and a panel's `onDone`, dismiss the request and call `onOpenChange(null)`. After `onDone` a
+ * panel that holds the focus gives it back to the content, which takes the caret again. A closing panel is drawn
+ * until its motion ends.
  */
-function EditorPanels({ bridge, messages, open, onOpenChange, contentView }: EditorPanelsProps): ReactNode {
+function EditorPanels({ bridge, messages, open, anchor, onOpenChange, contentView }: EditorPanelsProps): ReactNode {
   const { request } = bridge;
   const requested = request === null ? undefined : EDITOR_PANELS_BY_REQUEST[request.type];
   const asked =
@@ -110,10 +135,10 @@ function EditorPanels({ bridge, messages, open, onOpenChange, contentView }: Edi
   const layout = useEditorPanelsContentLayout(asked === null ? null : request, contentView);
 
   let shown: EditorPanelsShown | null = null;
-  if (asked !== null) {
-    if (layout !== null) shown = { name: asked.name, anchor: anchorOf(asked.rect, layout) };
+  if (asked !== null && layout !== undefined) {
+    shown = { name: asked.name, anchor: layout === null ? null : anchorOf(asked.rect, layout) };
   } else if (open !== null) {
-    shown = { name: open, anchor: null };
+    shown = { name: open, anchor };
   }
   const [held, setHeld] = useState(shown);
   if (shown !== null && (held?.name !== shown.name || !sameAnchor(held.anchor, shown.anchor))) setHeld(shown);
@@ -121,17 +146,22 @@ function EditorPanels({ bridge, messages, open, onOpenChange, contentView }: Edi
   const row = panel === null ? undefined : EDITOR_PANELS_BY_NAME[panel.name];
   if (panel === null || row === undefined) return null;
 
-  const close = (next: boolean) => {
-    if (next) return;
-    if (asked !== null) bridge.dismissRequest();
+  const close = () => {
+    if (request !== null) bridge.dismissRequest();
     onOpenChange(null);
+  };
+  const done = () => {
+    close();
+    if (row.holdsFocus !== false) bridge.run('focus');
   };
   const Content = row.content;
   return (
     <EditorPanel
       key={panel.name}
       open={shown !== null}
-      onOpenChange={close}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
       anchor={panel.anchor}
       holdsFocus={row.holdsFocus}
     >
@@ -139,7 +169,7 @@ function EditorPanels({ bridge, messages, open, onOpenChange, contentView }: Edi
         <EditorPanelTitle>{row.title(editorWordsOf(messages))}</EditorPanelTitle>
       </EditorPanelHeader>
       <Suspense fallback={null}>
-        <Content bridge={bridge} messages={messages} />
+        <Content bridge={bridge} messages={messages} onDone={done} />
       </Suspense>
     </EditorPanel>
   );

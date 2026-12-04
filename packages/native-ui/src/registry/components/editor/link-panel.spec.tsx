@@ -158,6 +158,31 @@ describe('LinkPanel', () => {
     expect(address()).toHaveDisplayValue('https://two.example.test');
   });
 
+  it('is done once a link is applied or removed, and not when an address is refused', async () => {
+    const user = userEvent.setup();
+    const onDone = jest.fn();
+    await render(
+      <LinkPanel
+        bridge={fakeEditorBridge({ link: { href: 'https://example.test' } })}
+        href="https://example.test"
+        onDone={onDone}
+      />,
+    );
+
+    await user.press(screen.getByRole('button', { name: 'Remove link' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+
+    await user.clear(address());
+    await user.type(address(), 'javascript:alert(1)');
+    await user.press(apply());
+    expect(onDone).toHaveBeenCalledTimes(1);
+
+    await user.clear(address());
+    await user.type(address(), 'https://example.test/docs');
+    await user.press(apply());
+    expect(onDone).toHaveBeenCalledTimes(2);
+  });
+
   describe('in an EditorPanel', () => {
     beforeEach(() => {
       jest.useFakeTimers();

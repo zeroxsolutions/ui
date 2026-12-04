@@ -3,7 +3,7 @@ import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
-import type { JSONValue } from '@/components/editor/web/editor/native/protocol';
+import type { ContentRect, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import { DEFAULT_TOOLBAR_WORDS } from '@/components/editor/web/editor/native/toolbar-words';
 import { CodeIcon } from '../../icons/lucide/code-icon';
 import { Heading1Icon } from '../../icons/lucide/heading-1-icon';
@@ -60,8 +60,8 @@ interface DocumentEditorState {
   config: ContentConfig;
   /** The view the content draws in, which the panels measure a request's rect from. */
   contentView: RefObject<View | null>;
-  /** Opens the panel a toolbar's key names, over any the content asked for. */
-  openPanel(panel: EditorPanelName): void;
+  /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
+  openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
 }
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
@@ -136,10 +136,10 @@ function DocumentEditor({
   const [builtFeatures] = useState(features);
   const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel };
   const contentView = useRef<View>(null);
-  const [panel, setPanel] = useState<EditorPanelName | null>(null);
-  const openPanel = (name: EditorPanelName) => {
+  const [panel, setPanel] = useState<{ name: EditorPanelName; anchor: ContentRect | null } | null>(null);
+  const openPanel = (name: EditorPanelName, anchor: ContentRect | null) => {
     bridge.dismissRequest();
-    setPanel(name);
+    setPanel({ name, anchor });
   };
 
   const contentProps: EditorContentBridgeProps = {
@@ -179,7 +179,13 @@ function DocumentEditor({
           </>
         )}
       </DocumentEditorProvider>
-      <EditorPanels bridge={bridge} open={panel} onOpenChange={setPanel} contentView={contentView} />
+      <EditorPanels
+        bridge={bridge}
+        open={panel?.name ?? null}
+        anchor={panel?.anchor ?? null}
+        onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
+        contentView={contentView}
+      />
     </View>
   );
 }
@@ -206,7 +212,7 @@ interface DocumentEditorToolbarProps extends Omit<ViewProps, 'children'> {
  * hears. It draws nothing until the content sends its first snapshot.
  */
 function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps): ReactNode {
-  const { bridge, config, openPanel } = useDocumentEditor('DocumentEditorToolbar');
+  const { bridge, config } = useDocumentEditor('DocumentEditorToolbar');
   if (bridge.snapshot === null) return null;
   const controls: ReactNode[] = [];
   // A group opens after a rule only once a control is drawn before it and one of its own is drawn.
@@ -220,16 +226,9 @@ function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps)
       <Fragment key={item.id}>
         {opensGroup && controls.length > 0 && <EditorToolbarSeparator />}
         {'panel' in control ? (
-          <EditorToolbarTrigger
-            label={item.label}
-            disabled={!item.can}
-            onPress={() => {
-              openPanel(control.panel);
-              onOpen?.(control.panel);
-            }}
-          >
+          <DocumentEditorToolbarTrigger label={item.label} disabled={!item.can} panel={control.panel} onOpen={onOpen}>
             {icon}
-          </EditorToolbarTrigger>
+          </DocumentEditorToolbarTrigger>
         ) : (
           <EditorToolbarItem item={item} onPress={() => bridge.run(control.command, control.args)}>
             {icon}
@@ -243,6 +242,44 @@ function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps)
     <EditorToolbar label={DEFAULT_TOOLBAR_WORDS.formatting} disabled={config.editable === false} {...props}>
       {controls}
     </EditorToolbar>
+  );
+}
+
+interface DocumentEditorToolbarTriggerProps {
+  label: string;
+  disabled: boolean;
+  /** The panel it opens. */
+  panel: EditorPanelName;
+  onOpen?(panel: EditorPanelName): void;
+  children: ReactNode;
+}
+
+/**
+ * A key of the toolbar that opens `panel`, hanging from the key itself on a tablet: the key is measured in the
+ * window as it is pressed, wherever the toolbar is placed.
+ */
+function DocumentEditorToolbarTrigger({
+  label,
+  disabled,
+  panel,
+  onOpen,
+  children,
+}: DocumentEditorToolbarTriggerProps): ReactNode {
+  const { openPanel } = useDocumentEditor('DocumentEditorToolbar');
+  const key = useRef<View>(null);
+  const press = () => {
+    onOpen?.(panel);
+    const measured = key.current;
+    if (measured === null) {
+      openPanel(panel, null);
+      return;
+    }
+    measured.measureInWindow((x, y, width, height) => openPanel(panel, { x, y, width, height }));
+  };
+  return (
+    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press}>
+      {children}
+    </EditorToolbarTrigger>
   );
 }
 
