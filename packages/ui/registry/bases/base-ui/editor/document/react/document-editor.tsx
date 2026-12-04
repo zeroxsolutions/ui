@@ -37,6 +37,8 @@ import type {
 } from '@zeroxsolutions/editor-core/document/core/index';
 import { collectUiContributions, type UiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import { ChromeHostProvider, useChromeHost } from '../../native/chrome-host';
+import { pickedBlockOf } from '../../native/request-rect';
+import { openBlockMenuRequest } from '../../native/snapshot/block-menu';
 import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
@@ -274,8 +276,7 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
     };
   }, [handleEl]);
 
-  // The handle is the extension's own node, so it is named here, as a button; `DocumentEditorBlockMenu` makes it
-  // open its menu.
+  // The handle is the extension's own node, so it is named here, as a button.
   useEffect(() => {
     if (!handleEl) return;
     handleEl.dataset.slot = 'document-editor-grip';
@@ -302,7 +303,10 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
       }
       const { x, y, width, height } = handleEl.getBoundingClientRect();
       if (!editor.run('selectBlockAt', { y: event.clientY, x: event.clientX, grip: true })) return;
-      request?.({ type: 'block-menu', pos: editor.getSelection().from, rect: { x, y, width, height } });
+      const pos = pickedBlockOf(editor);
+      if (pos === null) return;
+      openBlockMenuRequest(editor);
+      request?.({ type: 'block-menu', pos, rect: { x, y, width, height } });
     };
     handleEl.addEventListener('pointerdown', onPress);
     handleEl.addEventListener('click', onClick);
@@ -613,7 +617,11 @@ function DocumentEditorBlockMenuGroup({
             const reason = item.disabledReason?.(editor) ?? null;
             return (
               <DocumentEditorBlockMenuReason key={item.id} reason={reason}>
-                <DropdownMenuRadioItem value={item.id} disabled={reason !== null} closeOnClick>
+                <DropdownMenuRadioItem
+                  value={item.id}
+                  disabled={reason !== null || !editor.can(item.command, item.args)}
+                  closeOnClick
+                >
                   {item.title}
                 </DropdownMenuRadioItem>
               </DocumentEditorBlockMenuReason>
@@ -762,7 +770,7 @@ function DocumentEditorBlockMenu({ items: given, className, ...props }: Document
                   <DocumentEditorBlockMenuReason reason={reason}>
                     <DropdownMenuCheckboxItem
                       checked={item.active?.(editor) ?? false}
-                      disabled={reason !== null}
+                      disabled={disabled}
                       closeOnClick
                       onCheckedChange={() => run(item)}
                     >

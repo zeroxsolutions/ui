@@ -13,7 +13,7 @@ import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import type { ChromeCommand } from './protocol';
 import { engineOf } from './request-rect';
-import { blockMenuOf } from './snapshot/block-menu';
+import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
 import { layoutOf } from './snapshot/layout';
 import { presetsOf } from './snapshot/presets';
@@ -258,6 +258,8 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const offSelection = editor.onSelectionUpdate(ask);
   // Escape and a host's dismissal close the slash menu with no transaction, and change what it offers.
   const offSlashQuery = onSlashQueryChange(editor, ask);
+  // The block menu's items enter the snapshot as the content asks for the menu, and leave it as the host closes it.
+  const offBlockMenu = onBlockMenuRequestChange(editor, ask);
   ask();
 
   return {
@@ -278,6 +280,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       offChange();
       offSelection();
       offSlashQuery();
+      offBlockMenu();
     },
   };
 }

@@ -1,5 +1,5 @@
 import type { BridgeCommandArgs, JSONValue } from './protocol';
-import { runBlockMenuItem } from './snapshot/block-menu';
+import { dismissBlockMenuRequest, runBlockMenuItem } from './snapshot/block-menu';
 import { insertPreset, setPresetQuery } from './snapshot/presets';
 import { insertSlashItem, setSlashQuery } from './snapshot/slash-items';
 import type { SnapshotContext } from './snapshot/snapshot-context';
@@ -19,11 +19,13 @@ function isDismissArgs(args: unknown): args is { type: string } {
 }
 
 /**
- * Stops asking for the panel the host closed: a slash menu closes as Escape closes it. Answers false where the
- * content asks for no such panel, as once it has sent `slash-closed`, and for arguments other than `{ type: string }`.
+ * Stops asking for the panel the host closed: a slash menu closes as Escape closes it, and the block menu's items
+ * leave the snapshot. Answers false where the content asks for no such panel, as once it has sent `slash-closed`, and
+ * for arguments other than `{ type: string }`.
  */
 function dismissRequest({ editor }: SnapshotContext, args: unknown): boolean {
   if (!isDismissArgs(args)) return false;
+  if (args.type === 'block-menu') return dismissBlockMenuRequest(editor);
   return args.type === 'slash' && dismissSlashRequest(editor);
 }
 

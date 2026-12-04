@@ -17,6 +17,21 @@ export function blockRectOf(editor: IEditor, pos: number): ContentRect | null {
   return { x, y, width, height };
 }
 
+/**
+ * The position of the block the grip picked: the selected node, or the table a table's plugin selected the cells of
+ * in its place. Null where the selection is neither.
+ */
+export function pickedBlockOf(editor: IEditor): number | null {
+  const selection = engineOf(editor)?.state.selection;
+  if (selection === undefined) return null;
+  if ('node' in selection) return selection.from;
+  const { $from } = selection;
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    if ($from.node(depth).type.spec.tableRole === 'table') return $from.before(depth);
+  }
+  return null;
+}
+
 /** The engine behind `editor`, which Tiptap hangs on the element of the view it draws; undefined before it draws. */
 export function engineOf(editor: IEditor): Editor | undefined {
   for (const element of document.querySelectorAll<HTMLElement & { editor?: Editor }>('.ProseMirror')) {

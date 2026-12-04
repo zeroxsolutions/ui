@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
-import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
+import type { IEditor, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import '../../../../../test/nova-style.css';
 import '../styles.css';
 import { mountDocument, mountEmail } from '../../../../../test/chrome-host.testing';
 import { standardKit } from '../document/features/standard/index';
+import { table } from '../document/features/table/index';
 import { DocumentEditor } from '../document/react/document-editor';
 import type { ChromeSource } from './chrome-source';
 import { createContentBridge, type ContentBridge, type ContentSnapshot } from './content-bridge';
@@ -29,6 +30,8 @@ interface BridgedDocument {
   blockMenu(): ContentSnapshot['blockMenu'];
   /** The text of each top-level block. */
   texts(): string[];
+  /** The names of the commands whose `can` was read since the last call. */
+  asked(): string[];
 }
 
 /**
@@ -36,6 +39,11 @@ interface BridgedDocument {
  * the source the editor hands.
  */
 async function mountBridged(...texts: string[]): Promise<BridgedDocument> {
+  return mountBridgedOn(texts.map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] })));
+}
+
+/** As `mountBridged`, on the blocks `content` holds, with the features of a table besides the standard ones. */
+async function mountBridgedOn(content: NodeJSON[]): Promise<BridgedDocument> {
   let ready: IEditor | null = null;
   let handed: ChromeSource | null = null;
   const requests: ChromeRequest[] = [];
@@ -43,11 +51,8 @@ async function mountBridged(...texts: string[]): Promise<BridgedDocument> {
     <div className="style-nova" style={{ padding: '0 80px' }}>
       <DocumentEditor
         chrome="host"
-        features={[standardKit()]}
-        content={{
-          type: 'doc',
-          content: texts.map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] })),
-        }}
+        features={[standardKit(), table()]}
+        content={{ type: 'doc', content }}
         onReady={(editor) => (ready = editor)}
         onChromeSource={(given) => (handed = given)}
         onChromeRequest={(request) => requests.push(request)}
@@ -60,6 +65,12 @@ async function mountBridged(...texts: string[]): Promise<BridgedDocument> {
   });
   const held: (() => void)[] = [];
   const emitted: ContentSnapshot[] = [];
+  const asked: string[] = [];
+  const can = editor.can.bind(editor);
+  editor.can = (name, args) => {
+    asked.push(name);
+    return can(name, args);
+  };
   const bridge = createContentBridge(editor, {
     source,
     emit: (snapshot) => emitted.push(snapshot),
@@ -74,6 +85,7 @@ async function mountBridged(...texts: string[]): Promise<BridgedDocument> {
       return emitted.at(-1)?.blockMenu ?? [];
     },
     texts: () => (editor.getJSON().content ?? []).map((block) => block.content?.[0]?.text ?? ''),
+    asked: () => asked.splice(0),
   };
 }
 
@@ -120,6 +132,52 @@ describe('an editor whose chrome a host draws', () => {
     expect(bridged.bridge.run({ name: 'runBlockMenuItem', args: { id: 'move-down' } })).toBe(true);
 
     expect(bridged.texts()).toEqual(['second', 'first', 'third']);
+  });
+
+  it("sends the picked table's own position on a tap of the grip beside its first line", async () => {
+    const line = (text: string): NodeJSON => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+    const bridged = await mountBridgedOn([
+      line('before'),
+      {
+        type: 'table',
+        content: [
+          {
+            type: 'tableRow',
+            content: [
+              { type: 'tableCell', content: [line('c1')] },
+              { type: 'tableCell', content: [line('d1')] },
+            ],
+          },
+        ],
+      },
+      line('after'),
+    ]);
+
+    await tapGripOf('c1');
+
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'block-menu' }));
+    // The table follows the paragraph `before`, whose size is its text and its two ends.
+    expect(bridged.requests.at(-1)).toMatchObject({ pos: 'before'.length + 2 });
+  });
+
+  it('sends no block menu and reads no item of it while no block menu is open, until the host dismisses it', async () => {
+    const bridged = await mountBridged('first', 'second');
+    const items = ['moveBlock', 'duplicateBlock', 'turnBlockInto'];
+    await userEvent.click(page.getByRole('textbox').getByText('first'));
+    expect(bridged.blockMenu()).toEqual([]);
+    expect(bridged.asked().filter((name) => items.includes(name))).toEqual([]);
+
+    await tapGripOf('first');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'block-menu' }));
+    expect(bridged.blockMenu().map(({ id }) => id)).toContain('move-down');
+
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'block-menu' } })).toBe(true);
+    bridged.asked();
+    expect(bridged.blockMenu()).toEqual([]);
+    expect(bridged.asked().filter((name) => items.includes(name))).toEqual([]);
+    expect(bridged.bridge.run({ name: 'runBlockMenuItem', args: { id: 'move-down' } })).toBe(false);
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'block-menu' } })).toBe(false);
+    expect(bridged.texts()).toEqual(['first', 'second']);
   });
 
   it.each([

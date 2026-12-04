@@ -360,6 +360,24 @@ describe('the block menu the grip opens', () => {
     await userEvent.hover(page.getByRole('menuitemradio', { name: 'Right' }), { force: true });
     await expect.element(page.getByText('Locked by the template')).toBeVisible();
   });
+
+  it('disables a radio or a checkbox whose command cannot run, as it disables any other item', async () => {
+    const moves = defineFeature({
+      id: 'moves',
+      blockMenu: [
+        { id: 'group-up', title: 'Up', group: 'Move', command: 'moveBlock', args: { direction: 'up' } },
+        { id: 'group-down', title: 'Down', group: 'Move', command: 'moveBlock', args: { direction: 'down' } },
+        { id: 'check-up', title: 'Lift', checkbox: true, command: 'moveBlock', args: { direction: 'up' } },
+      ],
+    });
+    const { handle } = await mountBlocks(['first', 'second'], 0, [moves]);
+    await userEvent.click(handle);
+
+    await expect.element(page.getByRole('menuitemcheckbox', { name: 'Lift' })).toBeDisabled();
+    await userEvent.click(page.getByRole('menuitem', { name: 'Move', exact: true }));
+    await expect.element(page.getByRole('menuitemradio', { name: 'Up' })).toBeDisabled();
+    await expect.element(page.getByRole('menuitemradio', { name: 'Down' })).toBeEnabled();
+  });
 });
 
 // The columns block, whose columns hold their own blocks.
