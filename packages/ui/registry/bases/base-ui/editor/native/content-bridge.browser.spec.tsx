@@ -563,4 +563,45 @@ describe('createContentBridge', () => {
     expect(bridged.bridge.run({ name: 'dismissRequest', args })).toBe(false);
     expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'slash' } })).toBe(true);
   });
+  it('sends no slash items while no slash menu is open, and every item that can run once the host opens one', async () => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    expect(slashIdsOf(bridged)).toEqual([]);
+
+    expect(bridged.bridge.run({ name: 'setSlashQuery', args: { query: '' } })).toBe(true);
+    bridged.frame();
+    expect(slashIdsOf(bridged)).toEqual(expect.arrayContaining(['h1', 'blockquote', 'table']));
+
+    expect(bridged.bridge.run({ name: 'setSlashQuery', args: { query: null } })).toBe(true);
+    bridged.frame();
+    expect(slashIdsOf(bridged)).toEqual([]);
+  });
+
+  it.each([
+    ['no arguments', undefined],
+    ['a query that is no string', { query: 1 }],
+    ['a query beside another field', { query: '', at: 1 }],
+  ])('refuses to set the slash query given %s', async (_, args) => {
+    const bridged = await mountAskingDocument();
+
+    expect(bridged.bridge.run({ name: 'setSlashQuery', args })).toBe(false);
+    bridged.frame();
+    expect(slashIdsOf(bridged)).toEqual([]);
+  });
+
+  it("keeps a /query the author dismissed when the host's own menu inserts an item", async () => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/foo');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: 'foo' }));
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toEqual({ type: 'slash-closed' }));
+
+    expect(bridged.bridge.run({ name: 'insertSlashItem', args: { id: 'blockquote' } })).toBe(true);
+    bridged.frame();
+
+    const doc = bridged.emitted.at(-1)!.doc;
+    expect(doc.content?.[0]?.type).toBe('blockquote');
+    expect(JSON.stringify(doc)).toContain('/foo');
+  });
 });

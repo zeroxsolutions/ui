@@ -203,12 +203,18 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   let deltas: Delta[] = [];
   let asked = false;
   let disposed = false;
-  const context: SnapshotContext = { editor, source: options.source, slashQuery: null, presetQuery: '' };
+  const context: SnapshotContext = {
+    editor,
+    source: options.source,
+    slashQuery: null,
+    hostSlashQuery: null,
+    presetQuery: '',
+  };
 
   const send = () => {
     asked = false;
     if (disposed || editor.status === 'destroyed') return;
-    context.slashQuery = slashQueryOf(editor);
+    context.slashQuery = slashQueryOf(editor) ?? context.hostSlashQuery;
     const active: Record<string, boolean> = {};
     const can: Record<string, boolean> = {};
     for (const { key, name, args, active: holds } of CHROME_COMMANDS) {

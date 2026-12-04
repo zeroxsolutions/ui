@@ -1,73 +1,80 @@
-import type { ReactNode } from 'react';
+import { Fragment, useEffect, type ReactNode } from 'react';
+import { View } from 'react-native';
+import type { MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { BridgeCommandArgs } from '@/components/editor/web/editor/native/protocol';
-import { BlocksIcon } from '../../icons/lucide/blocks-icon';
-import { BracesIcon } from '../../icons/lucide/braces-icon';
-import { CodeIcon } from '../../icons/lucide/code-icon';
-import { Heading1Icon } from '../../icons/lucide/heading-1-icon';
-import { Heading2Icon } from '../../icons/lucide/heading-2-icon';
-import { Heading3Icon } from '../../icons/lucide/heading-3-icon';
-import { ImageIcon } from '../../icons/lucide/image-icon';
-import { ListIcon } from '../../icons/lucide/list-icon';
-import { ListOrderedIcon } from '../../icons/lucide/list-ordered-icon';
-import { ListTodoIcon } from '../../icons/lucide/list-todo-icon';
-import { MinusIcon } from '../../icons/lucide/minus-icon';
-import { SigmaIcon } from '../../icons/lucide/sigma-icon';
-import { TableIcon } from '../../icons/lucide/table-icon';
-import { TextQuoteIcon } from '../../icons/lucide/text-quote-icon';
+import { editorSlashIconOf } from '../../lib/editor-slash-icons';
 import { editorWordsOf } from '../../lib/editor-words';
-import { Icon, type IconProps } from '../../ui/icon';
+import { ItemDescription, ItemTitle } from '../../ui/item';
+import { Text } from '../../ui/text';
 import type { EditorPanelsContentProps } from './editor-panels';
 import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from './editor-menu';
 
-/** The icon of each slash item the editors offer, by the id the content reports it by. */
-const EDITOR_SLASH_MENU_ICONS: Readonly<Record<string, IconProps['as']>> = {
-  h1: Heading1Icon,
-  h2: Heading2Icon,
-  h3: Heading3Icon,
-  bulletList: ListIcon,
-  orderedList: ListOrderedIcon,
-  taskList: ListTodoIcon,
-  blockquote: TextQuoteIcon,
-  divider: MinusIcon,
-  codeBlock: CodeIcon,
-  image: ImageIcon,
-  table: TableIcon,
-  'math-block': SigmaIcon,
-};
-
-/** The prefix of the id of an SMS's slash item, which inserts a variable. */
-const SMS_VARIABLE_ITEM = 'sms-variable-';
-
-/** The icon of the slash item `id`: its own, a variable's, or else the blocks icon an email block falls back to. */
-function editorSlashMenuIconOf(id: string): IconProps['as'] {
-  if (Object.hasOwn(EDITOR_SLASH_MENU_ICONS, id)) return EDITOR_SLASH_MENU_ICONS[id];
-  return id.startsWith(SMS_VARIABLE_ITEM) ? BracesIcon : BlocksIcon;
-}
-
-/** The list's accessible name, the English the web's `SlashMenu` names its list by, which no host's words set. */
+/** The list's accessible name, as the web's `SlashMenu` names its list by default. */
 const EDITOR_SLASH_MENU_LABEL = 'Blocks';
 
+/** A run of items under one heading, in the content's order. */
+interface EditorSlashMenuGroup {
+  heading: string | undefined;
+  items: MenuItemSnapshot[];
+}
+
+/** `items` in runs of one heading, as the content orders them. */
+function editorSlashMenuGroupsOf(items: readonly MenuItemSnapshot[]): EditorSlashMenuGroup[] {
+  const groups: EditorSlashMenuGroup[] = [];
+  for (const item of items) {
+    const last = groups.at(-1);
+    if (last !== undefined && last.heading === item.group) last.items.push(item);
+    else groups.push({ heading: item.group, items: [item] });
+  }
+  return groups;
+}
+
 /**
- * The menu of what the `/` the author typed inserts: the items the content offers for the query typed after it,
- * in the content's order and groups, each inserting its block in place of the `/query` as it is pressed. It says
- * so while nothing matches.
+ * The menu of what the `/` the author typed inserts: the items the content offers for the query typed after it, in
+ * the content's order, under the content's headings, each inserting its block in place of the `/query` as it is
+ * pressed. While it is drawn the content is asked for the items with no query typed, as when the toolbar opens it.
+ * It says `emptyText`, or the host's words, while nothing matches.
  */
-function EditorSlashMenu({ bridge, messages, onDone }: EditorPanelsContentProps): ReactNode {
+function EditorSlashMenu({ bridge, messages, onDone, emptyText, label }: EditorPanelsContentProps): ReactNode {
+  const { run } = bridge;
+  useEffect(() => {
+    run('setSlashQuery', { query: '' } satisfies BridgeCommandArgs['setSlashQuery']);
+    return () => run('setSlashQuery', { query: null } satisfies BridgeCommandArgs['setSlashQuery']);
+  }, [run]);
+
   const items = bridge.snapshot?.slashItems ?? [];
   const insert = (id: string) => {
     bridge.run('insertSlashItem', { id } satisfies BridgeCommandArgs['insertSlashItem']);
     onDone();
   };
+  const row = (item: MenuItemSnapshot) => (
+    <EditorMenuItem
+      key={item.id}
+      value={item.id}
+      icon={editorSlashIconOf(item.id)}
+      aria-label={item.label}
+      disabled={!item.can}
+      onPress={() => insert(item.id)}
+    >
+      <ItemTitle>{item.label}</ItemTitle>
+      {item.description !== undefined && <ItemDescription numberOfLines={1}>{item.description}</ItemDescription>}
+    </EditorMenuItem>
+  );
   return (
     <EditorMenu>
       {items.length === 0 ? (
-        <EditorMenuEmpty>{editorWordsOf(messages).slashEmpty}</EditorMenuEmpty>
+        <EditorMenuEmpty>{emptyText ?? editorWordsOf(messages).slashEmpty}</EditorMenuEmpty>
       ) : (
-        <EditorMenuList label={EDITOR_SLASH_MENU_LABEL} items={items}>
-          {(item) => (
-            <EditorMenuItem item={item} onPress={() => insert(item.id)}>
-              <Icon as={editorSlashMenuIconOf(item.id)} />
-            </EditorMenuItem>
+        <EditorMenuList aria-label={label ?? EDITOR_SLASH_MENU_LABEL}>
+          {editorSlashMenuGroupsOf(items).map(({ heading, items: grouped }, index) =>
+            heading === undefined ? (
+              <Fragment key={index}>{grouped.map(row)}</Fragment>
+            ) : (
+              <View key={index} role="group" aria-label={heading}>
+                <Text className="cn-combobox-label cn-combobox-label/text">{heading}</Text>
+                {grouped.map(row)}
+              </View>
+            ),
           )}
         </EditorMenuList>
       )}

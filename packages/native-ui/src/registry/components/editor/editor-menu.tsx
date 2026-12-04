@@ -1,12 +1,27 @@
-import { Fragment, type ReactNode } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View, type ScrollViewProps, type ViewProps } from 'react-native';
-import type { MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import { useId, type ReactNode } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+  type PressableProps,
+  type ScrollViewProps,
+  type ViewProps,
+} from 'react-native';
 import { KEEPS_CONTENT_FOCUS } from '../../lib/content-focus';
+import { createFamilyContext } from '../../lib/family-context';
 import { cn } from '../../lib/utils';
 import { Empty, EmptyDescription } from '../../ui/empty';
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '../../ui/item';
-import { Separator } from '../../ui/separator';
-import { Text } from '../../ui/text';
+import { Icon, type IconProps } from '../../ui/icon';
+import { Item, ItemContent, ItemMedia } from '../../ui/item';
+
+/** What the menu hands the parts drawn inside it. */
+interface EditorMenuState {
+  /** The prefix of every option's id. */
+  id: string;
+}
+
+const [EditorMenuProvider, useEditorMenu] = createFamilyContext<EditorMenuState>('EditorMenu');
 
 /**
  * The share of the window's height a menu takes at most before it scrolls, so a menu that rides on the keyboard or
@@ -21,113 +36,64 @@ type EditorMenuProps = ScrollViewProps;
  * `EditorMenuItem`s, or an `EditorMenuEmpty` while nothing is offered, scrolled once it is taller than a third of
  * the window. A press on a row lands while the keyboard is up.
  */
-function EditorMenu({ className, style, ...props }: EditorMenuProps): ReactNode {
+function EditorMenu({ className, style, children, ...props }: EditorMenuProps): ReactNode {
   const { height } = useWindowDimensions();
+  const id = useId();
   return (
     <ScrollView
       keyboardShouldPersistTaps="always"
       className={cn('cn-editor-menu', className)}
       style={[{ maxHeight: height * EDITOR_MENU_WINDOW_SHARE }, style]}
       {...props}
-    />
+    >
+      <EditorMenuProvider value={{ id }}>{children}</EditorMenuProvider>
+    </ScrollView>
   );
 }
 
-interface EditorMenuListProps extends Omit<ViewProps, 'children'> {
-  /** The list's accessible name. */
-  label: string;
-  /** The rows, in the content's order; a run of rows of one `group` is headed by its name. */
-  items: readonly MenuItemSnapshot[];
-  /** Draws one row, as an `EditorMenuItem`. */
-  children(item: MenuItemSnapshot): ReactNode;
-}
-
-/** A run of rows that share a group, or none. */
-interface EditorMenuRun {
-  group: string | undefined;
-  items: MenuItemSnapshot[];
-}
+type EditorMenuListProps = ViewProps;
 
 /**
- * The rows, a list named by `label`: each run of rows of one group in a group named by its heading, in the order
- * the content sends them. A press on it leaves the content its focus on the web.
+ * The options, a list named by the `aria-label` a host gives it, holding `EditorMenuItem`s and whatever groups and
+ * headings the host draws around them. A press on it leaves the content its focus on the web.
  */
-function EditorMenuList({ label, items, children, className, ...props }: EditorMenuListProps): ReactNode {
-  const runs: EditorMenuRun[] = [];
-  for (const item of items) {
-    const last = runs.at(-1);
-    if (last !== undefined && last.group === item.group) last.items.push(item);
-    else runs.push({ group: item.group, items: [item] });
-  }
-  return (
-    <View role="list" aria-label={label} className={className} {...KEEPS_CONTENT_FOCUS} {...props}>
-      {runs.map((run, index) => {
-        const rows = run.items.map((item) => <Fragment key={item.id}>{children(item)}</Fragment>);
-        return run.group === undefined ? (
-          <Fragment key={index}>{rows}</Fragment>
-        ) : (
-          <View key={index} role="group" aria-label={run.group}>
-            <Text className="cn-combobox-label cn-combobox-label/text">{run.group}</Text>
-            {rows}
-          </View>
-        );
-      })}
-    </View>
-  );
+function EditorMenuList({ className, ...props }: EditorMenuListProps): ReactNode {
+  useEditorMenu('EditorMenuList');
+  return <View role="list" className={className} {...KEEPS_CONTENT_FOCUS} {...props} />;
 }
 
-interface EditorMenuItemProps {
-  /**
-   * The row as the content reports it: its name and description, whether it can run and why not, whether it
-   * holds at the caret, and whether a rule opens a group before it.
-   */
-  item: MenuItemSnapshot;
-  /** Runs the row's action. */
-  onPress(): void;
-  /** The row's icon. */
+type EditorMenuItemProps = Omit<PressableProps, 'children'> & {
+  /** What the option stands for, unique in its menu. */
+  value: string;
+  /** The option's icon, drawn on a tile before its content. */
+  icon?: IconProps['as'];
+  /** Its content, such as an `ItemTitle` over an `ItemDescription`. */
   children?: ReactNode;
-}
+};
 
 /**
- * One row, named by the item's label over its description: a button, or a checkbox checked while the item holds at
- * the caret. A row that cannot run is disabled and says why where the content gave a reason; a destructive one is
- * drawn as a menu draws a destructive item.
+ * One option: a button, its icon, then its children. A press picks it through the host's `onPress`; `disabled`,
+ * `role` and the option's accessible name are the host's to give.
  */
-function EditorMenuItem({ item, onPress, children }: EditorMenuItemProps): ReactNode {
-  const disabled = !item.can || item.disabledReason !== undefined;
-  const reason = item.disabledReason ?? item.description;
+function EditorMenuItem({ value, icon, children, ...props }: EditorMenuItemProps): ReactNode {
+  const { id } = useEditorMenu('EditorMenuItem');
   return (
-    <>
-      {item.separatorBefore && <Separator decorative={false} />}
-      <Item asChild size="sm" className="cn-editor-menu-item">
-        <Pressable
-          role={item.checkbox ? 'checkbox' : 'button'}
-          aria-label={item.label}
-          aria-checked={item.checkbox ? (item.active ?? false) : undefined}
-          aria-selected={!item.checkbox && item.active ? true : undefined}
-          aria-disabled={disabled}
-          disabled={disabled}
-          onPress={onPress}
-        >
-          {children != null && (
-            <ItemMedia variant="icon" className="cn-editor-menu-media cn-editor-menu-tile">
-              {children}
-            </ItemMedia>
-          )}
-          <ItemContent className="cn-editor-menu-content">
-            <ItemTitle className={cn(item.destructive && 'cn-dropdown-menu-item/text@variant=destructive')}>
-              {item.label}
-            </ItemTitle>
-            {reason !== undefined && <ItemDescription numberOfLines={1}>{reason}</ItemDescription>}
-          </ItemContent>
-        </Pressable>
-      </Item>
-    </>
+    <Item asChild size="sm" className="cn-editor-menu-item">
+      <Pressable role="button" nativeID={`${id}-${encodeURIComponent(value)}`} {...props}>
+        {icon !== undefined && (
+          <ItemMedia variant="icon" className="cn-editor-menu-media cn-editor-menu-tile">
+            <Icon as={icon} />
+          </ItemMedia>
+        )}
+        <ItemContent className="cn-editor-menu-content">{children}</ItemContent>
+      </Pressable>
+    </Item>
   );
 }
 
 /** What the menu says while it offers nothing, in its children. */
 function EditorMenuEmpty({ children }: { children?: ReactNode }): ReactNode {
+  useEditorMenu('EditorMenuEmpty');
   return (
     <Empty className="cn-editor-menu-empty">
       <EmptyDescription>{children}</EmptyDescription>

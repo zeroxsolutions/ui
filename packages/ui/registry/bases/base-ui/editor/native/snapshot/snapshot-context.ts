@@ -5,8 +5,13 @@ import type { ChromeSource } from '../chrome-source';
 export interface SnapshotContext {
   editor: IEditor;
   source: ChromeSource;
-  /** What the author typed after the `/` of the open slash menu; null with no menu open. */
+  /**
+   * What the open slash menu searches by: what the author typed after its `/`, or else what the host's own menu
+   * searches by; null with no menu open.
+   */
   slashQuery: string | null;
+  /** What the host's own slash menu, opened with no `/` typed, searches by; null while it is closed. */
+  hostSlashQuery: string | null;
   /** What the host's presets panel last searched by; empty for no search. */
   presetQuery: string;
 }

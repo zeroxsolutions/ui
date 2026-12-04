@@ -54,6 +54,11 @@ export interface ChromeCommand {
 export type BridgeCommandArgs = {
   /** The host closed the panel `type` named, which the content stops asking for. */
   dismissRequest: { type: ChromeRequest['type'] };
+  /**
+   * The host opened its slash menu with no `/` typed, as from its toolbar, which searches by `query`; null as it
+   * closes it.
+   */
+  setSlashQuery: { query: string | null };
   /** The host's slash menu inserts the item `id`, in place of the `/query` typed. */
   insertSlashItem: { id: string };
   /** The host's presets panel searches the presets by `query`. */

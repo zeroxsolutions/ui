@@ -1,6 +1,6 @@
 import type { BridgeCommandArgs, JSONValue } from './protocol';
 import { insertPreset, setPresetQuery } from './snapshot/presets';
-import { insertSlashItem } from './snapshot/slash-items';
+import { insertSlashItem, setSlashQuery } from './snapshot/slash-items';
 import type { SnapshotContext } from './snapshot/snapshot-context';
 import { dismissSlashRequest } from './use-slash-requests';
 
@@ -29,6 +29,7 @@ function dismissRequest({ editor }: SnapshotContext, args: unknown): boolean {
 /** The commands the content bridge runs before the editor's own, by the name the host sends. */
 export const BRIDGE_COMMANDS: { [Name in keyof BridgeCommandArgs]: BridgeCommand<Name> } = {
   dismissRequest,
+  setSlashQuery,
   insertSlashItem,
   setPresetQuery,
   insertPreset,

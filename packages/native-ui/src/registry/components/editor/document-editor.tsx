@@ -62,7 +62,42 @@ interface DocumentEditorState {
   contentView: RefObject<View | null>;
   /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
   openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
+  /** The panel a toolbar's key opened, and where it hangs; null with none open. */
+  panel: DocumentEditorOpenPanel | null;
+  /** Closes the panel a toolbar's key opened. */
+  closePanel(): void;
 }
+
+/** A panel a toolbar's key opened, hanging from `anchor` in the window. */
+interface DocumentEditorOpenPanel {
+  name: EditorPanelName;
+  anchor: ContentRect | null;
+}
+
+/**
+ * Whether the root draws each panel itself: every one but the slash menu, which is the `DocumentEditorSlashMenu`
+ * part's, so a host that places its own parts decides whether it is offered.
+ */
+const DOCUMENT_EDITOR_ROOT_DRAWS: Readonly<Record<EditorPanelName, boolean>> = {
+  slash: false,
+  'block-menu': true,
+  'block-type': true,
+  align: true,
+  color: true,
+  link: true,
+  layout: true,
+  upload: true,
+  address: true,
+  variable: true,
+  presets: true,
+};
+
+const DOCUMENT_EDITOR_ROOT_PANELS = (Object.keys(DOCUMENT_EDITOR_ROOT_DRAWS) as EditorPanelName[]).filter(
+  (name) => DOCUMENT_EDITOR_ROOT_DRAWS[name],
+);
+
+/** The panel `DocumentEditorSlashMenu` draws. */
+const DOCUMENT_EDITOR_SLASH_PANELS: readonly EditorPanelName[] = ['slash'];
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
 
@@ -102,9 +137,10 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   /** The accessible name of the grip beside a block. Default: `Block handle`. */
   gripLabel?: string;
   /**
-   * The parts a host places, `DocumentEditorContent` and `DocumentEditorToolbar` among them. Given none, the editor
-   * draws its content, then its toolbar: under the content while the content has no focus, and on the keyboard in
-   * an `EditorKeyboardDock` while it has. Either way it opens the panels its toolbar's keys and its content ask for.
+   * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar` and `DocumentEditorSlashMenu`, among
+   * its own markup. Given none, the editor draws its content, then its toolbar: under the content while the content
+   * has no focus, and on the keyboard in an `EditorKeyboardDock` while it has, and its slash menu. Either way it opens
+   * the other panels its toolbar's keys and its content ask for.
    */
   children?: ReactNode;
 }
@@ -136,7 +172,7 @@ function DocumentEditor({
   const [builtFeatures] = useState(features);
   const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel };
   const contentView = useRef<View>(null);
-  const [panel, setPanel] = useState<{ name: EditorPanelName; anchor: ContentRect | null } | null>(null);
+  const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const openPanel = (name: EditorPanelName, anchor: ContentRect | null) => {
     bridge.dismissRequest();
     setPanel({ name, anchor });
@@ -160,7 +196,15 @@ function DocumentEditor({
     },
   };
 
-  const state: DocumentEditorState = { bridge, contentProps, config, contentView, openPanel };
+  const state: DocumentEditorState = {
+    bridge,
+    contentProps,
+    config,
+    contentView,
+    openPanel,
+    panel,
+    closePanel: () => setPanel(null),
+  };
   return (
     <View {...props}>
       <DocumentEditorProvider value={state}>
@@ -176,6 +220,7 @@ function DocumentEditor({
             ) : (
               <DocumentEditorToolbar />
             )}
+            <DocumentEditorSlashMenu />
           </>
         )}
       </DocumentEditorProvider>
@@ -185,6 +230,7 @@ function DocumentEditor({
         anchor={panel?.anchor ?? null}
         onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
         contentView={contentView}
+        panels={DOCUMENT_EDITOR_ROOT_PANELS}
       />
     </View>
   );
@@ -283,5 +329,36 @@ function DocumentEditorToolbarTrigger({
   );
 }
 
-export { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar };
-export type { DocumentEditorHandle, DocumentEditorProps, DocumentEditorToolbarProps };
+interface DocumentEditorSlashMenuProps {
+  /** What the menu says when no item matches the query. Default: `No matching blocks`. */
+  emptyText?: string;
+  /** The list's accessible name. Default: `Blocks`. */
+  label?: string;
+}
+
+/**
+ * The `/` insert menu in this editor: the shared slash menu panel, opened as the content asks for it after a typed
+ * `/` or as the toolbar's slash key opens it, offering the features' slash items. A root given no children draws
+ * it; a host that places its own parts places it too, or the editor offers no slash menu, as on the web.
+ */
+function DocumentEditorSlashMenu({ emptyText, label }: DocumentEditorSlashMenuProps): ReactNode {
+  const { bridge, panel, closePanel, contentView } = useDocumentEditor('DocumentEditorSlashMenu');
+  const opened = panel?.name === 'slash' ? panel : null;
+  return (
+    <EditorPanels
+      bridge={bridge}
+      open={opened?.name ?? null}
+      anchor={opened?.anchor ?? null}
+      onOpenChange={() => {
+        if (opened !== null) closePanel();
+      }}
+      contentView={contentView}
+      panels={DOCUMENT_EDITOR_SLASH_PANELS}
+      emptyText={emptyText}
+      label={label}
+    />
+  );
+}
+
+export { DocumentEditor, DocumentEditorContent, DocumentEditorSlashMenu, DocumentEditorToolbar };
+export type { DocumentEditorHandle, DocumentEditorProps, DocumentEditorSlashMenuProps, DocumentEditorToolbarProps };

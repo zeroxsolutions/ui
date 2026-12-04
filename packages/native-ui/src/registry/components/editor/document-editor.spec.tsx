@@ -7,7 +7,12 @@ import type { EditorBridge, EditorContentHandle, EditorContentProps } from '../.
 import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
 import { AppScreen, catchBackPress, measureAt, windowOf } from '../../ui/overlay.testing';
 import { Text } from '../../ui/text';
-import { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar } from './document-editor';
+import {
+  DocumentEditor,
+  DocumentEditorContent,
+  DocumentEditorSlashMenu,
+  DocumentEditorToolbar,
+} from './document-editor';
 
 /**
  * Jest runs no Reanimated frame into the props a query reads, so an overlay that fades in is still hidden to a
@@ -274,9 +279,9 @@ describe('DocumentEditor', () => {
     expect(screen.queryByRole('heading', { name: 'Link', ...FADING_IN })).toBeNull();
   });
   /** Opens the slash menu as the content asks for it after a typed `/`, and lets its rows load and draw. */
-  async function openSlashMenu(): Promise<void> {
-    await render(<EditorScreen />);
-    await load(SLASH_SNAPSHOT);
+  async function openSlashMenu(editor?: React.ReactNode, snapshot = SLASH_SNAPSHOT): Promise<void> {
+    await render(<EditorScreen>{editor}</EditorScreen>);
+    await load(snapshot);
     await act(async () => mockContent.props?.onRequest(SLASH_REQUEST));
     await finishMotion();
   }
@@ -301,7 +306,7 @@ describe('DocumentEditor', () => {
 
     await user.press(screen.getByRole('button', { name: 'Quote', ...FADING_IN }));
 
-    expect(mockContent.runs).toEqual([
+    expect(mockContent.runs.filter(([name]) => name !== 'setSlashQuery')).toEqual([
       ['insertSlashItem', { id: 'blockquote' }],
       ['dismissRequest', { type: 'slash' }],
     ]);
@@ -315,5 +320,38 @@ describe('DocumentEditor', () => {
     await finishMotion();
 
     expect(screen.queryByRole('button', { name: 'Quote', ...FADING_IN })).toBeNull();
+  });
+  it('a host that places DocumentEditorSlashMenu still gets the slash menu on a slash request', async () => {
+    await openSlashMenu(
+      <DocumentEditor>
+        <View testID="header">
+          <DocumentEditorToolbar />
+        </View>
+        <DocumentEditorContent />
+        <DocumentEditorSlashMenu />
+      </DocumentEditor>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Quote', ...FADING_IN })).toBeOnTheScreen();
+  });
+
+  it('says no block matches while the content offers none', async () => {
+    await openSlashMenu(undefined, SNAPSHOT);
+
+    expect(screen.getByText('No matching blocks', FADING_IN)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Quote', ...FADING_IN })).toBeNull();
+  });
+
+  it('asks the content for the slash items only while the menu is open', async () => {
+    await openSlashMenu();
+    expect(mockContent.runs).toEqual([['setSlashQuery', { query: '' }]]);
+
+    await act(async () => mockContent.props?.onRequest({ type: 'slash-closed' }));
+    await finishMotion();
+
+    expect(mockContent.runs).toEqual([
+      ['setSlashQuery', { query: '' }],
+      ['setSlashQuery', { query: null }],
+    ]);
   });
 });

@@ -19,6 +19,10 @@ interface EditorPanelsContentProps {
   messages?: Partial<ProfileEditorMessages>;
   /** Called once the panel's action has run, which closes the panel. */
   onDone(): void;
+  /** What a menu panel says while it offers nothing, in place of the host's words. */
+  emptyText?: string;
+  /** A menu panel's list's accessible name, in place of its default. */
+  label?: string;
 }
 
 /** How one panel is drawn: its title in the host's words, its content, and whether it takes the focus. */
@@ -147,6 +151,12 @@ interface EditorPanelsProps {
   onOpenChange(panel: EditorPanelName | null): void;
   /** The view the content draws in, which a request's rect is measured from. */
   contentView: RefObject<View | null>;
+  /** The panels these draw, such as only `slash` for a family's slash menu part. Default: every one. */
+  panels?: readonly EditorPanelName[];
+  /** What a menu panel says while it offers nothing, in place of the host's words. */
+  emptyText?: string;
+  /** A menu panel's list's accessible name, in place of its default. */
+  label?: string;
 }
 
 /**
@@ -157,9 +167,22 @@ interface EditorPanelsProps {
  * panel that holds the focus gives it back to the content, which takes the caret again. A closing panel is drawn
  * until its motion ends.
  */
-function EditorPanels({ bridge, messages, open, anchor, onOpenChange, contentView }: EditorPanelsProps): ReactNode {
+function EditorPanels({
+  bridge,
+  messages,
+  open,
+  anchor,
+  onOpenChange,
+  contentView,
+  panels,
+  emptyText,
+  label,
+}: EditorPanelsProps): ReactNode {
   const { request } = bridge;
-  const requested = request === null ? undefined : EDITOR_PANELS_BY_REQUEST[request.type];
+  const drawn = (name: EditorPanelName | undefined): name is EditorPanelName =>
+    name !== undefined && (panels === undefined || panels.includes(name));
+  const named = request === null ? undefined : EDITOR_PANELS_BY_REQUEST[request.type];
+  const requested = drawn(named) ? named : undefined;
   const asked =
     requested !== undefined && EDITOR_PANELS_BY_NAME[requested] !== undefined && request !== null && 'rect' in request
       ? { name: requested, rect: request.rect }
@@ -169,7 +192,7 @@ function EditorPanels({ bridge, messages, open, anchor, onOpenChange, contentVie
   let shown: EditorPanelsShown | null = null;
   if (asked !== null && layout !== undefined) {
     shown = { name: asked.name, anchor: layout === null ? null : anchorOf(asked.rect, layout) };
-  } else if (open !== null) {
+  } else if (open !== null && drawn(open)) {
     shown = { name: open, anchor };
   }
   const [held, setHeld] = useState(shown);
@@ -179,7 +202,7 @@ function EditorPanels({ bridge, messages, open, anchor, onOpenChange, contentVie
   if (panel === null || row === undefined) return null;
 
   const close = () => {
-    if (request !== null) bridge.dismissRequest();
+    if (requested !== undefined) bridge.dismissRequest();
     onOpenChange(null);
   };
   const done = () => {
@@ -201,7 +224,7 @@ function EditorPanels({ bridge, messages, open, anchor, onOpenChange, contentVie
         <EditorPanelTitle>{row.title(editorWordsOf(messages))}</EditorPanelTitle>
       </EditorPanelHeader>
       <Suspense fallback={null}>
-        <Content bridge={bridge} messages={messages} onDone={done} />
+        <Content bridge={bridge} messages={messages} onDone={done} emptyText={emptyText} label={label} />
       </Suspense>
     </EditorPanel>
   );
