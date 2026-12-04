@@ -84,7 +84,15 @@ const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPane
   slash: 'slash',
   link: 'link',
   'block-menu': 'block-menu',
-  'block-toolbar': 'layout',
+};
+
+/**
+ * The panels a toolbar's key opens for what a request of the content stands for, by that request's type: each hangs
+ * from the request's rect, not the key. A `block-toolbar` request opens nothing by itself, so typing goes on as the
+ * caret enters a block; its key does.
+ */
+const EDITOR_PANELS_SERVING: Partial<Record<EditorPanelName, ChromeRequest['type']>> = {
+  layout: 'block-toolbar',
 };
 
 /**
@@ -164,10 +172,12 @@ interface EditorPanelsProps {
 /**
  * The editor's panels: the one the content's `bridge.request` names, else `open`, each an `EditorPanel` titled in
  * the host's words. A request's panel hangs from the box the request names on a tablet, and opens once the
- * content's place in the window is measured, `open` staying shown meanwhile; `open` hangs from `anchor`. The
- * author's dismissal, and a panel's `onDone`, dismiss the request and call `onOpenChange(null)`. After `onDone` a
- * panel that holds the focus gives it back to the content, which takes the caret again. A closing panel is drawn
- * until its motion ends.
+ * content's place in the window is measured, `open` staying shown meanwhile; `open` hangs from `anchor`, or, for a
+ * panel that serves the open request, such as the layout panel a block's toolbar request stands for, from the
+ * request's box once the content is measured. The author's dismissal, and a panel's `onDone`, call
+ * `onOpenChange(null)` and dismiss the request whose panel it is; a request the panel only serves stays open. After
+ * `onDone` a panel that holds the focus gives it back to the content, which takes the caret again. A closing panel is
+ * drawn until its motion ends.
  */
 function EditorPanels({
   bridge,
@@ -189,11 +199,17 @@ function EditorPanels({
     requested !== undefined && EDITOR_PANELS_BY_NAME[requested] !== undefined && request !== null && 'rect' in request
       ? { name: requested, rect: request.rect }
       : null;
-  const layout = useEditorPanelsContentLayout(asked === null ? null : request, contentView);
+  const served =
+    open !== null && request !== null && EDITOR_PANELS_SERVING[open] === request.type && 'rect' in request
+      ? request
+      : null;
+  const layout = useEditorPanelsContentLayout(asked === null ? served : request, contentView);
 
   let shown: EditorPanelsShown | null = null;
   if (asked !== null && layout !== undefined) {
     shown = { name: asked.name, anchor: layout === null ? null : anchorOf(asked.rect, layout) };
+  } else if (asked === null && served !== null && open !== null && drawn(open)) {
+    if (layout !== undefined) shown = { name: open, anchor: layout === null ? null : anchorOf(served.rect, layout) };
   } else if (open !== null && drawn(open)) {
     shown = { name: open, anchor };
   }

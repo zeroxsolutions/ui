@@ -12,6 +12,7 @@ const EDITOR_CORE_PACKAGE = /^@zeroxsolutions\/editor-core\//;
 const NATIVE_IMPORTS = [
   'document/features/image/image-words.ts',
   'document/features/link/link-href.ts',
+  'document/features/section/section-defaults.ts',
   'document/uploads/upload.ts',
   'document/layout/layout-words.ts',
   'native/protocol.ts',

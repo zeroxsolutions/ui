@@ -15,7 +15,7 @@ import type { ChromeCommand } from './protocol';
 import { engineOf } from './request-rect';
 import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
-import { layoutOf, onLayoutRequestChange } from './snapshot/layout';
+import { holdLayoutRequest, layoutOf, layoutRequestOf, onLayoutRequestChange } from './snapshot/layout';
 import { presetsOf } from './snapshot/presets';
 import { problemsOf } from './snapshot/problems';
 import { slashItemsOf } from './snapshot/slash-items';
@@ -86,11 +86,13 @@ interface ToolbarEntry {
   /** Opens a group of the toolbar after a rule. */
   separatorBefore?: true;
   label(words: ToolbarWords): string;
+  /** Whether the toolbar holds the item now; always when absent. */
+  shown?(editor: IEditor): boolean;
 }
 
 /**
- * The host's toolbar, in its order: the marks, text align, colour, link, block type, undo and redo, then the key
- * that opens the slash menu.
+ * The host's toolbar, in its order: the marks, text align, colour, link, block type, the settings of the block whose
+ * toolbar the content asks for, undo and redo, then the key that opens the slash menu.
  */
 const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'bold', key: 'toggleMark:bold', label: (words) => words.bold },
@@ -103,18 +105,24 @@ const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'color', label: (words) => words.layout.textColor },
   { id: 'link', label: (words) => words.link },
   { id: 'block-type', label: (words) => words.blockType },
+  // While the content asks for a block's toolbar, which opens no panel by itself.
+  { id: 'layout', label: (words) => words.blockSettings, shown: (editor) => layoutRequestOf(editor) !== null },
   { id: 'undo', key: 'undo', separatorBefore: true, label: (words) => words.undo },
   { id: 'redo', key: 'redo', label: (words) => words.redo },
   { id: 'slash', separatorBefore: true, label: (words) => words.slash },
 ];
 
-/** The toolbar's items as `can` and `active` read them at the caret; an item that opens a panel can always run. */
+/**
+ * The toolbar's items `editor` holds now, as `can` and `active` read them at the caret; an item that opens a panel
+ * can always run.
+ */
 function toolbarItemsOf(
+  editor: IEditor,
   words: ToolbarWords,
   can: Record<string, boolean>,
   active: Record<string, boolean>,
 ): MenuItemSnapshot[] {
-  return TOOLBAR.map(({ id, key, label, separatorBefore }) => ({
+  return TOOLBAR.filter(({ shown }) => shown?.(editor) ?? true).map(({ id, key, label, separatorBefore }) => ({
     id,
     label: label(words),
     keywords: [],
@@ -237,7 +245,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       focused: editor.isFocused(),
       active,
       can,
-      toolbarItems: toolbarItemsOf(words, can, active),
+      toolbarItems: toolbarItemsOf(editor, words, can, active),
       link: linkAt(editor),
       slashItems: slashItemsOf(context),
       blockMenu: blockMenuOf(context),
@@ -267,6 +275,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const offBlockMenu = onBlockMenuRequestChange(editor, ask);
   // So does a block's layout, as the content asks for its toolbar and the host closes it.
   const offLayout = onLayoutRequestChange(editor, ask);
+  const offLayoutHold = holdLayoutRequest(editor);
   ask();
 
   return {
@@ -289,6 +298,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       offSlashQuery();
       offBlockMenu();
       offLayout();
+      offLayoutHold();
     },
   };
 }

@@ -101,6 +101,15 @@ describe('LayoutPanel', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['table', 'section', 'columns'] as const)(
+    'offers no section after a %s, which holds the caret below the top of the document',
+    async (kind) => {
+      await renderPanel({ request: requestFor(kind), layout: { pos: 12, type: kind }, can: { insertSection: true } });
+
+      expect(screen.queryByRole('button', { name: 'Insert section' })).toBeNull();
+    },
+  );
+
   it("sets a section's padding", async () => {
     const user = userEvent.setup();
     const { bridge, onDone } = await renderPanel({

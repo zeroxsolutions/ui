@@ -4,8 +4,6 @@
  * bridge, so each is JSON.
  */
 
-import type { SectionLayout } from '@zeroxsolutions/editor-core/template/layout/index';
-
 /**
  * Who draws an editor's toolbars, menus and popovers: the web editor itself (`'web'`), or a host that draws them
  * natively around the content (`'host'`), which the content asks through `onChromeRequest`.
@@ -58,16 +56,6 @@ export const COLUMN_RATIOS: readonly (readonly number[])[] = [
   [1, 1, 2],
   [1, 1, 1, 1],
 ];
-
-/**
- * What a section draws as while it sets no value: no background, a medium padding, the content's width. Picking one
- * of these stores no value, on the web's section toolbar and in a host's layout panel alike.
- */
-export const SECTION_DEFAULTS = {
-  background: 'none',
-  padding: 'medium',
-  width: 'content',
-} as const satisfies Required<SectionLayout>;
 
 /** A command the host runs in the content, by its editor-core name with its arguments. */
 export interface ChromeCommand {

@@ -1,5 +1,11 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 
+/**
+ * The tag of a case that drives Chromium's own input, such as its touch events: the config runs it in the chromium
+ * project only.
+ */
+export const CHROMIUM_ONLY = '@chromium-only';
+
 /** The export loads its bundle and its fonts before it draws, which a cold worker can take long over. */
 export const DRAWN = { timeout: 30_000 };
 

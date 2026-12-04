@@ -144,8 +144,6 @@ export interface ProfileEditorMessages extends ToolbarWords {
   imageBlock: ImageWords;
   /** The layout controls' words: a block's toolbar, alignment and width handles, a text's colours and styles. */
   layout: LayoutWords;
-  /** Names the control that opens a block's settings, such as a number it takes. */
-  blockSettings: string;
   /** A spacer's size, shown as the pointer rests on it: the size's name and its height in px. */
   spacerSize(size: string, px: number): string;
   /** The accessible name of one item's row: the field's name and the item's place, counted from 1. */
@@ -303,7 +301,6 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
   uploads: DEFAULT_UPLOAD_MESSAGES,
   imageBlock: DEFAULT_IMAGE_WORDS,
   layout: DEFAULT_LAYOUT_WORDS,
-  blockSettings: 'Block settings',
   spacerSize: (size, px) => `${size}, ${px}px`,
   itemRow: (field, position) => `${field} ${position}`,
   htmlBlock: 'HTML',

@@ -4,6 +4,9 @@ import { workspaceRoot } from '@nx/devkit';
 
 const baseURL = process.env['BASE_URL'] || 'http://localhost:8790';
 
+/** `CHROMIUM_ONLY` in `src/test/preview.ts`: a case driving Chromium's own input, left out of the other browsers. */
+const CHROMIUM_ONLY_TAG = /@chromium-only/;
+
 const preset = nxE2EPreset(import.meta.dirname, { testDir: './src' });
 
 export default defineConfig({
@@ -34,10 +37,12 @@ export default defineConfig({
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      grepInvert: CHROMIUM_ONLY_TAG,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      grepInvert: CHROMIUM_ONLY_TAG,
     },
   ],
 });

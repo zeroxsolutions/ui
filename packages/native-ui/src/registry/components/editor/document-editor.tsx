@@ -14,6 +14,7 @@ import { LinkIcon } from '../../icons/lucide/link-icon';
 import { PaletteIcon } from '../../icons/lucide/palette-icon';
 import { PlusIcon } from '../../icons/lucide/plus-icon';
 import { RedoIcon } from '../../icons/lucide/redo-icon';
+import { Settings2Icon } from '../../icons/lucide/settings-2-icon';
 import { StrikethroughIcon } from '../../icons/lucide/strikethrough-icon';
 import { TextAlignStartIcon } from '../../icons/lucide/text-align-start-icon';
 import { UnderlineIcon } from '../../icons/lucide/underline-icon';
@@ -120,6 +121,7 @@ const TOOLBAR_CONTROLS: Readonly<Record<string, ToolbarControl>> = {
   color: { icon: PaletteIcon, panel: 'color' },
   link: { icon: LinkIcon, panel: 'link' },
   'block-type': { icon: Heading1Icon, panel: 'block-type' },
+  layout: { icon: Settings2Icon, panel: 'layout' },
   undo: { icon: UndoIcon, command: 'undo' },
   redo: { icon: RedoIcon, command: 'redo' },
   slash: { icon: PlusIcon, panel: 'slash' },
@@ -178,7 +180,8 @@ function DocumentEditor({
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const openPanel = (name: EditorPanelName, anchor: ContentRect | null) => {
-    bridge.dismissRequest();
+    // A block's toolbar request opens no panel; it stays open while the caret stays in the block, for its key.
+    if (bridge.request?.type !== 'block-toolbar') bridge.dismissRequest();
     setPanel({ name, anchor });
   };
 

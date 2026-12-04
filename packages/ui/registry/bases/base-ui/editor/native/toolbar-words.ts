@@ -34,6 +34,11 @@ export interface ToolbarWords {
   link: string;
   /** The native toolbar's key that opens the kinds of text the block at the caret can become. */
   blockType: string;
+  /**
+   * Names the control that opens a block's settings, such as an email block's numbers, and the native toolbar's key
+   * that opens the layout panel of the block at the caret.
+   */
+  blockSettings: string;
   /** The native toolbar's key that takes back the last edit. */
   undo: string;
   /** The native toolbar's key that puts back the edit undo took. */
@@ -71,6 +76,7 @@ export const DEFAULT_TOOLBAR_WORDS: ToolbarWords = {
   highlight: 'Highlight',
   link: 'Link',
   blockType: 'Block type',
+  blockSettings: 'Block settings',
   undo: 'Undo',
   redo: 'Redo',
   slash: 'Insert',

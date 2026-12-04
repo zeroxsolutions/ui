@@ -9,7 +9,8 @@ import {
   TEXT_ALIGNS,
   VALIGNS,
 } from '@zeroxsolutions/editor-core/template/layout/index';
-import { COLUMN_RATIOS, SECTION_DEFAULTS } from './protocol';
+import { SECTION_DEFAULTS } from '../document/features/section/section-defaults';
+import { COLUMN_RATIOS } from './protocol';
 import { layoutRequestOf } from './snapshot/layout';
 
 /**

@@ -23,8 +23,8 @@ import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import { ALIGNS, type LayoutAlign } from '@zeroxsolutions/editor-core/template/layout/index';
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { useChromeHost } from '../../native/chrome-host';
-import { asksForBlockMenu } from '../../native/snapshot/block-menu';
-import { openLayoutRequest, type LayoutRequest } from '../../native/snapshot/layout';
+import { holdsSelection, type LayoutRequest } from '../../native/snapshot/layout';
+import { useBlockToolbarRequest } from '../../native/use-block-toolbar-request';
 import { ChromeControl } from '../ui/chrome-control';
 import { RectPopover } from '../ui/rect-popover';
 import type { RectLike } from '../ui/selection-rect';
@@ -40,49 +40,8 @@ interface BlockToolbarProps {
   label: string;
   /** The controls, such as `BlockToolbarAlign` and `BlockToolbarWidth`, or a design-system control of the block's. */
   children: ReactNode;
-  /**
-   * The kind of block a host drawing the chrome shows a layout panel for, in place of the toolbar; `image`, a media
-   * block's, when absent.
-   */
-  kind?: LayoutRequest['kind'];
-}
-
-/** Where a block whose toolbar a host draws stands as the toolbar's own rules read it. */
-interface BlockToolbarRequestOptions {
-  /** Where the block starts; undefined asks nothing. */
-  pos: number | undefined;
+  /** The kind of block a host drawing the chrome shows a layout panel for, in place of the toolbar. */
   kind: LayoutRequest['kind'];
-  /** The block's drawn element, whose rect the request carries; null asks nothing. */
-  anchor: HTMLElement | null;
-  /** Whether the toolbar would show now, as the web draws it. */
-  shows: boolean;
-  /** Whether the block still holds the caret or is selected whole, focused or not. */
-  holds: boolean;
-}
-
-/**
- * Asks the host drawing the editor's chrome for a block's toolbar, with a `block-toolbar` request, each time the
- * toolbar comes to show: once per stay of the caret or the selection in the block, so a panel the host dismissed
- * does not open again until the author leaves the block and comes back. While the content asks the host for the
- * block menu, which picking a block by its grip opens, the block's toolbar is not asked for. A web chrome asks nothing.
- */
-function useBlockToolbarRequest(
-  editor: IEditor | null,
-  { pos, kind, anchor, shows, holds }: BlockToolbarRequestOptions,
-): void {
-  const { chrome, request } = useChromeHost();
-  const asked = useRef(false);
-  useEffect(() => {
-    if (!holds) asked.current = false;
-  }, [holds]);
-  useEffect(() => {
-    if (chrome !== 'host' || !request || !editor || !shows || !anchor || pos === undefined || asked.current) return;
-    asked.current = true;
-    if (asksForBlockMenu(editor)) return;
-    openLayoutRequest(editor, { pos, kind });
-    const { x, y, width, height } = anchor.getBoundingClientRect();
-    request({ type: 'block-toolbar', pos, kind, rect: { x, y, width, height } });
-  }, [chrome, request, editor, shows, anchor, pos, kind]);
 }
 
 /** Called with the way to close a control's menu as it opens, and with null as it closes. */
@@ -220,7 +179,7 @@ function useDragInFlight(): boolean {
  * In an editor whose chrome a host draws, it draws nothing: each time it would show, it asks the host for the
  * block's toolbar of `kind`, as `useBlockToolbarRequest` does.
  */
-function BlockToolbar({ editor, pos, anchor, label, children, kind = 'image' }: BlockToolbarProps): ReactNode {
+function BlockToolbar({ editor, pos, anchor, label, children, kind }: BlockToolbarProps): ReactNode {
   const toolbar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [holds, setHolds] = useState(false);
@@ -257,7 +216,8 @@ function BlockToolbar({ editor, pos, anchor, label, children, kind = 'image' }: 
       wants: () => editor.isEditable() && own.around() && (editor.isFocused() || inToolbar() || held.current !== null),
       update: () => {
         setOpen(showsIn(toolbars, own));
-        setHolds(own.around());
+        // The editor's own selection, which a host's panel taking the focus leaves where it was.
+        setHolds(holdsSelection(editor, pos));
       },
       enter: () => {
         const first = controlsOf(toolbar.current)[0];
@@ -505,5 +465,5 @@ function BlockToolbarWidth({ full, onChange, words, ...props }: BlockToolbarWidt
   );
 }
 
-export { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth, useBlockToolbarHold, useBlockToolbarRequest };
-export type { BlockToolbarAlignProps, BlockToolbarProps, BlockToolbarRequestOptions, BlockToolbarWidthProps };
+export { BlockToolbar, BlockToolbarAlign, BlockToolbarWidth, useBlockToolbarHold };
+export type { BlockToolbarAlignProps, BlockToolbarProps, BlockToolbarWidthProps };

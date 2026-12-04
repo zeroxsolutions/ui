@@ -151,7 +151,8 @@ function BlockLayoutFrameControls({
 
   return (
     <>
-      <BlockToolbar editor={editor} pos={pos} anchor={frame} label={words.toolbar}>
+      {/* An image's, an embed's and a feature's media block alike: a host lays each out with an image's controls. */}
+      <BlockToolbar editor={editor} pos={pos} anchor={frame} label={words.toolbar} kind="image">
         <div data-slot="block-layout-frame-controls" className="contents">
           <BlockToolbarAlign value={align} onChange={(picked) => set({ align: picked })} words={words} />
           {bleeds && (

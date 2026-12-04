@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
-import { DRAWN, boxOf, openDemo } from './test/preview';
+import { CHROMIUM_ONLY, DRAWN, boxOf, openDemo } from './test/preview';
 
 /** A phone's window, where the editor's panels open as sheets. */
 const PHONE = { width: 375, height: 812 };
@@ -25,16 +25,20 @@ async function openLayoutDemo(page: Page): Promise<Locator> {
   return textbox;
 }
 
-/** Presses Save and reads the attributes of the first block of `type` in the document it shows. */
+/**
+ * Presses Save and reads the attributes of the first block of `type` in the document it shows. A Save pressed again
+ * may still show the last save's document, so a spec reads it through `expect.poll`.
+ */
 async function savedAttrsOf(page: Page, type: string): Promise<Record<string, unknown>> {
   await page.getByRole('button', { name: 'Save' }).click();
-  const saved = page.getByRole('region', { name: 'Saved document' });
-  await expect(saved).not.toHaveText('');
-  const doc = JSON.parse((await saved.textContent()) ?? 'null') as SavedNode;
-  const block = doc.content?.find((node) => node.type === type);
-  if (!block) throw new Error(`the saved document holds no ${type}`);
-  return block.attrs ?? {};
+  const doc = JSON.parse(
+    (await page.getByRole('region', { name: 'Saved document' }).textContent()) || 'null',
+  ) as SavedNode | null;
+  return doc?.content?.find((node) => node.type === type)?.attrs ?? {};
 }
+
+/** The width of the image the demo saves. */
+const savedImageWidth = async (page: Page): Promise<unknown> => (await savedAttrsOf(page, 'image')).width;
 
 /** The handle on the image's leading edge, which a drag to the right narrows while the image sits at the start. */
 const startHandleOf = (page: Page): Locator => page.getByRole('slider', { name: 'Resize from the left edge' });
@@ -54,7 +58,7 @@ async function touchDrag(page: Page, x: number, y: number): Promise<void> {
 
 test("dragging an image's width handle sets its width in one undo step", async ({ page }) => {
   await openLayoutDemo(page);
-  expect(await savedAttrsOf(page, 'image')).toMatchObject({ width: 0.5 });
+  await expect.poll(() => savedImageWidth(page)).toBe(0.5);
   const handle = await boxOf(startHandleOf(page));
 
   await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
@@ -62,26 +66,24 @@ test("dragging an image's width handle sets its width in one undo step", async (
   await page.mouse.move(handle.x + handle.width / 2 + DRAG_PX, handle.y + handle.height / 2, { steps: 4 });
   await page.mouse.up();
 
-  const narrowed = (await savedAttrsOf(page, 'image')).width;
-  expect(narrowed).toBeLessThan(0.5);
+  await expect.poll(() => savedImageWidth(page)).toBeLessThan(0.5);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect.poll(async () => (await savedAttrsOf(page, 'image')).width).toBe(0.5);
+  await expect.poll(() => savedImageWidth(page)).toBe(0.5);
 });
 
 test.describe('with a finger', () => {
   test.use({ hasTouch: true });
-  test.skip(({ browserName }) => browserName !== 'chromium', "the touch input is driven through Chromium's own");
 
-  test('a touch drag of the width handle sets the width', async ({ page }) => {
+  test('a touch drag of the width handle sets the width', { tag: CHROMIUM_ONLY }, async ({ page }) => {
     await openLayoutDemo(page);
     const handle = await boxOf(startHandleOf(page));
 
     await touchDrag(page, handle.x + handle.width / 2, handle.y + handle.height / 2);
 
-    expect((await savedAttrsOf(page, 'image')).width).toBeLessThan(0.5);
+    await expect.poll(() => savedImageWidth(page)).toBeLessThan(0.5);
   });
 
-  test('a press 20pt off the visible width handle still resizes', async ({ page }) => {
+  test('a press 20pt off the visible width handle still resizes', { tag: CHROMIUM_ONLY }, async ({ page }) => {
     await openLayoutDemo(page);
     expect(await page.evaluate('matchMedia("(pointer: coarse)").matches')).toBe(true);
     const handle = await boxOf(startHandleOf(page));
@@ -95,16 +97,39 @@ test.describe('with a finger', () => {
     await page.mouse.move(x + DRAG_PX, y, { steps: 4 });
     await page.mouse.up();
 
-    expect((await savedAttrsOf(page, 'image')).width).toBeLessThan(0.5);
+    await expect.poll(() => savedImageWidth(page)).toBeLessThan(0.5);
+  });
+
+  test('a tap 30pt inside a cell from its border places the caret there', { tag: CHROMIUM_ONLY }, async ({ page }) => {
+    await openLayoutDemo(page);
+    expect(await page.evaluate('matchMedia("(pointer: coarse)").matches')).toBe(true);
+    const border = await boxOf(page.getByRole('slider', { name: 'Border after column 1' }));
+
+    // Level with the border's grip, whose hit area reaches farthest over the cell beside it.
+    await page.touchscreen.tap(border.x + border.width / 2 - 30, border.y + border.height / 2);
+
+    await expect
+      .poll(() => page.evaluate('getSelection()?.anchorNode?.parentElement?.closest("td, th") != null'))
+      .toBe(true);
+    await expect(page.getByRole('button', { name: 'Block settings' })).toBeVisible();
+    await expect.poll(async () => (await savedAttrsOf(page, 'table')).columnWidths).toBeNull();
   });
 });
 
-test('selecting a table opens the layout panel as a sheet', async ({ page }) => {
+test('selecting a table shows Block settings, and pressing it opens the layout panel as a sheet', async ({ page }) => {
   const textbox = await openLayoutDemo(page);
 
   await textbox.getByText('C1', { exact: true }).click();
 
+  // The caret goes into the cell and the keyboard stays: no panel opens by itself.
+  const settings = page.getByRole('button', { name: 'Block settings' });
+  await expect(settings).toBeVisible();
+  await expect(textbox).toBeFocused();
   const panel = page.getByRole('dialog', { name: 'Block settings' });
+  await expect(panel).toHaveCount(0);
+
+  await settings.click();
+
   // The sheet's own element is laid out by its motion; its title is what the author sees.
   await expect(panel.getByRole('heading', { name: 'Block settings' })).toBeVisible();
   // A sheet is modal: what the screen draws behind it is out of reach until it closes.
@@ -112,5 +137,5 @@ test('selecting a table opens the layout panel as a sheet', async ({ page }) => 
   await panel.getByRole('button', { name: 'Full width' }).click();
 
   await expect(panel).toHaveCount(0);
-  expect(await savedAttrsOf(page, 'table')).toMatchObject({ width: 'full' });
+  await expect.poll(async () => (await savedAttrsOf(page, 'table')).width).toBe('full');
 });

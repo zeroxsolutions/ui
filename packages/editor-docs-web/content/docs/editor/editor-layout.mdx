@@ -183,7 +183,7 @@ function EditorLayoutDemoPanel({ attrs, editor, getPos, selected }: NodeViewProp
           onCancel={() => setPreview(null)}
         />
       )}
-      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={DEFAULT_LAYOUT_WORDS.toolbar}>
+      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={DEFAULT_LAYOUT_WORDS.toolbar} kind="image">
         <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={DEFAULT_LAYOUT_WORDS} />
         <BlockToolbarWidth
           full={attrs.width === 'full'}

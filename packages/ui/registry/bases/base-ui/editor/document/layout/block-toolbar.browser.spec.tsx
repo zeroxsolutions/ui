@@ -42,7 +42,7 @@ function BoxView({ attrs, editor, getPos }: NodeViewProps<z.infer<typeof boxAttr
   const set = (layout: Record<string, unknown>) => editor.run('setBlockLayout', { pos: getPos(), layout });
   return (
     <div ref={setAnchor} data-slot="box" {...layoutProps(attrs)} className="h-16">
-      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar}>
+      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar} kind="image">
         <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={words} />
         <BlockToolbarWidth
           full={attrs.width === 'full'}

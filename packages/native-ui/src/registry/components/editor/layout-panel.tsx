@@ -12,12 +12,8 @@ import {
   type VAlign,
 } from '@zeroxsolutions/editor-core/template/layout/index';
 import type { BlockLayoutAtCaret } from '@/components/editor/web/editor/native/content-bridge';
-import {
-  COLUMN_RATIOS,
-  SECTION_DEFAULTS,
-  type ChromeRequest,
-  type JSONValue,
-} from '@/components/editor/web/editor/native/protocol';
+import { SECTION_DEFAULTS } from '@/components/editor/web/editor/document/features/section/section-defaults';
+import { COLUMN_RATIOS, type ChromeRequest, type JSONValue } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import type { EditorBridge } from '../../lib/editor-bridge';
 import { editorWordsOf } from '../../lib/editor-words';
@@ -30,6 +26,12 @@ import { ToggleGroup, ToggleGroupItem } from '../../ui/toggle-group';
 
 /** The kind of block a `block-toolbar` request names, which decides the controls the panel draws. */
 type LayoutPanelKind = Extract<ChromeRequest, { type: 'block-toolbar' }>['kind'];
+
+/**
+ * The kinds a section can be inserted after: a block picked whole at the top of the document. A table, a section or
+ * a columns block holds the caret below the top, where `insertSection` is refused.
+ */
+const LAYOUT_PANEL_SECTION_AFTER: readonly LayoutPanelKind[] = ['image', 'code'];
 
 interface LayoutPanelProps {
   /** The editor whose block the content asked the panel for. */
@@ -58,9 +60,10 @@ interface LayoutPanelPart {
  * How the block whose toolbar the content asked for is laid out, by the controls the web's toolbar of its kind
  * draws: an image's alignment and full width, a columns block's lanes, the weights they share its width by and where
  * their blocks sit, a table's full width and column widths, a section's background, padding and width. Every block
- * also takes its space before and after, and a section inserted after it. Each choice is named in the host's words,
- * the block's current one checked; one the block does not take is disabled. A pick that settles the block closes
- * the panel; adding or removing a lane, and stepping a padding or a space, keep it open for the next step.
+ * also takes its space before and after; an image or a code block picked whole at the top of the document, a section
+ * inserted after it. Each choice is named in the host's words, the block's current one checked; one the block does
+ * not take is disabled. A pick that settles the block closes the panel; adding or removing a lane, and stepping a
+ * padding or a space, keep it open for the next step.
  */
 function LayoutPanel({ bridge, messages, onDone }: LayoutPanelProps): ReactNode {
   const { request, snapshot } = bridge;
@@ -84,13 +87,15 @@ function LayoutPanel({ bridge, messages, onDone }: LayoutPanelProps): ReactNode 
       {kind === 'table' && <LayoutPanelTable {...part} />}
       {kind === 'section' && <LayoutPanelSection {...part} />}
       <LayoutPanelSpaces {...part} />
-      <Button
-        variant="outline"
-        disabled={!bridge.can('insertSection')}
-        onPress={() => part.run('insertSection', undefined, true)}
-      >
-        <Text>{part.words.insertSection}</Text>
-      </Button>
+      {LAYOUT_PANEL_SECTION_AFTER.includes(kind) && (
+        <Button
+          variant="outline"
+          disabled={!bridge.can('insertSection')}
+          onPress={() => part.run('insertSection', undefined, true)}
+        >
+          <Text>{part.words.insertSection}</Text>
+        </Button>
+      )}
     </FieldGroup>
   );
 }

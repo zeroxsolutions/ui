@@ -26,10 +26,10 @@ import {
   type SectionLayout,
   type SectionWidth,
 } from '@zeroxsolutions/editor-core/template/layout/index';
-import { SECTION_DEFAULTS } from '../../../native/protocol';
 import { BlockToolbar, useBlockToolbarHold } from '../../layout/block-toolbar';
 import type { LayoutWords } from '../../layout/layout-words';
 import { ChromeControl } from '../../ui/chrome-control';
+import { SECTION_DEFAULTS } from './section-defaults';
 
 /**
  * A menu of the toolbar, open or closed, which the toolbar holds drawn while it is open. As it closes, the focus goes

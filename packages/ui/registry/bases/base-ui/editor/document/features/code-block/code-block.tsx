@@ -39,7 +39,7 @@ import {
   type NodeViewProps,
 } from '@zeroxsolutions/editor-core/document/core/index';
 import { CodeMirrorPane, type CodeMirrorPaneProps } from '../../../shared/code-mirror/index';
-import { useBlockToolbarRequest } from '../../layout/block-toolbar';
+import { useBlockToolbarRequest } from '../../../native/use-block-toolbar-request';
 import { CodeSettingsMenu, type CodeMirrorSettings } from './code-settings-menu';
 
 /**

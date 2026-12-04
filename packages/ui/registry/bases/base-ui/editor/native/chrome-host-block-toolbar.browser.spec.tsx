@@ -177,6 +177,44 @@ describe("a block's toolbar in an editor whose chrome a host draws", () => {
     expect(bridged.requests.map(({ type }) => type)).toEqual(['block-menu']);
   });
 
+  it('offers Block settings while the caret stays in the block, and closes the request as it leaves', async () => {
+    const bridged = await mountBridged([
+      line('before'),
+      { type: 'table', content: [{ type: 'tableRow', content: [cell('c1'), cell('d1')] }] },
+    ]);
+    const settings = () => bridged.snapshot().toolbarItems.find(({ id }) => id === 'layout');
+
+    await caretIn('c1');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'block-toolbar', kind: 'table' }));
+    expect(settings()).toMatchObject({ label: 'Block settings', can: true });
+    await caretIn('d1');
+    expect(bridged.snapshot().layout).toMatchObject({ type: 'table' });
+
+    await caretAfter('before');
+
+    await vi.waitFor(() => expect(bridged.snapshot().layout).toBeNull());
+    expect(settings()).toBeUndefined();
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'block-toolbar' } })).toBe(false);
+  });
+
+  it("keeps the request as a host's panel takes the focus and the page's selection", async () => {
+    const bridged = await mountBridged([
+      line('before'),
+      { type: 'table', content: [{ type: 'tableRow', content: [cell('c1'), cell('d1')] }] },
+    ]);
+    await caretIn('c1');
+    await vi.waitFor(() => expect(bridged.snapshot().layout).toMatchObject({ type: 'table' }));
+
+    // As a sheet drawn in the same page does: the focus and the page's selection go to its own element.
+    const outside = page.getByRole('button', { name: 'Outside the editor' }).element();
+    window.getSelection()?.selectAllChildren(outside);
+    (outside as HTMLElement).focus();
+    await new Promise((settled) => setTimeout(settled, 100));
+
+    expect(bridged.snapshot().layout).toMatchObject({ type: 'table' });
+    expect(bridged.snapshot().toolbarItems.map(({ id }) => id)).toContain('layout');
+  });
+
   it('reads the layout of the block the host shows the toolbar for, only while it shows it', async () => {
     const bridged = await mountBridged([line('before'), halfImage]);
     await userEvent.click(page.getByRole('textbox').getByText('before'));

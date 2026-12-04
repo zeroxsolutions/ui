@@ -121,6 +121,22 @@ const BLOCK_MENU_SNAPSHOT: ContentSnapshot = {
   ],
 };
 
+/** What the content asks for as the caret enters a table near the top of the document. */
+const BLOCK_TOOLBAR_REQUEST: ChromeRequest = {
+  type: 'block-toolbar',
+  pos: 8,
+  kind: 'table',
+  rect: { x: 0, y: 60, width: 343, height: 80 },
+};
+
+/** The caret in that table, whose toolbar holds the Block settings key while the request is open. */
+const BLOCK_TOOLBAR_SNAPSHOT: ContentSnapshot = {
+  ...SNAPSHOT,
+  toolbarItems: [...SNAPSHOT.toolbarItems, item('layout', 'Block settings')],
+  layout: { pos: 8, type: 'table', table: { columnWidths: null } },
+  can: { 'setTableLayout:reset': true },
+};
+
 /** Where a device lays the content out in the window. */
 const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 400 };
 /** Where a device lays the toolbar's colour key out in the window. */
@@ -411,6 +427,35 @@ describe('DocumentEditor', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Move down', ...FADING_IN })).toBeOnTheScreen();
+  });
+
+  it('a block-toolbar request alone shows no dialog', async () => {
+    await render(<EditorScreen />);
+    await load(BLOCK_TOOLBAR_SNAPSHOT);
+
+    await act(async () => mockContent.props?.onRequest(BLOCK_TOOLBAR_REQUEST));
+    await finishMotion();
+
+    expect(screen.queryByRole('heading', { name: 'Block settings', ...FADING_IN })).toBeNull();
+    expect(within(screen.getByTestId('screen')).getByRole('button', { name: 'Block settings' })).toBeOnTheScreen();
+  });
+
+  it("opens the layout panel from Block settings at the block, keeping the content's request", async () => {
+    windowOf(1024, 768);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(<EditorScreen />);
+    await load(BLOCK_TOOLBAR_SNAPSHOT);
+    await act(async () => mockContent.props?.onRequest(BLOCK_TOOLBAR_REQUEST));
+
+    await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Block settings' }));
+    await finishMotion();
+
+    expect(screen.getByRole('heading', { name: 'Block settings', ...FADING_IN })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Reset column widths', ...FADING_IN })).toBeOnTheScreen();
+    // The popover hangs from the table, offset by where the content sits in the window.
+    expect(viewsOver({ x: 16, y: 280, width: 343, height: 80 })).toHaveLength(1);
+    expect(mockBridge.current?.request).toEqual(BLOCK_TOOLBAR_REQUEST);
+    expect(mockContent.runs).toEqual([]);
   });
 
   it('asks the content for the slash items only while the menu is open', async () => {

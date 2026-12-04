@@ -49,6 +49,39 @@ export function dismissLayoutRequest(editor: IEditor): boolean {
   return true;
 }
 
+/**
+ * Whether `editor`'s selection is in the block at `pos` or picks it whole, as the editor holds it: unlike the page's
+ * selection, it stays as a host's panel takes the focus.
+ */
+export function holdsSelection(editor: IEditor, pos: number): boolean {
+  const { from, isNode } = editor.getSelection();
+  if (isNode && from === pos) return true;
+  const doc = engineOf(editor)?.state.doc;
+  // A view's `pos` can trail a change that shortened the document, until the view is drawn again.
+  const node = doc !== undefined && pos <= doc.content.size ? doc.nodeAt(pos) : null;
+  return node != null && from > pos && from < pos + node.nodeSize;
+}
+
+/**
+ * Keeps `editor`'s request for a block's toolbar open only while the editor's selection stays in that block, and
+ * closes it as the selection leaves, whichever view draws the block meanwhile: ProseMirror may draw a block's view
+ * anew, as the focus leaves, with the selection still in it. Returns the way to stop.
+ */
+export function holdLayoutRequest(editor: IEditor): () => void {
+  const release = () => {
+    const open = LAYOUT_REQUESTS.get(editor);
+    if (open === undefined || holdsSelection(editor, open.pos)) return;
+    LAYOUT_REQUESTS.delete(editor);
+    notify(editor);
+  };
+  const offSelection = editor.onSelectionUpdate(release);
+  const offChange = editor.onChange(release);
+  return () => {
+    offSelection();
+    offChange();
+  };
+}
+
 /** The block whose toolbar `editor`'s content asks a host for; null while it asks for none. */
 export function layoutRequestOf(editor: IEditor): LayoutRequest | null {
   return LAYOUT_REQUESTS.get(editor) ?? null;
