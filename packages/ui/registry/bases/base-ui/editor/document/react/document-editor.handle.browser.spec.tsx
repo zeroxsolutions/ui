@@ -211,6 +211,16 @@ describe('the block menu the grip opens', () => {
     await vi.waitFor(() => expect(texts()).toEqual(['first', 'second', 'second']));
   });
 
+  it('the web block menu moves a block down', async () => {
+    const { handle, texts } = await mountBlocks(['first', 'second', 'third'], 0);
+    await userEvent.click(handle);
+    await expect.element(page.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+
+    await userEvent.click(page.getByRole('menuitem', { name: 'Move down' }));
+
+    await vi.waitFor(() => expect(texts()).toEqual(['second', 'first', 'third']));
+  });
+
   it('gives the text back the focus once a menu item ran, so Mod-Z undoes it at once', async () => {
     const { handle, texts } = await mountBlocks(['first', 'second'], 0);
     await userEvent.click(handle);

@@ -1,4 +1,5 @@
 import type { BridgeCommandArgs, JSONValue } from './protocol';
+import { runBlockMenuItem } from './snapshot/block-menu';
 import { insertPreset, setPresetQuery } from './snapshot/presets';
 import { insertSlashItem, setSlashQuery } from './snapshot/slash-items';
 import type { SnapshotContext } from './snapshot/snapshot-context';
@@ -31,6 +32,7 @@ export const BRIDGE_COMMANDS: { [Name in keyof BridgeCommandArgs]: BridgeCommand
   dismissRequest,
   setSlashQuery,
   insertSlashItem,
+  runBlockMenuItem,
   setPresetQuery,
   insertPreset,
 };

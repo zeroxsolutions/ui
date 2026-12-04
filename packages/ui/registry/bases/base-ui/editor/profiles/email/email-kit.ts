@@ -1113,8 +1113,8 @@ function refusal(context: KitContext, block: Found, whole: boolean): string | nu
  * The email's block menu for the block the grip picked, or the one the caret is in, read as the menu opens:
  * Turn into its text kinds, a submenu per attribute the block takes, a product block's own items, a button's
  * Link, which opens the link popover on it, the lanes of the columns it is or sits in, and the document's
- * Duplicate and Delete. Each is disabled, with its reason, in locked structure and on a block the host requires; Duplicate also on a block of
- * a kind the profile does not let the author add.
+ * Duplicate, Move up, Move down and Delete. Each is disabled, with its reason, in locked structure, and all but the
+ * moves on a block the host requires; Duplicate also on a block of a kind the profile does not let the author add.
  */
 function emailBlockMenuItems(
   editor: IEditor,
@@ -1199,6 +1199,8 @@ function emailBlockMenuItems(
     : [];
 
   const duplicateReason = () => whole() ?? (context.admitted.has(type) ? null : words.kindNotAllowed);
+  // A move removes nothing, so a required block moves; only locked structure holds every block in its place.
+  const moveReason = () => (context.locked() ? words.deleteLocked : null);
   const documentItem = (id: string, title: string, disabledReason: () => string | null): BlockMenuItem[] =>
     standardBlockMenuItems.filter((item) => item.id === id).map((item) => ({ ...item, title, disabledReason }));
 
@@ -1211,6 +1213,8 @@ function emailBlockMenuItems(
     ...link,
     ...lanes,
     ...documentItem('duplicate', words.duplicate, duplicateReason),
+    ...documentItem('move-up', words.moveUp, moveReason),
+    ...documentItem('move-down', words.moveDown, moveReason),
     ...documentItem('delete', words.delete, whole),
   ];
 }

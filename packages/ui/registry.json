@@ -1543,6 +1543,8 @@
         "@shadcn/utils",
         "@zui/editor-theme",
         "@zui/family-context",
+        "@zui/lucide-arrow-down-icon",
+        "@zui/lucide-arrow-up-icon",
         "@zui/lucide-code-icon",
         "@zui/lucide-copy-icon",
         "@zui/lucide-grip-vertical-icon",

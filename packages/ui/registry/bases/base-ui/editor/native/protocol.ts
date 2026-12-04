@@ -61,6 +61,8 @@ export type BridgeCommandArgs = {
   setSlashQuery: { query: string | null };
   /** The host's slash menu inserts the item `id`, in place of the `/query` typed. */
   insertSlashItem: { id: string };
+  /** The host's block menu runs its item `id` on the block the grip picked, with the item's own arguments. */
+  runBlockMenuItem: { id: string };
   /** The host's presets panel searches the presets by `query`. */
   setPresetQuery: { query: string };
   /** The host's presets panel inserts the preset `id` at `level` of the document. */

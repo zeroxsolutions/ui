@@ -1113,6 +1113,23 @@ describe('the email kit', () => {
     await expect.element(page.getByText(locked)).toBeVisible();
   });
 
+  it('locked structure refuses moveBlock', async () => {
+    const locked = 'The structure is locked: only text and variables change';
+    const editor = await mount([paragraph('One', 'one'), paragraph('Two', 'two')], {
+      options: { structure: () => 'locked' },
+    });
+
+    await openBlockMenu('One');
+    const refused = page.getByRole('menuitem', { name: 'Move down' });
+    await expect.element(refused).toBeDisabled();
+    await userEvent.hover(refused, { force: true });
+    await expect.element(page.getByText(locked)).toBeVisible();
+
+    expect(editor.can('moveBlock', { direction: 'down' })).toBe(false);
+    expect(editor.run('moveBlock', { direction: 'down' })).toBe(false);
+    expect(exported(editor).map(({ id }) => id)).toEqual(['one', 'two']);
+  });
+
   it('weighs, adds to and aligns the lanes from the dividers and the toolbar, as the Document Editor does', async () => {
     // Lanes side by side; on a phone they stack and draw no divider.
     await viewportFor(1000, 800);

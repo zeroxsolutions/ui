@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent } from '@tiptap/react';
 import {
@@ -72,6 +72,8 @@ interface DocumentEditorState {
   root: HTMLDivElement | null;
   surface: DocumentEditorSurface | null;
   setSurface(surface: DocumentEditorSurface | null): void;
+  /** Opens the web block menu on the block beside the grip a click landed on; null while no block menu offers items. */
+  gripMenu: RefObject<((click: MouseEvent) => void) | null>;
 }
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
@@ -180,11 +182,23 @@ function DocumentEditor({
   // A profile editor's node views reach the host it was given, through the provider it draws this editor inside.
   const host = useChromeHost();
   const request = onChromeRequest ?? host.request;
+  const gripMenu = useRef<((click: MouseEvent) => void) | null>(null);
 
   return (
     <div data-slot="document-editor" {...props} ref={attach}>
       <DocumentEditorProvider
-        value={{ editor, engine, chrome, contributions, gripLabel, blockMenuLabel, root, surface, setSurface }}
+        value={{
+          editor,
+          engine,
+          chrome,
+          contributions,
+          gripLabel,
+          blockMenuLabel,
+          root,
+          surface,
+          setSurface,
+          gripMenu,
+        }}
       >
         <ChromeHostProvider chrome={chrome} request={request}>
           {children ?? (
@@ -204,10 +218,13 @@ const GRIP_CLICK_SLOP_PX = 4;
 
 /**
  * The editable text, with the grip the drag extension draws beside the block under the pointer, and, while the
- * editor draws its own chrome, the "+" that inserts a block below it.
+ * editor draws its own chrome, the "+" that inserts a block below it. A click on the grip opens the block menu, which
+ * a host drawing the chrome is asked for.
  */
 function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
-  const { editor, engine, chrome, gripLabel, setSurface } = useDocumentEditor('DocumentEditorContent');
+  const { editor, engine, chrome, contributions, gripLabel, setSurface, gripMenu } =
+    useDocumentEditor('DocumentEditorContent');
+  const { request } = useChromeHost();
   const [rootEl, setRootEl] = useState<HTMLElement | null>(null);
   const attach = useCallback((element: HTMLDivElement | null) => attachRef(setRootEl, ref)(element), [ref]);
 
@@ -265,6 +282,35 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
     handleEl.setAttribute('role', 'button');
     handleEl.setAttribute('aria-label', gripLabel);
   }, [handleEl, gripLabel]);
+
+  // A host has no web block menu to open, so the content picks the block and asks the host for the menu itself.
+  const hostMenu = chrome === 'host' && request !== undefined && contributions.blockMenu.length > 0;
+  useEffect(() => {
+    if (!handleEl || !editor) return;
+    let down: { x: number; y: number } | null = null;
+    const onPress = (event: PointerEvent) => {
+      down = { x: event.clientX, y: event.clientY };
+    };
+    const onClick = (event: MouseEvent) => {
+      const from = down;
+      down = null;
+      const moved = from ? Math.hypot(event.clientX - from.x, event.clientY - from.y) : 0;
+      if (moved >= GRIP_CLICK_SLOP_PX || !editor.isEditable()) return;
+      if (!hostMenu) {
+        gripMenu.current?.(event);
+        return;
+      }
+      const { x, y, width, height } = handleEl.getBoundingClientRect();
+      if (!editor.run('selectBlockAt', { y: event.clientY, x: event.clientX, grip: true })) return;
+      request?.({ type: 'block-menu', pos: editor.getSelection().from, rect: { x, y, width, height } });
+    };
+    handleEl.addEventListener('pointerdown', onPress);
+    handleEl.addEventListener('click', onClick);
+    return () => {
+      handleEl.removeEventListener('pointerdown', onPress);
+      handleEl.removeEventListener('click', onClick);
+    };
+  }, [handleEl, editor, hostMenu, request, gripMenu]);
 
   // The extension's `dragstart` listener was added when the editor was built, so `dragBlockAt` runs after it
   // and replaces what it dragged with the block the grip's menu acts on.
@@ -599,11 +645,10 @@ type DocumentEditorBlockMenuProps = Omit<ComponentProps<typeof DropdownMenuConte
  * while a host draws the chrome, or where there are no items.
  */
 function DocumentEditorBlockMenu({ items: given, className, ...props }: DocumentEditorBlockMenuProps): ReactNode {
-  const { editor, engine, chrome, contributions, blockMenuLabel, surface } =
+  const { editor, engine, chrome, contributions, blockMenuLabel, surface, gripMenu } =
     useDocumentEditor('DocumentEditorBlockMenu');
   const offered = chrome === 'host' ? [] : (given ?? contributions.blockMenu);
   const [anchor, setAnchor] = useState<DocumentEditorBlockMenuAnchor | null>(null);
-  const press = useRef<{ x: number; y: number } | null>(null);
   const handle = surface?.handle ?? null;
   const content = surface?.content ?? null;
   const opens = offered.length > 0;
@@ -618,27 +663,18 @@ function DocumentEditorBlockMenu({ items: given, className, ...props }: Document
     };
   }, [handle, opens, anchor]);
 
+  // `DocumentEditorContent` tells a click on the grip from a drag, and hands the click here.
   useEffect(() => {
     if (!handle || !editor || !opens) return;
-    const onPress = (event: PointerEvent) => {
-      press.current = { x: event.clientX, y: event.clientY };
-    };
-    const onClick = (event: MouseEvent) => {
-      const down = press.current;
-      press.current = null;
-      const moved = down ? Math.hypot(event.clientX - down.x, event.clientY - down.y) : 0;
-      if (moved >= GRIP_CLICK_SLOP_PX || !editor.isEditable()) return;
+    gripMenu.current = (click) => {
       const rect = handle.getBoundingClientRect();
-      if (!editor.run('selectBlockAt', { y: event.clientY, x: event.clientX, grip: true })) return;
+      if (!editor.run('selectBlockAt', { y: click.clientY, x: click.clientX, grip: true })) return;
       setAnchor({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
     };
-    handle.addEventListener('pointerdown', onPress);
-    handle.addEventListener('click', onClick);
     return () => {
-      handle.removeEventListener('pointerdown', onPress);
-      handle.removeEventListener('click', onClick);
+      gripMenu.current = null;
     };
-  }, [handle, editor, opens]);
+  }, [handle, editor, opens, gripMenu]);
 
   // The keyboard way to the same menu: Mod-/ picks what the grip beside the caret would, such as the list item
   // holding it, and opens the menu at that block.
@@ -717,6 +753,8 @@ function DocumentEditorBlockMenu({ items: given, className, ...props }: Document
               );
             }
             const reason = item.disabledReason?.(editor) ?? null;
+            // As a move at either end of the block's parent: an item that names no reason may still not run here.
+            const disabled = reason !== null || !editor.can(item.command, item.args);
             if (item.checkbox) {
               return (
                 <span key={item.id} className="contents">
@@ -745,7 +783,7 @@ function DocumentEditorBlockMenu({ items: given, className, ...props }: Document
                     render={(control) => (
                       <DropdownMenuItem
                         variant={item.destructive ? 'destructive' : 'default'}
-                        disabled={reason !== null}
+                        disabled={disabled}
                         onClick={() => run(item)}
                         {...control}
                       >

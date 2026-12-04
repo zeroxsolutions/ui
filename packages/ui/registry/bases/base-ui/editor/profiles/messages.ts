@@ -112,6 +112,10 @@ export interface ProfileEditorMessages extends ToolbarWords {
   /** The block menu's submenu of the lane shares. */
   columns: string;
   duplicate: string;
+  /** Moves a block past the block before it in its parent. */
+  moveUp: string;
+  /** Moves a block past the block after it in its parent. */
+  moveDown: string;
   delete: string;
   /** Why a block menu item is disabled in locked structure. */
   deleteLocked: string;
@@ -279,6 +283,8 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
   },
   columns: 'Lanes',
   duplicate: 'Duplicate',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
   delete: 'Delete',
   deleteLocked: 'The structure is locked: only text and variables change',
   deleteRequired: 'This block is required',
