@@ -303,6 +303,23 @@ describe('blockIdentity', () => {
       expect(editor.getJSON()).toEqual(before);
     });
 
+    it.each([
+      ['lets a paste of [x, z] over [x, y] through, which moves no block', ['x', 'z'], true],
+      ['lets a paste of [x, y] over itself through', ['x', 'y'], true],
+      ['refuses a swap of [x, y] into [y, x] by one replace', ['y', 'x'], false],
+    ])('%s', (_, pasted, passes) => {
+      const { editor, engine } = mount([paragraph('x'), paragraph('y')], { structure: () => 'locked' });
+      const { doc, schema } = engine.state;
+      const lines = pasted.map((text) =>
+        text === 'z' ? schema.nodes.paragraph.create(null, schema.text('z')) : doc.child(text === 'x' ? 0 : 1),
+      );
+
+      engine.view.dispatch(engine.state.tr.replaceWith(0, doc.content.size, lines));
+
+      const texts = (editor.getJSON().content ?? []).map((block) => block.content?.[0]?.text);
+      expect(texts).toEqual(passes ? pasted : ['x', 'y']);
+    });
+
     it('lets text, variables, marks and host ids through', () => {
       const { editor, engine } = mount(content, { structure: () => 'locked' });
 

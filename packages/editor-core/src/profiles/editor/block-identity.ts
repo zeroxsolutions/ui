@@ -115,13 +115,14 @@ function skeletonOf(doc: EngineNode): string {
  * Whether `tr` takes a block out of one place and puts the same block back in another, as a move or a swap does. A
  * block put back leaves the skeleton as it was, and a list item or a block inside one carries no key, so neither the
  * skeleton nor the keys see it move. A block replaced by another, as a paste over it or a change of a leaf's label
- * makes, is not a move.
+ * makes, is not a move, and neither is a block put back in the slot of the replace it was taken from, as a paste of
+ * `[x, z]` over `[x, y]` puts back `x`.
  */
 function movesBlock(tr: EngineTransaction): boolean {
-  const removed: EngineNode[] = [];
-  const added: EngineNode[] = [];
-  tr.steps.forEach((step, index) => {
+  // The whole blocks each step takes out and the closed blocks it puts in, each in its order within the step.
+  const steps = tr.steps.map((step, index) => {
     const before = tr.docs[index];
+    const removed: EngineNode[] = [];
     step.getMap().forEach((from, to) => {
       before.nodesBetween(from, to, (node, pos) => {
         if (node.isInline) return false;
@@ -132,14 +133,22 @@ function movesBlock(tr: EngineTransaction): boolean {
     });
     // A replace carries the slice it puts in; a step that changes a mark or an attribute carries none.
     const { slice } = step as { slice?: EngineSlice };
-    if (!slice) return;
-    const last = slice.content.childCount - 1;
-    slice.content.forEach((node, _, at) => {
-      const open = (at === 0 && slice.openStart > 0) || (at === last && slice.openEnd > 0);
-      if (!open && !node.isInline) added.push(node);
-    });
+    const added: (EngineNode | null)[] = [];
+    if (slice) {
+      const last = slice.content.childCount - 1;
+      slice.content.forEach((node, _, at) => {
+        const open = (at === 0 && slice.openStart > 0) || (at === last && slice.openEnd > 0);
+        added.push(open || node.isInline ? null : node);
+      });
+    }
+    return { removed, added };
   });
-  return added.some((node) => removed.some((gone) => gone.eq(node)));
+  return steps.some(({ removed: own, added }) =>
+    added.some(
+      (node, slot) =>
+        node !== null && !own[slot]?.eq(node) && steps.some(({ removed }) => removed.some((gone) => gone.eq(node))),
+    ),
+  );
 }
 
 function freshKey(taken: Set<string>): string {
