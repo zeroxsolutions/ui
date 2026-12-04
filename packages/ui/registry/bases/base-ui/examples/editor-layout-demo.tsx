@@ -63,7 +63,7 @@ function EditorLayoutDemoPanel({
           onCancel={() => setPreview(null)}
         />
       )}
-      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar} kind="image">
+      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={words.toolbar}>
         <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={words} />
         <BlockToolbarWidth
           full={attrs.width === 'full'}

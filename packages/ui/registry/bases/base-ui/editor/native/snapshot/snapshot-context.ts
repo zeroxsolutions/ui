@@ -14,6 +14,8 @@ export interface SnapshotContext {
   hostSlashQuery: string | null;
   /** What the host's presets panel last searched by; empty for no search. */
   presetQuery: string;
+  /** Whether the host's layout panel is open, which the layout choices' `can` keys are read only while. */
+  layoutPanel: boolean;
 }
 
 /** Reads one field of a snapshot at the caret. */

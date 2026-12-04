@@ -1,5 +1,15 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Platform, type LayoutRectangle, type View } from 'react-native';
+import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { anchorOf } from '../../lib/editor-anchor';
@@ -87,12 +97,12 @@ const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPane
 };
 
 /**
- * The panels a toolbar's key opens for what a request of the content stands for, by that request's type: each hangs
- * from the request's rect, not the key. A `block-toolbar` request opens nothing by itself, so typing goes on as the
- * caret enters a block; its key does.
+ * The panels a toolbar's key opens on what the content's snapshot names, each hanging from the rect the snapshot
+ * gives it rather than the key, and closing as the snapshot names none: the layout panel lays out the block the
+ * selection is in. No request opens one, so typing goes on as the caret enters a block, and no request closes one.
  */
-const EDITOR_PANELS_SERVING: Partial<Record<EditorPanelName, ChromeRequest['type']>> = {
-  layout: 'block-toolbar',
+const EDITOR_PANELS_AT: Partial<Record<EditorPanelName, (snapshot: ContentSnapshot) => ContentRect | null>> = {
+  layout: (snapshot) => snapshot.layout?.rect ?? null,
 };
 
 /**
@@ -117,14 +127,14 @@ const sameAnchor = (a: ContentRect | null, b: ContentRect | null): boolean =>
   a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
 
 /**
- * The layout of `contentView` in the window as `request` arrived: undefined while it is measured, null where it
- * cannot be, as with no view or no answer by the deadline.
+ * The layout of `contentView` in the window as `request` arrived, or as a panel on what the snapshot names opened:
+ * undefined while it is measured, null where it cannot be, as with no view or no answer by the deadline.
  */
 function useEditorPanelsContentLayout(
-  request: ChromeRequest | null,
+  request: object | null,
   contentView: RefObject<View | null>,
 ): LayoutRectangle | null | undefined {
-  const [measured, setMeasured] = useState<{ request: ChromeRequest; layout: LayoutRectangle | null } | null>(null);
+  const [measured, setMeasured] = useState<{ request: object; layout: LayoutRectangle | null } | null>(null);
   useEffect(() => {
     if (Platform.OS === 'web' || request === null) return;
     let answered = false;
@@ -173,9 +183,9 @@ interface EditorPanelsProps {
  * The editor's panels: the one the content's `bridge.request` names, else `open`, each an `EditorPanel` titled in
  * the host's words. A request's panel hangs from the box the request names on a tablet, and opens once the
  * content's place in the window is measured, `open` staying shown meanwhile; `open` hangs from `anchor`, or, for a
- * panel that serves the open request, such as the layout panel a block's toolbar request stands for, from the
- * request's box once the content is measured. The author's dismissal, and a panel's `onDone`, call
- * `onOpenChange(null)` and dismiss the request whose panel it is; a request the panel only serves stays open. After
+ * panel on what the content's snapshot names, such as the layout panel on the block the selection is in, from the
+ * snapshot's box once the content is measured, closing as the snapshot names none. The author's dismissal, and a
+ * panel's `onDone`, call `onOpenChange(null)` and dismiss the request whose panel it is. After
  * `onDone` a panel that holds the focus gives it back to the content, which takes the caret again. A closing panel is
  * drawn until its motion ends.
  */
@@ -199,17 +209,23 @@ function EditorPanels({
     requested !== undefined && EDITOR_PANELS_BY_NAME[requested] !== undefined && request !== null && 'rect' in request
       ? { name: requested, rect: request.rect }
       : null;
-  const served =
-    open !== null && request !== null && EDITOR_PANELS_SERVING[open] === request.type && 'rect' in request
-      ? request
-      : null;
-  const layout = useEditorPanelsContentLayout(asked === null ? served : request, contentView);
+  const at = open === null ? undefined : EDITOR_PANELS_AT[open];
+  const atRect = at === undefined || bridge.snapshot === null ? null : at(bridge.snapshot);
+  // One measure of the content for each opening of a panel on what the snapshot names.
+  const opening = useMemo(() => (at === undefined ? null : { open }), [at, open]);
+  const layout = useEditorPanelsContentLayout(asked === null ? opening : request, contentView);
+  const gone = asked === null && at !== undefined && atRect === null;
+  useEffect(() => {
+    if (gone) onOpenChange(null);
+  }, [gone, onOpenChange]);
 
   let shown: EditorPanelsShown | null = null;
   if (asked !== null && layout !== undefined) {
     shown = { name: asked.name, anchor: layout === null ? null : anchorOf(asked.rect, layout) };
-  } else if (asked === null && served !== null && open !== null && drawn(open)) {
-    if (layout !== undefined) shown = { name: open, anchor: layout === null ? null : anchorOf(served.rect, layout) };
+  } else if (asked === null && at !== undefined && open !== null && drawn(open)) {
+    if (atRect !== null && layout !== undefined) {
+      shown = { name: open, anchor: layout === null ? null : anchorOf(atRect, layout) };
+    }
   } else if (open !== null && drawn(open)) {
     shown = { name: open, anchor };
   }

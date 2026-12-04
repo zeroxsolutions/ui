@@ -32,8 +32,6 @@ export type ChromeRequest =
   | { type: 'link'; href: string | null; target: string | null; problems: string | null; rect: ContentRect }
   /** The author pressed the grip of the block at `pos`; the host shows the block menu at `rect`. */
   | { type: 'block-menu'; pos: number; rect: ContentRect }
-  /** The caret is in the block of `kind` at `pos`; the host shows that block's toolbar at `rect`. */
-  | { type: 'block-toolbar'; pos: number; kind: 'image' | 'columns' | 'table' | 'section' | 'code'; rect: ContentRect }
   /** The author asked to upload into the `slot` of the block at `pos`, a file of a type `accept` allows. */
   | { type: 'upload'; pos: number; slot: string; accept: string; rect: ContentRect }
   /** The author asked to edit the address held in the `slot` of the block at `pos`, which is `value` now. */
@@ -83,6 +81,11 @@ export type BridgeCommandArgs = {
   setPresetQuery: { query: string };
   /** The host's presets panel inserts the preset `id` at `level` of the document. */
   insertPreset: { id: string; level: 'top' };
+  /**
+   * The host's layout panel opened, or closed, on the block the snapshot's `layout` names; the layout choices' `can`
+   * keys are read only while it is open.
+   */
+  setLayoutPanel: { open: boolean };
 };
 
 /** A value a WebView bridge carries, as `expo/dom` declares it. */

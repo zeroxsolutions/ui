@@ -222,7 +222,7 @@ function SectionToolbar({ editor, pos, anchor, layout, widths, words }: SectionT
     editor.run('setSectionLayout', { pos, layout: change });
   const stored = <T extends string>(value: T, fallback: T) => (value === fallback ? null : value);
   return (
-    <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar} kind="section">
+    <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar}>
       <div data-slot="section-toolbar" className="contents">
         <SectionToolbarBackground
           editor={editor}

@@ -180,8 +180,7 @@ function DocumentEditor({
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const openPanel = (name: EditorPanelName, anchor: ContentRect | null) => {
-    // A block's toolbar request opens no panel; it stays open while the caret stays in the block, for its key.
-    if (bridge.request?.type !== 'block-toolbar') bridge.dismissRequest();
+    bridge.dismissRequest();
     setPanel({ name, anchor });
   };
 

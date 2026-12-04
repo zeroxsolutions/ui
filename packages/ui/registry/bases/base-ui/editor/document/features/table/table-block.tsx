@@ -4,7 +4,6 @@ import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from '@tipt
 import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { facadeFor, type EngineHandle } from '@zeroxsolutions/editor-core/document/advanced';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { useChromeHost } from '../../../native/chrome-host';
 import { BlockToolbar, BlockToolbarWidth } from '../../layout/block-toolbar';
 import { layoutProps } from '../../layout/layout-props';
 import type { LayoutWords } from '../../layout/layout-words';
@@ -140,10 +139,6 @@ function TableBlock({
   const offersFull =
     editing && pos !== undefined && (full || editor.can('setBlockLayout', { pos, layout: { width: 'full' } }));
   const layout = words();
-  // A host's layout panel offers the table's column widths and spaces too, so it is asked for where the web draws
-  // no toolbar.
-  const { chrome } = useChromeHost();
-  const toolbar = offersFull || (editing && chrome === 'host');
   return (
     <NodeViewWrapper
       ref={setRoot}
@@ -169,17 +164,15 @@ function TableBlock({
           onCommit={(columnWidths) => editor.run('setTableLayout', { pos: getPos(), columnWidths })}
         />
       )}
-      {toolbar && (
-        <BlockToolbar editor={editor} pos={pos} anchor={root} label={layout.toolbar} kind="table">
-          {offersFull && (
-            <BlockToolbarWidth
-              full={full}
-              onChange={(bleed) =>
-                editor.run('setBlockLayout', { pos: getPos(), layout: { width: bleed ? 'full' : null } })
-              }
-              words={layout}
-            />
-          )}
+      {offersFull && (
+        <BlockToolbar editor={editor} pos={pos} anchor={root} label={layout.toolbar}>
+          <BlockToolbarWidth
+            full={full}
+            onChange={(bleed) =>
+              editor.run('setBlockLayout', { pos: getPos(), layout: { width: bleed ? 'full' : null } })
+            }
+            words={layout}
+          />
         </BlockToolbar>
       )}
     </NodeViewWrapper>

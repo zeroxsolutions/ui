@@ -11,11 +11,11 @@ import type {
 import { runBridgeCommand } from './bridge-commands';
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
-import type { ChromeCommand } from './protocol';
+import type { ChromeCommand, ContentRect } from './protocol';
 import { engineOf } from './request-rect';
 import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
-import { holdLayoutRequest, layoutOf, layoutRequestOf, onLayoutRequestChange } from './snapshot/layout';
+import { layoutOf } from './snapshot/layout';
 import { presetsOf } from './snapshot/presets';
 import { problemsOf } from './snapshot/problems';
 import { slashItemsOf } from './snapshot/slash-items';
@@ -43,11 +43,20 @@ export interface MenuItemSnapshot {
   can: boolean;
 }
 
-/** The layout of the block at the caret, read from the block's own attributes. */
+/** The kind of controls a host's layout panel draws for a block, as the web's toolbar of that block does. */
+export type BlockLayoutKind = 'image' | 'columns' | 'table' | 'section' | 'code';
+
+/**
+ * The layout of the innermost block the selection is in, or picks whole, that a host's layout panel lays out, read
+ * from the block's own attributes.
+ */
 export interface BlockLayoutAtCaret {
   /** The block's position in the document. */
   pos: number;
   type: string;
+  kind: BlockLayoutKind;
+  /** Where the block is drawn in the content, which the layout panel hangs from on a tablet. */
+  rect: ContentRect;
   align?: LayoutAlign;
   width?: LayoutWidth;
   spaceBefore?: LayoutSpace;
@@ -86,13 +95,13 @@ interface ToolbarEntry {
   /** Opens a group of the toolbar after a rule. */
   separatorBefore?: true;
   label(words: ToolbarWords): string;
-  /** Whether the toolbar holds the item now; always when absent. */
-  shown?(editor: IEditor): boolean;
+  /** Whether the toolbar holds the item, by the layout the same snapshot names; always when absent. */
+  shown?(layout: BlockLayoutAtCaret | null): boolean;
 }
 
 /**
- * The host's toolbar, in its order: the marks, text align, colour, link, block type, the settings of the block whose
- * toolbar the content asks for, undo and redo, then the key that opens the slash menu.
+ * The host's toolbar, in its order: the marks, text align, colour, link, block type, the settings of the block the
+ * selection is in, undo and redo, then the key that opens the slash menu.
  */
 const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'bold', key: 'toggleMark:bold', label: (words) => words.bold },
@@ -105,24 +114,24 @@ const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'color', label: (words) => words.layout.textColor },
   { id: 'link', label: (words) => words.link },
   { id: 'block-type', label: (words) => words.blockType },
-  // While the content asks for a block's toolbar, which opens no panel by itself.
-  { id: 'layout', label: (words) => words.blockSettings, shown: (editor) => layoutRequestOf(editor) !== null },
+  // While the selection is in a block the layout panel lays out, which the key opens.
+  { id: 'layout', label: (words) => words.blockSettings, shown: (layout) => layout !== null },
   { id: 'undo', key: 'undo', separatorBefore: true, label: (words) => words.undo },
   { id: 'redo', key: 'redo', label: (words) => words.redo },
   { id: 'slash', separatorBefore: true, label: (words) => words.slash },
 ];
 
 /**
- * The toolbar's items `editor` holds now, as `can` and `active` read them at the caret; an item that opens a panel
- * can always run.
+ * The toolbar's items as `can` and `active` read them at the caret, with Block settings while `layout` names a block;
+ * an item that opens a panel can always run.
  */
 function toolbarItemsOf(
-  editor: IEditor,
+  layout: BlockLayoutAtCaret | null,
   words: ToolbarWords,
   can: Record<string, boolean>,
   active: Record<string, boolean>,
 ): MenuItemSnapshot[] {
-  return TOOLBAR.filter(({ shown }) => shown?.(editor) ?? true).map(({ id, key, label, separatorBefore }) => ({
+  return TOOLBAR.filter(({ shown }) => shown?.(layout) ?? true).map(({ id, key, label, separatorBefore }) => ({
     id,
     label: label(words),
     keywords: [],
@@ -166,7 +175,7 @@ export interface ContentSnapshot {
   slashItems: readonly MenuItemSnapshot[];
   /** The items the block menu offers: those that are visible, with a group's items expanded. */
   blockMenu: readonly MenuItemSnapshot[];
-  /** The layout of the block the caret is in; null where it is in none. */
+  /** The layout of the block the selection is in that a host's layout panel lays out; null where it is in none. */
   layout: BlockLayoutAtCaret | null;
   /** The presets the presets panel offers, filtered by the query the host last set. */
   presets: readonly PresetSnapshot[];
@@ -217,6 +226,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     slashQuery: null,
     hostSlashQuery: null,
     presetQuery: '',
+    layoutPanel: false,
   };
 
   const send = () => {
@@ -226,7 +236,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     const active: Record<string, boolean> = {};
     const can: Record<string, boolean> = {};
     for (const { key, name, args, active: holds, offered } of CHROME_COMMANDS) {
-      if (offered?.(editor) === false) {
+      if (offered?.(context) === false) {
         can[key] = false;
         if (holds) active[key] = false;
         continue;
@@ -234,6 +244,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       can[key] = editor.can(name, args?.(editor));
       if (holds) active[key] = holds(editor);
     }
+    const layout = layoutOf(context);
     revision += 1;
     const held = deltas;
     deltas = [];
@@ -245,11 +256,11 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       focused: editor.isFocused(),
       active,
       can,
-      toolbarItems: toolbarItemsOf(editor, words, can, active),
+      toolbarItems: toolbarItemsOf(layout, words, can, active),
       link: linkAt(editor),
       slashItems: slashItemsOf(context),
       blockMenu: blockMenuOf(context),
-      layout: layoutOf(context),
+      layout,
       presets: presetsOf(context),
       body: smsBodyOf(context),
       variables: variablesOf(context),
@@ -273,9 +284,6 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const offSlashQuery = onSlashQueryChange(editor, ask);
   // The block menu's items enter the snapshot as the content asks for the menu, and leave it as the host closes it.
   const offBlockMenu = onBlockMenuRequestChange(editor, ask);
-  // So does a block's layout, as the content asks for its toolbar and the host closes it.
-  const offLayout = onLayoutRequestChange(editor, ask);
-  const offLayoutHold = holdLayoutRequest(editor);
   ask();
 
   return {
@@ -297,8 +305,6 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       offSelection();
       offSlashQuery();
       offBlockMenu();
-      offLayout();
-      offLayoutHold();
     },
   };
 }

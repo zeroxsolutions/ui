@@ -6,85 +6,76 @@ import {
   SPACES,
   VALIGNS,
 } from '@zeroxsolutions/editor-core/template/layout/index';
-import type { BlockLayoutAtCaret } from '../content-bridge';
-import type { ChromeRequest } from '../protocol';
+import type { Editor } from '@zeroxsolutions/editor-core/document/advanced';
+import type { BlockLayoutAtCaret, BlockLayoutKind } from '../content-bridge';
 import { engineOf } from '../request-rect';
-import type { SnapshotProducer } from './snapshot-context';
+import type { SnapshotContext, SnapshotProducer } from './snapshot-context';
 
-/** The block a host's layout panel shows: where it starts, and the kind the content named it by. */
-export interface LayoutRequest {
+/** A node of the engine's document. */
+type ProseNode = Editor['state']['doc'];
+
+/** A block a host's layout panel lays out: where it starts, its node, and the kind of controls it takes. */
+interface LaidOutBlock {
   pos: number;
-  kind: Extract<ChromeRequest, { type: 'block-toolbar' }>['kind'];
+  node: ProseNode;
+  kind: BlockLayoutKind;
 }
 
-/** The block each editor's content asked a host to show the toolbar of, until the host dismisses it. */
-const LAYOUT_REQUESTS = new WeakMap<IEditor, LayoutRequest>();
+/** The kind of controls a block of the node `type` takes, as the web's toolbar of that block draws them. */
+const LAYOUT_KINDS: Readonly<Record<string, BlockLayoutKind>> = {
+  table: 'table',
+  columns: 'columns',
+  section: 'section',
+  codeBlock: 'code',
+};
 
-/** The callbacks waiting on which block each editor asks a host to lay out, by the editor. */
-const LAYOUT_LISTENERS = new WeakMap<IEditor, Set<() => void>>();
+/** The kind `node` is laid out as: its type's, or an image's for a media block that takes an alignment; none else. */
+function kindOf(node: ProseNode): BlockLayoutKind | undefined {
+  const kind = LAYOUT_KINDS[node.type.name];
+  if (kind !== undefined) return kind;
+  return node.isAtom && node.isBlock && node.type.spec.attrs?.['align'] !== undefined ? 'image' : undefined;
+}
 
-const notify = (editor: IEditor) => LAYOUT_LISTENERS.get(editor)?.forEach((listener) => listener());
-
-/** Calls `listener` each time `editor` starts or stops asking a host to lay out a block; the returned function stops it. */
-export function onLayoutRequestChange(editor: IEditor, listener: () => void): () => void {
-  let listeners = LAYOUT_LISTENERS.get(editor);
-  if (listeners === undefined) {
-    listeners = new Set();
-    LAYOUT_LISTENERS.set(editor, listeners);
+/**
+ * The innermost block `editor`'s selection is in, or picks whole, that a host's layout panel lays out; null where
+ * there is none, or in an editor that takes no edit. It is read from the document and the selection as they are, so
+ * it follows the block through any change and is gone with it.
+ */
+export function laidOutBlockOf(editor: IEditor): LaidOutBlock | null {
+  if (!editor.isEditable()) return null;
+  const selection = engineOf(editor)?.state.selection;
+  if (selection === undefined) return null;
+  // A block picked whole: a NodeSelection carries its node, as the facade's `isNode` reads it.
+  const picked = 'node' in selection ? (selection.node as ProseNode) : undefined;
+  if (picked !== undefined) {
+    const kind = kindOf(picked);
+    if (kind !== undefined) return { pos: selection.from, node: picked, kind };
   }
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
+  const { $from } = selection;
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    const kind = kindOf(node);
+    if (kind !== undefined) return { pos: $from.before(depth), node, kind };
+  }
+  return null;
 }
 
-/** Records that `editor`'s content asked a host for the toolbar of the block at `request.pos`, in place of any other. */
-export function openLayoutRequest(editor: IEditor, request: LayoutRequest): void {
-  LAYOUT_REQUESTS.set(editor, request);
-  notify(editor);
-}
+/** Whether the host's layout panel is open, as `setLayoutPanel` takes it. */
+const isLayoutPanelArgs = (args: unknown): args is { open: boolean } =>
+  typeof args === 'object' &&
+  args !== null &&
+  !Array.isArray(args) &&
+  Object.keys(args).length === 1 &&
+  typeof (args as { open?: unknown }).open === 'boolean';
 
-/** Stops `editor` asking for a block's toolbar, as the host closed it; false where it asks for none. */
-export function dismissLayoutRequest(editor: IEditor): boolean {
-  if (!LAYOUT_REQUESTS.delete(editor)) return false;
-  notify(editor);
+/**
+ * Says whether the host's layout panel is open, so a snapshot reads which layout choices the block can take only
+ * meanwhile. Answers false, changing nothing, for arguments other than `{ open: boolean }`.
+ */
+export function setLayoutPanel(context: SnapshotContext, args: unknown): boolean {
+  if (!isLayoutPanelArgs(args)) return false;
+  context.layoutPanel = args.open;
   return true;
-}
-
-/**
- * Whether `editor`'s selection is in the block at `pos` or picks it whole, as the editor holds it: unlike the page's
- * selection, it stays as a host's panel takes the focus.
- */
-export function holdsSelection(editor: IEditor, pos: number): boolean {
-  const { from, isNode } = editor.getSelection();
-  if (isNode && from === pos) return true;
-  const doc = engineOf(editor)?.state.doc;
-  // A view's `pos` can trail a change that shortened the document, until the view is drawn again.
-  const node = doc !== undefined && pos <= doc.content.size ? doc.nodeAt(pos) : null;
-  return node != null && from > pos && from < pos + node.nodeSize;
-}
-
-/**
- * Keeps `editor`'s request for a block's toolbar open only while the editor's selection stays in that block, and
- * closes it as the selection leaves, whichever view draws the block meanwhile: ProseMirror may draw a block's view
- * anew, as the focus leaves, with the selection still in it. Returns the way to stop.
- */
-export function holdLayoutRequest(editor: IEditor): () => void {
-  const release = () => {
-    const open = LAYOUT_REQUESTS.get(editor);
-    if (open === undefined || holdsSelection(editor, open.pos)) return;
-    LAYOUT_REQUESTS.delete(editor);
-    notify(editor);
-  };
-  const offSelection = editor.onSelectionUpdate(release);
-  const offChange = editor.onChange(release);
-  return () => {
-    offSelection();
-    offChange();
-  };
-}
-
-/** The block whose toolbar `editor`'s content asks a host for; null while it asks for none. */
-export function layoutRequestOf(editor: IEditor): LayoutRequest | null {
-  return LAYOUT_REQUESTS.get(editor) ?? null;
 }
 
 /** `value` where it is one of `tokens`; absent otherwise, as for a key the block sets no value for. */
@@ -115,21 +106,24 @@ function columnWidthsOf(widths: unknown): number[] | null {
 }
 
 /**
- * The layout of the block whose toolbar the content asks a host for, read from the block's own attributes: null
- * while it asks for none, so a snapshot reads no block meanwhile, and where no block starts at the position asked.
+ * The layout of the block the selection is in that a host's layout panel lays out, read from the block's own
+ * attributes, with its kind and its rect in the page: null where the selection is in none.
  */
 export const layoutOf: SnapshotProducer<BlockLayoutAtCaret | null> = ({ editor }) => {
-  const request = LAYOUT_REQUESTS.get(editor);
-  if (request === undefined) return null;
-  const node = engineOf(editor)?.state.doc.nodeAt(request.pos);
-  if (!node) return null;
+  const block = laidOutBlockOf(editor);
+  const drawn = block === null ? null : engineOf(editor)?.view.nodeDOM(block.pos);
+  if (block === null || !(drawn instanceof HTMLElement)) return null;
+  const { pos, node, kind } = block;
   const { attrs } = node;
   const type = node.type.name;
   const width =
     attrs.width === 'full' || (typeof attrs.width === 'number' && attrs.width > 0) ? attrs.width : undefined;
+  const { x, y, width: across, height } = drawn.getBoundingClientRect();
   return definedOf<BlockLayoutAtCaret>({
-    pos: request.pos,
+    pos,
     type,
+    kind,
+    rect: { x, y, width: across, height },
     align: tokenOf(ALIGNS, attrs.align),
     width,
     spaceBefore: tokenOf(SPACES, attrs.spaceBefore),

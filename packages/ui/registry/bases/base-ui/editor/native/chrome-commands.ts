@@ -8,10 +8,12 @@ import {
   SPACES,
   TEXT_ALIGNS,
   VALIGNS,
+  type SectionLayout,
 } from '@zeroxsolutions/editor-core/template/layout/index';
 import { SECTION_DEFAULTS } from '../document/features/section/section-defaults';
 import { COLUMN_RATIOS } from './protocol';
-import { layoutRequestOf } from './snapshot/layout';
+import { laidOutBlockOf } from './snapshot/layout';
+import type { SnapshotContext } from './snapshot/snapshot-context';
 
 /**
  * A command a host's chrome offers, under the key its snapshot reports it by: the content bridge reads
@@ -31,7 +33,7 @@ export interface ChromeCommandSpec {
    * Whether the snapshot asks `can` at all; one it does not ask is reported as unable to run, and its `active` is
    * not read. Every command is asked when absent.
    */
-  offered?(editor: IEditor): boolean;
+  offered?(context: SnapshotContext): boolean;
 }
 
 /** The marks a toolbar toggles. An editor whose schema lacks one reports it as neither runnable nor active. */
@@ -57,10 +59,16 @@ const paintedWith = (editor: IEditor, mark: string, token: string): boolean =>
     : editor.isActive(mark, { token });
 
 /** Whether a host's layout panel is open on a block, which the layout commands below are asked about only then. */
-const laysOut = (editor: IEditor): boolean => layoutRequestOf(editor) !== null;
+const laysOut = ({ editor, layoutPanel }: SnapshotContext): boolean => layoutPanel && laidOutBlockOf(editor) !== null;
 
 /** Where the block the layout panel is open on starts, which every layout command names as its `pos`. */
-const laidOutPos = (editor: IEditor): number | undefined => layoutRequestOf(editor)?.pos;
+const laidOutPos = (editor: IEditor): number | undefined => laidOutBlockOf(editor)?.pos;
+
+/**
+ * What a section draws as while it sets no value. Its own module imports nothing; here, beside the tokens, a token
+ * renamed in editor-core fails the type check.
+ */
+const SECTION_DRAWN = SECTION_DEFAULTS satisfies Required<SectionLayout>;
 
 /** The block layout keys a layout panel steps through, each a key of `setBlockLayout`'s `layout` taking a space. */
 const SPACE_KEYS = ['spaceBefore', 'spaceAfter'] as const;
@@ -69,8 +77,8 @@ const SPACE_KEYS = ['spaceBefore', 'spaceAfter'] as const;
 const LANE_COUNTS = [2, 3, 4] as const;
 
 /** A section's value as `setSectionLayout` stores it: none for the value a section draws while it sets none. */
-const sectionValue = <Key extends keyof typeof SECTION_DEFAULTS>(key: Key, value: string): string | null =>
-  value === SECTION_DEFAULTS[key] ? null : value;
+const sectionValue = <Key extends keyof typeof SECTION_DRAWN>(key: Key, value: string): string | null =>
+  value === SECTION_DRAWN[key] ? null : value;
 
 /**
  * The commands of a host's layout panel, on the block the panel is open on: its place across its line, its bleed

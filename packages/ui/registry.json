@@ -1777,11 +1777,6 @@
           "target": "@components/editor/document/features/section/section-defaults.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/native/use-block-toolbar-request.ts",
-          "type": "registry:component",
-          "target": "@components/editor/native/use-block-toolbar-request.ts"
-        },
-        {
           "path": "registry/bases/base-ui/editor/native/use-slash-requests.ts",
           "type": "registry:component",
           "target": "@components/editor/native/use-slash-requests.ts"

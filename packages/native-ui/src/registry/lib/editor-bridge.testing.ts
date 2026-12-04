@@ -27,7 +27,7 @@ interface FakeEditorBridgeState {
   can?: Record<string, boolean>;
   link?: ContentSnapshot['link'];
   request?: ChromeRequest | null;
-  /** The layout of the block the content asks the layout panel for. */
+  /** The layout of the block the selection is in, which the layout panel lays out. */
   layout?: BlockLayoutAtCaret | null;
 }
 

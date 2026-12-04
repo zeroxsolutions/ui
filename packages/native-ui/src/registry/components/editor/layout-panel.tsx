@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import {
   ALIGNS,
   SECTION_BACKGROUNDS,
@@ -11,9 +11,9 @@ import {
   type SectionWidth,
   type VAlign,
 } from '@zeroxsolutions/editor-core/template/layout/index';
-import type { BlockLayoutAtCaret } from '@/components/editor/web/editor/native/content-bridge';
+import type { BlockLayoutAtCaret, BlockLayoutKind } from '@/components/editor/web/editor/native/content-bridge';
 import { SECTION_DEFAULTS } from '@/components/editor/web/editor/document/features/section/section-defaults';
-import { COLUMN_RATIOS, type ChromeRequest, type JSONValue } from '@/components/editor/web/editor/native/protocol';
+import { COLUMN_RATIOS, type BridgeCommandArgs, type JSONValue } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import type { EditorBridge } from '../../lib/editor-bridge';
 import { editorWordsOf } from '../../lib/editor-words';
@@ -24,17 +24,14 @@ import { Text } from '../../ui/text';
 import { Toggle } from '../../ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '../../ui/toggle-group';
 
-/** The kind of block a `block-toolbar` request names, which decides the controls the panel draws. */
-type LayoutPanelKind = Extract<ChromeRequest, { type: 'block-toolbar' }>['kind'];
-
 /**
  * The kinds a section can be inserted after: a block picked whole at the top of the document. A table, a section or
  * a columns block holds the caret below the top, where `insertSection` is refused.
  */
-const LAYOUT_PANEL_SECTION_AFTER: readonly LayoutPanelKind[] = ['image', 'code'];
+const LAYOUT_PANEL_SECTION_AFTER: readonly BlockLayoutKind[] = ['image', 'code'];
 
 interface LayoutPanelProps {
-  /** The editor whose block the content asked the panel for. */
+  /** The editor whose block the selection is in. */
   bridge: EditorBridge;
   /** The host's words, over the English. */
   messages?: Partial<ProfileEditorMessages>;
@@ -57,19 +54,24 @@ interface LayoutPanelPart {
 }
 
 /**
- * How the block whose toolbar the content asked for is laid out, by the controls the web's toolbar of its kind
- * draws: an image's alignment and full width, a columns block's lanes, the weights they share its width by and where
- * their blocks sit, a table's full width and column widths, a section's background, padding and width. Every block
- * also takes its space before and after; an image or a code block picked whole at the top of the document, a section
- * inserted after it. Each choice is named in the host's words, the block's current one checked; one the block does
- * not take is disabled. A pick that settles the block closes the panel; adding or removing a lane, and stepping a
- * padding or a space, keep it open for the next step.
+ * How the block the selection is in is laid out, as the content's snapshot names it, by the controls the web's
+ * toolbar of its kind draws: an image's alignment and full width, a columns block's lanes, the weights they share its
+ * width by and where their blocks sit, a table's full width and column widths, a section's background, padding and
+ * width. Every block also takes its space before and after; an image or a code block picked whole at the top of the
+ * document, a section inserted after it. Each choice is named in the host's words, the block's current one checked;
+ * one the block does not take is disabled, which the content reads only while the panel is drawn. A pick that
+ * settles the block closes the panel; adding or removing a lane, and stepping a padding or a space, keep it open for
+ * the next step.
  */
 function LayoutPanel({ bridge, messages, onDone }: LayoutPanelProps): ReactNode {
-  const { request, snapshot } = bridge;
+  const { run, snapshot } = bridge;
+  useEffect(() => {
+    run('setLayoutPanel', { open: true } satisfies BridgeCommandArgs['setLayoutPanel']);
+    return () => run('setLayoutPanel', { open: false } satisfies BridgeCommandArgs['setLayoutPanel']);
+  }, [run]);
   const layout = snapshot?.layout ?? null;
-  if (request?.type !== 'block-toolbar' || layout === null) return null;
-  const kind: LayoutPanelKind = request.kind;
+  if (layout === null) return null;
+  const { kind } = layout;
   const part: LayoutPanelPart = {
     bridge,
     layout,
