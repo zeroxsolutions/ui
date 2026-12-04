@@ -110,6 +110,21 @@ function skeletonOf(doc: EngineNode): string {
   return JSON.stringify(shape(doc));
 }
 
+/**
+ * Whether the blocks both documents hold keep their order. A skeleton cannot tell two blocks of one kind apart, so
+ * swapping them leaves it as it was.
+ */
+function keepsOrder(before: EngineNode, after: EngineNode): boolean {
+  const keysOf = (doc: EngineNode) =>
+    blocksOf(doc)
+      .map((block) => keyOf(block.node))
+      .filter((key): key is string => key !== undefined);
+  const [was, now] = [keysOf(before), keysOf(after)];
+  const kept = was.filter((key) => now.includes(key));
+  const still = now.filter((key) => was.includes(key));
+  return kept.length === still.length && kept.every((key, index) => still[index] === key);
+}
+
 function freshKey(taken: Set<string>): string {
   let key: string;
   do {
@@ -162,7 +177,7 @@ function keyOpeningContent(content: unknown, schema: EngineSchema): unknown {
  * Gives every block (top-level or directly in a lane) a `key` unique in the document and keeps the
  * host's `id` on it across edits and moves; a pasted, duplicated or split-off block gets `id: null`
  * and a fresh key. `required` blocks cannot be removed, and `structure: 'locked'` refuses any change
- * to the blocks themselves; a host's content load passes both. Adds `assignBlockIds({ ids })`
+ * to the blocks themselves or their order; a host's content load passes both. Adds `assignBlockIds({ ids })`
  * (key -> id) and `deleteBlock`.
  */
 export function blockIdentity(options: BlockIdentityOptions = {}): EditorFeature {
@@ -183,7 +198,7 @@ export function blockIdentity(options: BlockIdentityOptions = {}): EditorFeature
         const after = idsOf(tr.doc);
         if (ids.some((id) => before.has(id) && !after.has(id))) return false;
       }
-      return !locked() || skeletonOf(state.doc) === skeletonOf(tr.doc);
+      return !locked() || (skeletonOf(state.doc) === skeletonOf(tr.doc) && keepsOrder(state.doc, tr.doc));
     },
     appendTransaction(trs, oldState, newState) {
       if (!trs.some((tr) => tr.docChanged)) return null;

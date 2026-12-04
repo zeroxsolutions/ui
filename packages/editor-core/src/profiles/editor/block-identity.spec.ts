@@ -261,6 +261,21 @@ describe('blockIdentity', () => {
       expect(editor.getJSON()).toEqual(before);
     });
 
+    it('refuses swapping two blocks of one kind, which leaves the skeleton as it was', () => {
+      const { editor, engine } = mount(
+        [paragraph('one', { id: 'a', key: 'ka' }), paragraph('two', { id: 'b', key: 'kb' })],
+        {
+          structure: () => 'locked',
+        },
+      );
+      const before = editor.getJSON();
+      const [first, second] = [engine.state.doc.child(0), engine.state.doc.child(1)];
+
+      engine.view.dispatch(engine.state.tr.replaceWith(0, first.nodeSize + second.nodeSize, [second, first]));
+
+      expect(editor.getJSON()).toEqual(before);
+    });
+
     it('lets text, variables, marks and host ids through', () => {
       const { editor, engine } = mount(content, { structure: () => 'locked' });
 

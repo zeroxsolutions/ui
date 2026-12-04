@@ -61,12 +61,12 @@ afterEach(() => {
 
 /** Mounts the document and selects its block at `index` as a whole, as the grip does; with `item`, that block's
  *  child at `item`, as the grip beside a list item does. */
-function mountSelecting(content: NodeJSON[], index: number, item?: number): IEditor {
+function mountSelecting(content: NodeJSON[], index: number, item?: number, extra: EditorFeature[] = []): IEditor {
   let engine: Editor | undefined;
   const element = document.createElement('div');
   document.body.append(element);
   const editor = createDocumentEditor({
-    features: [note, person, lists, aligned],
+    features: [note, person, lists, aligned, ...extra],
     content: { type: 'doc', content },
     element,
     onEngine: (raw) => {
@@ -127,6 +127,69 @@ describe('deleteBlock', () => {
 });
 
 const paragraph = (text: string): NodeJSON => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+
+describe('moveBlock', () => {
+  const textsOf = (blocks: NodeJSON[] | undefined) => (blocks ?? []).map((block) => block.content?.[0]?.text);
+
+  it('moves a top-level block above its previous sibling', () => {
+    const editor = mountSelecting(
+      [noteBlock('a', 'host-a', 'k-a'), noteBlock('b', 'host-b', 'k-b'), noteBlock('c', 'host-c', 'k-c')],
+      1,
+    );
+
+    expect(editor.run('moveBlock', { direction: 'up' })).toBe(true);
+
+    expect(blocksOf(editor).map((block) => [block.text, block.attrs.id])).toEqual([
+      ['b', 'host-b'],
+      ['a', 'host-a'],
+      ['c', 'host-c'],
+    ]);
+  });
+
+  it('refuses to move the first block up', () => {
+    const editor = mountSelecting([noteBlock('a', 'host-a', 'k-a'), noteBlock('b', 'host-b', 'k-b')], 0);
+
+    expect(editor.can('moveBlock', { direction: 'up' })).toBe(false);
+    expect(editor.run('moveBlock', { direction: 'up' })).toBe(false);
+    expect(blocksOf(editor).map((block) => block.text)).toEqual(['a', 'b']);
+    expect(editor.can('moveBlock', { direction: 'down' })).toBe(true);
+  });
+
+  it('moves a block inside a column within its column only', () => {
+    const editor = mountSelecting(
+      [paragraph('above'), { type: 'lane', content: [paragraph('a'), paragraph('b')] }, paragraph('below')],
+      1,
+      0,
+    );
+
+    expect(editor.can('moveBlock', { direction: 'up' })).toBe(false);
+    expect(editor.run('moveBlock', { direction: 'down' })).toBe(true);
+
+    const content = editor.getJSON().content;
+    expect(textsOf(content?.[1]?.content)).toEqual(['b', 'a']);
+    expect(content?.map((block) => block.type)).toEqual(['paragraph', 'lane', 'paragraph']);
+    // The moved block stays picked, and is now the last of its lane.
+    expect(editor.can('moveBlock', { direction: 'down' })).toBe(false);
+    expect(editor.can('moveBlock', { direction: 'up' })).toBe(true);
+  });
+
+  it('is one undo step', () => {
+    const editor = mountSelecting(
+      [noteBlock('a', 'host-a', 'k-a'), noteBlock('b', 'host-b', 'k-b'), noteBlock('c', 'host-c', 'k-c')],
+      0,
+      undefined,
+      [{ id: 'history', advanced: { prosePlugins: [history()] } }],
+    );
+    const before = editor.getJSON();
+
+    expect(editor.run('moveBlock', { direction: 'down' })).toBe(true);
+    expect(blocksOf(editor).map((block) => block.text)).toEqual(['b', 'a', 'c']);
+
+    expect(editor.run('undo')).toBe(true);
+    expect(editor.getJSON()).toEqual(before);
+    expect(editor.can('undo')).toBe(false);
+  });
+});
 const listOf = (type: string, ...texts: string[]): NodeJSON => ({
   type,
   content: texts.map((text) => ({ type: 'listItem', content: [paragraph(text)] })),

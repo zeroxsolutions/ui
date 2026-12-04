@@ -158,6 +158,28 @@ function turnInto(
   return tr.setSelection(NodeSelection.create(tr.doc, listStart + (before?.nodeSize ?? 0)));
 }
 
+/**
+ * The transaction that swaps the block `selection` picked with its sibling before (`up`) or after (`down`) it, the
+ * moved block selected, or `null` when it picked no whole block, it is the first or last of its parent that way, or
+ * the parent may not hold the two in their new order. A block in a lane or a list moves within it.
+ */
+function moveInto(
+  state: Editor['state'],
+  selection: NodeSelection | null,
+  direction: 'up' | 'down',
+): Transaction | null {
+  if (!selection) return null;
+  const $block = state.doc.resolve(selection.from);
+  const parent = $block.parent;
+  const first = direction === 'up' ? $block.index() - 1 : $block.index();
+  if (first < 0 || first + 1 >= parent.childCount) return null;
+  const [above, below] = [parent.child(first), parent.child(first + 1)];
+  if (!parent.canReplace(first, first + 2, Fragment.from([below, above]))) return null;
+  const start = direction === 'up' ? selection.from - above.nodeSize : selection.from;
+  const tr = state.tr.replaceWith(start, start + above.nodeSize + below.nodeSize, [below, above]);
+  return tr.setSelection(NodeSelection.create(tr.doc, direction === 'up' ? start : start + below.nodeSize));
+}
+
 /** The elements `tiptap-extension-global-drag-handle` puts its handle beside, besides a top-level block. The
  *  extension holds this list, its offset, its default width and its name unexported; `packages/ui`'s
  *  `grip-target.spec.ts` reads them against the constants here. */
@@ -264,7 +286,11 @@ export function makeBuiltInCommands(handle: EngineHandle): Record<string, Resolv
   const pick = (pos: number) => {
     const { view } = editor;
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
-    const { selection, doc } = view.state;
+    remember(pos);
+  };
+  /** Keeps the block at `pos`, which the state's selection now names, as the picked one. */
+  const remember = (pos: number) => {
+    const { selection, doc } = editor.view.state;
     const node = doc.nodeAt(pos);
     const inside = node && !selection.empty && selection.from > pos && selection.to < pos + node.nodeSize;
     picked = selection instanceof NodeSelection || !node || !inside ? null : { pos, node, selection };
@@ -450,6 +476,24 @@ export function makeBuiltInCommands(handle: EngineHandle): Record<string, Resolv
         if (!selection) return false;
         const copy = withoutIds(selection.node.toJSON() as Record<string, unknown>, editor.schema);
         return editor.chain().insertContentAt(selection.to, copy).run();
+      },
+    },
+    // One step, so one undo puts the block back. The moved block stays picked, so the menu moves it again.
+    moveBlock: {
+      args: z.object({ direction: z.enum(['up', 'down']) }),
+      run: ({ direction }) => {
+        const tr = moveInto(editor.state, pickedBlock(), direction);
+        if (!tr) return false;
+        const before = editor.state.doc;
+        editor.view.dispatch(tr.scrollIntoView());
+        if (editor.state.doc === before) return false;
+        remember(tr.selection.from);
+        return true;
+      },
+      // A plugin may refuse the move, as locked structure does, so the move is tried on a copy of the state.
+      can: ({ direction }) => {
+        const tr = moveInto(editor.state, pickedBlock(), direction);
+        return tr !== null && editor.state.applyTransaction(tr).state !== editor.state;
       },
     },
     // Replace the selected block with another type, keeping its text: a list or a quote becomes the
