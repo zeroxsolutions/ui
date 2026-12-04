@@ -217,6 +217,14 @@ describe('aliasImports', () => {
     );
   });
 
+  it("points a lazily loaded component's import at the consumer's components alias", () => {
+    const source = "const Panel = lazy(() => import('./layout-panel').then((loaded) => loaded));";
+
+    expect(aliasImports(source, 'components/editor/editor-panels.tsx')).toBe(
+      "const Panel = lazy(() => import('@/components/editor/layout-panel').then((loaded) => loaded));",
+    );
+  });
+
   it('leaves a package import alone', () => {
     const source = "import { Pressable } from 'react-native';";
 

@@ -4,6 +4,7 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import type { ContentSnapshot, MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { EditorBridge, EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
+import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
 import { AppScreen, catchBackPress, measureAt, windowOf } from '../../ui/overlay.testing';
 import { Text } from '../../ui/text';
 import { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar } from './document-editor';
@@ -73,6 +74,7 @@ const SNAPSHOT: ContentSnapshot = {
   can: {},
   toolbarItems: [item('bold', 'Bold', { active: false }), item('color', 'Text color'), item('link', 'Link')],
   link: { href: null },
+  ...EMPTY_SNAPSHOT_FIELDS,
 };
 
 /** What the content asks for as the author opens Link on a word near the top of the document. */

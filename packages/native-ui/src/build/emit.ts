@@ -15,7 +15,7 @@ const QUOTED_STRING = /(['"])([^'"\n]*)\1/g;
 const SLOT_TOKEN = /(?<![\w-])(cn-[\w-]+)(?:\/(text|icon))?(?:@([\w=.+-]+))?(?![\w/@-])/g;
 const LEFTOVER_TOKEN = /(?<![\w-])cn-[\w-]+/;
 const LINE_COMMENT = /^\s*\/\//;
-const RELATIVE_IMPORT = /(from\s+)(['"])(\.{1,2}\/[^'"]+)\2/g;
+const RELATIVE_IMPORT = /(from\s+|import\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
 
 /**
  * The consumer's alias for each folder of `src/registry`, as shadcn rewrites it on `add`. A composed component

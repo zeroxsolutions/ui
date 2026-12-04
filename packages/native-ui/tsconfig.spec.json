@@ -5,6 +5,9 @@
     "jsx": "react-jsx",
     "types": ["jest", "node"],
     "lib": ["es2023", "dom"],
+    // The editor's panels load with `import('./panel')`, which nodenext reads as ESM and asks an extension of.
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "moduleSuffixes": [".nativewind", ""],
     // content-css.testing.ts runs under node, which resolves an import only by its written extension.
     "allowImportingTsExtensions": true,

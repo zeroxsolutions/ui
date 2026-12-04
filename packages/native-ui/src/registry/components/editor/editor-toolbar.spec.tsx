@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { JsonNode } from 'test-renderer';
 import type { ContentSnapshot, MenuItemSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
+import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
 import { Text } from '../../ui/text';
 import { DocumentEditor, DocumentEditorContent, DocumentEditorToolbar } from './document-editor';
 import { EditorToolbar, EditorToolbarItem } from './editor-toolbar';
@@ -63,6 +64,7 @@ function snapshotWith(
     can: {},
     toolbarItems,
     link: { href: null },
+    ...EMPTY_SNAPSHOT_FIELDS,
   };
 }
 

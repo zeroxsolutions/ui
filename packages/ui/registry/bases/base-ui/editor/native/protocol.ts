@@ -29,13 +29,38 @@ export type ChromeRequest =
    * and answers with `applyLink`. `href` is the link already there, null where the text holds none; `target` is
    * what the link edits, `'text'` or `'button'`; `problems` says why its address cannot change, null where it can.
    */
-  | { type: 'link'; href: string | null; target: string | null; problems: string | null; rect: ContentRect };
+  | { type: 'link'; href: string | null; target: string | null; problems: string | null; rect: ContentRect }
+  /** The author pressed the grip of the block at `pos`; the host shows the block menu at `rect`. */
+  | { type: 'block-menu'; pos: number; rect: ContentRect }
+  /** The caret is in the block of `kind` at `pos`; the host shows that block's toolbar at `rect`. */
+  | { type: 'block-toolbar'; pos: number; kind: 'image' | 'columns' | 'table' | 'section' | 'code'; rect: ContentRect }
+  /** The author asked to upload into the `slot` of the block at `pos`, a file of a type `accept` allows. */
+  | { type: 'upload'; pos: number; slot: string; accept: string; rect: ContentRect }
+  /** The author asked to edit the address held in the `slot` of the block at `pos`, which is `value` now. */
+  | { type: 'address'; pos: number; slot: string; value: string; rect: ContentRect }
+  /** The author typed a variable's opening and then `query`; the host shows the variable menu, filtered by it, at `rect`. */
+  | { type: 'variable'; query: string; rect: ContentRect };
 
 /** A command the host runs in the content, by its editor-core name with its arguments. */
 export interface ChromeCommand {
   name: string;
   args?: JSONValue;
 }
+
+/**
+ * The commands the content bridge runs itself rather than the editor, each with the arguments the host sends it.
+ * The host runs one as it runs an editor command, by `ChromeCommand.name`.
+ */
+export type BridgeCommandArgs = {
+  /** The host closed the panel `type` named, which the content stops asking for. */
+  dismissRequest: { type: ChromeRequest['type'] };
+  /** The host's slash menu inserts the item `id`, in place of the `/query` typed. */
+  insertSlashItem: { id: string };
+  /** The host's presets panel searches the presets by `query`. */
+  setPresetQuery: { query: string };
+  /** The host's presets panel inserts the preset `id` at `level` of the document. */
+  insertPreset: { id: string; level: 'top' };
+};
 
 /** A value a WebView bridge carries, as `expo/dom` declares it. */
 export type JSONValue = boolean | number | string | null | JSONValue[] | JSONObject;

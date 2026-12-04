@@ -183,6 +183,17 @@ describe('createContentBridge', () => {
     expect(bridge.run({ name: 'toggleHeading', args: { level: 'one' } })).toBe(false);
   });
 
+  it.each([
+    ['dismissRequest', { type: 'slash' }],
+    ['insertSlashItem', { id: 'heading' }],
+    ['setPresetQuery', { query: 'hero' }],
+    ['insertPreset', { id: 'hero', level: 'top' }],
+  ])('answers false to the bridge command %s until its panel is wired', async (name, args) => {
+    const { bridge } = await mountDocument([paragraph('Hello')]);
+
+    expect(bridge.run({ name, args })).toBe(false);
+  });
+
   it('undoes and redoes as commands', async () => {
     const bridged = await mountDocument([paragraph()]);
     await caretIn(bridged);

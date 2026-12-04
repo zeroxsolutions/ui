@@ -7,6 +7,7 @@ import EditorContent from '../components/editor/editor-content';
 import { Button } from '../ui/button';
 import { Text } from '../ui/text';
 import { useEditorBridge, type ContentValue, type EditorContentHandle, type EditorContentProps } from './editor-bridge';
+import { EMPTY_SNAPSHOT_FIELDS } from './editor-bridge.testing';
 
 /** What the fake content was last given, the commands it ran, and how it registers its handle. */
 const mockContent: { props: EditorContentProps | null; runs: unknown[][]; register(): void } = {
@@ -53,6 +54,7 @@ function snapshotOf(revision: number, doc: DocJSON, deltas: Delta[] = []): Conte
     can: {},
     toolbarItems: [],
     link: { href: null },
+    ...EMPTY_SNAPSHOT_FIELDS,
   };
 }
 
@@ -106,6 +108,9 @@ function Host({ snapshotValue }: { snapshotValue?(snapshot: ContentSnapshot): Co
       </Button>
       <Button onPress={() => bridge.run('undo')}>
         <Text>Undo</Text>
+      </Button>
+      <Button onPress={() => bridge.dismissRequest()}>
+        <Text>Dismiss</Text>
       </Button>
     </>
   );
@@ -249,5 +254,19 @@ describe('useEditorBridge', () => {
       ['toggleMark', { name: 'bold' }],
       ['undo', null],
     ]);
+  });
+
+  it('tells the content which request the host closed', async () => {
+    const user = userEvent.setup();
+    await render(<Host />);
+    await act(async () => mockContent.register());
+
+    await user.press(screen.getByText('Dismiss'));
+    expect(mockContent.runs).toEqual([]);
+
+    await act(async () => content().onRequest({ type: 'slash-closed' }));
+    await user.press(screen.getByText('Dismiss'));
+
+    expect(mockContent.runs).toEqual([['dismissRequest', { type: 'slash-closed' }]]);
   });
 });

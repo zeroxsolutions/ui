@@ -1685,6 +1685,11 @@
           "target": "@components/editor/document/ui/use-editor-changes.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/bridge-commands.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/bridge-commands.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/native/chrome-commands.ts",
           "type": "registry:component",
           "target": "@components/editor/native/chrome-commands.ts"
@@ -1703,6 +1708,51 @@
           "path": "registry/bases/base-ui/editor/native/content-bridge.ts",
           "type": "registry:component",
           "target": "@components/editor/native/content-bridge.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/block-menu.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/block-menu.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/email-blocks.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/email-blocks.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/layout.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/layout.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/presets.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/presets.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/problems.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/problems.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/slash-items.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/slash-items.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/sms-body.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/sms-body.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/snapshot-context.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/snapshot-context.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/snapshot/variables.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/snapshot/variables.ts"
         },
         {
           "path": "registry/bases/base-ui/editor/native/toolbar-words.ts",

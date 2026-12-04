@@ -9,7 +9,7 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { EditorEmailBlock, EditorProfile } from '@zeroxsolutions/editor-core/profiles/index';
 import { CONTENT_STYLE } from '@/components/editor/web/content-style';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
-import type { ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
+import type { BridgeCommandArgs, ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import { useColorScheme } from './color-scheme';
 
 /** Which web editor the content draws. */
@@ -114,7 +114,7 @@ interface EditorBridge {
   can(key: string): boolean;
   /** Whether the `CHROME_COMMANDS` entry `key` already holds at the caret; false before the first snapshot. */
   isActive(key: string): boolean;
-  /** The panel the content last asked for, until `dismissRequest`. */
+  /** The panel the content last asked for, until `dismissRequest`, which also tells the content it was closed. */
   request: ChromeRequest | null;
   dismissRequest(): void;
   contentProps: EditorContentBridgeProps;
@@ -227,7 +227,10 @@ function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridge
     can: (key) => snapshot?.can[key] ?? false,
     isActive: (key) => snapshot?.active[key] ?? false,
     request,
-    dismissRequest: () => setRequest(null),
+    dismissRequest: () => {
+      if (request !== null) run('dismissRequest', { type: request.type } satisfies BridgeCommandArgs['dismissRequest']);
+      setRequest(null);
+    },
     contentProps: { value: sent, echoOf, epoch, style, theme, onSnapshot, onRequest: setRequest, onContentReady },
   };
 }

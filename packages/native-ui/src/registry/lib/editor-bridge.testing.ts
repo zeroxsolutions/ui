@@ -6,6 +6,21 @@ import type { ContentSnapshot } from '@/components/editor/web/editor/native/cont
 import type { ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import type { EditorBridge } from './editor-bridge';
 
+/** The snapshot fields the content reports for an editor with no menu, preset, variable or block to offer. */
+const EMPTY_SNAPSHOT_FIELDS = {
+  slashItems: [],
+  blockMenu: [],
+  layout: null,
+  presets: [],
+  body: null,
+  variables: [],
+  blocks: null,
+  problems: [],
+} as const satisfies Pick<
+  ContentSnapshot,
+  'slashItems' | 'blockMenu' | 'layout' | 'presets' | 'body' | 'variables' | 'blocks' | 'problems'
+>;
+
 /** What the stand-in reports at the caret, over an empty paragraph where nothing is active or runnable. */
 interface FakeEditorBridgeState {
   active?: Record<string, boolean>;
@@ -37,6 +52,7 @@ function fakeEditorBridge({
     can,
     toolbarItems: [],
     link,
+    ...EMPTY_SNAPSHOT_FIELDS,
   };
   const bridge: FakeEditorBridge = {
     runs,
@@ -61,5 +77,5 @@ function fakeEditorBridge({
   return bridge;
 }
 
-export { fakeEditorBridge };
+export { EMPTY_SNAPSHOT_FIELDS, fakeEditorBridge };
 export type { FakeEditorBridge, FakeEditorBridgeState };

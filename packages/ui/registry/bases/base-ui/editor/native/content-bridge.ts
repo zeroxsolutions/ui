@@ -1,8 +1,27 @@
 import type { Delta, DocJSON, EditorSelection, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
+import type { EditorEmailBlock, ProfileProblem, VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
+import type {
+  LayoutAlign,
+  LayoutSpace,
+  LayoutWidth,
+  SectionBackground,
+  SectionWidth,
+  VAlign,
+} from '@zeroxsolutions/editor-core/template/layout/index';
+import { runBridgeCommand } from './bridge-commands';
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import type { ChromeCommand } from './protocol';
 import { engineOf } from './request-rect';
+import { blockMenuOf } from './snapshot/block-menu';
+import { emailBlocksOf } from './snapshot/email-blocks';
+import { layoutOf } from './snapshot/layout';
+import { presetsOf } from './snapshot/presets';
+import { problemsOf } from './snapshot/problems';
+import { slashItemsOf } from './snapshot/slash-items';
+import { smsBodyOf } from './snapshot/sms-body';
+import type { SnapshotContext } from './snapshot/snapshot-context';
+import { variablesOf } from './snapshot/variables';
 import { DEFAULT_TOOLBAR_WORDS, type ToolbarWords } from './toolbar-words';
 
 /** One item of a menu or a toolbar the host draws, in the content's words; the host maps its `id` to an icon. */
@@ -20,6 +39,42 @@ export interface MenuItemSnapshot {
   /** Whether the item's result already holds at the caret, which the host shows as pressed or checked. */
   active?: boolean;
   /** Whether the item can run at the caret. */
+  can: boolean;
+}
+
+/** The layout of the block at the caret, read from the block's own attributes. */
+export interface BlockLayoutAtCaret {
+  /** The block's position in the document. */
+  pos: number;
+  type: string;
+  align?: LayoutAlign;
+  width?: LayoutWidth;
+  spaceBefore?: LayoutSpace;
+  spaceAfter?: LayoutSpace;
+  columns?: {
+    /** The weights of the lanes, as the block stores them. */
+    ratio: number[];
+    /** The most lanes the toolbar adds up to. */
+    lanes?: number;
+    valign?: VAlign;
+  };
+  table?: {
+    /** The share of the table each column takes; null for columns the table sizes itself. */
+    columnWidths: number[] | null;
+  };
+  section?: {
+    background?: SectionBackground;
+    padding?: LayoutSpace;
+    width?: SectionWidth;
+  };
+}
+
+/** One preset of the presets panel, in the content's words; whether it can be inserted at the caret is `can`. */
+export interface PresetSnapshot {
+  id: string;
+  label: string;
+  description: string;
+  keywords: readonly string[];
   can: boolean;
 }
 
@@ -98,6 +153,22 @@ export interface ContentSnapshot {
   toolbarItems: readonly MenuItemSnapshot[];
   /** The link the selection is in, which the document's link panel opens on: its address, null outside a link. */
   link: { href: string | null };
+  /** The items the slash menu offers, in the content's order. */
+  slashItems: readonly MenuItemSnapshot[];
+  /** The items the block menu offers: those that are visible, with a group's items expanded. */
+  blockMenu: readonly MenuItemSnapshot[];
+  /** The layout of the block the caret is in; null where it is in none. */
+  layout: BlockLayoutAtCaret | null;
+  /** The presets the presets panel offers, filtered by the query the host last set. */
+  presets: readonly PresetSnapshot[];
+  /** An SMS's body as the editor reports it; null in an editor that has none. */
+  body: string | null;
+  /** The variables the profile declares; none in the Document Editor. */
+  variables: readonly VariableDeclaration[];
+  /** An email's blocks as the editor reports them; null in an editor that has none. */
+  blocks: EditorEmailBlock[] | null;
+  /** The profile's problems as last read; none in the Document Editor. */
+  problems: readonly ProfileProblem[];
 }
 
 /** A content bridge's hold on its editor. */
@@ -131,6 +202,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   let deltas: Delta[] = [];
   let asked = false;
   let disposed = false;
+  const context: SnapshotContext = { editor, source: options.source, slashQuery: null, presetQuery: '' };
 
   const send = () => {
     asked = false;
@@ -154,6 +226,14 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       can,
       toolbarItems: toolbarItemsOf(words, can, active),
       link: linkAt(editor),
+      slashItems: slashItemsOf(context),
+      blockMenu: blockMenuOf(context),
+      layout: layoutOf(context),
+      presets: presetsOf(context),
+      body: smsBodyOf(context),
+      variables: variablesOf(context),
+      blocks: emailBlocksOf(context),
+      problems: problemsOf(context),
     });
   };
 
@@ -175,7 +255,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       if (disposed) return false;
       let applied: boolean;
       try {
-        applied = editor.run(name, args);
+        applied = runBridgeCommand(context, name, args) ?? editor.run(name, args);
       } catch {
         return false;
       }

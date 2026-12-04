@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { Platform, type LayoutRectangle, type View } from 'react-native';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
@@ -35,12 +35,44 @@ function EditorPanelsLink({ bridge, messages, onDone }: EditorPanelsContentProps
   return <LinkPanel bridge={bridge} messages={messages} href={href} onDone={onDone} />;
 }
 
-/** The panels by name; a name with no row opens nothing. */
+/** The panels by name. Each row's content loads as its panel first opens. */
 const EDITOR_PANELS_BY_NAME: Partial<Record<EditorPanelName, EditorPanelsRow>> = {
+  slash: {
+    title: (words) => words.slashSearch,
+    content: lazy(() => import('./editor-slash-menu').then(({ EditorSlashMenu }) => ({ default: EditorSlashMenu }))),
+    holdsFocus: false,
+  },
+  'block-menu': {
+    title: (words) => words.blockActions,
+    content: lazy(() => import('./editor-block-menu').then(({ EditorBlockMenu }) => ({ default: EditorBlockMenu }))),
+  },
   'block-type': { title: (words) => words.blockType, content: BlockTypePanel },
   align: { title: (words) => words.layout.textAlign, content: AlignPanel },
   color: { title: (words) => words.layout.textColor, content: ColorPanel },
   link: { title: (words) => words.link, content: EditorPanelsLink },
+  layout: {
+    title: (words) => words.blockSettings,
+    content: lazy(() => import('./layout-panel').then(({ LayoutPanel }) => ({ default: LayoutPanel }))),
+  },
+  upload: {
+    title: (words) => words.uploads.upload,
+    content: lazy(() => import('./upload-panel').then(({ UploadPanel }) => ({ default: UploadPanel }))),
+  },
+  address: {
+    title: (words) => words.uploads.link,
+    content: lazy(() => import('./address-panel').then(({ AddressPanel }) => ({ default: AddressPanel }))),
+  },
+  variable: {
+    title: (words) => words.variable,
+    content: lazy(() => import('./variable-menu').then(({ VariableMenu }) => ({ default: VariableMenu }))),
+    holdsFocus: false,
+  },
+  presets: {
+    title: (words) => words.presetsGroup,
+    content: lazy(() =>
+      import('./editor-presets-panel').then(({ EditorPresetsPanel }) => ({ default: EditorPresetsPanel })),
+    ),
+  },
 };
 
 /** The panel each request of the content opens; a request with no row opens none, as `slash-closed`. */
