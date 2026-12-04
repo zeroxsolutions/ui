@@ -1,3 +1,4 @@
+import { dropHostUpload, startUpload } from './host-uploads';
 import type { BridgeCommandArgs, JSONValue } from './protocol';
 import { dismissBlockMenuRequest, runBlockMenuItem } from './snapshot/block-menu';
 import { setLayoutPanel } from './snapshot/layout';
@@ -20,13 +21,14 @@ function isDismissArgs(args: unknown): args is { type: string } {
 }
 
 /**
- * Stops asking for the panel the host closed: a slash menu closes as Escape closes it, and the block menu's items
- * leave the snapshot. Answers false where the content asks for no such panel, as once it has sent `slash-closed`, and
+ * Stops asking for the panel the host closed: a slash menu closes as Escape closes it, the block menu's items
+ * leave the snapshot, and an upload asked for is no longer answered. Answers false where the content asks for no such panel, as once it has sent `slash-closed`, and
  * for arguments other than `{ type: string }`.
  */
 function dismissRequest({ editor }: SnapshotContext, args: unknown): boolean {
   if (!isDismissArgs(args)) return false;
   if (args.type === 'block-menu') return dismissBlockMenuRequest(editor);
+  if (args.type === 'upload') return dropHostUpload(editor);
   return args.type === 'slash' && dismissSlashRequest(editor);
 }
 
@@ -39,6 +41,7 @@ export const BRIDGE_COMMANDS: { [Name in keyof BridgeCommandArgs]: BridgeCommand
   setPresetQuery,
   insertPreset,
   setLayoutPanel,
+  startUpload,
 };
 
 /**

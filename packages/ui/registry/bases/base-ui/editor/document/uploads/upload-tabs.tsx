@@ -5,7 +5,9 @@ import { UploadIcon } from '@/registry/bases/base-ui/icons/lucide/upload-icon';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { FieldError } from '@/registry/bases/base-ui/ui/field';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
-import type { UploadMessages } from './upload';
+import { holdHostUpload } from '../../native/host-uploads';
+import { useChromeHost } from '../../native/chrome-host';
+import type { UploadMessages, UploadSource } from './upload';
 import type { BlockUpload } from './use-block-upload';
 
 interface UploadTabsProps {
@@ -27,18 +29,34 @@ interface UploadTabsDropZoneProps {
   onStart?(): void;
 }
 
-/** The upload tab's panel: a button opening the file picker, and the area a file is dropped on. */
+/**
+ * The upload tab's panel: a button opening the file picker, and the area a file is dropped on. Where a host draws the
+ * editor's chrome, the button asks the host for its own picker, whose file the host's `startUpload` hands back.
+ */
 function UploadTabsDropZone({ upload, messages, onStart }: UploadTabsDropZoneProps): ReactNode {
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const host = useChromeHost();
 
-  const take = (file: File | undefined): void => {
-    if (!file) return;
+  const take = (file: UploadSource | undefined): string | null => {
+    if (!file) return null;
     const refused = upload.start(file);
     setRefusal(refused);
     if (refused === null) onStart?.();
+    return refused;
+  };
+
+  const choose = (button: HTMLElement): void => {
+    const pos = upload.position();
+    if (host.chrome !== 'host' || host.request === undefined || pos === undefined) {
+      input.current?.click();
+      return;
+    }
+    holdHostUpload(upload.place.editor, take);
+    const { x, y, width, height } = button.getBoundingClientRect();
+    host.request({ type: 'upload', pos, slot: upload.slot, accept: upload.accept, rect: { x, y, width, height } });
   };
 
   const over = (event: DragEvent): void => {
@@ -68,7 +86,7 @@ function UploadTabsDropZone({ upload, messages, onStart }: UploadTabsDropZonePro
         variant="outline"
         size="sm"
         aria-describedby={refusal === null ? undefined : errorId}
-        onClick={() => input.current?.click()}
+        onClick={(event) => choose(event.currentTarget)}
       >
         {messages.chooseFile}
       </Button>

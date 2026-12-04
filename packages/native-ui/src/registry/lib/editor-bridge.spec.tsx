@@ -32,7 +32,14 @@ jest.mock('../components/editor/editor-content', () => {
     useImperativeHandle(
       props.ref,
       // Until the page registers its handle, the WebView's proxy answers no `run`.
-      () => (registered ? { run: (...args) => void mockContent.runs.push(args) } : ({} as EditorContentHandle)),
+      () =>
+        registered
+          ? {
+              run: (...args) => void mockContent.runs.push(args),
+              uploadProgress: () => undefined,
+              uploadSettled: () => undefined,
+            }
+          : ({} as EditorContentHandle),
       [registered],
     );
     return null;

@@ -86,7 +86,37 @@ export type BridgeCommandArgs = {
    * keys are read only while it is open.
    */
   setLayoutPanel: { open: boolean };
+  /**
+   * The host's upload panel chose `file` for the upload the content last asked for, which the content uploads into
+   * that block's slot through the host. `uploading` is the progress's name for it, in the host's words.
+   */
+  startUpload: {
+    file: { name: string; type: string; size: number; preview: string; uri: string };
+    uploading: string;
+  };
 };
+
+/** A file a native app holds, which its upload is handed: what its picker chose, or a pasted file once it is cached. */
+export interface NativeFile {
+  /** Where the app reads it, such as a `file:` address. */
+  uri: string;
+  name: string;
+  mimeType: string;
+  /** In bytes. */
+  size: number;
+}
+
+/** A file pasted into the content, which crosses to its native host as its bytes in base64. */
+export interface PastedFile {
+  name: string;
+  mimeType: string;
+  /** In bytes. */
+  size: number;
+  base64: string;
+}
+
+/** What an upload settles as, which the host answers the content with: the address it stored the file at, or why not. */
+export type UploadSettlement = { url: string } | { error: string };
 
 /** A value a WebView bridge carries, as `expo/dom` declares it. */
 export type JSONValue = boolean | number | string | null | JSONValue[] | JSONObject;

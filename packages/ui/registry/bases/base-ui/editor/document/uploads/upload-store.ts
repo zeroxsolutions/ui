@@ -21,6 +21,7 @@ import {
   type EditorUpload,
   type UploadLimits,
   type UploadMessages,
+  type UploadSource,
 } from './upload';
 
 interface UploadEntryBase {
@@ -29,7 +30,7 @@ interface UploadEntryBase {
   readonly pos: number;
   /** Which of the block's addresses it fills, such as `src` or `icons.2.icon`. */
   readonly slot: string;
-  readonly file: File;
+  readonly file: UploadSource;
   /** A local address of the file the editor draws while it uploads, never stored; null for a file not drawn. */
   readonly preview: string | null;
   /** Whether a paste or a drop made the block for it, so a cancel puts back what was there before. */
@@ -60,7 +61,12 @@ export interface UploadRequest {
   /** Whether the file is drawn from a local address while it uploads, as an image is. */
   readonly preview: boolean;
   /** The attributes written on the block once `url` answers, read from its attributes then and the slot it fills. */
-  land(attrs: Readonly<Record<string, unknown>>, url: string, file: File, slot: string): Record<string, unknown>;
+  land(
+    attrs: Readonly<Record<string, unknown>>,
+    url: string,
+    file: UploadSource,
+    slot: string,
+  ): Record<string, unknown>;
   /**
    * Where `slot` is once the block's attributes change from `before` to `after`, as an item's place shifts when
    * one before it is removed; null where what it fills is gone, which ends the upload. The slot stays when absent.
@@ -101,7 +107,7 @@ export interface UploadTaker {
   /** The empty block the file becomes, or null where the editor holds none for it. */
   node(engine: Editor, file: File): ProseMirrorNode | null;
   /** What the block made for `file` uploads it with. */
-  request(file: File): UploadRequest;
+  request(file: UploadSource): UploadRequest;
 }
 
 /** The uploads of one editor. */
@@ -111,7 +117,7 @@ export interface UploadStore {
   find(pos: number | undefined, slot: string): UploadEntry | null;
   entries(): readonly UploadEntry[];
   /** Uploads `file` into `slot` of the block at `pos`; answers why it is refused, or null once it started. */
-  start(pos: number, slot: string, file: File, request: UploadRequest): string | null;
+  start(pos: number, slot: string, file: UploadSource, request: UploadRequest): string | null;
   /** Stops an upload, or drops a failed one; the block is left as it was before. */
   cancel(id: number): void;
   retry(id: number): void;
@@ -151,6 +157,11 @@ type TransactionLike = {
   };
   getMeta(key: string): unknown;
 };
+
+/** The address `file` is drawn from while it uploads: a native app's own, or one made for a file of the page. */
+function previewOf(file: UploadSource): string {
+  return file instanceof File ? URL.createObjectURL(file) : file.preview;
+}
 
 /** A web address, the only kind an upload's answer is stored as. */
 const WEB = /^https?:\/\//i;
@@ -198,7 +209,10 @@ function createUploadStore(engine: Editor): UploadStoreInternals {
   const release = (record: UploadRecord, abort: boolean): void => {
     records.delete(record.entry.id);
     if (abort) record.controller?.abort();
-    if (record.entry.preview !== null) URL.revokeObjectURL(record.entry.preview);
+    // A native app's file is drawn from its own address, which the app keeps.
+    if (record.entry.preview !== null && !record.entry.preview.startsWith('file:')) {
+      URL.revokeObjectURL(record.entry.preview);
+    }
     changed();
   };
 
@@ -245,6 +259,7 @@ function createUploadStore(engine: Editor): UploadStoreInternals {
     let answer: Promise<{ readonly url: string }>;
     try {
       answer = record.request.upload(record.entry.file, {
+        id: record.entry.id,
         signal: controller.signal,
         onProgress: (fraction) => {
           if (!current() || record.entry.phase !== 'uploading') return;
@@ -275,7 +290,7 @@ function createUploadStore(engine: Editor): UploadStoreInternals {
   const entryOf = (
     pos: number,
     slot: string,
-    file: File,
+    file: UploadSource,
     request: UploadRequest,
     created: boolean,
     refusal: string | null,
@@ -285,7 +300,7 @@ function createUploadStore(engine: Editor): UploadStoreInternals {
       pos,
       slot,
       file,
-      preview: request.preview && refusal === null ? URL.createObjectURL(file) : null,
+      preview: request.preview && refusal === null ? previewOf(file) : null,
       created,
     };
     return refusal === null

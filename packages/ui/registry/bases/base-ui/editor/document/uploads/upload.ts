@@ -1,7 +1,27 @@
 import { fileSizeText } from '@zeroxsolutions/editor-core/blocks/library/index';
 
+/**
+ * A file a native app's picker chose, which the editor's content in a WebView holds only by reference: its name, type
+ * and size, a `preview` address the content draws it from while it uploads, and the `uri` the app reads it at.
+ */
+export interface HostFile {
+  readonly name: string;
+  /** Its MIME type, as `File.type` names one. */
+  readonly type: string;
+  /** In bytes. */
+  readonly size: number;
+  /** An address the content can draw it from, such as a `file:` one; never stored. */
+  readonly preview: string;
+  readonly uri: string;
+}
+
+/** What an upload takes: a file of the page, or one a native app holds for the editor it draws. */
+export type UploadSource = File | HostFile;
+
 /** What the host's upload is handed beside the file. */
 export interface EditorUploadOptions {
+  /** The upload's id in the editor, the same for every try of one file. */
+  readonly id: number;
   /** Aborts when the author cancels, the block is deleted or the editor unmounts; the upload stops then. */
   readonly signal: AbortSignal;
   /** Reports how much is sent, from 0 to 1; a value outside that range is clamped. */
@@ -10,9 +30,11 @@ export interface EditorUploadOptions {
 
 /**
  * The host's upload: stores `file` where the host keeps files and answers the web address it is read from. The
- * editor stores that address and nothing else; a rejection shows the block's failure, with retry.
+ * editor stores that address and nothing else; a rejection shows the block's failure, with retry. On the web `file`
+ * is always a `File`; a `HostFile` comes only from a native app's picker, to the upload the app's content is built
+ * with.
  */
-export type EditorUpload = (file: File, options: EditorUploadOptions) => Promise<{ readonly url: string }>;
+export type EditorUpload = (file: UploadSource, options: EditorUploadOptions) => Promise<{ readonly url: string }>;
 
 /** What a host narrows a block's uploads to. */
 export interface UploadLimits {
@@ -35,6 +57,10 @@ export interface UploadMessages {
   readonly chooseFile: string;
   /** The line under it, inviting a drop. */
   readonly dropHint: string;
+  /** A native app's upload panel: the choice that takes a photo with the device's camera. */
+  readonly takePhoto: string;
+  /** A native app's upload panel: the choice that picks a photo from the device's library. */
+  readonly choosePhoto: string;
   /** The name of an upload's progress. */
   uploading(fileName: string): string;
   /** Stops an upload, or drops a failed one, and leaves the block as it was. */
@@ -55,6 +81,8 @@ export const DEFAULT_UPLOAD_MESSAGES: UploadMessages = {
   link: 'Link',
   chooseFile: 'Choose a file',
   dropHint: 'or drop one here',
+  takePhoto: 'Take a photo',
+  choosePhoto: 'Choose a photo',
   uploading: (fileName) => `Uploading ${fileName}`,
   cancel: 'Cancel upload',
   retry: 'Retry',
@@ -65,7 +93,7 @@ export const DEFAULT_UPLOAD_MESSAGES: UploadMessages = {
 };
 
 /** Whether `file` is one of the types `accept` lists; an empty list takes any file. */
-export function acceptsFile(accept: string, file: File): boolean {
+export function acceptsFile(accept: string, file: Pick<UploadSource, 'name' | 'type'>): boolean {
   const entries = accept
     .split(',')
     .map((entry) => entry.trim().toLowerCase())
@@ -84,7 +112,7 @@ export function acceptsFile(accept: string, file: File): boolean {
  * How closely `accept` names `file`'s type: 3 for the type itself, 2 for its group, 1 for an empty list that takes
  * any file, 0 for a list that does not take it. A pasted or dropped file goes to the block that names it closest.
  */
-export function acceptScore(accept: string, file: File): number {
+export function acceptScore(accept: string, file: Pick<UploadSource, 'name' | 'type'>): number {
   if (!acceptsFile(accept, file)) return 0;
   const entries = accept.split(',').map((entry) => entry.trim().toLowerCase());
   if (entries.every((entry) => entry === '')) return 1;
@@ -94,7 +122,7 @@ export function acceptScore(accept: string, file: File): number {
 
 /** Why `file` is refused before it is uploaded, or null: a type `accept` does not list, or a size over `maxBytes`. */
 export function uploadRefusal(
-  file: File,
+  file: Pick<UploadSource, 'name' | 'type' | 'size'>,
   accept: string,
   limits: UploadLimits,
   messages: UploadMessages,

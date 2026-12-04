@@ -25,7 +25,14 @@ jest.mock('./editor-content', () => {
     mockContent.register = () => setRegistered(true);
     useImperativeHandle(
       props.ref,
-      () => (registered ? { run: (...args) => void mockContent.runs.push(args) } : ({} as EditorContentHandle)),
+      () =>
+        registered
+          ? {
+              run: (...args) => void mockContent.runs.push(args),
+              uploadProgress: () => undefined,
+              uploadSettled: () => undefined,
+            }
+          : ({} as EditorContentHandle),
       [registered],
     );
     return null;

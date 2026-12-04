@@ -1712,6 +1712,11 @@
           "target": "@components/editor/native/content-bridge.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/host-uploads.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/host-uploads.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/native/snapshot/block-menu.ts",
           "type": "registry:component",
           "target": "@components/editor/native/snapshot/block-menu.ts"
@@ -3999,6 +4004,7 @@
         "@shadcn/progress",
         "@shadcn/tabs",
         "@shadcn/utils",
+        "@zui/document-editor",
         "@zui/lucide-upload-icon",
         "@zui/lucide-x-icon"
       ],
@@ -4037,6 +4043,11 @@
           "path": "registry/bases/base-ui/editor/document/uploads/simulated-upload.ts",
           "type": "registry:component",
           "target": "@components/editor/document/uploads/simulated-upload.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/native/bridged-upload.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/bridged-upload.ts"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core"]

@@ -9,7 +9,14 @@ import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { EditorEmailBlock, EditorProfile } from '@zeroxsolutions/editor-core/profiles/index';
 import { CONTENT_STYLE } from '@/components/editor/web/content-style';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
-import type { BridgeCommandArgs, ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
+import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
+import type {
+  BridgeCommandArgs,
+  ChromeRequest,
+  JSONValue,
+  NativeFile,
+  PastedFile,
+} from '@/components/editor/web/editor/native/protocol';
 import { useColorScheme } from './color-scheme';
 
 /** Which web editor the content draws. */
@@ -60,6 +67,11 @@ interface ContentConfig {
   /** The editable surface's accessible name, for an email or an SMS. */
   label?: string;
   readOnly?: boolean;
+  /**
+   * Given, a document's image, file and media blocks upload through the host's `upload`, within these limits, and a
+   * pasted or dropped file becomes the block that uploads it; absent, they take an address only. Read once.
+   */
+  uploads?: UploadLimits;
 }
 
 /** The panels the native chrome opens, by the name a toolbar's `onOpen` and the panels' table share. */
@@ -78,10 +90,13 @@ type EditorPanelName =
 
 /**
  * What the content answers from native. A DOM component's handle takes JSON arguments only, so the bridge calls
- * `run(name, args ?? null)`.
+ * `run(name, args ?? null)`, `uploadProgress(id, fraction)` and `uploadSettled(id, { url } or { error })`; the content
+ * checks each argument, and ignores a call whose arguments are not those.
  */
 interface EditorContentHandle extends DOMImperativeFactory {
   run(...args: JSONValue[]): void;
+  uploadProgress(...args: JSONValue[]): void;
+  uploadSettled(...args: JSONValue[]): void;
 }
 
 /** The props `useEditorBridge` keeps: everything `EditorContent` takes but `kind`, `config` and `dom`. */
@@ -104,6 +119,13 @@ interface EditorContentBridgeProps {
 interface EditorContentProps extends EditorContentBridgeProps {
   kind: ContentKind;
   config: ContentConfig;
+  /**
+   * Called as an upload begins, a retry included, with the store's `id` for it and the file: one the host's picker
+   * chose by its `uri`, or a pasted or dropped one as its bytes in base64. Crosses as JSON the host checks.
+   */
+  onUploadBegin?(id: number, file: NativeFile | PastedFile): void;
+  /** Called as the upload `id` stops in the content: a cancel, its block deleted, or the content unmounting. */
+  onUploadCancel?(id: number): void;
   ref?: Ref<EditorContentHandle>;
   dom?: DOMProps;
 }

@@ -156,6 +156,7 @@ const EDITOR_SOURCES = [
   'src/registry/lib/editor-slash-icons.ts',
   'src/registry/lib/editor-words.ts',
   'src/registry/lib/family-context.ts',
+  'src/registry/lib/native-uploads.ts',
 ];
 
 /**

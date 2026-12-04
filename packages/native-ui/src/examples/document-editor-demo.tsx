@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import type { NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { DocumentEditor, type DocumentEditorHandle } from '@/components/editor/document-editor';
+import type { NativeUpload } from '@/lib/native-uploads';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 
@@ -13,9 +14,37 @@ function textOf(node: NodeJSON): string {
   return children.map(textOf).join(children.every((child) => child.text !== undefined) ? '' : ' ');
 }
 
+/** The picture every file the demo uploads answers with, which the site already serves. */
+const DEMO_PICTURE = 'https://ui.zeroxsolutions.com/og/docs/editor/document-editor/image.png';
+
+/**
+ * An upload that sends nothing: it fills the progress in ten steps over a second, then answers `DEMO_PICTURE`.
+ * The file never leaves the device.
+ */
+const simulatedNativeUpload: NativeUpload = (_file, { signal, onProgress }) =>
+  new Promise((resolve, reject) => {
+    let step = 0;
+    const timer = setInterval(() => {
+      step += 1;
+      onProgress(step / 10);
+      if (step < 10) return;
+      clearInterval(timer);
+      resolve({ url: DEMO_PICTURE });
+    }, 100);
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearInterval(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+
 /**
  * A Document Editor whose host counts the words on each change, and shows the document it saves. It offers the
- * library's presets whose blocks its features hold: two columns, an FAQ, and a callout with a button.
+ * library's presets whose blocks its features hold: two columns, an FAQ, and a callout with a button. Its images and
+ * files upload from the device's camera, photos and files through a simulated upload.
  */
 function DocumentEditorDemo(): ReactNode {
   const editor = useRef<DocumentEditorHandle | null>(null);
@@ -30,7 +59,8 @@ function DocumentEditorDemo(): ReactNode {
   return (
     <View className="gap-4">
       <DocumentEditor
-        features={['standard', 'columns', 'toggleHeading', 'callout', 'button', 'presets']}
+        features={['standard', 'columns', 'toggleHeading', 'callout', 'button', 'image', 'file', 'presets']}
+        upload={simulatedNativeUpload}
         onReady={(ready) => {
           editor.current = ready;
         }}

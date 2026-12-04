@@ -131,3 +131,39 @@ test("a preset tapped on a phone lands after the caret's top-level block", async
   } | null;
   expect(saved?.content.map(({ type }) => type)).toEqual(['paragraph', 'callout', 'paragraph']);
 });
+
+/** A picture of one pixel, which the library picker's file chooser is answered with. */
+const ONE_PIXEL_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test('an image chosen through the library picker uploads and lands', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox');
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.click();
+  await page.keyboard.type('/file');
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+
+  await textbox.getByRole('button', { name: 'Choose a file' }).click();
+  const panel = page.getByRole('dialog', { name: 'Upload' });
+  await expect(panel.getByRole('heading', { name: 'Upload' })).toBeVisible();
+  // On the web the picker opens the browser's file chooser, which a person answers with a file from the disk.
+  const chooser = page.waitForEvent('filechooser');
+  await panel.getByRole('button', { name: 'Choose a photo' }).click();
+  await (await chooser).setFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: ONE_PIXEL_PNG });
+
+  await expect(panel).toHaveCount(0);
+  await expect(textbox.getByRole('progressbar')).toBeVisible();
+  await expect(textbox.getByRole('progressbar')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save' }).click();
+  const saved = JSON.parse((await page.getByRole('region', { name: 'Saved document' }).textContent()) || 'null') as {
+    content: { type: string; attrs?: { href?: string; name?: string } }[];
+  } | null;
+  expect(saved?.content.find(({ type }) => type === 'file')?.attrs).toMatchObject({
+    href: 'https://ui.zeroxsolutions.com/og/docs/editor/document-editor/image.png',
+    name: 'pixel.png',
+  });
+});

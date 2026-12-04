@@ -39,7 +39,7 @@ pnpm add @zeroxsolutions/editor-core
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button field progress tabs utils @zui/lucide-upload-icon @zui/lucide-x-icon
+pnpm dlx shadcn@latest add button field progress tabs utils @zui/document-editor @zui/lucide-upload-icon @zui/lucide-x-icon
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -80,6 +80,12 @@ pnpm dlx shadcn@latest add button field progress tabs utils @zui/lucide-upload-i
   name="editor-uploads"
   file="registry/bases/base-ui/editor/document/uploads/simulated-upload.ts"
   title="components/editor/document/uploads/simulated-upload.ts"
+/>
+
+<ComponentSource
+  name="editor-uploads"
+  file="registry/bases/base-ui/editor/native/bridged-upload.ts"
+  title="components/editor/native/bridged-upload.ts"
 />
 
 <Step>Update the import paths to match your project.</Step>
@@ -150,3 +156,21 @@ the error a typed one gets.
 `simulatedUpload({ address, fails, duration })` is an upload that sends nothing, for a demo or a prototype: it
 fills the progress over `duration` and answers `address(file)`, which must already serve a file, since nothing
 stores it. The demo above answers pictures and sample media the site already serves.
+
+## In a native app
+
+The native Document Editor takes `upload` and `uploadLimits`, `{ accept, maxBytes }`, as props. Its `upload` is
+handed `{ uri, name, mimeType, size }`: a photo the author took with the camera or chose from the library, a file
+chosen from the device's files, or a pasted file, which the editor writes to the app's cache first. A pasted file over
+`maxBytes` is refused in the content before its bytes cross to the app.
+
+A standalone app needs the camera's usage string in its `app.json`, given through the image picker's config plugin;
+without it iOS ends the app as the camera opens. Expo Go carries its own.
+
+```json
+{
+  "expo": {
+    "plugins": [["expo-image-picker", { "cameraPermission": "The editor takes a photo to put in a document." }]]
+  }
+}
+```

@@ -1,8 +1,9 @@
-import { Fragment, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentRect, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import { DEFAULT_TOOLBAR_WORDS } from '@/components/editor/web/editor/native/toolbar-words';
 import { CodeIcon } from '../../icons/lucide/code-icon';
@@ -26,10 +27,12 @@ import {
   type ContentConfig,
   type EditorBridge,
   type EditorContentBridgeProps,
+  type EditorContentProps,
   type EditorPanelName,
   type StandardFeatureName,
 } from '../../lib/editor-bridge';
 import { createFamilyContext } from '../../lib/family-context';
+import { createNativeUploads, nativeUploadFileOf, type NativeUpload } from '../../lib/native-uploads';
 import { Icon, type IconProps } from '../../ui/icon';
 import EditorContent from './editor-content';
 import { EditorKeyboardDock } from './editor-keyboard-dock';
@@ -57,10 +60,14 @@ interface DocumentEditorHandle {
   getJSON(): DocJSON | null;
 }
 
+/** What the content is handed beside its value: the bridge's props and the upload calls the root answers. */
+type DocumentEditorContentProps = EditorContentBridgeProps &
+  Pick<EditorContentProps, 'onUploadBegin' | 'onUploadCancel'>;
+
 /** What the root hands the parts drawn inside it. */
 interface DocumentEditorState {
   bridge: EditorBridge;
-  contentProps: EditorContentBridgeProps;
+  contentProps: DocumentEditorContentProps;
   config: ContentConfig;
   /** The view the content draws in, which the panels measure a request's rect from. */
   contentView: RefObject<View | null>;
@@ -150,6 +157,14 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   /** The accessible name of the grip beside a block. Default: `Block handle`. */
   gripLabel?: string;
   /**
+   * Stores a file the author chose or pasted and answers the web address it is read from: the native stand-in for
+   * the web's `upload` option of the image, file and media features, whose blocks upload once it is given. The file
+   * is the app's: a picked one at the picker's `uri`, a pasted one written to the app's cache first. Read once.
+   */
+  upload?: NativeUpload;
+  /** The web's `accept` and `maxBytes` options of those features, `{ accept, maxBytes }`. Read once. */
+  uploadLimits?: UploadLimits;
+  /**
    * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar`, `DocumentEditorSlashMenu` and
    * `DocumentEditorBlockMenu`, among its own markup. Given none, the editor draws its content, then its toolbar: under
    * the content while the content has no focus, and on the keyboard in an `EditorKeyboardDock` while it has, and its
@@ -174,6 +189,8 @@ function DocumentEditor({
   onChange,
   blockMenuLabel,
   gripLabel,
+  upload,
+  uploadLimits,
   children,
   ...props
 }: DocumentEditorProps): ReactNode {
@@ -184,7 +201,35 @@ function DocumentEditor({
   const readied = useRef(false);
   // The web builds its features once too; the rest the content applies as they change.
   const [builtFeatures] = useState(features);
-  const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel };
+  const [builtUploads] = useState(upload === undefined ? undefined : (uploadLimits ?? {}));
+  const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel, uploads: builtUploads };
+  const hostUpload = useRef(upload);
+  hostUpload.current = upload;
+  // The uploads the content began and has not seen settle, which a reload of the content or an unmount stops.
+  const begun = useRef(new Set<number>());
+  const [uploads] = useState(() =>
+    createNativeUploads(
+      (file, options) =>
+        hostUpload.current?.(file, options) ?? Promise.reject(new Error('The editor was given no upload')),
+      {
+        // The WebView's proxy answers no method until the content registers its handle.
+        progress: (id, fraction) => {
+          const handle = bridge.contentRef.current;
+          if (typeof handle?.uploadProgress === 'function') handle.uploadProgress(id, fraction);
+        },
+        settled: (id, result) => {
+          begun.current.delete(id);
+          const handle = bridge.contentRef.current;
+          if (typeof handle?.uploadSettled === 'function') handle.uploadSettled(id, result);
+        },
+      },
+    ),
+  );
+  const stopUploads = () => {
+    for (const id of begun.current) uploads.cancel(id);
+    begun.current.clear();
+  };
+  useEffect(() => stopUploads, []);
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const { sideBySide } = useEditorLayout();
@@ -194,8 +239,24 @@ function DocumentEditor({
     setPanel((open) => (sideBySide && name === 'presets' && open?.name === 'presets' ? null : { name, anchor }));
   };
 
-  const contentProps: EditorContentBridgeProps = {
+  const contentProps: DocumentEditorContentProps = {
     ...bridge.contentProps,
+    onUploadBegin: (id, file) => {
+      const checked = nativeUploadFileOf(file);
+      if (!Number.isSafeInteger(id) || checked === null) return;
+      begun.current.add(id);
+      uploads.begin(id, checked);
+    },
+    onUploadCancel: (id) => {
+      if (!Number.isSafeInteger(id)) return;
+      begun.current.delete(id);
+      uploads.cancel(id);
+    },
+    onContentReady: () => {
+      // A reloaded content numbers its uploads from 1 again, so an answer to one begun before would reach another.
+      stopUploads();
+      bridge.contentProps.onContentReady();
+    },
     onSnapshot: (snapshot) => {
       last.current = snapshot;
       bridge.contentProps.onSnapshot(snapshot);
@@ -256,6 +317,7 @@ function DocumentEditor({
         onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
         contentView={contentView}
         panels={sideBySide ? DOCUMENT_EDITOR_ROOT_PANELS_BESIDE : DOCUMENT_EDITOR_ROOT_PANELS}
+        uploadLimits={builtUploads}
       />
     </View>
   );

@@ -69,6 +69,8 @@ catalogs:
     "expo-font": "~56.0.7"
     "expo-image": "~56.0.13"
     "expo-image-picker": "~56.0.25"
+    "expo-document-picker": "~56.0.4"
+    "expo-file-system": "~56.0.11"
     "babel-preset-expo": "~56.0.21"
     "jest-expo": "~56.0.6"
     "react-native-svg": "15.15.4"

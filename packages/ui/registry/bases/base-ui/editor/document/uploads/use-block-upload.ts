@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import type { UploadMessages } from './upload';
+import type { UploadMessages, UploadSource } from './upload';
 import { uploadStoreOf, type UploadEntry, type UploadRequest } from './upload-store';
 
 /** Where a block is: the editor it is in and its position there, read when it is needed. */
@@ -17,8 +17,14 @@ export interface BlockUpload {
   readonly entry: UploadEntry | null;
   /** The types its file picker offers. */
   readonly accept: string;
+  /** Which of the block's addresses it fills. */
+  readonly slot: string;
+  /** Where the block is, which a native host is asked for a file at. */
+  readonly place: BlockPlace;
+  /** The block's position now; undefined once it is gone. */
+  position(): number | undefined;
   /** Uploads `file`; answers why it is refused before it is sent, or null once it started. */
-  start(file: File): string | null;
+  start(file: UploadSource): string | null;
   /** Stops the upload, or drops a failed one; the block is left as it was. */
   cancel(): void;
   retry(): void;
@@ -71,6 +77,9 @@ export function useBlockUpload(
   return {
     entry,
     accept: request.limits.accept ?? request.accept,
+    slot,
+    place,
+    position: () => positionOf(place),
     start: (file) => {
       const pos = positionOf(place);
       return pos === undefined ? null : store.start(pos, slot, file, request);

@@ -15,7 +15,11 @@ describe('simulatedUpload', () => {
     const progress: number[] = [];
     const upload = simulatedUpload({ address: (picked) => `https://cdn.test/${picked.name}`, duration: 100 });
 
-    const answer = upload(file, { signal: new AbortController().signal, onProgress: (step) => progress.push(step) });
+    const answer = upload(file, {
+      id: 1,
+      signal: new AbortController().signal,
+      onProgress: (step) => progress.push(step),
+    });
     await vi.advanceTimersByTimeAsync(100);
 
     await expect(answer).resolves.toEqual({ url: 'https://cdn.test/cat.png' });
@@ -26,7 +30,7 @@ describe('simulatedUpload', () => {
   it('fails a file it is told to fail', async () => {
     const upload = simulatedUpload({ address: () => 'https://cdn.test/a', fails: () => true, duration: 100 });
 
-    const answer = upload(file, { signal: new AbortController().signal, onProgress: () => {} });
+    const answer = upload(file, { id: 1, signal: new AbortController().signal, onProgress: () => {} });
     const settled = expect(answer).rejects.toThrow('The simulated upload failed.');
     await vi.advanceTimersByTimeAsync(100);
 
@@ -38,7 +42,7 @@ describe('simulatedUpload', () => {
     const progress: number[] = [];
     const upload = simulatedUpload({ address: () => 'https://cdn.test/a', duration: 100 });
 
-    const answer = upload(file, { signal: controller.signal, onProgress: (step) => progress.push(step) });
+    const answer = upload(file, { id: 1, signal: controller.signal, onProgress: (step) => progress.push(step) });
     const settled = expect(answer).rejects.toBeDefined();
     await vi.advanceTimersByTimeAsync(30);
     controller.abort();

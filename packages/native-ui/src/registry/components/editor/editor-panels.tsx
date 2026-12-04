@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import { Platform, type LayoutRectangle, type View } from 'react-native';
+import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
@@ -33,6 +34,8 @@ interface EditorPanelsContentProps {
   emptyText?: string;
   /** A menu panel's list's accessible name, in place of its default. */
   label?: string;
+  /** The host's caps on an upload, which the upload panel refuses a file over. */
+  uploadLimits?: UploadLimits;
 }
 
 /** How one panel is drawn: its title in the host's words, its content, and whether it takes the focus. */
@@ -70,7 +73,18 @@ const EDITOR_PANELS_BY_NAME: Partial<Record<EditorPanelName, EditorPanelsRow>> =
   },
   upload: {
     title: (words) => words.uploads.upload,
-    content: lazy(() => import('./upload-panel').then(({ UploadPanel }) => ({ default: UploadPanel }))),
+    content: lazy(() =>
+      import('./upload-panel').then(({ UploadPanel }) => ({
+        default: function EditorPanelsUpload({
+          bridge,
+          messages,
+          onDone,
+          uploadLimits,
+        }: EditorPanelsContentProps): ReactNode {
+          return <UploadPanel bridge={bridge} limits={uploadLimits} messages={messages} onDone={onDone} />;
+        },
+      })),
+    ),
   },
   address: {
     title: (words) => words.uploads.link,
@@ -99,6 +113,7 @@ const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPane
   slash: 'slash',
   link: 'link',
   'block-menu': 'block-menu',
+  upload: 'upload',
 };
 
 /**
@@ -182,6 +197,8 @@ interface EditorPanelsProps {
   emptyText?: string;
   /** A menu panel's list's accessible name, in place of its default. */
   label?: string;
+  /** The host's caps on an upload, which the upload panel refuses a file over. */
+  uploadLimits?: UploadLimits;
 }
 
 /**
@@ -204,6 +221,7 @@ function EditorPanels({
   panels,
   emptyText,
   label,
+  uploadLimits,
 }: EditorPanelsProps): ReactNode {
   const { request } = bridge;
   const drawn = (name: EditorPanelName | undefined): name is EditorPanelName =>
@@ -263,7 +281,14 @@ function EditorPanels({
         <EditorPanelTitle>{row.title(editorWordsOf(messages))}</EditorPanelTitle>
       </EditorPanelHeader>
       <Suspense fallback={null}>
-        <Content bridge={bridge} messages={messages} onDone={done} emptyText={emptyText} label={label} />
+        <Content
+          bridge={bridge}
+          messages={messages}
+          onDone={done}
+          emptyText={emptyText}
+          label={label}
+          uploadLimits={uploadLimits}
+        />
       </Suspense>
     </EditorPanel>
   );

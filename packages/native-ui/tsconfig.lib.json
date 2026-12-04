@@ -33,7 +33,8 @@
     "src/**/*.test.ts",
     "src/**/*.testing.ts",
     "src/registry/components/editor/**",
-    "src/registry/lib/editor-*"
+    "src/registry/lib/editor-*",
+    "src/registry/lib/native-uploads.ts"
   ],
   "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
   "references": [

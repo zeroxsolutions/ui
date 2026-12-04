@@ -65,6 +65,8 @@
     "expo-clipboard": "catalog:expo",
     "expo-constants": "catalog:expo",
     "expo-font": "catalog:expo",
+    "expo-document-picker": "catalog:expo",
+    "expo-file-system": "catalog:expo",
     "expo-image": "catalog:expo",
     "expo-image-picker": "catalog:expo",
     "expo-splash-screen": "catalog:expo",

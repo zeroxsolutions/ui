@@ -9,6 +9,12 @@ import {
   type EditorEmailBlock,
   type EditorProfile,
 } from '@zeroxsolutions/editor-core/profiles/index';
+import {
+  bridgedUpload,
+  hostUploadMessages,
+  uploadFileOf,
+  type BridgedUpload,
+} from '@/components/editor/web/editor/native/bridged-upload';
 import { createContentBridge, type ContentBridge } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeSource } from '@/components/editor/web/editor/native/chrome-source';
 import type { JSONValue } from '@/components/editor/web/editor/native/protocol';
@@ -35,6 +41,7 @@ import {
   toggleHeading,
 } from '@/components/editor/web/editor/document/features/index';
 import { documentPresets, presetsFeature } from '@/components/editor/web/editor/document/features/presets/index';
+import type { BlockUploadOptions } from '@/components/editor/web/editor/document/uploads/upload';
 import {
   EmailEditor,
   EmailEditorContent,
@@ -51,13 +58,16 @@ import type {
 import { EditorPortalContainerContext } from '../../lib/editor-portal-container';
 import { contentBlocks, contentFeatures, contentPresets } from './content-features';
 
-/** Each standard feature a host names, built with its default options. */
+/**
+ * Each standard feature a host names, built with its default options; a feature whose blocks upload takes the
+ * content's upload options, which are empty where the host gave no `upload`.
+ */
 const STANDARD_FEATURES = {
   standard: () => standardKit(),
   callout: () => callout(),
   toggle: () => toggle(),
   link: () => link(),
-  image: () => image(),
+  image: (uploads) => image(uploads),
   table: () => table(),
   codeBlock: () => codeBlock(),
   mermaid: () => mermaid(),
@@ -68,19 +78,19 @@ const STANDARD_FEATURES = {
   button: () => button(),
   columns: () => columns(),
   bookmark: () => bookmark(),
-  file: () => file(),
-  media: () => media(),
+  file: (uploads) => file(uploads),
+  media: (uploads) => media(uploads),
   tableOfContents: () => tableOfContents(),
   presets: () => presetsFeature([...documentPresets(), ...contentPresets]),
-} as const satisfies Record<StandardFeatureName, () => EditorFeature>;
+} as const satisfies Record<StandardFeatureName, (uploads: BlockUploadOptions) => EditorFeature>;
 
 /**
  * The features of the standard names a document holds and the app's own, with the app's presets offered even where
  * the document names no `presets`.
  */
-function documentFeatures(names: readonly StandardFeatureName[]): EditorFeature[] {
+function documentFeatures(names: readonly StandardFeatureName[], uploads: BlockUploadOptions): EditorFeature[] {
   const ownPresets = !names.includes('presets') && contentPresets.length > 0 ? [presetsFeature(contentPresets)] : [];
-  return [...names.map((name) => STANDARD_FEATURES[name]()), ...ownPresets, ...contentFeatures];
+  return [...names.map((name) => STANDARD_FEATURES[name](uploads)), ...ownPresets, ...contentFeatures];
 }
 
 /** `profile` with the app's own blocks added, which `EmailEditor` refuses unless its profile holds each one. */
@@ -117,6 +127,8 @@ function EditorContent({
   onSnapshot,
   onRequest,
   onContentReady,
+  onUploadBegin,
+  onUploadCancel,
   ref,
 }: EditorContentProps): ReactNode {
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -125,7 +137,30 @@ function EditorContent({
   const bridge = useRef<ContentBridge | null>(null);
   const emit = useRef(onSnapshot);
   emit.current = onSnapshot;
-  const [features] = useState(() => documentFeatures(config.features ?? []));
+  const editorRef = useRef<IEditor | null>(null);
+  editorRef.current = editor;
+  const uploadCalls = useRef({ onUploadBegin, onUploadCancel });
+  uploadCalls.current = { onUploadBegin, onUploadCancel };
+  // The host's upload, run on the native side and answered through the handle; none where the host gave no `upload`.
+  const [upload] = useState<BridgedUpload | null>(() => {
+    if (config.uploads === undefined) return null;
+    const bridged = bridgedUpload({
+      begin: (id, source) => {
+        uploadFileOf(source).then(
+          (file) => uploadCalls.current.onUploadBegin?.(id, file),
+          () => bridged.settled(id, { error: 'The file could not be read' }),
+        );
+      },
+      cancel: (id) => uploadCalls.current.onUploadCancel?.(id),
+    });
+    return bridged;
+  });
+  const [features] = useState(() =>
+    documentFeatures(
+      config.features ?? [],
+      upload === null ? {} : { ...config.uploads, upload, messages: () => hostUploadMessages(editorRef.current) },
+    ),
+  );
   const [profile] = useState(() =>
     kind === 'sms' ? (config.profile ?? smsProfile()) : withContentBlocks(config.profile ?? emailProfile()),
   );
@@ -141,8 +176,14 @@ function EditorContent({
       run: (name: JSONValue, args: JSONValue) => {
         if (typeof name === 'string') bridge.current?.run({ name, args: args ?? undefined });
       },
+      uploadProgress: (id: JSONValue, fraction: JSONValue) => {
+        upload?.progress(id, fraction);
+      },
+      uploadSettled: (id: JSONValue, result: JSONValue) => {
+        upload?.settled(id, result);
+      },
     }),
-    [],
+    [upload],
   );
 
   useEffect(() => {

@@ -40,7 +40,14 @@ jest.mock('./editor-content', () => {
     mockContent.register = () => setRegistered(true);
     useImperativeHandle(
       props.ref,
-      () => (registered ? { run: (...args) => void mockContent.runs.push(args) } : ({} as EditorContentHandle)),
+      () =>
+        registered
+          ? {
+              run: (...args) => void mockContent.runs.push(args),
+              uploadProgress: () => undefined,
+              uploadSettled: () => undefined,
+            }
+          : ({} as EditorContentHandle),
       [registered],
     );
     return null;
@@ -536,5 +543,41 @@ describe('DocumentEditor', () => {
       ['setSlashQuery', { query: '' }],
       ['setSlashQuery', { query: null }],
     ]);
+  });
+
+  it("aborts the host's uploads when the content reloads, and when the editor unmounts", async () => {
+    const signals: AbortSignal[] = [];
+    const upload = (_file: unknown, { signal }: { signal: AbortSignal }) => {
+      signals.push(signal);
+      return new Promise<{ url: string }>(() => undefined);
+    };
+    const view = await render(<DocumentEditor upload={upload} />);
+    await load();
+    const photo = { uri: 'file:///photos/cat.jpg', name: 'cat.jpg', mimeType: 'image/jpeg', size: 2048 };
+
+    await act(async () => mockContent.props?.onUploadBegin?.(1, photo));
+    expect(signals.map((signal) => signal.aborted)).toEqual([false]);
+    // A reloaded content numbers its uploads from 1 again.
+    await act(async () => mockContent.props?.onContentReady());
+    expect(signals.map((signal) => signal.aborted)).toEqual([true]);
+
+    await act(async () => mockContent.props?.onUploadBegin?.(1, photo));
+    await view.unmount();
+    expect(signals.map((signal) => signal.aborted)).toEqual([true, true]);
+  });
+
+  it('refuses a malformed upload from the content', async () => {
+    const upload = jest.fn(() => new Promise<{ url: string }>(() => undefined));
+    await render(<DocumentEditor upload={upload} />);
+    await load();
+
+    for (const file of [{ uri: 'file:///a.jpg', name: 'a.jpg', mimeType: 'image/jpeg' }, { uri: 3 }, null]) {
+      await act(async () => mockContent.props?.onUploadBegin?.(1, file as never));
+    }
+    await act(async () =>
+      mockContent.props?.onUploadBegin?.(1.5, { uri: 'file:///a.jpg', name: 'a.jpg', mimeType: 'image/jpeg', size: 1 }),
+    );
+
+    expect(upload).not.toHaveBeenCalled();
   });
 });

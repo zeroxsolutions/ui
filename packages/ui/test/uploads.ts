@@ -1,10 +1,10 @@
 import { cdp, page, server, userEvent, type Locator } from 'vitest/browser';
 import { centreOf } from './pointer';
-import type { EditorUpload } from '../registry/bases/base-ui/editor/document/uploads/upload';
+import type { EditorUpload, UploadSource } from '../registry/bases/base-ui/editor/document/uploads/upload';
 
 /** One call of a held upload, which the spec answers by hand. */
 export interface HeldUploadCall {
-  readonly file: File;
+  readonly file: UploadSource;
   readonly signal: AbortSignal;
   progress(fraction: number): void;
   answer(url: string): void;

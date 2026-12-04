@@ -1,10 +1,10 @@
-import type { EditorUpload } from './upload';
+import type { EditorUpload, UploadSource } from './upload';
 
 export interface SimulatedUploadOptions {
   /** The address each file answers with. It must already serve something, since nothing stores the file. */
-  address(file: File): string;
+  address(file: UploadSource): string;
   /** Whether the upload of `file` fails once its progress is full, to show a failure and its retry. */
-  fails?(file: File): boolean;
+  fails?(file: UploadSource): boolean;
   /** How long a file takes to upload, in ms. Default 2000. */
   duration?: number;
 }
