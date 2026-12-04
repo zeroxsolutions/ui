@@ -78,3 +78,26 @@ test('a tooltip in the content is drawn in the style', async ({ page }) => {
   );
   expect(holdsTooltipNotCaption).toBe(true);
 });
+
+test('typing goes on while the slash menu is open', async ({ page }) => {
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox');
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.click();
+
+  await page.keyboard.type('/');
+  const quote = page.getByRole('button', { name: 'Quote' });
+  await expect(quote).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Heading 1' })).toBeVisible();
+  await page.keyboard.type('quo');
+
+  await expect(textbox).toHaveText('/quo');
+  await expect(textbox).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Heading 1' })).toBeHidden();
+  await quote.click();
+
+  await expect(textbox.locator('blockquote')).toBeVisible();
+  await expect(textbox).toHaveText('');
+  await expect(textbox).toBeFocused();
+  await expect(quote).toBeHidden();
+});

@@ -136,6 +136,7 @@ const EDITOR_SOURCES = [
   'src/registry/components/editor/editor-block-menu.tsx',
   'src/registry/components/editor/editor-content.tsx',
   'src/registry/components/editor/editor-keyboard-dock.tsx',
+  'src/registry/components/editor/editor-menu.tsx',
   'src/registry/components/editor/editor-panel.tsx',
   'src/registry/components/editor/editor-panels.tsx',
   'src/registry/components/editor/editor-presets-panel.tsx',

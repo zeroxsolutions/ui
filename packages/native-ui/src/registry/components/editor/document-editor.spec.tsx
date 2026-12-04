@@ -86,6 +86,19 @@ const LINK_REQUEST: ChromeRequest = {
   rect: { x: 12, y: 40, width: 30, height: 18 },
 };
 
+/** What the content asks for as the author types `/` at the top of the document. */
+const SLASH_REQUEST: ChromeRequest = { type: 'slash', query: '', rect: { x: 12, y: 40, width: 1, height: 18 } };
+
+/** A focused empty paragraph after a typed `/`, whose slash menu offers two basic blocks and an advanced one. */
+const SLASH_SNAPSHOT: ContentSnapshot = {
+  ...SNAPSHOT,
+  slashItems: [
+    item('h1', 'Heading 1', { group: 'Basic', description: 'A big section heading' }),
+    item('blockquote', 'Quote', { group: 'Basic' }),
+    item('table', 'Table', { group: 'Advanced' }),
+  ],
+};
+
 /** Where a device lays the content out in the window. */
 const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 400 };
 /** Where a device lays the toolbar's colour key out in the window. */
@@ -259,5 +272,48 @@ describe('DocumentEditor', () => {
       ['focus', null],
     ]);
     expect(screen.queryByRole('heading', { name: 'Link', ...FADING_IN })).toBeNull();
+  });
+  /** Opens the slash menu as the content asks for it after a typed `/`, and lets its rows load and draw. */
+  async function openSlashMenu(): Promise<void> {
+    await render(<EditorScreen />);
+    await load(SLASH_SNAPSHOT);
+    await act(async () => mockContent.props?.onRequest(SLASH_REQUEST));
+    await finishMotion();
+  }
+
+  it('lists the items the content sends, in its order', async () => {
+    await openSlashMenu();
+
+    const title = screen.getByRole('heading', { name: 'Type to search', ...FADING_IN });
+    const panel = dialogAround(title);
+    if (panel === null) throw new Error('The slash menu is drawn in no dialog');
+    expect(
+      within(panel)
+        .getAllByRole('button', FADING_IN)
+        .map((row) => row.props.accessibilityLabel),
+    ).toEqual(['Heading 1', 'Quote', 'Table']);
+    expect(within(panel).getByText('Advanced', FADING_IN)).toBeOnTheScreen();
+  });
+
+  it("runs insertSlashItem with the pressed item's id", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openSlashMenu();
+
+    await user.press(screen.getByRole('button', { name: 'Quote', ...FADING_IN }));
+
+    expect(mockContent.runs).toEqual([
+      ['insertSlashItem', { id: 'blockquote' }],
+      ['dismissRequest', { type: 'slash' }],
+    ]);
+  });
+
+  it('closes when the content sends slash-closed', async () => {
+    await openSlashMenu();
+    expect(screen.getByRole('button', { name: 'Quote', ...FADING_IN })).toBeOnTheScreen();
+
+    await act(async () => mockContent.props?.onRequest({ type: 'slash-closed' }));
+    await finishMotion();
+
+    expect(screen.queryByRole('button', { name: 'Quote', ...FADING_IN })).toBeNull();
   });
 });

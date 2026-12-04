@@ -6,7 +6,13 @@ import { DocumentEditor } from '../components/editor/document-editor';
 import EditorContent from '../components/editor/editor-content';
 import { Button } from '../ui/button';
 import { Text } from '../ui/text';
-import { useEditorBridge, type ContentValue, type EditorContentHandle, type EditorContentProps } from './editor-bridge';
+import {
+  useEditorBridge,
+  type ContentValue,
+  type EditorBridge,
+  type EditorContentHandle,
+  type EditorContentProps,
+} from './editor-bridge';
 import { EMPTY_SNAPSHOT_FIELDS } from './editor-bridge.testing';
 
 /** What the fake content was last given, the commands it ran, and how it registers its handle. */
@@ -268,5 +274,23 @@ describe('useEditorBridge', () => {
     await user.press(screen.getByText('Dismiss'));
 
     expect(mockContent.runs).toEqual([['dismissRequest', { type: 'slash-closed' }]]);
+  });
+  it('names the request that arrived in the same tick as the dismiss', async () => {
+    const held: { bridge: EditorBridge | null } = { bridge: null };
+    function Holder(): ReactNode {
+      const bridge = useEditorBridge({});
+      held.bridge = bridge;
+      return <EditorContent kind="document" config={{}} ref={bridge.contentRef} {...bridge.contentProps} />;
+    }
+    await render(<Holder />);
+    await act(async () => mockContent.register());
+
+    await act(async () => {
+      content().onRequest({ type: 'slash', query: '', rect: { x: 0, y: 0, width: 1, height: 18 } });
+      held.bridge?.dismissRequest();
+    });
+
+    expect(mockContent.runs).toEqual([['dismissRequest', { type: 'slash' }]]);
+    expect(held.bridge?.request).toBeNull();
   });
 });

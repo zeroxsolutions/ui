@@ -164,6 +164,8 @@ function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridge
   const contentRef = useRef<EditorContentHandle | null>(null);
   const [snapshot, setSnapshot] = useState<ContentSnapshot | null>(null);
   const [request, setRequest] = useState<ChromeRequest | null>(null);
+  // The request as last sent or dismissed, which a dismiss in the tick a request arrives in reads before a render.
+  const openRequest = useRef<ChromeRequest | null>(null);
   const [{ epoch, restored }, setReady] = useState<ReadyState>({ epoch: 0, restored: null });
   const reported = useRef<ReportedValue[]>([]);
   const latest = useRef<{
@@ -207,6 +209,7 @@ function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridge
     reported.current = [];
     const restoring: RestoredValue | null =
       last === null ? null : { value: latest.current.snapshotValue(last), hostValue: latest.current.value };
+    openRequest.current = null;
     setRequest(null);
     setReady((current) => ({
       epoch: current.epoch + 1,
@@ -220,6 +223,18 @@ function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridge
     handle.run(name, args ?? null);
   }, []);
 
+  const onRequest = useCallback((next: ChromeRequest) => {
+    openRequest.current = next;
+    setRequest(next);
+  }, []);
+
+  const dismissRequest = useCallback(() => {
+    const open = openRequest.current;
+    openRequest.current = null;
+    if (open !== null) run('dismissRequest', { type: open.type } satisfies BridgeCommandArgs['dismissRequest']);
+    setRequest(null);
+  }, [run]);
+
   return {
     contentRef,
     snapshot,
@@ -227,11 +242,8 @@ function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridge
     can: (key) => snapshot?.can[key] ?? false,
     isActive: (key) => snapshot?.active[key] ?? false,
     request,
-    dismissRequest: () => {
-      if (request !== null) run('dismissRequest', { type: request.type } satisfies BridgeCommandArgs['dismissRequest']);
-      setRequest(null);
-    },
-    contentProps: { value: sent, echoOf, epoch, style, theme, onSnapshot, onRequest: setRequest, onContentReady },
+    dismissRequest,
+    contentProps: { value: sent, echoOf, epoch, style, theme, onSnapshot, onRequest, onContentReady },
   };
 }
 

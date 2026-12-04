@@ -2,6 +2,7 @@ import type { BridgeCommandArgs, JSONValue } from './protocol';
 import { insertPreset, setPresetQuery } from './snapshot/presets';
 import { insertSlashItem } from './snapshot/slash-items';
 import type { SnapshotContext } from './snapshot/snapshot-context';
+import { dismissSlashRequest } from './use-slash-requests';
 
 /** Runs one bridge command in the content and answers whether it applied. */
 type BridgeCommand<Name extends keyof BridgeCommandArgs> = (
@@ -9,9 +10,20 @@ type BridgeCommand<Name extends keyof BridgeCommandArgs> = (
   args: BridgeCommandArgs[Name],
 ) => boolean;
 
-/** Stops asking for the panel a request opened; false until the content keeps a request open to stop. */
-function dismissRequest(_context: SnapshotContext, _args: BridgeCommandArgs['dismissRequest']): boolean {
-  return false;
+/** Whether `args` is what `dismissRequest` takes, which the host sends as JSON the content cannot trust. */
+function isDismissArgs(args: unknown): args is { type: string } {
+  if (typeof args !== 'object' || args === null || Array.isArray(args)) return false;
+  const keys = Object.keys(args);
+  return keys.length === 1 && keys[0] === 'type' && typeof (args as { type: unknown }).type === 'string';
+}
+
+/**
+ * Stops asking for the panel the host closed: a slash menu closes as Escape closes it. Answers false where the
+ * content asks for no such panel, as once it has sent `slash-closed`, and for arguments other than `{ type: string }`.
+ */
+function dismissRequest({ editor }: SnapshotContext, args: unknown): boolean {
+  if (!isDismissArgs(args)) return false;
+  return args.type === 'slash' && dismissSlashRequest(editor);
 }
 
 /** The commands the content bridge runs before the editor's own, by the name the host sends. */

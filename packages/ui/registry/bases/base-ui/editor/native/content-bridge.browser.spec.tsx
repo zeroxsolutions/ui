@@ -5,15 +5,17 @@ import type { Delta, DocJSON, IEditor, NodeJSON } from '@zeroxsolutions/editor-c
 import { emailProfile, type EditorEmailBlock } from '@zeroxsolutions/editor-core/profiles/index';
 import '../../../../../test/nova-style.css';
 import '../styles.css';
+import { codeBlock, table, tableOfContents } from '../document/features/index';
 import { link } from '../document/features/link/index';
 import { standardKit } from '../document/features/standard/index';
 import { DEFAULT_LAYOUT_WORDS } from '../document/layout/layout-words';
-import { DocumentEditor } from '../document/react/document-editor';
+import { DocumentEditor, DocumentEditorContent, DocumentEditorSlashMenu } from '../document/react/document-editor';
 import { EmailEditor } from '../profiles/email/email-editor';
 import type { ProfileEditorMessages } from '../profiles/messages';
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import { createContentBridge, type ContentBridge, type ContentSnapshot } from './content-bridge';
+import type { ChromeRequest } from './protocol';
 
 const source: ChromeSource = {
   slash: () => [],
@@ -34,13 +36,13 @@ interface Bridged {
 
 /**
  * Starts a bridge on `editor` whose frames run only when the spec calls `frame`, and runs its first one; `messages`
- * are the words it names the toolbar's items in.
+ * are the words it names the toolbar's items in, and `from` what the editor holds besides its `IEditor`.
  */
-function bridgeOn(editor: IEditor, messages?: Partial<ProfileEditorMessages>): Bridged {
+function bridgeOn(editor: IEditor, messages?: Partial<ProfileEditorMessages>, from: ChromeSource = source): Bridged {
   const held: (() => void)[] = [];
   const emitted: ContentSnapshot[] = [];
   const bridge = createContentBridge(editor, {
-    source,
+    source: from,
     messages,
     emit: (snapshot) => emitted.push(snapshot),
     frame: (callback) => held.push(callback),
@@ -74,6 +76,41 @@ async function mountDocument(
   });
   return bridgeOn(editor, messages);
 }
+
+/** The features the slash menu's cases offer, whose items a query such as `tab` filters to a few. */
+const SLASH_FEATURES = () => [standardKit(), table(), tableOfContents(), codeBlock()];
+
+/**
+ * Mounts a Document Editor of `features` that asks a host for its slash menu, on one empty paragraph, and starts a
+ * bridge on it with the source the editor hands; `requests` holds what it asked the host for.
+ */
+async function mountAskingDocument(
+  features = SLASH_FEATURES(),
+): Promise<Bridged & { requests: ChromeRequest[]; source: ChromeSource }> {
+  let ready: IEditor | null = null;
+  let handed: ChromeSource | null = null;
+  const requests: ChromeRequest[] = [];
+  await render(
+    <div className="style-nova p-12">
+      <DocumentEditor
+        chrome="host"
+        features={features}
+        content={{ type: 'doc', content: [paragraph()] }}
+        onReady={(editor) => (ready = editor)}
+        onChromeSource={(given) => (handed = given)}
+        onChromeRequest={(request) => requests.push(request)}
+      />
+    </div>,
+  );
+  const [editor, given] = await vi.waitFor(() => {
+    if (!ready || !handed) throw new Error('the editor is not ready');
+    return [ready, handed] as const;
+  });
+  return { ...bridgeOn(editor, undefined, given), requests, source: given };
+}
+
+/** The ids of the slash menu's items the content last sent. */
+const slashIdsOf = (bridged: Bridged): string[] => bridged.emitted.at(-1)!.slashItems.map(({ id }) => id);
 
 async function mountEmail(): Promise<Bridged> {
   let ready: IEditor | null = null;
@@ -184,8 +221,6 @@ describe('createContentBridge', () => {
   });
 
   it.each([
-    ['dismissRequest', { type: 'slash' }],
-    ['insertSlashItem', { id: 'heading' }],
     ['setPresetQuery', { query: 'hero' }],
     ['insertPreset', { id: 'hero', level: 'top' }],
   ])('answers false to the bridge command %s until its panel is wired', async (name, args) => {
@@ -407,5 +442,125 @@ describe('createContentBridge', () => {
     expect(bridged.bridge.run({ name: 'unsetLink' })).toBe(true);
     await expect.element(textbox.getByRole('link')).not.toBeInTheDocument();
     await expect.element(textbox.getByText('Read the docs today')).toBeInTheDocument();
+  });
+  it('lists the slash items the features offer, filtered as the web filters', async () => {
+    let titled: ChromeSource | null = null;
+    const host = await render(
+      <div className="style-nova p-12">
+        <DocumentEditor
+          chrome="host"
+          features={SLASH_FEATURES()}
+          onChromeRequest={() => undefined}
+          onChromeSource={(given) => (titled = given)}
+        />
+      </div>,
+    );
+    const items = await vi.waitFor(() => {
+      if (!titled) throw new Error('the editor is not ready');
+      return titled.slash();
+    });
+    await host.unmount();
+    const web = await render(
+      <div className="style-nova p-12">
+        <DocumentEditor features={SLASH_FEATURES()} content={{ type: 'doc', content: [paragraph()] }}>
+          <DocumentEditorContent />
+          <DocumentEditorSlashMenu />
+        </DocumentEditor>
+      </div>,
+    );
+    await userEvent.click(page.getByRole('textbox'));
+    await userEvent.keyboard('/tab');
+    const options = page.getByTestId('document-editor-slash-menu').getByRole('option');
+    await expect.element(options.first()).toBeVisible();
+    const shown = options
+      .elements()
+      .map((option) => option.querySelector('[data-slot=item-title]')?.textContent)
+      .map((title) => items.find((item) => item.title === title)?.id);
+    await web.unmount();
+
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/tab');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: 'tab' }));
+    bridged.frame();
+
+    expect(shown.length).toBeGreaterThan(1);
+    expect(slashIdsOf(bridged)).toEqual(shown);
+  });
+
+  it('inserts a slash item by id and removes the typed query', async () => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/quo');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: 'quo' }));
+
+    expect(bridged.bridge.run({ name: 'insertSlashItem', args: { id: 'blockquote' } })).toBe(true);
+    bridged.frame();
+
+    const doc = bridged.emitted.at(-1)!.doc;
+    expect(doc.content?.[0]?.type).toBe('blockquote');
+    expect(JSON.stringify(doc)).not.toContain('/quo');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toEqual({ type: 'slash-closed' }));
+  });
+
+  it('closes its slash menu as the host dismisses it, and keeps it closed while its query is typed on', async () => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/he');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: 'he' }));
+    bridged.frame();
+    expect(slashIdsOf(bridged)).toContain('h1');
+    expect(slashIdsOf(bridged)).not.toContain('divider');
+    const asked = bridged.requests.length;
+
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'slash' } })).toBe(true);
+    await userEvent.keyboard('a');
+    await vi.waitFor(() => expect(firstText(bridged.editor.getJSON())).toBe('/hea'));
+
+    expect(bridged.requests).toHaveLength(asked);
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'slash' } })).toBe(false);
+  });
+
+  it('ignores a dismiss that arrives after it sent slash-closed', async () => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: '' }));
+    await userEvent.keyboard('{Backspace}');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toEqual({ type: 'slash-closed' }));
+
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'slash' } })).toBe(false);
+    await userEvent.keyboard('/');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: '' }));
+  });
+
+  it.each([
+    ['no arguments', undefined],
+    ['an id that is no string', { id: 7 }],
+    ['an id beside another field', { id: 'blockquote', at: 1 }],
+    ['a bare id', 'blockquote'],
+    ['a list', ['blockquote']],
+    ['an id no feature offers', { id: 'no-such-item' }],
+  ])('refuses to insert a slash item given %s', async (_, args) => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/quo');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: 'quo' }));
+
+    expect(bridged.bridge.run({ name: 'insertSlashItem', args })).toBe(false);
+    expect(firstText(bridged.editor.getJSON())).toBe('/quo');
+  });
+
+  it.each([
+    ['no arguments', undefined],
+    ['a type that is no string', { type: 1 }],
+  ])('refuses to dismiss a request given %s', async (_, args) => {
+    const bridged = await mountAskingDocument();
+    await caretIn(bridged);
+    await userEvent.keyboard('/');
+    await vi.waitFor(() => expect(bridged.requests.at(-1)).toMatchObject({ type: 'slash', query: '' }));
+
+    expect(bridged.bridge.run({ name: 'dismissRequest', args })).toBe(false);
+    expect(bridged.bridge.run({ name: 'dismissRequest', args: { type: 'slash' } })).toBe(true);
   });
 });

@@ -5,10 +5,50 @@ import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ChromeRequest } from './protocol';
 import { caretRectOf } from './request-rect';
 
+/** The slash menu an editor has asked a host for, as a host's bridge reads it and closes it. */
+interface SlashRequestState {
+  /** What the author typed after the `/` of the menu asked for; null while none is asked for. */
+  query: string | null;
+  /** Closes the menu asked for as Escape does, sending no `slash-closed`; false where none is asked for. */
+  dismiss(): boolean;
+}
+
+/** The slash menu each editor that `useSlashRequests` asks for holds, while the hook asks for it. */
+const SLASH_REQUESTS = new WeakMap<IEditor, SlashRequestState>();
+
+/** The callbacks waiting on each editor's slash query, by the editor. */
+const SLASH_QUERY_LISTENERS = new WeakMap<IEditor, Set<() => void>>();
+
+/** Calls `listener` each time `slashQueryOf(editor)` changes; the returned function stops it. */
+export function onSlashQueryChange(editor: IEditor, listener: () => void): () => void {
+  let listeners = SLASH_QUERY_LISTENERS.get(editor);
+  if (listeners === undefined) {
+    listeners = new Set();
+    SLASH_QUERY_LISTENERS.set(editor, listeners);
+  }
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** What the author typed after the `/` of the slash menu `editor` asks a host for; null while it asks for none. */
+export function slashQueryOf(editor: IEditor): string | null {
+  return SLASH_REQUESTS.get(editor)?.query ?? null;
+}
+
+/**
+ * Closes the slash menu `editor` asks a host for, as the host closed it: the menu stays closed while its `/` lingers,
+ * as after Escape, and no `slash-closed` is sent back. Answers false where no menu is asked for, as once the content
+ * has already sent `slash-closed`.
+ */
+export function dismissSlashRequest(editor: IEditor): boolean {
+  return SLASH_REQUESTS.get(editor)?.dismiss() ?? false;
+}
+
 /**
  * Asks the host for the slash menu where `SlashMenu` would open it: a `slash` request each time the typed `/query`
  * changes or the page scrolls or resizes under it, and `slash-closed` once the `/` is gone, Escape dismissed it, or
- * `editor` became null or the component unmounted with the menu open.
+ * `editor` became null or the component unmounted with the menu open. A host closes the menu itself through
+ * `dismissSlashRequest`, and reads the typed query through `slashQueryOf`.
  * The `/query` keeps its inline highlight, with `placeholder` after a bare `/`. Pass a null `editor` to ask nothing.
  */
 export function useSlashRequests(
@@ -28,13 +68,34 @@ export function useSlashRequests(
     let dismissedFrom: number | null = null;
     let openFrom: number | null = null;
 
-    const close = () => {
+    const state: SlashRequestState = {
+      query: null,
+      dismiss: () => {
+        if (openFrom === null) return false;
+        dismissedFrom = openFrom;
+        forget();
+        sent = null;
+        return true;
+      },
+    };
+
+    const setQuery = (typed: string | null) => {
+      if (state.query === typed) return;
+      state.query = typed;
+      for (const listener of SLASH_QUERY_LISTENERS.get(editor) ?? []) listener();
+    };
+    const forget = () => {
       if (editor.status !== 'destroyed') editor.setSlashDecoration(null);
       openFrom = null;
+      setQuery(null);
+    };
+    const close = () => {
+      forget();
       if (sent === null) return;
       sent = null;
       live.current.onRequest?.({ type: 'slash-closed' });
     };
+    SLASH_REQUESTS.set(editor, state);
 
     const sync = (moved: boolean) => {
       const query = editor.isEditable() ? editor.triggerQuery('/') : null;
@@ -45,6 +106,7 @@ export function useSlashRequests(
         return;
       }
       openFrom = query.from;
+      setQuery(query.query);
       editor.setSlashDecoration({
         from: query.from,
         to: query.to,
@@ -80,6 +142,7 @@ export function useSlashRequests(
       window.removeEventListener('scroll', moved, true);
       window.removeEventListener('resize', moved);
       document.removeEventListener('keydown', onKeyDown, true);
+      if (SLASH_REQUESTS.get(editor) === state) SLASH_REQUESTS.delete(editor);
       // The editor stops asking as it turns read-only or unmounts, which leaves no `/` change to close the menu on.
       close();
     };

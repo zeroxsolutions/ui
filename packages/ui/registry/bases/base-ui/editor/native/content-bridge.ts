@@ -23,6 +23,7 @@ import { smsBodyOf } from './snapshot/sms-body';
 import type { SnapshotContext } from './snapshot/snapshot-context';
 import { variablesOf } from './snapshot/variables';
 import { DEFAULT_TOOLBAR_WORDS, type ToolbarWords } from './toolbar-words';
+import { onSlashQueryChange, slashQueryOf } from './use-slash-requests';
 
 /** One item of a menu or a toolbar the host draws, in the content's words; the host maps its `id` to an icon. */
 export interface MenuItemSnapshot {
@@ -207,6 +208,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const send = () => {
     asked = false;
     if (disposed || editor.status === 'destroyed') return;
+    context.slashQuery = slashQueryOf(editor);
     const active: Record<string, boolean> = {};
     const can: Record<string, boolean> = {};
     for (const { key, name, args, active: holds } of CHROME_COMMANDS) {
@@ -248,6 +250,8 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     ask();
   });
   const offSelection = editor.onSelectionUpdate(ask);
+  // Escape and a host's dismissal close the slash menu with no transaction, and change what it offers.
+  const offSlashQuery = onSlashQueryChange(editor, ask);
   ask();
 
   return {
@@ -267,6 +271,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       disposed = true;
       offChange();
       offSelection();
+      offSlashQuery();
     },
   };
 }
