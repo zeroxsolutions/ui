@@ -276,6 +276,33 @@ describe('blockIdentity', () => {
       expect(editor.getJSON()).toEqual(before);
     });
 
+    // Stand in for the document's lists, whose items carry no key.
+    const lists: EditorFeature = {
+      id: 'lists',
+      nodes: [
+        { name: 'bulletList', group: 'block', content: 'listItem+' },
+        { name: 'listItem', content: 'paragraph+' },
+      ],
+    };
+    const listItem = (text: string): NodeJSON => ({ type: 'listItem', content: [paragraph(text)] });
+
+    it.each([
+      ['a paragraph', [paragraph('one'), paragraph('two')], 0],
+      ['a list item', [{ type: 'bulletList', content: [listItem('one'), listItem('two')] }], 1],
+    ])('refuses moving %s past one of its kind, and says it cannot', (_, content, pos) => {
+      const free = mount(content, {}, [lists]);
+      free.engine.commands.setNodeSelection(pos);
+      expect(free.editor.can('moveBlock', { direction: 'down' })).toBe(true);
+
+      const { editor, engine } = mount(content, { structure: () => 'locked' }, [lists]);
+      engine.commands.setNodeSelection(pos);
+      const before = editor.getJSON();
+
+      expect(editor.can('moveBlock', { direction: 'down' })).toBe(false);
+      expect(editor.run('moveBlock', { direction: 'down' })).toBe(false);
+      expect(editor.getJSON()).toEqual(before);
+    });
+
     it('lets text, variables, marks and host ids through', () => {
       const { editor, engine } = mount(content, { structure: () => 'locked' });
 

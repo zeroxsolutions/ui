@@ -8,6 +8,7 @@ type EngineState = Editor['state'];
 type EngineNode = EngineState['doc'];
 type EngineTransaction = EngineState['tr'];
 type EngineSchema = EngineState['schema'];
+type EngineSlice = ReturnType<EngineNode['slice']>;
 
 /** What a host decides about the blocks it owns; getters, so a host changes them without a remount. */
 export interface BlockIdentityOptions {
@@ -111,18 +112,34 @@ function skeletonOf(doc: EngineNode): string {
 }
 
 /**
- * Whether the blocks both documents hold keep their order. A skeleton cannot tell two blocks of one kind apart, so
- * swapping them leaves it as it was.
+ * Whether `tr` takes a block out of one place and puts the same block back in another, as a move or a swap does. A
+ * block put back leaves the skeleton as it was, and a list item or a block inside one carries no key, so neither the
+ * skeleton nor the keys see it move. A block replaced by another, as a paste over it or a change of a leaf's label
+ * makes, is not a move.
  */
-function keepsOrder(before: EngineNode, after: EngineNode): boolean {
-  const keysOf = (doc: EngineNode) =>
-    blocksOf(doc)
-      .map((block) => keyOf(block.node))
-      .filter((key): key is string => key !== undefined);
-  const [was, now] = [keysOf(before), keysOf(after)];
-  const kept = was.filter((key) => now.includes(key));
-  const still = now.filter((key) => was.includes(key));
-  return kept.length === still.length && kept.every((key, index) => still[index] === key);
+function movesBlock(tr: EngineTransaction): boolean {
+  const removed: EngineNode[] = [];
+  const added: EngineNode[] = [];
+  tr.steps.forEach((step, index) => {
+    const before = tr.docs[index];
+    step.getMap().forEach((from, to) => {
+      before.nodesBetween(from, to, (node, pos) => {
+        if (node.isInline) return false;
+        if (pos < from || pos + node.nodeSize > to) return true;
+        removed.push(node);
+        return false;
+      });
+    });
+    // A replace carries the slice it puts in; a step that changes a mark or an attribute carries none.
+    const { slice } = step as { slice?: EngineSlice };
+    if (!slice) return;
+    const last = slice.content.childCount - 1;
+    slice.content.forEach((node, _, at) => {
+      const open = (at === 0 && slice.openStart > 0) || (at === last && slice.openEnd > 0);
+      if (!open && !node.isInline) added.push(node);
+    });
+  });
+  return added.some((node) => removed.some((gone) => gone.eq(node)));
 }
 
 function freshKey(taken: Set<string>): string {
@@ -198,7 +215,7 @@ export function blockIdentity(options: BlockIdentityOptions = {}): EditorFeature
         const after = idsOf(tr.doc);
         if (ids.some((id) => before.has(id) && !after.has(id))) return false;
       }
-      return !locked() || (skeletonOf(state.doc) === skeletonOf(tr.doc) && keepsOrder(state.doc, tr.doc));
+      return !locked() || (skeletonOf(state.doc) === skeletonOf(tr.doc) && !movesBlock(tr));
     },
     appendTransaction(trs, oldState, newState) {
       if (!trs.some((tr) => tr.docChanged)) return null;
