@@ -98,7 +98,7 @@ function ColumnsToolbar({
   onValign,
 }: ColumnsToolbarProps): ReactNode {
   return (
-    <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar}>
+    <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar} kind="columns">
       <div data-slot="columns-toolbar" className="contents">
         <ColumnsToolbarButton
           icon={PlusIcon}

@@ -26,16 +26,10 @@ import {
   type SectionLayout,
   type SectionWidth,
 } from '@zeroxsolutions/editor-core/template/layout/index';
+import { SECTION_DEFAULTS } from '../../../native/protocol';
 import { BlockToolbar, useBlockToolbarHold } from '../../layout/block-toolbar';
 import type { LayoutWords } from '../../layout/layout-words';
 import { ChromeControl } from '../../ui/chrome-control';
-
-/** What a section draws as while it sets no value: no background, a medium padding, the content's width. */
-const SECTION_DEFAULTS = {
-  background: 'none',
-  padding: 'medium',
-  width: 'content',
-} as const satisfies Required<SectionLayout>;
 
 /**
  * A menu of the toolbar, open or closed, which the toolbar holds drawn while it is open. As it closes, the focus goes
@@ -228,7 +222,7 @@ function SectionToolbar({ editor, pos, anchor, layout, widths, words }: SectionT
     editor.run('setSectionLayout', { pos, layout: change });
   const stored = <T extends string>(value: T, fallback: T) => (value === fallback ? null : value);
   return (
-    <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar}>
+    <BlockToolbar editor={editor} pos={pos} anchor={anchor} label={words.toolbar} kind="section">
       <div data-slot="section-toolbar" className="contents">
         <SectionToolbarBackground
           editor={editor}

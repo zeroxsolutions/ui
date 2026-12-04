@@ -1,5 +1,16 @@
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { COLOR_TOKENS, PARAGRAPH_SIZES, TEXT_ALIGNS } from '@zeroxsolutions/editor-core/template/layout/index';
+import {
+  ALIGNS,
+  COLOR_TOKENS,
+  PARAGRAPH_SIZES,
+  SECTION_BACKGROUNDS,
+  SECTION_WIDTHS,
+  SPACES,
+  TEXT_ALIGNS,
+  VALIGNS,
+} from '@zeroxsolutions/editor-core/template/layout/index';
+import { COLUMN_RATIOS, SECTION_DEFAULTS } from './protocol';
+import { layoutRequestOf } from './snapshot/layout';
 
 /**
  * A command a host's chrome offers, under the key its snapshot reports it by: the content bridge reads
@@ -15,6 +26,11 @@ export interface ChromeCommandSpec {
   args?(editor: IEditor): unknown;
   /** Whether the command's result already holds at the caret, which a host shows as pressed or checked. */
   active?(editor: IEditor): boolean;
+  /**
+   * Whether the snapshot asks `can` at all; one it does not ask is reported as unable to run, and its `active` is
+   * not read. Every command is asked when absent.
+   */
+  offered?(editor: IEditor): boolean;
 }
 
 /** The marks a toolbar toggles. An editor whose schema lacks one reports it as neither runnable nor active. */
@@ -38,6 +54,103 @@ const paintedWith = (editor: IEditor, mark: string, token: string): boolean =>
   token === 'default'
     ? !COLOR_TOKENS.some((other) => other !== 'default' && editor.isActive(mark, { token: other }))
     : editor.isActive(mark, { token });
+
+/** Whether a host's layout panel is open on a block, which the layout commands below are asked about only then. */
+const laysOut = (editor: IEditor): boolean => layoutRequestOf(editor) !== null;
+
+/** Where the block the layout panel is open on starts, which every layout command names as its `pos`. */
+const laidOutPos = (editor: IEditor): number | undefined => layoutRequestOf(editor)?.pos;
+
+/** The block layout keys a layout panel steps through, each a key of `setBlockLayout`'s `layout` taking a space. */
+const SPACE_KEYS = ['spaceBefore', 'spaceAfter'] as const;
+
+/** The lane counts a layout panel adds or removes a lane to reach: two up to the most any columns block holds. */
+const LANE_COUNTS = [2, 3, 4] as const;
+
+/** A section's value as `setSectionLayout` stores it: none for the value a section draws while it sets none. */
+const sectionValue = <Key extends keyof typeof SECTION_DEFAULTS>(key: Key, value: string): string | null =>
+  value === SECTION_DEFAULTS[key] ? null : value;
+
+/**
+ * The commands of a host's layout panel, on the block the panel is open on: its place across its line, its bleed
+ * and its spaces; a columns block's lanes, their weights and where their blocks sit; a table's column widths; a
+ * section's background, padding and width; and a section inserted after the block.
+ */
+const LAYOUT_COMMANDS: readonly ChromeCommandSpec[] = [
+  ...ALIGNS.map((align) => ({
+    key: `setBlockLayout:align:${align}`,
+    name: 'setBlockLayout',
+    args: (editor: IEditor) => ({ pos: laidOutPos(editor), layout: { align } }),
+    offered: laysOut,
+  })),
+  {
+    key: 'setBlockLayout:width:full',
+    name: 'setBlockLayout',
+    args: (editor) => ({ pos: laidOutPos(editor), layout: { width: 'full' } }),
+    offered: laysOut,
+  },
+  {
+    key: 'setBlockLayout:width:none',
+    name: 'setBlockLayout',
+    args: (editor) => ({ pos: laidOutPos(editor), layout: { width: null } }),
+    offered: laysOut,
+  },
+  ...SPACE_KEYS.flatMap((space) =>
+    SPACES.map((value) => ({
+      key: `setBlockLayout:${space}:${value}`,
+      name: 'setBlockLayout',
+      args: (editor: IEditor) => ({ pos: laidOutPos(editor), layout: { [space]: value } }),
+      offered: laysOut,
+    })),
+  ),
+  // A lane added or removed weighs the lanes even again, as the web's columns toolbar does.
+  ...LANE_COUNTS.map((lanes) => ({
+    key: `setColumnsLayout:lanes:${lanes}`,
+    name: 'setColumnsLayout',
+    args: (editor: IEditor) => ({ pos: laidOutPos(editor), lanes, ratio: Array.from({ length: lanes }, () => 1) }),
+    offered: laysOut,
+  })),
+  ...COLUMN_RATIOS.map((ratio) => ({
+    key: `setColumnsLayout:ratio:${ratio.join(',')}`,
+    name: 'setColumnsLayout',
+    args: (editor: IEditor) => ({ pos: laidOutPos(editor), ratio }),
+    offered: laysOut,
+  })),
+  ...VALIGNS.map((valign) => ({
+    key: `setColumnsLayout:valign:${valign}`,
+    name: 'setColumnsLayout',
+    args: (editor: IEditor) => ({ pos: laidOutPos(editor), valign }),
+    offered: laysOut,
+  })),
+  {
+    key: 'setTableLayout:reset',
+    name: 'setTableLayout',
+    args: (editor) => ({ pos: laidOutPos(editor), columnWidths: null }),
+    offered: laysOut,
+  },
+  ...SECTION_BACKGROUNDS.map((background) => ({
+    key: `setSectionLayout:background:${background}`,
+    name: 'setSectionLayout',
+    args: (editor: IEditor) => ({
+      pos: laidOutPos(editor),
+      layout: { background: sectionValue('background', background) },
+    }),
+    offered: laysOut,
+  })),
+  ...SPACES.map((padding) => ({
+    key: `setSectionLayout:padding:${padding}`,
+    name: 'setSectionLayout',
+    args: (editor: IEditor) => ({ pos: laidOutPos(editor), layout: { padding: sectionValue('padding', padding) } }),
+    offered: laysOut,
+  })),
+  ...SECTION_WIDTHS.map((width) => ({
+    key: `setSectionLayout:width:${width}`,
+    name: 'setSectionLayout',
+    args: (editor: IEditor) => ({ pos: laidOutPos(editor), layout: { width: sectionValue('width', width) } }),
+    offered: laysOut,
+  })),
+  { key: 'insertSection', name: 'insertSection', offered: laysOut },
+];
 
 /** Every command a host's chrome runs by key, in the order a toolbar lists them. */
 export const CHROME_COMMANDS: readonly ChromeCommandSpec[] = [
@@ -81,4 +194,5 @@ export const CHROME_COMMANDS: readonly ChromeCommandSpec[] = [
   { key: 'toggleBlockquote', name: 'toggleBlockquote', active: (editor) => editor.isActive('blockquote') },
   { key: 'undo', name: 'undo' },
   { key: 'redo', name: 'redo' },
+  ...LAYOUT_COMMANDS,
 ];

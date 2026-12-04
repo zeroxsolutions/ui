@@ -15,7 +15,7 @@ import type { ChromeCommand } from './protocol';
 import { engineOf } from './request-rect';
 import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
-import { layoutOf } from './snapshot/layout';
+import { layoutOf, onLayoutRequestChange } from './snapshot/layout';
 import { presetsOf } from './snapshot/presets';
 import { problemsOf } from './snapshot/problems';
 import { slashItemsOf } from './snapshot/slash-items';
@@ -217,7 +217,12 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     context.slashQuery = slashQueryOf(editor) ?? context.hostSlashQuery;
     const active: Record<string, boolean> = {};
     const can: Record<string, boolean> = {};
-    for (const { key, name, args, active: holds } of CHROME_COMMANDS) {
+    for (const { key, name, args, active: holds, offered } of CHROME_COMMANDS) {
+      if (offered?.(editor) === false) {
+        can[key] = false;
+        if (holds) active[key] = false;
+        continue;
+      }
       can[key] = editor.can(name, args?.(editor));
       if (holds) active[key] = holds(editor);
     }
@@ -260,6 +265,8 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const offSlashQuery = onSlashQueryChange(editor, ask);
   // The block menu's items enter the snapshot as the content asks for the menu, and leave it as the host closes it.
   const offBlockMenu = onBlockMenuRequestChange(editor, ask);
+  // So does a block's layout, as the content asks for its toolbar and the host closes it.
+  const offLayout = onLayoutRequestChange(editor, ask);
   ask();
 
   return {
@@ -281,6 +288,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       offSelection();
       offSlashQuery();
       offBlockMenu();
+      offLayout();
     },
   };
 }

@@ -50,6 +50,14 @@ export interface ToolbarWords {
   documentLinkPlaceholder: string;
   /** What the native link panel says of an address the Document Editor does not open, such as `javascript:`. */
   documentLinkInvalid: string;
+  /** The native layout panel's name for the keys that add a lane to a columns block or remove its last one. */
+  columnCount: string;
+  /** The native layout panel's choice of how a columns block's width is shared out between its lanes. */
+  columnWidths: string;
+  /** The native layout panel's key that draws a table's columns at the widths its cells ask for again. */
+  resetColumnWidths: string;
+  /** The native layout panel's key that inserts a section after the block. */
+  insertSection: string;
 }
 
 /** The toolbar's English, which a host's words are merged over. */
@@ -80,4 +88,8 @@ export const DEFAULT_TOOLBAR_WORDS: ToolbarWords = {
   noColor: 'None',
   documentLinkPlaceholder: 'https://example.com',
   documentLinkInvalid: 'The link must be a web, mail or phone address, or a path in the site',
+  columnCount: 'Columns',
+  columnWidths: 'Column widths',
+  resetColumnWidths: 'Reset column widths',
+  insertSection: 'Insert section',
 };

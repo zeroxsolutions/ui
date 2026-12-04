@@ -84,6 +84,7 @@ const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPane
   slash: 'slash',
   link: 'link',
   'block-menu': 'block-menu',
+  'block-toolbar': 'layout',
 };
 
 /**

@@ -39,6 +39,7 @@ import {
   type NodeViewProps,
 } from '@zeroxsolutions/editor-core/document/core/index';
 import { CodeMirrorPane, type CodeMirrorPaneProps } from '../../../shared/code-mirror/index';
+import { useBlockToolbarRequest } from '../../layout/block-toolbar';
 import { CodeSettingsMenu, type CodeMirrorSettings } from './code-settings-menu';
 
 /**
@@ -199,17 +200,31 @@ function CodeBlockViewer({
 
 /**
  * The block: its editor, or its viewer while the document is read-only. A press in it never reaches the engine, so
- * editing the code or picking a language leaves the document's selection where it was.
+ * editing the code or picking a language leaves the document's selection where it was. Selected whole in an editor
+ * whose chrome a host draws, it asks the host for its toolbar, which lays out its spaces; its settings menu stays the
+ * pane's own, as no command reaches the pane's settings.
  */
 function CodeBlock({
   attrs,
   updateAttrs,
   editable,
+  selected,
+  editor,
+  getPos,
   languagePicker,
   extensions,
 }: NodeViewProps<CodeBlockAttrs> & { languagePicker: boolean; extensions?: () => PaneExtensions }): React.ReactNode {
+  const [root, setRoot] = React.useState<HTMLDivElement | null>(null);
+  useBlockToolbarRequest(editor, {
+    pos: getPos(),
+    kind: 'code',
+    anchor: root,
+    shows: editable && selected,
+    holds: selected,
+  });
   return (
     <div
+      ref={setRoot}
       data-slot="code-block"
       data-code-block
       contentEditable={false}

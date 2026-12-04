@@ -377,6 +377,15 @@
 .document-editor [data-slot='block-layout'] > [data-slot='resize-handle'][data-dragging] {
   opacity: 1;
 }
+/* A finger reaches a width handle, a lane divider or a table border from 24px past each side of its bar and over at
+ * least 44px of its height, the touch target the platforms ask for. A mouse keeps the narrow reach, which covers no
+ * text beside the bar. */
+@media (pointer: coarse) {
+  .document-editor [data-block-handle]::after {
+    inset-inline: -1.5rem;
+    inset-block: min(-0.5rem, calc(50% - 1.375rem));
+  }
+}
 
 /* MARK: layout - columns */
 /* Every lane reaches down to the tallest, as the Viewer's grid items do: in the editor a lane is drawn inside its

@@ -2,7 +2,7 @@
  * A stand-in `EditorBridge` for the specs of the editor's panels, which read the bridge's snapshot and request and
  * run its commands, and need no content behind it.
  */
-import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type { BlockLayoutAtCaret, ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import type { EditorBridge } from './editor-bridge';
 
@@ -27,6 +27,8 @@ interface FakeEditorBridgeState {
   can?: Record<string, boolean>;
   link?: ContentSnapshot['link'];
   request?: ChromeRequest | null;
+  /** The layout of the block the content asks the layout panel for. */
+  layout?: BlockLayoutAtCaret | null;
 }
 
 /** A bridge whose `run` records each command it is asked for in `runs`, as `[name, args]`. */
@@ -40,6 +42,7 @@ function fakeEditorBridge({
   can = {},
   link = { href: null },
   request = null,
+  layout = null,
 }: FakeEditorBridgeState = {}) {
   const runs: FakeEditorBridge['runs'] = [];
   const snapshot: ContentSnapshot = {
@@ -53,6 +56,7 @@ function fakeEditorBridge({
     toolbarItems: [],
     link,
     ...EMPTY_SNAPSHOT_FIELDS,
+    layout,
   };
   const bridge: FakeEditorBridge = {
     runs,

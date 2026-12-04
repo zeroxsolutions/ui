@@ -3202,6 +3202,7 @@
         "@zui/copy-button",
         "@zui/document-editor",
         "@zui/editor-code-mirror",
+        "@zui/editor-layout",
         "@zui/language-combobox",
         "@zui/lucide-settings-2-icon"
       ],
@@ -3963,6 +3964,12 @@
         },
         ".document-editor [data-slot='block-layout']:hover > [data-slot='resize-handle'], .document-editor [data-slot='block-layout']:focus-within > [data-slot='resize-handle'], .document-editor .ProseMirror-selectednode [data-slot='block-layout'] > [data-slot='resize-handle'], .document-editor [data-slot='block-layout'] > [data-slot='resize-handle'][data-dragging]": {
           "opacity": "1"
+        },
+        "@media (pointer: coarse)": {
+          ".document-editor [data-block-handle]::after": {
+            "inset-inline": "-1.5rem",
+            "inset-block": "min(-0.5rem, calc(50% - 1.375rem))"
+          }
         }
       }
     },

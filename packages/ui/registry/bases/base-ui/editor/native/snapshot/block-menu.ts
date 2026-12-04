@@ -27,6 +27,11 @@ export function openBlockMenuRequest(editor: IEditor): void {
   notify(editor);
 }
 
+/** Whether `editor`'s content asks a host for the block menu, until the host closes it. */
+export function asksForBlockMenu(editor: IEditor): boolean {
+  return BLOCK_MENU_REQUESTS.has(editor);
+}
+
 /** Stops `editor` asking for the block menu, as the host closed it; false where it asks for none. */
 export function dismissBlockMenuRequest(editor: IEditor): boolean {
   if (!BLOCK_MENU_REQUESTS.delete(editor)) return false;

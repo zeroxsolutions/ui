@@ -54,29 +54,30 @@ test('Bold on the native toolbar bolds the selected word', async ({ page }) => {
   await expect(textbox).toBeFocused();
 });
 
-test('a tooltip in the content is drawn in the style', async ({ page }) => {
+test('a menu in the content is drawn in the style', async ({ page }) => {
   await openDemo(page, 'document-editor-table-demo');
-  const textbox = page.getByRole('textbox');
+  // The document's own, before the code block's pane.
+  const textbox = page.getByRole('textbox').first();
   await expect(textbox).toBeVisible(DRAWN);
 
-  await page.getByText('C1', { exact: true }).click();
-  await page.getByRole('button', { name: 'Full width' }).hover();
-  const tooltip = page.getByText('Full width', { exact: true });
-  await expect(tooltip).toBeVisible();
+  // The code block's settings are its pane's own, so the content draws their menu itself.
+  await page.getByRole('button', { name: 'Code settings' }).click();
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
 
-  // The content's sheet reaches only what its root holds, so the tooltip has to mount under the element that holds
+  // The content's sheet reaches only what its root holds, so the menu has to mount under the element that holds
   // the document and none of what the host draws, such as the demo's caption.
   const caption = page.getByText('Quarterly figures', { exact: true });
   await expect(caption).toBeVisible();
-  const holdsTooltipNotCaption = await textbox.evaluate(
+  const holdsMenuNotCaption = await textbox.evaluate(
     (box, [drawn, hosted]) => {
       let ancestor = box.parentElement;
       while (ancestor !== null && !ancestor.contains(drawn)) ancestor = ancestor.parentElement;
       return ancestor !== null && !ancestor.contains(hosted);
     },
-    [await tooltip.elementHandle(), await caption.elementHandle()] as const,
+    [await menu.elementHandle(), await caption.elementHandle()] as const,
   );
-  expect(holdsTooltipNotCaption).toBe(true);
+  expect(holdsMenuNotCaption).toBe(true);
 });
 
 test('typing goes on while the slash menu is open', async ({ page }) => {
