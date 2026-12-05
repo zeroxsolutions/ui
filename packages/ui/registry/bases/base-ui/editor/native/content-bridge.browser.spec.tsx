@@ -296,7 +296,7 @@ describe('createContentBridge', () => {
   });
 
   it('lists the toolbar a phone shows: the marks, align, colour, link, block type, undo, redo and the slash key', async () => {
-    const bridged = await mountDocument([paragraph('Hello')]);
+    const bridged = await mountDocument([paragraph('Hello')], undefined, [standardKit(), link()]);
 
     expect(bridged.emitted.at(-1)!.toolbarItems.map(({ id, label }) => [id, label])).toEqual([
       ['bold', 'Bold'],
@@ -318,6 +318,12 @@ describe('createContentBridge', () => {
       .toolbarItems.filter((item) => item.separatorBefore)
       .map(({ id }) => id);
     expect(groups).toEqual(['align', 'undo', 'slash']);
+  });
+
+  it('draws no Link key for a document whose features hold no link', async () => {
+    const bridged = await mountDocument([paragraph('Hello')]);
+
+    expect(bridged.emitted.at(-1)!.toolbarItems.map(({ id }) => id)).not.toContain('link');
   });
 
   it("names the toolbar's items in the words of the messages it is given", async () => {

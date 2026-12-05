@@ -107,6 +107,8 @@ interface ToolbarContext {
   layout: BlockLayoutAtCaret | null;
   /** Whether the editor's features hold a preset. */
   presets: boolean;
+  /** Whether the editor's schema holds a link mark, a document's or an email's. */
+  links: boolean;
 }
 
 /**
@@ -122,7 +124,7 @@ const TOOLBAR: readonly ToolbarEntry[] = [
   { id: 'highlight', key: 'toggleMark:highlight', label: (words) => words.highlight },
   { id: 'align', separatorBefore: true, label: (words) => words.layout.textAlign },
   { id: 'color', label: (words) => words.layout.textColor },
-  { id: 'link', label: (words) => words.link },
+  { id: 'link', label: (words) => words.link, shown: ({ links }) => links },
   { id: 'block-type', label: (words) => words.blockType },
   // While the selection is in a block the layout panel lays out, which the key opens.
   { id: 'layout', label: (words) => words.blockSettings, shown: ({ layout }) => layout !== null },
@@ -154,6 +156,12 @@ function toolbarItemsOf(
 
 /** The marks a link is stored as: the document's, and an email's, whose href may hold variables. */
 const LINK_MARKS = ['link', 'emailLink'] as const;
+
+/** Whether the editor's schema holds a link mark, which the toolbar's Link key is drawn for. */
+function holdsLinks(editor: IEditor): boolean {
+  const marks = engineOf(editor)?.schema.marks;
+  return marks !== undefined && LINK_MARKS.some((name) => name in marks);
+}
 
 /**
  * The address of the link the selection is in, or null where it is in none. The engine, which holds the mark's
@@ -265,6 +273,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       if (holds) active[key] = holds(editor);
     }
     const layout = layoutOf(context);
+    const links = holdsLinks(editor);
     revision += 1;
     const held = deltas;
     deltas = [];
@@ -276,7 +285,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       focused: editor.isFocused(),
       active,
       can,
-      toolbarItems: toolbarItemsOf({ layout, presets: presetCountOf(context) > 0 }, words, can, active),
+      toolbarItems: toolbarItemsOf({ layout, presets: presetCountOf(context) > 0, links }, words, can, active),
       link: linkAt(editor),
       slashItems: slashItemsOf(context),
       blockMenu: blockMenuOf(context),
