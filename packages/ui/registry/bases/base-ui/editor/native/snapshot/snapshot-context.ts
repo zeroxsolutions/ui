@@ -19,6 +19,11 @@ export interface SnapshotContext {
   presetQuery: string | null;
   /** Whether the host's layout panel is open, which the layout choices' `can` keys are read only while. */
   layoutPanel: boolean;
+  /**
+   * Whether the host's variable menu is open with no variable's opening typed, as from its toolbar, which the
+   * declared variables are listed while.
+   */
+  variablePanel: boolean;
 }
 
 /** Reads one field of a snapshot at the caret. */

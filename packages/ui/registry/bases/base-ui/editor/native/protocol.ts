@@ -37,7 +37,9 @@ export type ChromeRequest =
   /** The author asked to edit the address held in the `slot` of the block at `pos`, which is `value` now. */
   | { type: 'address'; pos: number; slot: string; value: string; rect: ContentRect }
   /** The author typed a variable's opening and then `query`; the host shows the variable menu, filtered by it, at `rect`. */
-  | { type: 'variable'; query: string; rect: ContentRect };
+  | { type: 'variable'; query: string; rect: ContentRect }
+  /** The variable's opening is gone or the author dismissed the menu with Escape; the host closes the variable menu. */
+  | { type: 'variable-closed' };
 
 /**
  * The weights a host's layout panel offers a columns block's lanes, as `setColumnsLayout`'s `ratio` takes them: for
@@ -86,6 +88,16 @@ export type BridgeCommandArgs = {
    * keys are read only while it is open.
    */
   setLayoutPanel: { open: boolean };
+  /**
+   * The host's variable menu opened, or closed, with no variable's opening typed, as from its toolbar; the snapshot
+   * lists the declared variables only while it is open or the content asks for the menu.
+   */
+  setVariablePanel: { open: boolean };
+  /**
+   * The host's variable menu inserts the declared variable `name`, in place of the variable's opening and the query
+   * typed after it.
+   */
+  insertVariable: { name: string };
   /**
    * The host's upload panel chose `file` for the upload the content last asked for, which the content uploads into
    * that block's slot through the host. `uploading` is the progress's name for it, in the host's words.

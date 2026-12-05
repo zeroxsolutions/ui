@@ -533,7 +533,7 @@ describe('SmsEditor parts', () => {
     ).toBe(true);
   });
 
-  it('draws no toolbar a host placed, in host chrome, and still draws the meter', async () => {
+  it('draws no toolbar and no meter a host placed, in host chrome', async () => {
     await render(
       <div className="style-nova">
         <SmsEditor chrome="host" label="Message" profile={profile} value="Hello">
@@ -550,7 +550,7 @@ describe('SmsEditor parts', () => {
 
     await expect.element(page.getByRole('textbox', { name: 'Message' })).toBeVisible();
     await expect.element(page.getByRole('toolbar')).not.toBeInTheDocument();
-    await vi.waitFor(() => expect(meter()).toBe('5 / 160 GSM-7'));
+    expect(document.querySelector('[data-slot=sms-editor-meter]')).toBeNull();
   });
 
   it('refuses a part drawn outside the editor, naming both', () => {

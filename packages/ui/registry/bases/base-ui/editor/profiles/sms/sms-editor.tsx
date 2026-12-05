@@ -40,6 +40,7 @@ import { ChromeHostProvider } from '../../native/chrome-host';
 import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
+import { useVariableRequests } from '../../native/use-variable-requests';
 import { SlashMenu } from '../../document/ui/slash-menu';
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { profileMessages, type ProfileEditorMessages } from '../messages';
@@ -78,8 +79,8 @@ interface SmsEditorProps {
   onValidate?(problems: ProfileProblem[]): void;
   onReady?(editor: IEditor): void;
   /**
-   * Who draws the toolbar and the variable menus: the editor (`'web'`, the default), or a host (`'host'`), which
-   * `onChromeRequest` asks instead. The body, its problems and its cost are drawn either way.
+   * Who draws the toolbar, the variable menus and the meter: the editor (`'web'`, the default), or a host
+   * (`'host'`), which `onChromeRequest` asks instead. The body and its problems are drawn either way.
    */
   chrome?: EditorChrome;
   /** Called with `chrome: 'host'` where the editor asks the host to open or close a panel, such as the slash menu. */
@@ -375,6 +376,7 @@ function SmsEditor({
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
   useSlashRequests(editing && chrome === 'host' ? editor : null, onChromeRequest, text.slashSearch);
+  useVariableRequests(editing && chrome === 'host' ? editor : null, onChromeRequest, setup.variables.token);
   const [initialContent] = useState(() => fromSmsText(value));
   const state: SmsEditorState = {
     editor,
@@ -510,11 +512,12 @@ function SmsEditorFooter({ className, children, ...props }: ComponentProps<'div'
 /**
  * What the body costs a carrier, wherever the host places it: the units used of a segment's limit in its
  * encoding, and, past the limit the profile allows, the message of the `sms-segment-exceeded` problem, both in
- * the editor's words. A polite live region, so a screen reader hears the count change. It draws in host chrome
- * too, which draws no cost of its own.
+ * the editor's words. A polite live region, so a screen reader hears the count change. It draws nothing while a
+ * host draws the chrome, which draws the meter itself.
  */
 function SmsEditorMeter({ className, ...props }: Omit<ComponentProps<'p'>, 'children'>): ReactNode {
-  const { body, profile, text } = useSmsEditor('SmsEditorMeter');
+  const { body, profile, text, chrome } = useSmsEditor('SmsEditorMeter');
+  if (chrome === 'host') return null;
   const { units, limit, encoding, segments } = measureSmsBody(body);
   const maxSegments = profile.maxSegments ?? 1;
   const exceeded = units > limit && segments > maxSegments;

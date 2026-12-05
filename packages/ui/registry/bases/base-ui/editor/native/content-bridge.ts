@@ -24,6 +24,7 @@ import type { SnapshotContext } from './snapshot/snapshot-context';
 import { variablesOf } from './snapshot/variables';
 import { DEFAULT_TOOLBAR_WORDS, type ToolbarWords } from './toolbar-words';
 import { onSlashQueryChange, slashQueryOf } from './use-slash-requests';
+import { onVariableQueryChange } from './use-variable-requests';
 
 /** One item of a menu or a toolbar the host draws, in the content's words; the host maps its `id` to an icon. */
 export interface MenuItemSnapshot {
@@ -188,9 +189,13 @@ export interface ContentSnapshot {
   layout: BlockLayoutAtCaret | null;
   /** The presets the presets panel offers, filtered by the query the host last set. */
   presets: readonly PresetSnapshot[];
-  /** An SMS's body as the editor reports it; null in an editor that has none. */
+  /** An SMS's body as the editor last reported it through `onChange`, or loaded it; null in an editor that has none. */
   body: string | null;
-  /** The variables the profile declares; none in the Document Editor. */
+  /**
+   * The variables the profile declares that the open variable menu lists: those whose label or name holds the query
+   * typed after the variable's opening, or all of them in the host's menu opened with none typed. None while no
+   * variable menu is open, and none in the Document Editor.
+   */
   variables: readonly VariableDeclaration[];
   /** An email's blocks as the editor reports them; null in an editor that has none. */
   blocks: EditorEmailBlock[] | null;
@@ -236,6 +241,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
     hostSlashQuery: null,
     presetQuery: null,
     layoutPanel: false,
+    variablePanel: false,
   };
 
   const send = () => {
@@ -291,6 +297,8 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const offSelection = editor.onSelectionUpdate(ask);
   // Escape and a host's dismissal close the slash menu with no transaction, and change what it offers.
   const offSlashQuery = onSlashQueryChange(editor, ask);
+  // So does the variable menu, and the variables it lists.
+  const offVariableQuery = onVariableQueryChange(editor, ask);
   // The block menu's items enter the snapshot as the content asks for the menu, and leave it as the host closes it.
   const offBlockMenu = onBlockMenuRequestChange(editor, ask);
   ask();
@@ -313,6 +321,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       offChange();
       offSelection();
       offSlashQuery();
+      offVariableQuery();
       offBlockMenu();
     },
   };

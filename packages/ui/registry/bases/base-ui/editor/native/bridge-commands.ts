@@ -4,8 +4,10 @@ import { dismissBlockMenuRequest, runBlockMenuItem } from './snapshot/block-menu
 import { setLayoutPanel } from './snapshot/layout';
 import { insertPreset, setPresetQuery } from './snapshot/presets';
 import { insertSlashItem, setSlashQuery } from './snapshot/slash-items';
+import { insertVariable, setVariablePanel } from './snapshot/variables';
 import type { SnapshotContext } from './snapshot/snapshot-context';
 import { dismissSlashRequest } from './use-slash-requests';
+import { dismissVariableRequest } from './use-variable-requests';
 
 /** Runs one bridge command in the content and answers whether it applied. */
 type BridgeCommand<Name extends keyof BridgeCommandArgs> = (
@@ -21,14 +23,15 @@ function isDismissArgs(args: unknown): args is { type: string } {
 }
 
 /**
- * Stops asking for the panel the host closed: a slash menu closes as Escape closes it, the block menu's items
- * leave the snapshot, and an upload asked for is no longer answered. Answers false where the content asks for no such panel, as once it has sent `slash-closed`, and
- * for arguments other than `{ type: string }`.
+ * Stops asking for the panel the host closed: a slash or a variable menu closes as Escape closes it, the block
+ * menu's items leave the snapshot, and an upload asked for is no longer answered. Answers false where the content
+ * asks for no such panel, as once it has sent `slash-closed`, and for arguments other than `{ type: string }`.
  */
 function dismissRequest({ editor }: SnapshotContext, args: unknown): boolean {
   if (!isDismissArgs(args)) return false;
   if (args.type === 'block-menu') return dismissBlockMenuRequest(editor);
   if (args.type === 'upload') return dropHostUpload(editor);
+  if (args.type === 'variable') return dismissVariableRequest(editor);
   return args.type === 'slash' && dismissSlashRequest(editor);
 }
 
@@ -42,6 +45,8 @@ export const BRIDGE_COMMANDS: { [Name in keyof BridgeCommandArgs]: BridgeCommand
   insertPreset,
   setLayoutPanel,
   startUpload,
+  setVariablePanel,
+  insertVariable,
 };
 
 /**

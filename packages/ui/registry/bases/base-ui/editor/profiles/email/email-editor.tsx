@@ -59,6 +59,7 @@ import { ChromeHostProvider } from '../../native/chrome-host';
 import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome, JSONValue } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
+import { useVariableRequests } from '../../native/use-variable-requests';
 import { BubbleMenu } from '../../document/ui/bubble-menu';
 import { ChromeControl } from '../../document/ui/chrome-control';
 import { EditorToolbar, type EditorToolbarProps } from '../../document/ui/editor-toolbar';
@@ -691,6 +692,8 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
   useSlashRequests(editing && chrome === 'host' && !locked ? editor : null, onChromeRequest, text.slashSearch);
+  // Locked structure still lets the author edit variables.
+  useVariableRequests(editing && chrome === 'host' ? editor : null, onChromeRequest, setup.variables.token);
 
   // Where the editor draws its own chrome, `EmailLinkPopover` answers the kit's `editEmailLink`; a host answers it
   // with `applyLink`.

@@ -35,6 +35,8 @@ interface FakeEditorBridgeState {
   layout?: BlockLayoutAtCaret | null;
   /** The presets the open presets panel lists. */
   presets?: readonly PresetSnapshot[];
+  /** The declared variables the open variable menu lists. */
+  variables?: ContentSnapshot['variables'];
 }
 
 /** A bridge whose `run` records each command it is asked for in `runs`, as `[name, args]`. */
@@ -50,6 +52,7 @@ function fakeEditorBridge({
   request = null,
   layout = null,
   presets = [],
+  variables = [],
 }: FakeEditorBridgeState = {}) {
   const runs: FakeEditorBridge['runs'] = [];
   const snapshot: ContentSnapshot = {
@@ -65,6 +68,7 @@ function fakeEditorBridge({
     ...EMPTY_SNAPSHOT_FIELDS,
     layout,
     presets,
+    variables,
   };
   const bridge: FakeEditorBridge = {
     runs,

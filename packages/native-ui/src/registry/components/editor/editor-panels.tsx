@@ -108,12 +108,16 @@ const EDITOR_PANELS_BY_NAME: Partial<Record<EditorPanelName, EditorPanelsRow>> =
   },
 };
 
-/** The panel each request of the content opens; a request with no row opens none, as `slash-closed`. */
+/**
+ * The panel each request of the content opens; a request with no row opens none, as `slash-closed` and
+ * `variable-closed`.
+ */
 const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPanelName>> = {
   slash: 'slash',
   link: 'link',
   'block-menu': 'block-menu',
   upload: 'upload',
+  variable: 'variable',
 };
 
 /**

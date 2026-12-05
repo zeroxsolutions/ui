@@ -1,0 +1,179 @@
+import { PortalHost } from '@rn-primitives/portal';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { AccessibilityInfo, View } from 'react-native';
+import { smsProfile, type VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
+import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
+import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
+import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
+import { AppScreen, windowOf } from '../../ui/overlay.testing';
+import { SmsEditor, type SmsEditorProps } from './sms-editor';
+
+/**
+ * Jest runs no Reanimated frame into the props a query reads, so an overlay that fades in is still hidden to a
+ * query that leaves hidden elements out.
+ */
+const FADING_IN = { includeHiddenElements: true } as const;
+
+/** What the fake content was last given, and the commands it ran. */
+const mockContent: { props: EditorContentProps | null; runs: unknown[][]; register(): void } = {
+  props: null,
+  runs: [],
+  register: () => undefined,
+};
+
+// Jest draws a DOM component as a WebView with no page in it; the fake stands where the content's page would.
+jest.mock('./editor-content', () => {
+  const { useImperativeHandle, useState } = jest.requireActual<typeof import('react')>('react');
+  function FakeEditorContent(props: EditorContentProps): null {
+    const [registered, setRegistered] = useState(false);
+    mockContent.props = props;
+    mockContent.register = () => setRegistered(true);
+    useImperativeHandle(
+      props.ref,
+      () =>
+        registered
+          ? {
+              run: (...args) => void mockContent.runs.push(args),
+              uploadProgress: () => undefined,
+              uploadSettled: () => undefined,
+            }
+          : ({} as EditorContentHandle),
+      [registered],
+    );
+    return null;
+  }
+  return { __esModule: true, default: FakeEditorContent };
+});
+
+/** The profile's variables. */
+const DECLARATIONS: VariableDeclaration[] = [
+  { name: 'first_name', label: 'First name', type: 'string' },
+  { name: 'code', label: 'Code', type: 'string' },
+];
+
+/** The content's report of a focused body reading `body`, as revision `revision`. */
+const snapshotOf = (body: string, revision = 1, fields: Partial<ContentSnapshot> = {}): ContentSnapshot => ({
+  revision,
+  doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: body }] }] },
+  deltas: [],
+  selection: { from: 1, to: 1, empty: true },
+  focused: true,
+  active: {},
+  can: {},
+  toolbarItems: [],
+  link: { href: null },
+  ...EMPTY_SNAPSHOT_FIELDS,
+  body,
+  ...fields,
+});
+
+/** Where a device lays the content out in the window. */
+const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 120 };
+
+/** What the content asks for as the author types `{{` after the body's first word. */
+const VARIABLE_REQUEST: ChromeRequest = { type: 'variable', query: '', rect: { x: 60, y: 10, width: 1, height: 18 } };
+
+/** Readies the fake content, registers its handle and sends `snapshot`. */
+async function load(snapshot: ContentSnapshot): Promise<void> {
+  const content = mockContent.props;
+  if (content === null) throw new Error('The content is not drawn');
+  await act(async () => content.onContentReady());
+  await act(async () => mockContent.register());
+  await act(async () => mockContent.props?.onSnapshot(snapshot));
+}
+
+/** An app's screen: the editor given `props`, then the PortalHost its docked toolbar and panels draw in. */
+function screenOf(props: Partial<SmsEditorProps>): React.JSX.Element {
+  return (
+    <>
+      <AppScreen />
+      <SmsEditor profile={smsProfile({ variables: DECLARATIONS })} value="Hi" label="Message" {...props} />
+      <View testID="screen">
+        <PortalHost />
+      </View>
+    </>
+  );
+}
+
+/** Draws the screen, and answers how the host draws it again with other props. */
+async function renderEditor(
+  props: Partial<SmsEditorProps> = {},
+): Promise<(next: Partial<SmsEditorProps>) => Promise<void>> {
+  const drawn = await render(screenOf(props));
+  return (next) => drawn.rerender(screenOf(next));
+}
+
+describe('SmsEditor', () => {
+  beforeEach(() => {
+    mockContent.props = null;
+    mockContent.runs = [];
+    jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    jest
+      .spyOn(
+        View.prototype as unknown as { measureInWindow(callback: (...args: number[]) => void): void },
+        'measureInWindow',
+      )
+      .mockImplementation((callback) => callback(CONTENT.x, CONTENT.y, CONTENT.width, CONTENT.height));
+    windowOf(375, 812);
+  });
+
+  afterEach(async () => {
+    await act(async () => windowOf(750, 1334));
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('counts units and segments', async () => {
+    await renderEditor({ profile: smsProfile({ variables: DECLARATIONS, maxSegments: 2 }), value: 'a'.repeat(160) });
+    expect(screen.getByText('160 / 160 GSM-7 - 1 of 2 segments')).toBeOnTheScreen();
+
+    await load(snapshotOf('a'.repeat(161)));
+    expect(screen.getByText('161 / 160 GSM-7 - 2 of 2 segments')).toBeOnTheScreen();
+
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('ж'.repeat(70), 2)));
+    expect(screen.getByText('70 / 70 UCS-2 - 1 of 2 segments')).toBeOnTheScreen();
+  });
+
+  it('announces going over maxSegments', async () => {
+    // React Native's jest setup makes announceForAccessibility one shared mock, so its calls carry over between tests.
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+    await renderEditor({ value: 'a'.repeat(160) });
+    await load(snapshotOf('a'.repeat(160)));
+    expect(announce).not.toHaveBeenCalled();
+
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('a'.repeat(161), 2)));
+
+    expect(screen.getByText('The message is longer than allowed')).toBeOnTheScreen();
+    expect(announce).toHaveBeenCalledWith('The message is longer than allowed');
+  });
+
+  it('inserts the variable picked from the panel the content asked for', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderEditor();
+    await load(snapshotOf('Hi', 1, { variables: DECLARATIONS }));
+
+    await act(async () => mockContent.props?.onRequest(VARIABLE_REQUEST));
+    await act(() => jest.advanceTimersByTimeAsync(600));
+    await user.press(screen.getByRole('button', { name: 'Code', ...FADING_IN }));
+
+    expect(mockContent.runs.filter(([name]) => name !== 'setVariablePanel')).toEqual([
+      ['insertVariable', { name: 'code' }],
+      ['dismissRequest', { type: 'variable' }],
+    ]);
+  });
+
+  it("reports each edit's body to onChange, and not a value the host loads", async () => {
+    const onChange = jest.fn();
+    const redraw = await renderEditor({ onChange });
+    await load(snapshotOf('Hi'));
+
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('Hi there', 2)));
+    await redraw({ value: 'Bye', onChange });
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('Bye', 3)));
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('Bye now', 4)));
+
+    expect(onChange.mock.calls).toEqual([['Hi there'], ['Bye now']]);
+  });
+});

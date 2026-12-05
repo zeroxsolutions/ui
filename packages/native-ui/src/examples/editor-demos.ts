@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import { DocumentEditorDemo } from './document-editor-demo';
 import { DocumentEditorTableDemo } from './document-editor-table-demo';
+import { SmsEditorDemo } from './sms-editor-demo';
 
 /**
  * The editors' demos by name, as `demos` holds the rest. On the web a DOM component draws inline, so each of these
@@ -11,6 +12,7 @@ import { DocumentEditorTableDemo } from './document-editor-table-demo';
 const editorDemos: Readonly<Record<string, ComponentType>> = {
   'document-editor-demo': DocumentEditorDemo,
   'document-editor-table-demo': DocumentEditorTableDemo,
+  'sms-editor-demo': SmsEditorDemo,
 };
 
 export { editorDemos };

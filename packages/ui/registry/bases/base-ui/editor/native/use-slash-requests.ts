@@ -84,8 +84,9 @@ export function useSlashRequests(
       state.query = typed;
       for (const listener of SLASH_QUERY_LISTENERS.get(editor) ?? []) listener();
     };
+    // The variable menu's requests paint the same highlight, so only the one this hook painted is cleared.
     const forget = () => {
-      if (editor.status !== 'destroyed') editor.setSlashDecoration(null);
+      if (openFrom !== null && editor.status !== 'destroyed') editor.setSlashDecoration(null);
       openFrom = null;
       setQuery(null);
     };

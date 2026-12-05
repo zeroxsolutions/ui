@@ -144,6 +144,7 @@ const EDITOR_SOURCES = [
   'src/registry/components/editor/editor-toolbar.tsx',
   'src/registry/components/editor/layout-panel.tsx',
   'src/registry/components/editor/link-panel.tsx',
+  'src/registry/components/editor/sms-editor.tsx',
   'src/registry/components/editor/upload-panel.tsx',
   'src/registry/components/editor/variable-menu.tsx',
   'src/registry/hooks/use-editor-layout.ts',
