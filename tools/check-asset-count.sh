@@ -12,7 +12,10 @@ if [ ! -d .open-next/assets ]; then
   exit 2
 fi
 dirs=(.open-next/assets)
-[ -d .open-next/cache ] && dirs+=(.open-next/cache)
+# `opennextjs-cloudflare populateCache local`, which a preview runs, has already copied the cache here.
+if [ -d .open-next/cache ] && [ ! -d .open-next/assets/cdn-cgi/_next_cache ]; then
+  dirs+=(.open-next/cache)
+fi
 
 count=$(find "${dirs[@]}" -type f | wc -l | tr -d ' ')
 echo "check-asset-count: $count static assets, the limit $limit_files"
