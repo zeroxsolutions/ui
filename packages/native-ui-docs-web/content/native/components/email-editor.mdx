@@ -20,7 +20,11 @@ keyboard in the app's `PortalHost`; see [Add a portal host](/native/docs/install
 it draws nothing.
 
 Keep Tailwind from scanning `components/editor/web/`. Its classes are Tailwind 4's, which the content's own CSS
-draws.
+draws. Then change `metro.config.js` twice for the DOM component the content is drawn in. Without the first, every
+export fails with `Unable to resolve module #prehydration/tabs/indicator`; without the second, the iOS and Android
+exports fail with `Asset not found: _expo/static/js/web/__common-<hash>.js`. The second also makes the web export one
+bundle. An app whose Metro config already sets `resolveRequest` calls its own resolver where this one calls
+`context.resolveRequest`.
 
 <EngineTabs>
 
@@ -33,6 +37,31 @@ bundles with `Unexpected token Function("--spacing")`.
 content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', '!./components/editor/web/**'],
 ```
 
+```js title="metro.config.js"
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+// Metro rejects a package's whole "imports" map when one entry names another package, as @base-ui/react's does,
+// so each "#" import is resolved against its own entry alone.
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (!moduleName.startsWith('#')) return context.resolveRequest(context, moduleName, platform);
+  const getPackageForModule = (path) => {
+    const pkg = context.getPackageForModule(path);
+    const entry = pkg?.packageJson.imports?.[moduleName];
+    if (entry === undefined) return pkg;
+    return { ...pkg, packageJson: { ...pkg.packageJson, imports: { [moduleName]: entry } } };
+  };
+  return context.resolveRequest({ ...context, getPackageForModule }, moduleName, platform);
+};
+
+// expo export renames the chunks of a DOM component's bundle, then looks for the shared one by its old name.
+process.env.EXPO_NO_BUNDLE_SPLITTING ??= '1';
+
+module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });
+```
+
 </EngineTab>
 
 <EngineTab engine="uniwind">
@@ -42,6 +71,31 @@ generated into the app's CSS.
 
 ```css title="global.css"
 @source not './components/editor/web';
+```
+
+```js title="metro.config.js"
+const { getDefaultConfig } = require('expo/metro-config');
+const { withUniwindConfig } = require('uniwind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+// Metro rejects a package's whole "imports" map when one entry names another package, as @base-ui/react's does,
+// so each "#" import is resolved against its own entry alone.
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (!moduleName.startsWith('#')) return context.resolveRequest(context, moduleName, platform);
+  const getPackageForModule = (path) => {
+    const pkg = context.getPackageForModule(path);
+    const entry = pkg?.packageJson.imports?.[moduleName];
+    if (entry === undefined) return pkg;
+    return { ...pkg, packageJson: { ...pkg.packageJson, imports: { [moduleName]: entry } } };
+  };
+  return context.resolveRequest({ ...context, getPackageForModule }, moduleName, platform);
+};
+
+// expo export renames the chunks of a DOM component's bundle, then looks for the shared one by its old name.
+process.env.EXPO_NO_BUNDLE_SPLITTING ??= '1';
+
+module.exports = withUniwindConfig(config, { cssEntryFile: './global.css' });
 ```
 
 </EngineTab>
