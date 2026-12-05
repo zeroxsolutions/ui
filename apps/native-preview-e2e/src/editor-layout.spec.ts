@@ -103,7 +103,22 @@ test.describe('with a finger', () => {
   test('a tap 30pt inside a cell from its border places the caret there', { tag: CHROMIUM_ONLY }, async ({ page }) => {
     await openLayoutDemo(page);
     expect(await page.evaluate('matchMedia("(pointer: coarse)").matches')).toBe(true);
-    const border = await boxOf(page.getByRole('slider', { name: 'Border after column 1' }));
+    const slider = page.getByRole('slider', { name: 'Border after column 1' });
+    // The table's columns are laid out again once the page settles, which moves the border by a few pixels: a tap
+    // measured from where it first stood can land inside the grip's reach.
+    let settledX: number | null = null;
+    await expect
+      .poll(
+        async () => {
+          const { x } = await boxOf(slider);
+          const settled = x === settledX;
+          settledX = x;
+          return settled;
+        },
+        { intervals: [300] },
+      )
+      .toBe(true);
+    const border = await boxOf(slider);
 
     // Level with the border's grip, whose hit area reaches farthest over the cell beside it.
     await page.touchscreen.tap(border.x + border.width / 2 - 30, border.y + border.height / 2);

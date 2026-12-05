@@ -200,9 +200,6 @@ const ONE_PIXEL_PNG = Buffer.from(
 );
 
 test('an image inserted from the slash menu takes a photo from the library through its Upload', async ({ page }) => {
-  // NativeWind's page sheet holds an unlayered `.hidden`, which on the web export also hides the empty image's Edit
-  // button inside the content; a device's WebView loads no page sheet.
-  test.skip(test.info().project.name.startsWith('nativewind'), 'the page sheet hides the content Edit button');
   await page.setViewportSize(PHONE);
   const textbox = await openEmptied(page);
   await textbox.click();

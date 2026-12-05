@@ -8,9 +8,6 @@ export const baseURL = process.env['BASE_URL'] || 'http://localhost:8790';
 /** `CHROMIUM_ONLY` in `src/test/preview.ts`: a case driving Chromium's own input, left out of the other browsers. */
 const CHROMIUM_ONLY_TAG = /@chromium-only/;
 
-/** `NOT_FIREFOX` in `src/test/preview.ts`, or `CHROMIUM_ONLY`: a case left out of Firefox. */
-const NOT_FIREFOX_TAG = /@chromium-only|@not-firefox/;
-
 /** The styling engines whose preview exports the suite opens; `openDemo` reads the project's `engine`. */
 export const ENGINES = ['nativewind', 'uniwind'];
 
@@ -49,7 +46,7 @@ export default defineConfig({
       name: `${engine}-firefox`,
       metadata: { engine },
       use: { ...devices['Desktop Firefox'] },
-      grepInvert: NOT_FIREFOX_TAG,
+      grepInvert: CHROMIUM_ONLY_TAG,
     },
     {
       name: `${engine}-webkit`,
