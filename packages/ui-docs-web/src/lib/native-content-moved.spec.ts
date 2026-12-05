@@ -148,8 +148,11 @@ const DROPPED: Record<string, { reason: string; sentences: readonly string[] }> 
       'A component page is read under one engine, and the NativeWind / Uniwind switch in the header, or in its Menu on a narrow screen, moves it to the other.',
       "Each component page opens on a live preview: the item's demo drawn by React Native for Web, in the style the header's picker shows and the site's light or dark mode.",
       "Its Code tab holds the demo's source.",
-      'A web build can differ from a device in fonts, shadows and gestures, so check an item on iOS and Android before relying on a detail the preview shows.',
     ],
+  },
+  'docs/brand-marks.mdx': {
+    reason: 'the page it pointed to is now this page',
+    sentences: ["The web's are in [Icons](/docs/packages/icons)."],
   },
 };
 

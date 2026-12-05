@@ -20,6 +20,12 @@ const NATIVE_TAB = '<PlatformTab platform="react-native">';
 /** A React tab's body, captured. */
 const REACT_TAB = /<PlatformTab platform="react">([\s\S]*?)<\/PlatformTab>/g;
 
+/** The ports whose own ui.shadcn.com address redirects, by the address it lands on. */
+const UPSTREAM_PAGES: Readonly<Record<string, string>> = {
+  form: 'https://ui.shadcn.com/docs/forms',
+  sonner: 'https://ui.shadcn.com/docs/components/base/toast',
+};
+
 /** The items that exist only in native, whose page shows the React Native tab alone. */
 const NATIVE_FOUNDATIONS = ['theme', 'text', 'icon'];
 
@@ -101,7 +107,7 @@ describe('the native pages', () => {
         const title = /^title:\s*(.*)$/m.exec(page)?.[1]?.trim();
         const expected = collapsed(
           `\`\`\`bash\npnpm dlx shadcn@latest add ${name}\n\`\`\`\n\n` +
-            `[${title} on ui.shadcn.com](https://ui.shadcn.com/docs/components/base/${name})`,
+            `[${title} on ui.shadcn.com](${UPSTREAM_PAGES[name] ?? `https://ui.shadcn.com/docs/components/base/${name}`})`,
         );
         const tabs = [...page.matchAll(REACT_TAB)].map(([, body = '']) => collapsed(body));
         return tabs.length === 1 && tabs[0] === expected ? [] : [{ name, tabs }];

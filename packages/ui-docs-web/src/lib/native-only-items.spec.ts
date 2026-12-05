@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { NATIVE_ITEM_SUMMARIES } from '../constants/native-item-summaries';
@@ -29,6 +32,21 @@ describe('nativeOnlyListItems', () => {
 
     expect(() => nativeOnlyListItems((href) => href, summaries)).toThrow(
       'nativeOnlyListItems: "button" has no summary',
+    );
+  });
+
+  it("lists the same items in the sidebar's last two groups, in the same order", () => {
+    const { pages } = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../../content/docs/components/base/meta.json'), 'utf8'),
+    ) as { pages: string[] };
+    const items = nativeOnlyListItems((href) => href);
+    const groups = [...new Set(items.map((item) => item.category))];
+
+    expect(pages.slice(pages.indexOf(`---${groups[0]}---`))).toEqual(
+      groups.flatMap((group) => [
+        `---${group}---`,
+        ...items.filter((item) => item.category === group).map((item) => item.name),
+      ]),
     );
   });
 });
