@@ -14,7 +14,10 @@ function platformTab(page: Page, name: 'React' | 'React Native') {
 
 /** The URL form of the React Native install, in the Installation's visible React Native tab. */
 async function urlForm(page: Page) {
-  await page.getByRole('tab', { name: 'URL', exact: true }).click();
+  // The engine panel a press leaves is still exposed for a moment after the press, beside the one it opens.
+  const urlTab = page.getByRole('tab', { name: 'URL', exact: true });
+  await expect(urlTab).toHaveCount(1);
+  await urlTab.click();
   // Every panel stays in the page, so a lookup by text keeps to what the selected tabs show.
   return page.getByText(/^pnpm dlx shadcn@latest add https:\/\/\S+\/status-indicator\.json$/).filter({ visible: true });
 }
@@ -43,7 +46,7 @@ test('React Native shows both forms and moves every tab set', async ({ page }) =
   for (const tab of await platformTab(page, 'React Native').all()) {
     await expect(tab).toHaveAttribute('aria-selected', 'true');
   }
-  await expect(page.getByText(WEB_COMMAND).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(WEB_COMMAND).filter({ visible: true })).toHaveCount(1);
   await expect(await urlForm(page)).toContainText('/r/styles/nativewind-nova/status-indicator.json');
   // Usage opens on the native demo's code, and API reference on the native table.
   await expect(page.getByText('status-indicator-demo.tsx').filter({ visible: true })).toBeVisible();

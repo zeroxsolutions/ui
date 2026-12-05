@@ -23,9 +23,9 @@ export interface PageChoice extends PlatformChoice {
 /** The page's choice, and how a tab press changes it. */
 export interface PlatformChoiceControl extends PageChoice {
   /**
-   * Writes the URL with `next` over the current choice in place of the history entry, and remembers each field `next`
-   * names. The hash is kept unless the heading it names ends up in a hidden tab, where a reload would open that tab
-   * again over the choice the URL names. Until the page's URL has been read it does nothing, as a tab drawn before
+   * Moves every tab set on the page to `next` over the current choice, writes the URL with it in place of the history
+   * entry, and remembers each field `next` names. The hash is kept unless the heading it names ends up in a hidden tab,
+   * where a reload would open that tab again over the choice the URL names. Until the page's URL has been read it does nothing, as a tab drawn before
    * hydration does.
    */
   choose(next: Partial<PlatformChoice>): void;
@@ -112,8 +112,10 @@ export function usePublishPlatformChoice(): void {
       host.replace(`${href}${hashShownUnder(chosen) ? window.location.hash : ''}`);
       if (next.platform) rememberDocsPlatform(next.platform);
       if (next.engine) rememberEngine(next.engine);
+      publish({ ...chosen, style });
     };
-    publish({ ...choice, style });
+    // Until the host reads back the last query `choose` wrote, the URL still names the choice before the press.
+    publish(unread.length === 0 ? { ...choice, style } : { ...published, style });
   });
 
   // Only once hydrated has the layout effect above given `choose` the URL's own query, which a tab opened

@@ -204,8 +204,23 @@ describe('PlatformTabs', () => {
     await expect.poll(() => written.at(-1)).toBe('/docs/x?platform=react-native#intro');
   });
 
+  it('moves every tab set on a press before the host reads the URL back', async () => {
+    const { host } = laggingHost('/docs/x?platform=react-native');
+    render(
+      <HostProvider host={host}>
+        <BothPlatforms name=" one" />
+        <BothPlatforms name=" two" />
+      </HostProvider>,
+    );
+
+    await userEvent.click(tab('React').first());
+
+    await expect.element(page.getByText('React install one')).toBeVisible();
+    await expect.element(page.getByText('React install two')).toBeVisible();
+  });
+
   it('keeps the field a press wrote when a second press comes before the host reads the first', async () => {
-    const { host, land } = laggingHost('/docs/x?platform=react-native&engine=uniwind');
+    const { host, land } = laggingHost('/docs/x?platform=react');
     render(
       <HostProvider host={host}>
         <PlatformTabs>
@@ -221,10 +236,11 @@ describe('PlatformTabs', () => {
       </HostProvider>,
     );
 
-    await userEvent.click(tab('React'));
-    await userEvent.click(tab('NativeWind'));
+    await userEvent.click(tab('React Native'));
+    await userEvent.click(tab('Uniwind'));
     land();
 
-    await expect.element(page.getByRole('status')).toHaveTextContent(/^\/docs\/x$/);
+    await expect.element(page.getByRole('status')).toHaveTextContent(/[?&]platform=react-native\b/);
+    await expect.element(page.getByRole('status')).toHaveTextContent(/[?&]engine=uniwind\b/);
   });
 });
