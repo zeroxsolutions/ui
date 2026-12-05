@@ -30,7 +30,8 @@ The owner's reasons:
    Usage and API reference. React shows today's web install command and code. React Native shows the native
    install command and code, built from the native registry.
 4. Everything the native pages say today is on a web page after the change: install notes, usage, API reference,
-   the native editors' setup, and every "Differences from upstream" and "Differences from the web" section.
+   the native editors' setup, and every "Differences from upstream" section. The "Differences from the web"
+   sections are removed outright (owner, 2026-12-05).
 5. The `/native/...` pages are removed with no redirects. No app or reader depends on them yet (owner,
    2026-12-05), so they answer 404 after the cutover.
 6. `pnpm dlx shadcn@latest add` keeps working for every native item at the URLs it uses today,
@@ -133,7 +134,7 @@ A small decorative dot colored by a semantic status tone ...            [Copy pa
 ## API reference
 [ React | React Native ]
   React:         today's tables
-  React Native:  the native page's tables, then "Differences from the web"
+  React Native:  the native page's tables, then "Differences from upstream" where the page has one
 ```
 
 The Preview keeps the web demo's own Code tab. The React Native tab adds a code card holding the native demo's
@@ -242,7 +243,7 @@ they stay in the React tab's manual install, since they are web files.
   body, since the two set-ups share no step: Expo app, engine set-up per engine, TypeScript, `components.json`,
   the theme, the fonts, the portal host, the colour scheme and dark mode.
 - `/native/docs/brand-marks`: becomes the React Native tab of `/docs/packages/icons`, whose Installation and
-  Usage cover the web's brand marks today, with its "Differences from the web".
+  Usage cover the web's brand marks today. Its "Differences from the web" is removed.
 - `/native/icons/<engine>`: `/icons/base` gains the React Native install of the animated icons. Every web
   animated icon has a native twin at the same `<set>/<file>`, which `web-twins.spec.ts` checks.
 - `/native/blocks/<engine>`: neither registry publishes a block, so the page goes with no replacement.
@@ -395,7 +396,7 @@ zone's other suites (`hydration`, `phone-width`, `style-picker`, `not-found`, `c
    zone's handler past the 56 MiB check, their heavy parts load lazily as 59cb50c0 did for the web editor pages.
    The pages are not split out and do not move to registry-ui.
 4. **No redirects for `/native` (owner, 2026-12-05).** The pages are removed outright; see "No redirects".
-5. **"Differences from the web" on native-only pages (writer's call).** Kept, retitled "Differences from upstream",
-   since those pages compare the native item with shadcn's web primitive. No sentence is dropped.
+5. **"Differences from the web" (owner, 2026-12-05).** Every such section is removed outright, not retitled or
+   moved. The "no sentence is lost" check excludes these sections.
 6. **Rollback after the cutover (writer's call).** Redeploying the deleted native worker from the last commit that
    held the zone restores `/native*`. The cutover's step 3 runs only with the owner's go-ahead at deploy time.
