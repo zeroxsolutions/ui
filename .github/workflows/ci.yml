@@ -1,12 +1,11 @@
-# The pull-request gate. Six jobs:
+# The pull-request gate. Eight jobs:
 #
 #   gate  - the shared `nx-gate` workflow: the pre-push hook's targets plus
 #           `test`, over the projects the change reaches, on a clean checkout.
 #   build - `build` over the same projects, less those tagged `build:remote`, whose
 #           build runs on a vendor's servers with a login the gate does not hold.
-#   e2e   - gate-only. The hook's set stays inside the gate's and never the
-#           reverse, so a target that starts a runtime, or runs every spec, lands
-#           here instead.
+#   e2e   - gate-only, in three jobs split by tag. The hook's set stays inside the gate's and never
+#           the reverse, so a target that starts a runtime, or runs every spec, lands here instead.
 #   visual - gate-only, `test-visual` over the projects the change reaches, in a pinned Playwright image:
 #           each capture compared with the committed Linux reference, and on a failure the diffs uploaded.
 #   format - the whole tree through the formatter, which no nx target runs.
@@ -72,13 +71,33 @@ jobs:
   # Separate from `gate` so its cost is visible and its failure is legible on its
   # own. `affected` runs it only for changes that can reach it, from the base
   # `nx-gate` resolves out of the event payload.
+  #
+  # Three jobs, one per `e2e-job:` tag, each leaving the other two tags out: an e2e target runs one at a time
+  # on a runner, as each starts its own server, so on one runner the web suites, the native preview's
+  # exports and suite, and the native docs zone ran end to end past the hour. A new e2e project takes one
+  # of the tags, or every job runs it.
   e2e:
     uses: zeroxsolutions/github-actions/.github/workflows/nx-gate.yml@v1
     with:
       runs-on: ubuntu-latest
       targets: e2e
-      # Each zone has its own e2e project, each in three browsers; a change reaching both ran
-      # 14 minutes for the native zone alone and passed 30 (2026-11-03).
+      exclude: tag:e2e-job:native-preview,tag:e2e-job:native-docs
+      timeout-minutes: 60
+
+  e2e-native-preview:
+    uses: zeroxsolutions/github-actions/.github/workflows/nx-gate.yml@v1
+    with:
+      runs-on: ubuntu-latest
+      targets: e2e
+      exclude: tag:e2e-job:web,tag:e2e-job:native-docs
+      timeout-minutes: 60
+
+  e2e-native-docs:
+    uses: zeroxsolutions/github-actions/.github/workflows/nx-gate.yml@v1
+    with:
+      runs-on: ubuntu-latest
+      targets: e2e
+      exclude: tag:e2e-job:web,tag:e2e-job:native-preview
       timeout-minutes: 60
 
   # Its own job rather than `nx-gate`, which admits no step after its targets to upload the diffs from.

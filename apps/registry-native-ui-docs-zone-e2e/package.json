@@ -11,6 +11,7 @@
       "@zeroxsolutions/native-preview",
       "@zeroxsolutions/native-preview-uniwind"
     ],
+    "tags": ["e2e-job:native-docs"],
     "targets": {
       "e2e": {
         "dependsOn": [

@@ -8,7 +8,8 @@
       "@zeroxsolutions/native-preview-uniwind"
     ],
     "tags": [
-      "type:e2e"
+      "type:e2e",
+      "e2e-job:native-preview"
     ],
     "targets": {
       "e2e": {

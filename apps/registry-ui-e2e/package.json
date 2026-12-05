@@ -8,6 +8,7 @@
   },
   "nx": {
     "implicitDependencies": ["@zeroxsolutions/registry-ui"],
+    "tags": ["e2e-job:web"],
     "targets": {
       "e2e": {
         "dependsOn": [
