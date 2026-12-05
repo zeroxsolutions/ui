@@ -119,6 +119,7 @@ type ToggleGroupItemProps = ToggleGroupPrimitive.ItemProps & {
  */
 function ToggleGroupItem({ className, value, variant, size, ...props }: ToggleGroupItemProps): ReactNode {
   const group = useContext(ToggleGroupContext);
+  const disabled = ToggleGroupPrimitive.useRootContext().disabled === true || props.disabled === true;
   const { first, last } = useContext(ToggleGroupItemPositionContext);
   const pressed = Array.isArray(group.value) ? group.value.includes(value) : group.value === value;
   const itemVariant = group.variant ?? variant ?? 'default';
@@ -132,6 +133,8 @@ function ToggleGroupItem({ className, value, variant, size, ...props }: ToggleGr
           className={cn(
             toggleVariants({ variant: itemVariant, size: group.size ?? size, pressed }),
             'shrink-0 cn-toggle-group-item',
+            // NativeWind's web stylesheet puts `disabled:` behind `:disabled`, which the item's div never matches.
+            disabled && 'opacity-50',
             pressed && 'cn-toggle-group-item@pressed',
             joined && 'cn-toggle-group-item@spacing=0',
             joined && first && horizontal && 'cn-toggle-group-item@orientation=horizontal+position=first+spacing=0',
