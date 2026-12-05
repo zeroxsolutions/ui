@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EditorError } from '../../document/core/errors.js';
 import { emailProfile, smsProfile } from './profile.js';
+import type { EditorEmailBlock, EditorProfile } from './types.js';
+import { validate } from './validate.js';
 
 describe('emailProfile', () => {
   it('refuses a block with no email side, which no renderer draws', () => {
@@ -61,6 +63,35 @@ describe('emailProfile', () => {
   it('refuses more declarations than bounds.variables', () => {
     const variables = Array.from({ length: 3 }, (_, i) => ({ name: `v${i}`, type: 'string' as const }));
     expect(() => emailProfile({ variables, bounds: { variables: 2 } })).toThrow(EditorError);
+  });
+});
+
+describe('a profile copied as JSON', () => {
+  // A native host hands the profile to the editor in its WebView as JSON, and both sides validate with it.
+  it('validates an email as the profile it was copied from does', () => {
+    const profile = emailProfile({
+      variables: [
+        { name: 'first_name', label: 'First name', type: 'string' },
+        { name: 'order_url', label: 'Order link', type: 'url' },
+      ],
+    });
+    const copied = JSON.parse(JSON.stringify(profile)) as EditorProfile;
+    const email: EditorEmailBlock[] = [
+      { id: 'p1', key: 'p1', type: 'paragraph', attributes: {}, content: { text: 'Hi {{first_name}} and {{plan}}' } },
+      {
+        id: 'i1',
+        key: 'i1',
+        type: 'image',
+        attributes: {},
+        content: { src: 'http://cdn.example.test/a.png', alt: '' },
+      },
+      { id: 'b1', key: 'b1', type: 'button', attributes: {}, content: { label: 'Open', href: '{{order_url}}' } },
+    ];
+
+    const problems = validate(email, profile);
+
+    expect(problems.length).toBeGreaterThan(0);
+    expect(validate(email, copied)).toEqual(problems);
   });
 });
 
