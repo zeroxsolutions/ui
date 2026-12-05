@@ -105,6 +105,24 @@
           }
         }
       },
+      "review:serve": {
+        "executor": "nx:run-commands",
+        "continuous": true,
+        "dependsOn": [
+          "wrangler:dev",
+          {
+            "projects": "@zeroxsolutions/registry-editor-docs-zone",
+            "target": "wrangler:dev"
+          },
+          {
+            "projects": "@zeroxsolutions/registry-native-ui-docs-zone",
+            "target": "wrangler:dev"
+          }
+        ],
+        "options": {
+          "command": "node tools/review-server.mjs"
+        }
+      },
       "wrangler:typegen": {
         "executor": "nx:run-commands",
         "options": {
