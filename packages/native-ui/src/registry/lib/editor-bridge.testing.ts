@@ -16,6 +16,7 @@ const EMPTY_SNAPSHOT_FIELDS = {
   blockMenu: [],
   layout: null,
   presets: [],
+  presetCount: 0,
   body: null,
   variables: [],
   blocks: null,
@@ -23,7 +24,16 @@ const EMPTY_SNAPSHOT_FIELDS = {
   address: null,
 } as const satisfies Pick<
   ContentSnapshot,
-  'slashItems' | 'blockMenu' | 'layout' | 'presets' | 'body' | 'variables' | 'blocks' | 'problems' | 'address'
+  | 'slashItems'
+  | 'blockMenu'
+  | 'layout'
+  | 'presets'
+  | 'presetCount'
+  | 'body'
+  | 'variables'
+  | 'blocks'
+  | 'problems'
+  | 'address'
 >;
 
 /** What the stand-in reports at the caret, over an empty paragraph where nothing is active or runnable. */
@@ -36,6 +46,8 @@ interface FakeEditorBridgeState {
   layout?: BlockLayoutAtCaret | null;
   /** The presets the open presets panel lists. */
   presets?: readonly PresetSnapshot[];
+  /** How many presets the editor's features hold. Default: as many as `presets` lists. */
+  presetCount?: number;
   /** The declared variables the open variable menu lists. */
   variables?: ContentSnapshot['variables'];
 }
@@ -53,6 +65,7 @@ function fakeEditorBridge({
   request = null,
   layout = null,
   presets = [],
+  presetCount = presets.length,
   variables = [],
 }: FakeEditorBridgeState = {}) {
   const runs: FakeEditorBridge['runs'] = [];
@@ -69,6 +82,7 @@ function fakeEditorBridge({
     ...EMPTY_SNAPSHOT_FIELDS,
     layout,
     presets,
+    presetCount,
     variables,
   };
   const bridge: FakeEditorBridge = {
@@ -80,6 +94,7 @@ function fakeEditorBridge({
     isActive: (key) => active[key] ?? false,
     request,
     dismissRequest: () => undefined,
+    handedFiles: new Set(),
     contentProps: {
       value: null,
       echoOf: null,

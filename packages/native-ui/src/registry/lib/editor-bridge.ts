@@ -66,7 +66,7 @@ interface ContentConfig {
   gripLabel?: string;
   /** An email's or an SMS's profile, without the host's blocks, which the content adds. Default: the kind's own. */
   profile?: EditorProfile;
-  /** The editable surface's accessible name, for an email or an SMS. */
+  /** The editable surface's accessible name. */
   label?: string;
   readOnly?: boolean;
   /**
@@ -174,6 +174,11 @@ interface EditorBridge {
   /** The panel the content last asked for, until `dismissRequest`, which also tells the content it was closed. */
   request: ChromeRequest | null;
   dismissRequest(): void;
+  /**
+   * The addresses of the files the host's pickers handed the content to upload, the only ones a host's upload is
+   * given; the same set for the editor's life.
+   */
+  handedFiles: Set<string>;
   contentProps: EditorContentBridgeProps;
 }
 
@@ -219,6 +224,7 @@ const docOf = (snapshot: ContentSnapshot): ContentValue => snapshot.doc;
  */
 function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridgeOptions): EditorBridge {
   const contentRef = useRef<EditorContentHandle | null>(null);
+  const [handedFiles] = useState(() => new Set<string>());
   const [snapshot, setSnapshot] = useState<ContentSnapshot | null>(null);
   const [request, setRequest] = useState<ChromeRequest | null>(null);
   // The request as last sent or dismissed, which a dismiss in the tick a request arrives in reads before a render.
@@ -300,6 +306,7 @@ function useEditorBridge({ value, initial, snapshotValue = docOf }: EditorBridge
     isActive: (key) => snapshot?.active[key] ?? false,
     request,
     dismissRequest,
+    handedFiles,
     contentProps: { value: sent, echoOf, epoch, style, theme, onSnapshot, onRequest, onContentReady },
   };
 }

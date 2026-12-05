@@ -3,6 +3,7 @@ import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type { EditorPresetsPanelMessages } from '@/components/editor/web/editor/document/features/presets/editor-presets-panel-messages';
 import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentRect, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import { DEFAULT_TOOLBAR_WORDS } from '@/components/editor/web/editor/native/toolbar-words';
@@ -121,6 +122,8 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   blockMenuLabel?: string;
   /** The accessible name of the grip beside a block. Default: `Block handle`. */
   gripLabel?: string;
+  /** The editable surface's accessible name, as a field's label names it. Unnamed when absent. */
+  label?: string;
   /**
    * Stores a file the author chose or pasted and answers the web address it is read from: the native stand-in for
    * the web's `upload` option of the image, file and media features, whose blocks upload once it is given. The file
@@ -129,6 +132,11 @@ interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   upload?: NativeUpload;
   /** The web's `accept` and `maxBytes` options of those features, `{ accept, maxBytes }`. Read once. */
   uploadLimits?: UploadLimits;
+  /**
+   * The host's words for the presets panel the editor opens, as the web's host passes them to the `EditorPresetsPanel`
+   * it places: its title, search, what it says while it lists none, and why a preset does not go at the caret.
+   */
+  presetsPanelMessages?: Partial<EditorPresetsPanelMessages>;
   /**
    * The parts a host places: `DocumentEditorContent`, `DocumentEditorToolbar`, `DocumentEditorSlashMenu` and
    * `DocumentEditorBlockMenu`, among its own markup. Given none, the editor draws its content, then its toolbar: under
@@ -154,8 +162,10 @@ function DocumentEditor({
   onChange,
   blockMenuLabel,
   gripLabel,
+  label,
   upload,
   uploadLimits,
+  presetsPanelMessages,
   children,
   ...props
 }: DocumentEditorProps): ReactNode {
@@ -167,8 +177,15 @@ function DocumentEditor({
   // The web builds its features once too; the rest the content applies as they change.
   const [builtFeatures] = useState(features);
   const [builtUploads] = useState(upload === undefined ? undefined : (uploadLimits ?? {}));
-  const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel, uploads: builtUploads };
-  const uploadProps = useNativeUploads(bridge, upload);
+  const config: ContentConfig = {
+    features: builtFeatures,
+    editable,
+    blockMenuLabel,
+    gripLabel,
+    label,
+    uploads: builtUploads,
+  };
+  const uploadProps = useNativeUploads(bridge, upload, builtUploads);
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const { sideBySide } = useEditorLayout();
@@ -231,7 +248,12 @@ function DocumentEditor({
           </DocumentEditorProvider>
         </View>
         {sideBySide && panel?.name === 'presets' && (
-          <EditorPresetsPanel className="basis-1/3" bridge={bridge} onDone={() => bridge.run('focus')} />
+          <EditorPresetsPanel
+            className="basis-1/3"
+            bridge={bridge}
+            messages={presetsPanelMessages}
+            onDone={() => bridge.run('focus')}
+          />
         )}
       </View>
       <EditorPanels
@@ -242,6 +264,7 @@ function DocumentEditor({
         contentView={contentView}
         panels={sideBySide ? DOCUMENT_EDITOR_ROOT_PANELS_BESIDE : DOCUMENT_EDITOR_ROOT_PANELS}
         uploadLimits={builtUploads}
+        presetsMessages={presetsPanelMessages}
       />
     </View>
   );

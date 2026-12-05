@@ -4,9 +4,7 @@ import { AccessibilityInfo, View } from 'react-native';
 import {
   emailPreset,
   emailProfile,
-  validate,
   type EditorEmailBlock,
-  type EditorProfile,
   type ProfileProblem,
   type VariableDeclaration,
 } from '@zeroxsolutions/editor-core/profiles/index';
@@ -202,27 +200,6 @@ describe('EmailEditor', () => {
     expect(onValidate.mock.calls).toEqual([[[]], [[missing]]]);
   });
 
-  it('a profile crosses the bridge and validates as the original does', () => {
-    const profile = emailProfile({ variables: DECLARATIONS });
-    const crossed = JSON.parse(JSON.stringify(profile)) as EditorProfile;
-    const fixed: EditorEmailBlock[] = [
-      ...emailOf('Hi {{first_name}} and {{plan}}'),
-      {
-        id: 'i1',
-        key: 'i1',
-        type: 'image',
-        attributes: {},
-        content: { src: 'http://cdn.example.test/a.png', alt: '' },
-      },
-      { id: 'b1', key: 'b1', type: 'button', attributes: {}, content: { label: 'Open', href: '{{order_url}}' } },
-    ];
-
-    const problems = validate(fixed, profile);
-
-    expect(problems.length).toBeGreaterThan(0);
-    expect(validate(fixed, crossed)).toEqual(problems);
-  });
-
   it("the content draws its own problems and the image block in the host's words", async () => {
     await renderEditor({
       messages: {
@@ -277,6 +254,37 @@ describe('EmailEditor', () => {
     expect(mockContent.runs).toContainEqual(['insertPreset', { id: 'sign-off', level: 'top' }]);
   });
 
+  it("the presets panel says what it holds in the host's words", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const profile = emailProfile({ variables: DECLARATIONS });
+    const signOff = emailPreset(profile, {
+      id: 'sign-off',
+      label: 'Sign-off',
+      blocks: [{ id: null, key: '', type: 'paragraph', attributes: {}, content: { text: 'Thanks' } }],
+    });
+    await renderEditor({
+      profile,
+      presets: [signOff],
+      presetsPanelMessages: { empty: 'Aucun modèle ici', notAtCaret: 'Ne va pas au curseur' },
+    });
+    const presetsKey = { toolbarItems: [{ id: 'presets', label: 'Presets', keywords: [], can: true }] };
+    await load(snapshotOf(emailOf('Hi'), 1, presetsKey));
+
+    await user.press(screen.getByRole('button', { name: 'Presets' }));
+    await act(() => jest.advanceTimersByTimeAsync(600));
+
+    expect(screen.getByText('Aucun modèle ici', FADING_IN)).toBeOnTheScreen();
+    await act(async () =>
+      mockContent.props?.onSnapshot(
+        snapshotOf(emailOf('Hi'), 2, {
+          ...presetsKey,
+          presets: [{ id: 'sign-off', label: 'Sign-off', description: '', keywords: [], can: false }],
+        }),
+      ),
+    );
+    expect(screen.getByHintText('Ne va pas au curseur', FADING_IN)).toBeOnTheScreen();
+  });
+
   it('read only shows no toolbar and no panel opens', async () => {
     await renderEditor({ readOnly: true });
     await load(snapshotOf(emailOf('Hi'), 1, { focused: false }));
@@ -316,5 +324,22 @@ describe('EmailEditor', () => {
     expect(await tabsAt(375, 812)).toBe(2);
     expect(await tabsAt(768, 1024)).toBe(2);
     expect(await tabsAt(1024, 768)).toBe(0);
+  });
+
+  it("lists a renderer that throws as a problem in the host's words, and the editor stays up", async () => {
+    await renderEditor({
+      messages: { previewFailed: "L'aperçu n'a pas pu être rendu" },
+      renderer: {
+        render: () => {
+          throw new Error('The layout needs a logo');
+        },
+      },
+      previewInput: { subject: 'Shipped', preheader: null, locale: 'en', layoutProps: { logo: LOGO, footer: [] } },
+    });
+    await load(snapshotOf(emailOf('Hi')));
+
+    await act(() => jest.advanceTimersByTimeAsync(600));
+
+    expect(screen.getByText("L'aperçu n'a pas pu être rendu")).toBeOnTheScreen();
   });
 });

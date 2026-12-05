@@ -18,6 +18,13 @@ jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(),
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
+/** The files the app's file system holds, by address, with their size. */
+const mockOnDisk = new Map<string, number>();
+jest.mock('expo-file-system', () => ({
+  File: jest
+    .fn()
+    .mockImplementation((uri: string) => ({ exists: mockOnDisk.has(uri), size: mockOnDisk.get(uri) ?? 0 })),
+}));
 const library = jest.mocked(launchImageLibraryAsync);
 const camera = jest.mocked(launchCameraAsync);
 const cameraPermission = jest.mocked(requestCameraPermissionsAsync);
@@ -58,6 +65,7 @@ describe('UploadPanel', () => {
     camera.mockReset();
     cameraPermission.mockReset();
     documents.mockReset();
+    mockOnDisk.clear();
   });
 
   it('takes a photo from the library and hands it to the host as a native file', async () => {
@@ -167,5 +175,60 @@ describe('UploadPanel', () => {
         },
       ],
     ]);
+  });
+
+  it('holds a photo it hands the content as a file the host may upload, and not one it refuses', async () => {
+    library.mockResolvedValueOnce(picked(PHOTO));
+    library.mockResolvedValueOnce(picked({ ...PHOTO, uri: 'file:///photos/big.jpg', fileSize: 4096 }));
+    const user = userEvent.setup();
+    const bridge = fakeEditorBridge({ request: IMAGE_UPLOAD });
+    await render(<UploadPanel bridge={bridge} limits={{ maxBytes: 3000 }} onDone={() => undefined} />);
+
+    await user.press(screen.getByRole('button', { name: 'Choose a photo' }));
+    await user.press(screen.getByRole('button', { name: 'Choose a photo' }));
+
+    expect([...bridge.handedFiles]).toEqual([PHOTO.uri]);
+  });
+
+  it("reads a picked file's size from the device where the picker gives none, and refuses it over the cap", async () => {
+    library.mockResolvedValue(picked({ ...PHOTO, fileSize: undefined }));
+    mockOnDisk.set(PHOTO.uri, 4096);
+    const user = userEvent.setup();
+    const bridge = fakeEditorBridge({ request: IMAGE_UPLOAD });
+    await render(<UploadPanel bridge={bridge} limits={{ maxBytes: 1024 }} onDone={() => undefined} />);
+
+    await user.press(screen.getByRole('button', { name: 'Choose a photo' }));
+
+    expect(await screen.findByText(DEFAULT_UPLOAD_MESSAGES.tooLarge(1024))).toBeOnTheScreen();
+    expect(bridge.runs).toEqual([]);
+  });
+
+  it('refuses a picked file whose size cannot be read where the host caps the size', async () => {
+    library.mockResolvedValue(picked({ ...PHOTO, fileSize: undefined }));
+    const user = userEvent.setup();
+    const bridge = fakeEditorBridge({ request: IMAGE_UPLOAD });
+    await render(<UploadPanel bridge={bridge} limits={{ maxBytes: 1024 }} onDone={() => undefined} />);
+
+    await user.press(screen.getByRole('button', { name: 'Choose a photo' }));
+
+    expect(await screen.findByText(DEFAULT_UPLOAD_MESSAGES.failed)).toBeOnTheScreen();
+    expect(bridge.runs).toEqual([]);
+  });
+
+  it('says the photo failed where the camera is refused', async () => {
+    cameraPermission.mockResolvedValue({
+      granted: false,
+      status: 'denied' as never,
+      expires: 'never',
+      canAskAgain: false,
+    });
+    const user = userEvent.setup();
+    const bridge = fakeEditorBridge({ request: IMAGE_UPLOAD });
+    await render(<UploadPanel bridge={bridge} onDone={() => undefined} />);
+
+    await user.press(screen.getByRole('button', { name: 'Take a photo' }));
+
+    expect(await screen.findByText(DEFAULT_UPLOAD_MESSAGES.failed)).toBeOnTheScreen();
+    expect(camera).not.toHaveBeenCalled();
   });
 });

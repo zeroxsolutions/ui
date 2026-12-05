@@ -66,6 +66,23 @@ function nativeUploadFileOf(value: unknown): NativeFile | PastedFile | null {
   return null;
 }
 
+/** What the native side lets the content upload, which it checks before the host's upload is called. */
+interface NativeUploadsGuard {
+  /**
+   * The addresses of the files the host's pickers handed the content. The content's WebView is not trusted, so a
+   * file it names at any other address, such as one of the app's own, is never handed to the host's upload.
+   */
+  handed: Set<string>;
+  /** The host's cap in bytes, which a pasted file's bytes are checked against before they are written. */
+  maxBytes?: number;
+}
+
+/** How many bytes `base64` decodes to. */
+function decodedSizeOf(base64: string): number {
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  return Math.floor((base64.length * 3) / 4) - padding;
+}
+
 /** `pasted` written to the app's cache under a name of its own, as the file the host's upload reads. */
 function cachedFileOf(id: number, pasted: PastedFile): NativeFile {
   const cached = new File(Paths.cache, `upload-${id}-${Date.now()}-${pasted.name.replace(/[/\\]/g, '_')}`);
@@ -75,19 +92,38 @@ function cachedFileOf(id: number, pasted: PastedFile): NativeFile {
 
 /**
  * Runs `upload` for the content, telling it through `port` how each upload goes. A failure, the cache's included,
- * settles as `{ error }` with its message.
+ * settles as `{ error }` with its message, and so does a file `guard` refuses, before the host's upload is called. A
+ * handed file is forgotten once its upload lands or the content cancels it, and kept for a retry after a failure.
  */
-function createNativeUploads(upload: NativeUpload, port: UploadPort): NativeUploads {
+function createNativeUploads(upload: NativeUpload, port: UploadPort, guard: NativeUploadsGuard): NativeUploads {
   const running = new Map<number, AbortController>();
+  // The handed address each upload begun from a picked file reads.
+  const addresses = new Map<number, string>();
 
-  const cancel = (id: number) => {
+  const stop = (id: number) => {
     running.get(id)?.abort();
     running.delete(id);
+  };
+  const forget = (id: number) => {
+    const address = addresses.get(id);
+    if (address !== undefined) guard.handed.delete(address);
+    addresses.delete(id);
   };
 
   return {
     begin: (id, file) => {
-      cancel(id);
+      stop(id);
+      if ('base64' in file) {
+        if (guard.maxBytes !== undefined && decodedSizeOf(file.base64) > guard.maxBytes) {
+          port.settled(id, { error: 'The file is larger than the editor takes' });
+          return;
+        }
+      } else if (guard.handed.has(file.uri)) {
+        addresses.set(id, file.uri);
+      } else {
+        port.settled(id, { error: 'The file was not chosen on this device' });
+        return;
+      }
       const controller = new AbortController();
       running.set(id, controller);
       const current = () => running.get(id) === controller;
@@ -105,6 +141,7 @@ function createNativeUploads(upload: NativeUpload, port: UploadPort): NativeUplo
           (result) => {
             if (!current()) return;
             running.delete(id);
+            forget(id);
             port.settled(id, { url: typeof result?.url === 'string' ? result.url : '' });
           },
           (error: unknown) => {
@@ -114,7 +151,10 @@ function createNativeUploads(upload: NativeUpload, port: UploadPort): NativeUplo
           },
         );
     },
-    cancel,
+    cancel: (id) => {
+      stop(id);
+      forget(id);
+    },
   };
 }
 
@@ -126,10 +166,14 @@ type NativeUploadContentProps = Required<Pick<EditorContentProps, 'onUploadBegin
 
 /**
  * Runs the host's `upload` for `bridge`'s content: an upload the content begins is checked, as JSON it cannot trust,
- * and run; its progress and settlement go back through the content's handle once the WebView proxy has its methods.
+ * against the files `bridge`'s pickers handed it and the cap of `limits`, read once, and run; its progress and settlement go back through the content's handle once the WebView proxy has its methods.
  * A reload of the content and an unmount stop every upload still running. The latest `upload` is the one called.
  */
-function useNativeUploads(bridge: EditorBridge, upload: NativeUpload | undefined): NativeUploadContentProps {
+function useNativeUploads(
+  bridge: EditorBridge,
+  upload: NativeUpload | undefined,
+  limits: UploadLimits | undefined,
+): NativeUploadContentProps {
   const hostUpload = useRef(upload);
   hostUpload.current = upload;
   // The uploads the content began and has not seen settle.
@@ -149,6 +193,7 @@ function useNativeUploads(bridge: EditorBridge, upload: NativeUpload | undefined
           if (typeof handle?.uploadSettled === 'function') handle.uploadSettled(id, result);
         },
       },
+      { handed: bridge.handedFiles, maxBytes: limits?.maxBytes },
     ),
   );
   const stop = () => {
@@ -191,4 +236,12 @@ function hostUploadWordsOf(words: UploadMessages, limits: UploadLimits): HostUpl
 }
 
 export { createNativeUploads, hostUploadWordsOf, nativeUploadFileOf, useNativeUploads };
-export type { NativeFile, NativeUpload, NativeUploadContentProps, NativeUploads, PastedFile, UploadPort };
+export type {
+  NativeFile,
+  NativeUpload,
+  NativeUploadContentProps,
+  NativeUploads,
+  NativeUploadsGuard,
+  PastedFile,
+  UploadPort,
+};

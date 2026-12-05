@@ -170,6 +170,7 @@ function EditorContent({
     ...profileMessagesOfHost(config.messages),
     uploads: hostUploadMessages(() => editorRef.current, config.messages?.uploads),
   }));
+  const [smsMessages] = useState(() => profileMessagesOfHost(config.messages));
   const [profile] = useState(() =>
     kind === 'sms' ? (config.profile ?? smsProfile()) : withContentBlocks(config.profile ?? emailProfile()),
   );
@@ -213,7 +214,10 @@ function EditorContent({
   const host = { chrome: 'host', onReady: setEditor, onChromeSource: setSource, onChromeRequest: onRequest } as const;
   const styled = theme === 'dark' ? `style-${style} dark` : `style-${style}`;
   // A link of a document nobody edits opens on the device, so the page never navigates away from the content.
-  const opensLinks = kind === 'viewer' || (kind === 'document' && config.editable === false);
+  const opensLinks =
+    kind === 'viewer' ||
+    (kind === 'document' && config.editable === false) ||
+    ((kind === 'email' || kind === 'sms') && config.readOnly === true);
   const openLinkTapped = (event: MouseEvent<HTMLDivElement>) => {
     const href = (event.target as Element).closest('a[href]')?.getAttribute('href');
     if (!opensLinks || href === null || href === undefined) return;
@@ -232,6 +236,7 @@ function EditorContent({
             editable={config.editable}
             blockMenuLabel={config.blockMenuLabel}
             gripLabel={config.gripLabel}
+            label={config.label}
           >
             <DocumentEditorContent />
           </DocumentEditor>
@@ -264,6 +269,7 @@ function EditorContent({
             value={applied.value as string}
             label={config.label ?? ''}
             readOnly={config.readOnly}
+            messages={smsMessages}
           >
             <SmsEditorContent />
           </SmsEditor>

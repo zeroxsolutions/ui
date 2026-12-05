@@ -42,7 +42,8 @@ describe('DocumentViewer', () => {
     expect(mockContent.props?.theme).toBe('dark');
   });
 
-  it('a link tapped in the viewer opens through Linking', async () => {
+  // The content's own catch of a tap is drawn in a DOM component; native-preview-e2e taps a link on the export.
+  it('a link the content reports tapped opens through Linking', async () => {
     await render(<DocumentViewer doc={DOC} />);
 
     await mockContent.props?.onOpenLink?.('https://example.com/page');

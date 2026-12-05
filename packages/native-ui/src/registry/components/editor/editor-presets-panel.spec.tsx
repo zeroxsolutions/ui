@@ -92,6 +92,13 @@ describe('EditorPresetsPanel', () => {
     expect(screen.queryByLabelText('Search presets')).toBeNull();
   });
 
+  it('offers the search once the editor holds more than six presets, though six or fewer are listed, as the web', async () => {
+    const bridge = fakeEditorBridge({ presets: DOCUMENT_PRESETS, presetCount: MANY_PRESETS.length });
+    await render(<EditorPresetsPanel bridge={bridge} onDone={jest.fn()} />);
+
+    expect(screen.getByLabelText('Search presets')).toBeOnTheScreen();
+  });
+
   it('says no preset fits while the content lists none', async () => {
     const bridge = fakeEditorBridge({ presets: [] });
     await render(<EditorPresetsPanel bridge={bridge} onDone={jest.fn()} />);

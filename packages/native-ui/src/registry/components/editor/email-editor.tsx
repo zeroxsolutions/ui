@@ -8,6 +8,7 @@ import type {
   RenderedEmail,
   RenderEmailInput,
 } from '@zeroxsolutions/editor-core/template/email/index';
+import type { EditorPresetsPanelMessages } from '@/components/editor/web/editor/document/features/presets/editor-presets-panel-messages';
 import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import { hostProfileWordsOf } from '@/components/editor/web/editor/native/host-words';
@@ -29,6 +30,7 @@ import { EDITOR_TOOLBAR_CONTROLS, type EditorToolbarControl } from '../../lib/ed
 import { editorWordsOf } from '../../lib/editor-words';
 import { createFamilyContext } from '../../lib/family-context';
 import { hostUploadWordsOf, useNativeUploads, type NativeUpload } from '../../lib/native-uploads';
+import { openLink } from '../../lib/open-link';
 import { FieldError } from '../../ui/field';
 import { Icon } from '../../ui/icon';
 import { Tabs, TabsList, TabsTrigger } from '../../ui/tabs';
@@ -173,6 +175,11 @@ interface EmailEditorProps<LayoutProps = DefaultLayoutProps> extends Omit<ViewPr
    */
   presets?: readonly BlockPreset[];
   /**
+   * The host's words for the presets panel the editor opens: its search, what it says while it lists none, and why a
+   * preset does not go at the caret. The web's host passes them to the panel it places; here the editor places it.
+   */
+  presetsPanelMessages?: Partial<EditorPresetsPanelMessages>;
+  /**
    * Stores a file the author chose or pasted and answers the web address it is read from: the native stand-in for
    * the web's `upload`. The file is the app's: a picked one at the picker's `uri`, a pasted one written to the app's
    * cache first. Whether it is given, and `uploadLimits`, are read once.
@@ -222,6 +229,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   required,
   structure,
   presets,
+  presetsPanelMessages,
   upload,
   uploadLimits,
   renderer,
@@ -259,7 +267,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     uploads: built.uploads,
     messages: built.messages,
   };
-  const uploadProps = useNativeUploads(bridge, upload);
+  const uploadProps = useNativeUploads(bridge, upload, built.uploads);
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<EmailEditorOpenPanel | null>(null);
   const [tab, setTab] = useState<EmailEditorTab>('edit');
@@ -320,12 +328,24 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
         ),
       );
       const variableTypes = Object.fromEntries(built.profile.variables.map(({ name, type }) => [name, type]));
-      const output = current.renderer.render({
-        ...current.previewInput,
-        blocks: emailEditorRenderBlocksOf(read),
-        variables,
-        variableTypes,
-      } as RenderEmailInput<LayoutProps>);
+      let output: RenderedEmail;
+      try {
+        output = current.renderer.render({
+          ...current.previewInput,
+          blocks: emailEditorRenderBlocksOf(read),
+          variables,
+          variableTypes,
+        } as RenderEmailInput<LayoutProps>);
+      } catch {
+        // Thrown from a timer, the error would end the app in a release build; the last preview stays drawn.
+        setRendered((last) => ({
+          html: last?.html ?? '',
+          subject: last?.subject ?? '',
+          preheader: last?.preheader ?? '',
+          problems: [current.words.previewFailed],
+        }));
+        return;
+      }
       const places = new Map(emailEditorPlacesOf(read).map((id, index) => [id, index + 1]));
       setRendered({
         html: output.html,
@@ -394,6 +414,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
           onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
           contentView={contentView}
           uploadLimits={built.uploads}
+          presetsMessages={presetsPanelMessages}
         />
       )}
     </View>
@@ -414,6 +435,7 @@ function EmailEditorContent(): ReactNode {
         ref={bridge.contentRef}
         {...contentProps}
         config={config}
+        onOpenLink={openLink}
         dom={EMAIL_EDITOR_CONTENT_DOM}
       />
     </View>

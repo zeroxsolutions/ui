@@ -90,9 +90,8 @@ function EditorPresetsPanel({ bridge, messages, onDone, children, ...props }: Ed
     [run],
   );
   const presets = bridge.snapshot?.presets ?? [];
-  // The content lists the presets only once it hears the panel is open, then fewer as the search narrows them.
-  const [searchable, setSearchable] = useState(false);
-  if (!searchable && presets.length > EDITOR_PRESETS_PANEL_SEARCH_AFTER) setSearchable(true);
+  // As the web's, by every preset the editor holds, whether or not it fits here or the search keeps it.
+  const searchable = (bridge.snapshot?.presetCount ?? 0) > EDITOR_PRESETS_PANEL_SEARCH_AFTER;
 
   const state: EditorPresetsPanelState = {
     text,

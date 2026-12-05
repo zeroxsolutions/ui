@@ -242,6 +242,12 @@ describe('DocumentEditor', () => {
   /** Lets the overlays' motion run to its end on Jest's clock. */
   const finishMotion = () => act(() => jest.advanceTimersByTimeAsync(600));
 
+  it("hands the content the host's label, which names its editable surface", async () => {
+    await render(<DocumentEditor label="Trip notes" />);
+
+    expect(mockContent.props?.config.label).toBe('Trip notes');
+  });
+
   it('pressing Bold on the toolbar runs toggleMark in the content', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await render(<EditorScreen />);
@@ -532,6 +538,23 @@ describe('DocumentEditor', () => {
     expect(within(screen.getByTestId('editor')).getByRole('button', { name: 'FAQ' })).toBeOnTheScreen();
   });
 
+  it("the presets panel speaks the host's words", async () => {
+    windowOf(768, 1024);
+    measureAt(PRESETS_KEY);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(
+      <EditorScreen>
+        <DocumentEditor presetsPanelMessages={{ notAtCaret: 'Ne va pas au curseur' }} />
+      </EditorScreen>,
+    );
+    await load({ ...PRESETS_SNAPSHOT, presets: [{ ...PRESETS_SNAPSHOT.presets[0], can: false }] });
+
+    await user.press(within(screen.getByTestId('screen')).getByRole('button', { name: 'Presets' }));
+    await finishMotion();
+
+    expect(screen.getByHintText('Ne va pas au curseur', FADING_IN)).toBeOnTheScreen();
+  });
+
   it('asks the content for the slash items only while the menu is open', async () => {
     await openSlashMenu();
     expect(mockContent.runs).toEqual([['setSlashQuery', { query: '' }]]);
@@ -554,13 +577,17 @@ describe('DocumentEditor', () => {
     const view = await render(<DocumentEditor upload={upload} />);
     await load();
     const photo = { uri: 'file:///photos/cat.jpg', name: 'cat.jpg', mimeType: 'image/jpeg', size: 2048 };
+    // As the upload panel holds a photo its picker handed the content.
+    const handPhoto = () => mockBridge.current?.handedFiles.add(photo.uri);
 
+    handPhoto();
     await act(async () => mockContent.props?.onUploadBegin?.(1, photo));
     expect(signals.map((signal) => signal.aborted)).toEqual([false]);
     // A reloaded content numbers its uploads from 1 again.
     await act(async () => mockContent.props?.onContentReady());
     expect(signals.map((signal) => signal.aborted)).toEqual([true]);
 
+    handPhoto();
     await act(async () => mockContent.props?.onUploadBegin?.(1, photo));
     await view.unmount();
     expect(signals.map((signal) => signal.aborted)).toEqual([true, true]);

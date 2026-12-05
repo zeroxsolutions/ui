@@ -3,6 +3,7 @@ import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import { measureSmsBody, type EditorProfile, type ProfileProblem } from '@zeroxsolutions/editor-core/profiles/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import { hostProfileWordsOf } from '@/components/editor/web/editor/native/host-words';
 import type { ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { BracesIcon } from '../../icons/lucide/braces-icon';
@@ -15,6 +16,7 @@ import {
 } from '../../lib/editor-bridge';
 import { editorWordsOf } from '../../lib/editor-words';
 import { createFamilyContext } from '../../lib/family-context';
+import { openLink } from '../../lib/open-link';
 import { FieldDescription, FieldError } from '../../ui/field';
 import { Icon } from '../../ui/icon';
 import EditorContent from './editor-content';
@@ -74,7 +76,10 @@ interface SmsEditorProps extends Omit<ViewProps, 'children'> {
   value: string;
   /** The editable surface's accessible name. */
   label: string;
-  /** The host's words for any string the native chrome draws; the rest stay English. */
+  /**
+   * The host's words, the rest staying English: the native chrome reads them as given, and the content reads its own
+   * strings and its problems once, so new words need a new editor, as by a `key`.
+   */
   messages?: Partial<ProfileEditorMessages>;
   /** Shows the body and its cost with no way to change it: no typing, no toolbar and no variable menu. */
   readOnly?: boolean;
@@ -117,8 +122,11 @@ function SmsEditor({
   const bridge = useEditorBridge({ value, snapshotValue: smsEditorBodyOf });
   const callbacks = useRef({ onChange, onBlur, onValidate });
   callbacks.current = { onChange, onBlur, onValidate };
+  const words = editorWordsOf(messages);
   const [builtProfile] = useState(profile);
-  const config: ContentConfig = { profile: builtProfile, label, readOnly };
+  // The content reads its own strings once, as the email's does.
+  const [builtMessages] = useState(() => hostProfileWordsOf(words));
+  const config: ContentConfig = { profile: builtProfile, label, readOnly, messages: builtMessages };
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<SmsEditorOpenPanel | null>(null);
 
@@ -160,7 +168,7 @@ function SmsEditor({
     contentProps,
     config,
     contentView,
-    words: editorWordsOf(messages),
+    words,
     profile: builtProfile,
     readOnly,
     body: bridge.snapshot?.body ?? value,
@@ -190,17 +198,19 @@ function SmsEditor({
           </>
         )}
       </SmsEditorProvider>
-      <EditorPanels
-        bridge={bridge}
-        messages={messages}
-        open={panel?.name ?? null}
-        anchor={panel?.anchor ?? null}
-        onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
-        contentView={contentView}
-        panels={SMS_EDITOR_PANELS}
-        // Both menus list variables, so neither says no block matches.
-        emptyText={state.words.noVariables}
-      />
+      {!readOnly && (
+        <EditorPanels
+          bridge={bridge}
+          messages={messages}
+          open={panel?.name ?? null}
+          anchor={panel?.anchor ?? null}
+          onOpenChange={(name) => setPanel(name === null ? null : { name, anchor: null })}
+          contentView={contentView}
+          panels={SMS_EDITOR_PANELS}
+          // Both menus list variables, so neither says no block matches.
+          emptyText={state.words.noVariables}
+        />
+      )}
     </View>
   );
 }
@@ -216,6 +226,7 @@ function SmsEditorContent(): ReactNode {
         ref={bridge.contentRef}
         {...contentProps}
         config={config}
+        onOpenLink={openLink}
         dom={SMS_EDITOR_CONTENT_DOM}
       />
     </View>

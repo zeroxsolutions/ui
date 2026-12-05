@@ -3,6 +3,7 @@ import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo, View } from 'react-native';
 import { smsProfile, type VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import { profileMessagesOfHost } from '@/components/editor/web/editor/native/host-words';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
 import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
@@ -175,5 +176,35 @@ describe('SmsEditor', () => {
     await act(async () => mockContent.props?.onSnapshot(snapshotOf('Bye now', 4)));
 
     expect(onChange.mock.calls).toEqual([['Hi there'], ['Bye now']]);
+  });
+
+  it("the content draws its own problems and empty variables in the host's words", async () => {
+    await renderEditor({
+      messages: {
+        problem: (problem) => `Problème ${problem.kind}`,
+        problemMarker: 'Problème ici',
+        noVariables: 'Aucune variable',
+      },
+    });
+
+    // The words cross the WebView as JSON, and the content reads them back.
+    const crossed = JSON.parse(JSON.stringify(mockContent.props?.config.messages ?? null));
+    const content = profileMessagesOfHost(crossed);
+
+    expect(content.problem({ kind: 'sms-placeholder-malformed', block: null })).toBe(
+      'Problème sms-placeholder-malformed',
+    );
+    expect(content.problemMarker).toBe('Problème ici');
+    expect(content.noVariables).toBe('Aucune variable');
+  });
+
+  it('opens no menu the content asks for while read-only', async () => {
+    await renderEditor({ readOnly: true });
+    await load(snapshotOf('Hi', 1, { variables: DECLARATIONS }));
+
+    await act(async () => mockContent.props?.onRequest(VARIABLE_REQUEST));
+    await act(() => jest.advanceTimersByTimeAsync(600));
+
+    expect(screen.queryByRole('button', { name: 'Code', ...FADING_IN })).toBeNull();
   });
 });

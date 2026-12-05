@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import { Platform, type LayoutRectangle, type View } from 'react-native';
+import type { EditorPresetsPanelMessages } from '@/components/editor/web/editor/document/features/presets/editor-presets-panel-messages';
 import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
@@ -36,6 +37,8 @@ interface EditorPanelsContentProps {
   label?: string;
   /** The host's caps on an upload, which the upload panel refuses a file over. */
   uploadLimits?: UploadLimits;
+  /** The host's words for the presets panel, over its English. */
+  presetsMessages?: Partial<EditorPresetsPanelMessages>;
 }
 
 /** How one panel is drawn: its title in the host's words, its content, and whether it takes the focus. */
@@ -100,8 +103,12 @@ const EDITOR_PANELS_BY_NAME: Partial<Record<EditorPanelName, EditorPanelsRow>> =
     content: lazy(() =>
       import('./editor-presets-panel').then(({ EditorPresetsPanel }) => ({
         // The panel's words are its own, as on the web; a profile editor's messages name only its title.
-        default: function EditorPanelsPresets({ bridge, onDone }: EditorPanelsContentProps): ReactNode {
-          return <EditorPresetsPanel bridge={bridge} onDone={onDone} />;
+        default: function EditorPanelsPresets({
+          bridge,
+          onDone,
+          presetsMessages,
+        }: EditorPanelsContentProps): ReactNode {
+          return <EditorPresetsPanel bridge={bridge} messages={presetsMessages} onDone={onDone} />;
         },
       })),
     ),
@@ -204,6 +211,8 @@ interface EditorPanelsProps {
   label?: string;
   /** The host's caps on an upload, which the upload panel refuses a file over. */
   uploadLimits?: UploadLimits;
+  /** The host's words for the presets panel, over its English. */
+  presetsMessages?: Partial<EditorPresetsPanelMessages>;
 }
 
 /**
@@ -227,6 +236,7 @@ function EditorPanels({
   emptyText,
   label,
   uploadLimits,
+  presetsMessages,
 }: EditorPanelsProps): ReactNode {
   const { request } = bridge;
   const drawn = (name: EditorPanelName | undefined): name is EditorPanelName =>
@@ -293,6 +303,7 @@ function EditorPanels({
           emptyText={emptyText}
           label={label}
           uploadLimits={uploadLimits}
+          presetsMessages={presetsMessages}
         />
       </Suspense>
     </EditorPanel>
