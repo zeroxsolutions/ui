@@ -45,7 +45,7 @@ async function drivesEveryDocsMotionToItsEndState(page: Page): Promise<void> {
   // 3. "View code" opens the first preview's source panel in place; the header's own trigger closes it.
   const main = page.getByRole('main');
   const viewCode = main.getByRole('button', { name: 'View code' }).first();
-  const fullSource = main.getByText('function TagInputDemo');
+  const fullSource = main.getByText('function TagInputDemo').first();
   await viewCode.click();
   await expect(fullSource).toBeVisible();
   await main.getByRole('button', { name: 'Toggle content', exact: true }).first().click();
