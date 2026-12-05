@@ -106,6 +106,24 @@ describe('the image block', () => {
     await expect.element(edit).toBeVisible();
     expect(overlap(label.element().getBoundingClientRect(), edit.element().getBoundingClientRect())).toBe(false);
   });
+
+  // An Expo web page holding the editor in a DOM component lays its own unlayered sheet over the content's.
+  it.each([
+    ['an empty image', empty, false],
+    ['a selected image', withImage, true],
+  ] as const)('shows its Edit button on %s, on a page whose own sheet hides `.hidden`', async (_, doc, select) => {
+    const sheet = document.createElement('style');
+    sheet.textContent = '.hidden { display: none; }';
+    document.head.append(sheet);
+    try {
+      await mountDocumentEditor([standardKit(), image()], doc);
+      if (select) await userEvent.click(page.getByRole('figure').getByRole('img'));
+
+      await expect.element(page.getByRole('button', { name: 'Edit' })).toBeVisible();
+    } finally {
+      sheet.remove();
+    }
+  });
 });
 
 describe('the image block with uploads', () => {

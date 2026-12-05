@@ -310,7 +310,8 @@ function ImageBlock({
           onPointerDown={(event) => event.stopPropagation()}
           // Over the width handles, which reach into an image narrower than their reach. Shown on a picture only
           // once it is selected, so a press on a picture narrower than the button selects it rather than editing.
-          className="absolute top-2 right-2 z-20 hidden group-data-empty/image:block group-data-selected/image:block"
+          // No bare `hidden`: an Expo web page's own unlayered `.hidden` would beat the variants that show it.
+          className="absolute top-2 right-2 z-20 not-group-data-empty/image:not-group-data-selected/image:hidden"
         >
           {host.chrome === 'host' ? (
             <Button type="button" variant="secondary" size="sm" onClick={(event) => askHost(event.currentTarget)}>
