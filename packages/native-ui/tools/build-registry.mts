@@ -10,7 +10,7 @@
  * that style.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -50,6 +50,8 @@ const EXAMPLES = join(PROJECT, 'src/examples');
 /** The declaration of a stylesheet import, which a tree's DOM component makes. */
 const CSS_DECLARATION = join(PROJECT, 'src/css.d.ts');
 const SPEC_FILE = /\.spec\.[jt]sx?$/;
+/** The web demos' content, which each native demo of the same name opens with; the web registry lists it with the demo. */
+const WEB_DEMO_CONTENT = /\.content\.ts$/;
 /** The item that carries the web closure and the CSS it is drawn with in the registry's style. */
 const EDITOR_CONTENT = 'editor-content';
 
@@ -268,6 +270,10 @@ function buildRegistry(
     });
     writeFileSync(join(registryRoot, 'registry.json'), `${JSON.stringify({ ...registry, items }, null, 2)}\n`);
     cpSync(EXAMPLES, join(sourcesRoot, 'examples'), { recursive: true, filter: (path) => !SPEC_FILE.test(path) });
+    const webExamples = join(UI_ROOT, 'registry/bases/base-ui/examples');
+    for (const file of readdirSync(webExamples).filter((name) => WEB_DEMO_CONTENT.test(name))) {
+      cpSync(join(webExamples, file), join(sourcesRoot, 'examples', file));
+    }
     cpSync(CSS_DECLARATION, join(sourcesRoot, 'css.d.ts'));
 
     const output = join(PROJECT, 'dist/r/styles', `${engine}-${styleName}`);

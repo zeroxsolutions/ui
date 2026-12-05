@@ -1,11 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import {
-  emailPreset,
-  emailProfile,
-  type EditorEmailBlock,
-  type ProblemKind,
-} from '@zeroxsolutions/editor-core/profiles/index';
+import { emailPreset, emailProfile, type ProblemKind } from '@zeroxsolutions/editor-core/profiles/index';
 import { createEmailRenderer } from '@zeroxsolutions/editor-core/template/email/index';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { DEFAULT_UPLOAD_MESSAGES } from '@/components/editor/web/editor/document/uploads/upload';
@@ -15,20 +10,22 @@ import { EmailEditor, type EmailEditorPreviewInput, type EmailEditorRenderer } f
 import type { NativeUpload } from '@/lib/native-uploads';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Text } from '@/components/ui/text';
+import {
+  emailEditorDemoBlocks,
+  emailEditorDemoCss,
+  emailEditorDemoPreviewInput,
+  emailEditorDemoTheme,
+  emailEditorDemoVariables,
+} from '@/examples/email-editor-demo.content';
 
-/** A shipping notice that greets the customer by name and links to their order and to unsubscribing. */
+/**
+ * The welcome email's variables and blocks, as the web demo holds them, and one more required variable that no block
+ * prints, so the editor lists the problem under it.
+ */
 const EMAIL_PROFILE = emailProfile({
   variables: [
-    { name: 'first_name', label: 'First name', type: 'string', sampleValue: 'Lan' },
-    { name: 'order_url', label: 'Order link', type: 'url', sampleValue: 'https://example.com/order' },
-    // Every send must carry it, and the email does not yet, so the editor lists the problem under it.
-    {
-      name: 'unsubscribe_url',
-      label: 'Unsubscribe link',
-      type: 'url',
-      sampleValue: 'https://example.com/unsubscribe',
-      required: true,
-    },
+    ...emailEditorDemoVariables,
+    { name: 'promo_code', label: 'Promo code', type: 'string', sampleValue: 'WELCOME', required: true },
   ],
 });
 
@@ -39,43 +36,18 @@ const EMAIL_PROFILE = emailProfile({
 let composed: ReturnType<typeof createEmailRenderer> | null = null;
 const EMAIL_RENDERER: EmailEditorRenderer = {
   render: (input) => {
-    composed ??= createEmailRenderer();
+    composed ??= createEmailRenderer({ theme: emailEditorDemoTheme, css: emailEditorDemoCss });
     return composed.render(input);
   },
 };
 
 const LOGO = 'https://ui.zeroxsolutions.com/og/docs/editor/email-editor/image.png';
 
+/** The web demo's preview input, with a logo the device loads from the site, which draws no `data:` address. */
 const PREVIEW_INPUT: EmailEditorPreviewInput = {
-  subject: 'Your order has shipped',
-  preheader: 'It arrives on Friday.',
-  locale: 'en',
+  ...emailEditorDemoPreviewInput,
   layoutProps: { logo: { url: LOGO, alt: 'ZUI', width: 120 }, footer: ['ZUI'] },
 };
-
-const INITIAL: EditorEmailBlock[] = [
-  {
-    id: 'hero',
-    key: 'hero',
-    type: 'hero',
-    attributes: { align: 'left' },
-    content: {
-      image: '',
-      alt: 'Your parcel',
-      heading: 'Your order is on its way',
-      text: 'It left our warehouse today.',
-      buttonLabel: '',
-      buttonHref: '',
-    },
-  },
-  {
-    id: 'greeting',
-    key: 'greeting',
-    type: 'paragraph',
-    attributes: {},
-    content: { text: 'Hi {{first_name}}, track it from your account.' },
-  },
-];
 
 /** A closing line the author inserts from the presets. */
 const PRESETS = [
@@ -162,7 +134,7 @@ const SIMULATED_UPLOAD: NativeUpload = (_file, { signal, onProgress }) =>
  * preview rendered on the device, uploads up to 1 MB, and a choice of the host's language.
  */
 function EmailEditorDemo(): ReactNode {
-  const [blocks, setBlocks] = useState(INITIAL);
+  const [blocks, setBlocks] = useState(emailEditorDemoBlocks);
   const [language, setLanguage] = useState<'en' | 'fr'>('en');
   const french = language === 'fr';
   return (

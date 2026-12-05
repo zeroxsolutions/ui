@@ -1,5 +1,5 @@
 import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
-import { matchesVariable } from '../../profiles/variables/variable';
+import { matchesVariable } from '../../profiles/variables/variable-match';
 import { deleteVariableQuery, variableQueryOf } from '../use-variable-requests';
 import type { SnapshotContext, SnapshotProducer } from './snapshot-context';
 

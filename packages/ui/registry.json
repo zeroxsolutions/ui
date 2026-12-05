@@ -1802,6 +1802,31 @@
           "target": "@components/editor/native/use-slash-requests.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/use-variable-requests.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/use-variable-requests.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/profiles/variables/variable-match.ts",
+          "type": "registry:component",
+          "target": "@components/editor/profiles/variables/variable-match.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/profiles/messages.ts",
+          "type": "registry:component",
+          "target": "@components/editor/profiles/messages.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/document/features/image/image-words.ts",
+          "type": "registry:component",
+          "target": "@components/editor/document/features/image/image-words.ts"
+        },
+        {
+          "path": "registry/bases/base-ui/editor/document/uploads/upload.ts",
+          "type": "registry:component",
+          "target": "@components/editor/document/uploads/upload.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/react-types.ts",
           "type": "registry:component",
           "target": "@components/editor/react-types.ts"
@@ -3360,11 +3385,6 @@
           "path": "registry/bases/base-ui/editor/document/features/image/image.tsx",
           "type": "registry:component",
           "target": "@components/editor/document/features/image/image.tsx"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/document/features/image/image-words.ts",
-          "type": "registry:component",
-          "target": "@components/editor/document/features/image/image-words.ts"
         }
       ],
       "css": {
@@ -4033,11 +4053,6 @@
           "path": "registry/bases/base-ui/editor/document/uploads/index.ts",
           "type": "registry:component",
           "target": "@components/editor/document/uploads/index.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/document/uploads/upload.ts",
-          "type": "registry:component",
-          "target": "@components/editor/document/uploads/upload.ts"
         },
         {
           "path": "registry/bases/base-ui/editor/document/uploads/upload-store.ts",
@@ -5276,11 +5291,6 @@
           "path": "registry/bases/base-ui/editor/profiles/held-marks.ts",
           "type": "registry:component",
           "target": "@components/editor/profiles/held-marks.ts"
-        },
-        {
-          "path": "registry/bases/base-ui/editor/profiles/messages.ts",
-          "type": "registry:component",
-          "target": "@components/editor/profiles/messages.ts"
         },
         {
           "path": "registry/bases/base-ui/editor/profiles/problem-navigation.ts",

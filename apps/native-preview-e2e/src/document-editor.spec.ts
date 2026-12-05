@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { DRAWN, openDemo } from './test/preview';
 
@@ -15,10 +15,22 @@ interface InPage {
   };
 }
 
-test("typing in the content reaches the host's onChange", async ({ page }) => {
+/** Opens the demo's document and empties it, so a spec types into a document of its own, not the demo's text. */
+async function openEmptied(page: Page): Promise<Locator> {
   await openDemo(page, 'document-editor-demo');
   const textbox = page.getByRole('textbox');
   await expect(textbox).toBeVisible(DRAWN);
+  // The web demo's document, which the host opens with.
+  await expect(textbox.getByRole('heading', { name: 'Weekend in Hoi An' })).toBeVisible();
+  await textbox.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('Backspace');
+  await expect(textbox).toHaveText('');
+  return textbox;
+}
+
+test("typing in the content reaches the host's onChange", async ({ page }) => {
+  const textbox = await openEmptied(page);
 
   await textbox.click();
   await page.keyboard.type('one two three');
@@ -27,9 +39,7 @@ test("typing in the content reaches the host's onChange", async ({ page }) => {
 });
 
 test('Bold on the native toolbar bolds the selected word', async ({ page }) => {
-  await openDemo(page, 'document-editor-demo');
-  const textbox = page.getByRole('textbox');
-  await expect(textbox).toBeVisible(DRAWN);
+  const textbox = await openEmptied(page);
   await textbox.click();
   await page.keyboard.type('one');
   // The host counts the words from a snapshot sent after the one that docked the toolbar on taking the focus.
@@ -84,9 +94,7 @@ test('a menu in the content is drawn in the style', async ({ page }) => {
 });
 
 test('typing goes on while the slash menu is open', async ({ page }) => {
-  await openDemo(page, 'document-editor-demo');
-  const textbox = page.getByRole('textbox');
-  await expect(textbox).toBeVisible(DRAWN);
+  const textbox = await openEmptied(page);
   await textbox.click();
 
   await page.keyboard.type('/');
@@ -108,9 +116,7 @@ test('typing goes on while the slash menu is open', async ({ page }) => {
 
 test("a preset tapped on a phone lands after the caret's top-level block", async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await openDemo(page, 'document-editor-demo');
-  const textbox = page.getByRole('textbox');
-  await expect(textbox).toBeVisible(DRAWN);
+  const textbox = await openEmptied(page);
   await textbox.click();
   await page.keyboard.type('one');
   await page.keyboard.press('Enter');
@@ -133,9 +139,7 @@ test("a preset tapped on a phone lands after the caret's top-level block", async
 });
 
 test('the viewer shows the document the editor saved, read only', async ({ page }) => {
-  await openDemo(page, 'document-editor-demo');
-  const textbox = page.getByRole('textbox');
-  await expect(textbox).toBeVisible(DRAWN);
+  const textbox = await openEmptied(page);
   await textbox.click();
   await page.keyboard.type('Saved and shown');
   await expect(page.getByText('3 words')).toBeVisible();
@@ -155,9 +159,7 @@ const ONE_PIXEL_PNG = Buffer.from(
 
 test('an image chosen through the library picker uploads and lands', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await openDemo(page, 'document-editor-demo');
-  const textbox = page.getByRole('textbox');
-  await expect(textbox).toBeVisible(DRAWN);
+  const textbox = await openEmptied(page);
   await textbox.click();
   await page.keyboard.type('/file');
   await page.getByRole('button', { name: 'File', exact: true }).click();

@@ -32,6 +32,7 @@ import { referenceToken, type TriggerOption, type TriggerToken } from '@zeroxsol
 import { emailNodeSpecs, type VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
 import { escapeHtml, VARIABLE_TOKEN, type VariableType } from '@zeroxsolutions/editor-core/template/index';
 import { DEFAULT_PROFILE_MESSAGES } from '../messages';
+import { matchesVariable, variableLabel } from './variable-match';
 
 type VariableAttrs = { name: string };
 
@@ -63,16 +64,7 @@ export function variableIcon(type: VariableType): ReactNode {
   return <Icon aria-hidden />;
 }
 
-/** The text a variable reads as: its declaration's label, or its name when it has none. */
-export function variableLabel(declaration: VariableDeclaration): string {
-  return declaration.label || declaration.name;
-}
-
-/** Whether `query` finds `declaration`: a case-insensitive match on its label or its name. */
-export function matchesVariable(declaration: VariableDeclaration, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  return variableLabel(declaration).toLowerCase().includes(needle) || declaration.name.toLowerCase().includes(needle);
-}
+export { matchesVariable, variableLabel };
 
 /** Commit the variable `name` at the caret. */
 export function insertVariable(editor: IEditor, name: string): boolean {

@@ -35,13 +35,13 @@ test('the preview frame shows the rendered email', async ({ page }) => {
   await page.getByRole('tab', { name: 'Preview' }).click();
 
   const frame = page.getByTitle('Email preview').contentFrame();
-  await expect(frame.getByText('Your order is on its way')).toBeVisible(DRAWN);
+  await expect(frame.getByText('Welcome to ZUI, Lan')).toBeVisible(DRAWN);
 });
 
 test('editing an address field opens a native sheet', async ({ page }) => {
   const textbox = await openEmailEditor(page);
 
-  await textbox.getByRole('button', { name: 'Image' }).click();
+  await textbox.getByRole('button', { name: 'Image' }).first().click();
 
   const sheet = page.getByRole('dialog', { name: 'Link' });
   const field = sheet.getByRole('textbox', { name: 'Link' });
@@ -51,7 +51,7 @@ test('editing an address field opens a native sheet', async ({ page }) => {
   await expect(sheet).toHaveCount(0);
 
   // The sheet opens again on the address the block now holds.
-  await textbox.getByRole('button', { name: 'Image' }).click();
+  await textbox.getByRole('button', { name: 'Image' }).first().click();
   await expect(field).toHaveValue(PARCEL);
 });
 
@@ -63,8 +63,8 @@ test("a French host sees French in the toolbar, the sheets, the email's problems
 
   await expect(page.getByRole('group', { name: 'Mise en forme' }).getByRole('button', { name: 'Gras' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Aperçu' })).toBeVisible();
-  await expect(page.getByText("Une variable obligatoire n'est pas utilisée : {{unsubscribe_url}}")).toBeVisible();
-  await textbox.getByRole('button', { name: 'Image' }).click();
+  await expect(page.getByText("Une variable obligatoire n'est pas utilisée : {{promo_code}}")).toBeVisible();
+  await textbox.getByRole('button', { name: 'Image' }).first().click();
   const sheet = page.getByRole('dialog', { name: 'Lien' });
   await expect(sheet.getByRole('button', { name: 'Appliquer' })).toBeVisible();
   // The content checks the address and words its refusal in the host's words.
@@ -81,9 +81,9 @@ test("a French host sees French in the toolbar, the sheets, the email's problems
 
 test("refused inputs answer with the email's own messages", async ({ page }) => {
   const textbox = await openEmailEditor(page);
-  await expect(page.getByText('A required variable is not used: {{unsubscribe_url}}')).toBeVisible();
+  await expect(page.getByText('A required variable is not used: {{promo_code}}')).toBeVisible();
 
-  await textbox.getByRole('button', { name: 'Image' }).click();
+  await textbox.getByRole('button', { name: 'Image' }).first().click();
   const sheet = page.getByRole('dialog', { name: 'Link' });
   await sheet.getByRole('textbox', { name: 'Link' }).fill('http://cdn.example.test/parcel.png');
   await expect(sheet.getByText('The image must load from https:// or a link variable')).toBeVisible();

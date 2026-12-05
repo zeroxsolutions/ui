@@ -128,7 +128,8 @@ const emailEditorDemoText = (id: string, content: string): EditorEmailBlock => (
 const SHARE = 'https://ui.zeroxsolutions.com/og/docs/editor';
 const EMOJI = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets';
 
-export const emailEditorDemoInitial: EditorEmailBlock[] = [
+/** The blocks the welcome email opens with, bar the testimonial, which only a profile that declares it can hold. */
+export const emailEditorDemoBlocks: EditorEmailBlock[] = [
   {
     id: 'hero',
     key: 'hero',
@@ -157,13 +158,6 @@ export const emailEditorDemoInitial: EditorEmailBlock[] = [
     type: 'callout',
     attributes: {},
     content: { text: 'Your first invoice is sent on the first day of next month.' },
-  },
-  {
-    id: 'said',
-    key: 'said',
-    type: 'testimonial',
-    attributes: { tone: 'brand' },
-    content: { text: 'We moved our whole team over in **one afternoon**.', author: 'Minh, at Example' },
   },
   {
     id: 'lanes',
@@ -226,3 +220,17 @@ export const emailEditorDemoInitial: EditorEmailBlock[] = [
     },
   },
 ];
+
+/** The testimonial block, after the callout. */
+const testimonialBlock: EditorEmailBlock = {
+  id: 'said',
+  key: 'said',
+  type: 'testimonial',
+  attributes: { tone: 'brand' },
+  content: { text: 'We moved our whole team over in **one afternoon**.', author: 'Minh, at Example' },
+};
+
+/** The welcome email with its testimonial, which `emailEditorDemoProfile` declares. */
+export const emailEditorDemoInitial: EditorEmailBlock[] = emailEditorDemoBlocks.flatMap((block) =>
+  block.id === 'note' ? [block, testimonialBlock] : [block],
+);
