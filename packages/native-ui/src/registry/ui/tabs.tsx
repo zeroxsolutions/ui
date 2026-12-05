@@ -55,7 +55,7 @@ const tabsTriggerVariants = cva('flex-row items-center justify-center cn-tabs-tr
       true: '',
       false: '',
     },
-    // NativeWind's web stylesheet puts `disabled:` behind `:disabled`, which a Pressable's div never matches.
+    // On the web one engine compiles `disabled:` to `:disabled`, which a Pressable's div never matches.
     disabled: {
       true: 'opacity-50',
       false: '',

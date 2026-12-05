@@ -877,7 +877,7 @@ function SidebarMenuSubButton({
           accessibilityState={{ ...accessibilityState, selected: isActive }}
           className={cn(
             'min-w-0 flex-row items-center overflow-hidden cn-sidebar-menu-sub-button',
-            // A link is drawn as an `a`, which NativeWind's web `disabled:`, behind `:disabled`, never matches.
+            // A link is drawn as an `a`, which a `disabled:` compiled to `:disabled` on the web never matches.
             props.disabled === true && 'opacity-50',
             isActive && 'cn-sidebar-menu-sub-button@selected',
             className,
