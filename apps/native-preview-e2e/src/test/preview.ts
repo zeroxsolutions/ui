@@ -15,17 +15,29 @@ const EXPORT_BASES: Record<string, string> = {
   uniwind: '/native-preview-uniwind',
 };
 
+/** The style and the colour scheme a demo is drawn in. */
+export interface DemoLook {
+  /** One of the preview's styles, such as `lyra`; `vega` when omitted. */
+  style?: string;
+  /** `light` when omitted. */
+  theme?: 'light' | 'dark';
+}
+
 /**
- * Opens the running project's engine's preview on the demo named `demo`, such as `calendar-demo`, in Vega and the
- * light scheme.
+ * Opens the running project's engine's preview on the demo named `demo`, such as `calendar-demo`, in the style and
+ * the scheme `look` names.
  * @param demo - the demo's name, as a link to the preview carries it
  * @throws when the project names no engine whose export is served
  */
-export async function openDemo(page: Page, demo: string): Promise<void> {
+export async function openDemo(
+  page: Page,
+  demo: string,
+  { style = 'vega', theme = 'light' }: DemoLook = {},
+): Promise<void> {
   const engine = String(test.info().project.metadata['engine']);
   const base = EXPORT_BASES[engine];
   if (base === undefined) throw new Error(`No preview export for the engine "${engine}"`);
-  await page.goto(`${base}/index.html?style=vega&demo=${demo}&theme=light`);
+  await page.goto(`${base}/index.html?style=${style}&demo=${demo}&theme=${theme}`);
 }
 
 /**
