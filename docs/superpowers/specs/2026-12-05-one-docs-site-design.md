@@ -166,9 +166,10 @@ A block that is the same on both engines is written once, outside the engine tab
 
 A page reads each choice from the URL first, then from the reader's last choice in `localStorage`, then the
 default, as `currentStyle` reads the style today. So a pasted link opens on the tab it was copied on, and a reader
-who chose React Native keeps it on the next page. Choosing a tab writes the URL with `router.replace`, dropping a
-key at its default, and stores the choice. The engine keeps today's `zui:native-engine` key; the platform takes
-`zui:platform`. `engine` is written only while `platform=react-native`.
+who chose React Native keeps it on the next page. Choosing a tab writes the URL with `history.replaceState`, through
+the host's `replaceAddress`, dropping a key at its default, and stores the choice. The engine keeps today's
+`zui:native-engine` key; the platform takes `zui:platform`. `engine` is written only while `platform=react-native`,
+so an engine press also chooses React Native.
 
 The pages are rendered statically, so the HTML is drawn with the defaults and the client applies the URL's and the
 stored choice after hydration, as `NativeAddCommand` does today inside `Suspense`. Both tabs' content is in the
@@ -254,7 +255,7 @@ they stay in the React tab's manual install, since they are web files.
   search for `NativeUpload` finds the email and document editor pages.
 - **`llms.txt` and `llms-full.txt`.** registry-ui's list every web page and the editor zone's link; the "Native
   docs" heading and link go. A page's Markdown, at `<page>.md` and under the Copy page button, prints both tabs, each
-  under a heading, `### React` and `### React Native`, with the React Native install written once per engine.
+  under a bold label, `**React**` and `**React Native**`, with the React Native install written once per engine.
 - **Sitemaps.** The sitemap index names `/docs-sitemap.xml` and `/docs/editor/sitemap.xml`. The 68 new pages are in
   `/docs-sitemap.xml`.
 - **Share images.** The 68 new pages get their share image from registry-ui's `/og/docs/...` like any web page.
@@ -399,3 +400,12 @@ zone's other suites (`hydration`, `phone-width`, `style-picker`, `not-found`, `c
    since those pages compare the native item with shadcn's web primitive. No sentence is dropped.
 6. **Rollback after the cutover (writer's call).** Redeploying the deleted native worker from the last commit that
    held the zone restores `/native*`. The cutover's step 3 runs only with the owner's go-ahead at deploy time.
+
+## Changed during the build
+
+1. **Tab presses write through `history.replaceState`.** `router.replace` refetched the page, and a press made
+   before the route's prefetch landed scrolled the page to the top in WebKit and Firefox (d1ab18b2).
+2. **A page's Markdown labels each tab in bold, not with a `###` heading (owner).** A `### React Native` heading sat
+   at the level of the tab's own `### StatusIndicator`, so the `.md` lost the web page's outline (0140aeaf).
+3. **An engine press chooses React Native too.** On a set holding the React Native tab alone, the platform stayed
+   `react`, so the URL kept no engine and a copied link opened on NativeWind.
