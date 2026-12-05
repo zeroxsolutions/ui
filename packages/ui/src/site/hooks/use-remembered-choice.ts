@@ -35,8 +35,14 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-// Storage throws where the browser refuses it, such as a sandboxed frame; nothing is remembered there.
+// What was chosen on this page where storage refused the write, such as in a sandboxed frame or with site data
+// blocked: held until the page unloads, and read before storage, whose older value it stands in for.
+const unstored = new Map<string, string>();
+
+// Storage throws where the browser refuses it.
 function read(key: string): string | null {
+  const held = unstored.get(key);
+  if (held !== undefined) return held;
   try {
     return localStorage.getItem(key);
   } catch {
@@ -47,8 +53,9 @@ function read(key: string): string | null {
 function write(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
+    unstored.delete(key);
   } catch {
-    return;
+    unstored.set(key, value);
   }
   window.dispatchEvent(new Event(CHANGED));
 }

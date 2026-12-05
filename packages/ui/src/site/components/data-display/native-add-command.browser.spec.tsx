@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -23,6 +23,7 @@ async function urlCommandAt(href: string, engine?: NativeEngine) {
 
 describe('NativeAddCommand', () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     localStorage.clear();
   });
 
@@ -53,6 +54,28 @@ describe('NativeAddCommand', () => {
     await expect
       .element(command)
       .toHaveTextContent(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/nativewind-nova/status-indicator.json`);
+  });
+
+  it('switches to the form a press chooses where the browser refuses storage', async () => {
+    const setItem = Storage.prototype.setItem;
+    // The runner keeps its own state in sessionStorage, so only the page's localStorage refuses.
+    const refuse = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (this === localStorage) throw new DOMException('The site may not store data', 'SecurityError');
+      setItem.call(this, key, value);
+    });
+    await render(
+      <HostProvider host={createMemoryHost({ href: '/docs/components/status-indicator' })}>
+        <NativeAddCommand name="status-indicator" origin={ORIGIN} />
+      </HostProvider>,
+    );
+
+    await userEvent.click(page.getByRole('tab', { name: 'URL', exact: true }));
+
+    await expect.element(page.getByRole('tab', { name: 'URL', exact: true, selected: true })).toBeVisible();
+    // The form chosen while storage was refused is held for this page's life, so a press with storage back
+    // stores the default and leaves the next case nothing of this one.
+    refuse.mockRestore();
+    await userEvent.click(page.getByRole('tab', { name: '@zui', exact: true }));
   });
 
   it('moves every install block on the page to the form a press chooses, and remembers it', async () => {

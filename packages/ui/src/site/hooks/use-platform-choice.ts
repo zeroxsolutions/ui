@@ -23,8 +23,10 @@ export interface PageChoice extends PlatformChoice {
 /** The page's choice, and how a tab press changes it. */
 export interface PlatformChoiceControl extends PageChoice {
   /**
-   * Writes the URL with `next` over the current choice, its hash kept, in place of the history entry, and remembers each field
-   * `next` names. Until the page's URL has been read it does nothing, as a tab drawn before hydration does.
+   * Writes the URL with `next` over the current choice in place of the history entry, and remembers each field `next`
+   * names. The hash is kept unless the heading it names ends up in a hidden tab, where a reload would open that tab
+   * again over the choice the URL names. Until the page's URL has been read it does nothing, as a tab drawn before
+   * hydration does.
    */
   choose(next: Partial<PlatformChoice>): void;
 }
@@ -42,6 +44,12 @@ const DEFAULT_CHOICE: PageChoice = {
 // so their content is drawn once, not once as a fallback and again as the resolved copy.
 let published: PageChoice = DEFAULT_CHOICE;
 let publishedChoose: PlatformChoiceControl['choose'] = () => undefined;
+// The queries `choose` wrote that the host has not read back yet, oldest first. A router whose navigation is a
+// transition reads the URL a beat after the press, so a second press before then starts from the first one's query,
+// not from the older one the page still reads. A move to a query it does not hold is another navigation's, which
+// clears it, as does the page's own reading of the last one.
+let unread: string[] = [];
+let lastRead: string | undefined;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
@@ -85,17 +93,23 @@ export function usePublishPlatformChoice(): void {
   // A force-static page is rendered at build with an empty query, so the URL's choice drawn before
   // hydration ends is a text mismatch.
   const fromUrl = hydrated ? searchParams : new URLSearchParams();
-  const choice = currentPlatformChoice(fromUrl, {
-    platform: useRememberedDocsPlatform(),
-    engine: useRememberedEngine(),
-  });
+  const remembered: PlatformChoice = { platform: useRememberedDocsPlatform(), engine: useRememberedEngine() };
+  const choice = currentPlatformChoice(fromUrl, remembered);
   const style = useCurrentStyle('web');
 
   useLayoutEffect(() => {
+    const query = fromUrl.toString();
+    if (query !== lastRead) {
+      lastRead = query;
+      const read = unread.indexOf(query);
+      unread = read === -1 ? [] : unread.slice(read + 1);
+    }
     publishedChoose = (next) => {
-      host.replace(
-        `${platformChoiceHref(pathname, fromUrl.toString(), { ...choice, ...next })}${window.location.hash}`,
-      );
+      const search = unread.at(-1) ?? fromUrl.toString();
+      const chosen = { ...currentPlatformChoice(new URLSearchParams(search), remembered), ...next };
+      const href = platformChoiceHref(pathname, search, chosen);
+      unread.push(new URL(href, window.location.origin).searchParams.toString());
+      host.replace(`${href}${hashShownUnder(chosen) ? window.location.hash : ''}`);
       if (next.platform) rememberDocsPlatform(next.platform);
       if (next.engine) rememberEngine(next.engine);
     };
@@ -134,11 +148,10 @@ function readHashFromNowOn(): () => void {
  * it into view once it shows. A browser does not scroll to a hidden element, on load or on a link's press.
  */
 function openTabsOfHash(): void {
-  const id = decodeURIComponent(window.location.hash.slice(1));
-  const target = id === '' ? null : document.getElementById(id);
+  const target = targetOfHash();
   if (target === null || target.closest('[hidden]') === null) return;
   const next: Partial<PlatformChoice> = {};
-  for (let panel = target.closest(TAB_PANEL); panel !== null; panel = panel.parentElement?.closest(TAB_PANEL) ?? null) {
+  for (const panel of panelsAround(target)) {
     const platformOfPanel = panel.getAttribute('data-platform');
     const engineOfPanel = panel.getAttribute('data-engine');
     const platform = DOCS_PLATFORMS.find((option) => option === platformOfPanel);
@@ -149,6 +162,44 @@ function openTabsOfHash(): void {
   if (next.platform === undefined && next.engine === undefined) return;
   publishedChoose(next);
   revealWhenShown(target, performance.now() + REVEAL_MS);
+}
+
+/** The element the URL's hash names, or `null` where it names none or is no valid escape, such as `#%`. */
+function targetOfHash(): HTMLElement | null {
+  const raw = window.location.hash.slice(1);
+  if (raw === '') return null;
+  let id: string;
+  try {
+    id = decodeURIComponent(raw);
+  } catch {
+    id = raw;
+  }
+  return document.getElementById(id);
+}
+
+/** Every tab panel of either family that holds `target`, innermost first. */
+function panelsAround(target: Element): Element[] {
+  const panels: Element[] = [];
+  for (let panel = target.closest(TAB_PANEL); panel !== null; panel = panel.parentElement?.closest(TAB_PANEL) ?? null) {
+    panels.push(panel);
+  }
+  return panels;
+}
+
+/**
+ * Whether the hash's heading shows under `choice`: each panel around it is the one its set selects, which is the
+ * panel for the choice, or the set's first where it holds none for the choice. A hash naming nothing counts as shown.
+ */
+function hashShownUnder(choice: PlatformChoice): boolean {
+  const target = targetOfHash();
+  if (target === null) return true;
+  return panelsAround(target).every((panel) => {
+    const field = panel.hasAttribute('data-platform') ? 'platform' : 'engine';
+    const value = (each: Element): string | null => each.getAttribute(`data-${field}`);
+    const set = [...(panel.parentElement?.children ?? [])].filter((each) => each.matches(TAB_PANEL) && value(each));
+    const selected = set.find((each) => value(each) === choice[field]) ?? set[0];
+    return selected === panel;
+  });
 }
 
 function revealWhenShown(target: Element, until: number): void {

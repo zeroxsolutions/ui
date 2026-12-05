@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { HostProvider, useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
+import { type Host, HostProvider, useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '../../../../registry/bases/base-ui/lib/memory-host';
 
+import { EngineTabs, EngineTabsContent } from './engine-tabs';
 import { PlatformTabs, PlatformTabsContent, PlatformTabsList, PlatformTabsTrigger } from './platform-tabs';
 
 /** The host's address, so a spec reads what a tab press wrote. */
@@ -23,6 +24,29 @@ function onPage(href: string, children: ReactNode) {
       <Address />
     </HostProvider>,
   );
+}
+
+/**
+ * A host at `href` that records each address a tab press writes, hash included, and reads it back only on `land()`,
+ * as a router whose navigation is a transition reads it back a beat after the press.
+ */
+function laggingHost(href: string): { host: Host; written: string[]; land(): void } {
+  const memory = createMemoryHost({ href });
+  const written: string[] = [];
+  const unread: string[] = [];
+  return {
+    host: {
+      ...memory,
+      replace: (to) => {
+        written.push(to);
+        unread.push(to);
+      },
+    },
+    written,
+    land: () => {
+      for (const to of unread.splice(0)) memory.replace(to);
+    },
+  };
 }
 
 function BothPlatforms({ name = '' }: { name?: string }): ReactNode {
@@ -52,6 +76,7 @@ const tab = (name: string) => page.getByRole('tab', { name, exact: true });
 describe('PlatformTabs', () => {
   afterEach(() => {
     localStorage.clear();
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   });
 
   it('opens on React with both panels in the document', async () => {
@@ -139,5 +164,67 @@ describe('PlatformTabs', () => {
 
     await expect.element(tab('Web')).toHaveAttribute('aria-selected', 'true');
     await expect.element(page.getByRole('tab')).toHaveLength(2);
+  });
+
+  it('draws the page under a hash that is no valid escape, such as #%', async () => {
+    window.history.replaceState(null, '', '#%');
+
+    await onPage(
+      '/docs/x',
+      <Caught>
+        <BothPlatforms />
+      </Caught>,
+    );
+
+    await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+    await expect.element(tab('React')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('drops the hash on a press that hides the heading it names, and keeps one the press leaves shown', async () => {
+    window.history.replaceState(null, '', '#native-step');
+    const { host, written, land } = laggingHost('/docs/x?platform=react-native');
+    render(
+      <HostProvider host={host}>
+        <h2 id="intro">Intro</h2>
+        <PlatformTabs>
+          <PlatformTabsContent platform="react">React install</PlatformTabsContent>
+          <PlatformTabsContent platform="react-native">
+            <h2 id="native-step">Native step</h2>
+          </PlatformTabsContent>
+        </PlatformTabs>
+      </HostProvider>,
+    );
+
+    await userEvent.click(tab('React'));
+    await expect.poll(() => written.at(-1)).toBe('/docs/x');
+    land();
+    window.history.replaceState(null, '', '#intro');
+    await userEvent.click(tab('React Native'));
+
+    await expect.poll(() => written.at(-1)).toBe('/docs/x?platform=react-native#intro');
+  });
+
+  it('keeps the field a press wrote when a second press comes before the host reads the first', async () => {
+    const { host, land } = laggingHost('/docs/x?platform=react-native&engine=uniwind');
+    render(
+      <HostProvider host={host}>
+        <PlatformTabs>
+          <PlatformTabsContent platform="react">React install</PlatformTabsContent>
+          <PlatformTabsContent platform="react-native">
+            <EngineTabs>
+              <EngineTabsContent engine="nativewind">NativeWind setup</EngineTabsContent>
+              <EngineTabsContent engine="uniwind">Uniwind setup</EngineTabsContent>
+            </EngineTabs>
+          </PlatformTabsContent>
+        </PlatformTabs>
+        <Address />
+      </HostProvider>,
+    );
+
+    await userEvent.click(tab('React'));
+    await userEvent.click(tab('NativeWind'));
+    land();
+
+    await expect.element(page.getByRole('status')).toHaveTextContent(/^\/docs\/x$/);
   });
 });
