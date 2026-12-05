@@ -59,6 +59,15 @@ async function openEmail(page: Page): Promise<Locator> {
   return textbox;
 }
 
+/**
+ * Waits for the email editor to be laid out in `window`. On a tablet the editor fills the row until the renderer has
+ * drawn the email, which then takes the column beside it, some time after the problems are listed.
+ */
+async function expectEmailLaidOut(page: Page, window: { width: number }): Promise<void> {
+  if (window.width !== TABLET.width) return;
+  await expect(page.getByTitle('Email preview').contentFrame().getByText('Welcome to ZUI, Lan')).toBeVisible(DRAWN);
+}
+
 /** Opens the SMS editor's demo, and answers its content once it is drawn. */
 async function openSms(page: Page): Promise<Locator> {
   await openScreen(page, 'sms-editor-demo');
@@ -70,9 +79,14 @@ async function openSms(page: Page): Promise<Locator> {
 /** The editor's formatting toolbar, which the root docks while the content holds the focus. */
 const toolbarOf = (page: Page): Locator => page.getByRole('group', { name: 'Formatting' });
 
-/** Waits for the panel titled `title` to be drawn: a sheet's own element is laid out by its motion, its title is not. */
+/**
+ * Waits for the panel titled `title` to be drawn in the window: a sheet's own element is laid out by its motion, its
+ * title is not, and a popover's title counts as visible wherever it hangs, the window's bottom past included.
+ */
 async function expectPanel(page: Page, title: string): Promise<void> {
-  await expect(page.getByRole('dialog', { name: title }).getByRole('heading', { name: title })).toBeVisible();
+  const heading = page.getByRole('dialog', { name: title }).getByRole('heading', { name: title });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeInViewport();
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -103,6 +117,7 @@ for (const window of [PHONE, TABLET]) {
 
     test('the email editor at rest', async ({ page }) => {
       await openEmail(page);
+      await expectEmailLaidOut(page, window);
 
       await expect(page).toHaveScreenshot(`email-editor-${window.width}.png`);
     });

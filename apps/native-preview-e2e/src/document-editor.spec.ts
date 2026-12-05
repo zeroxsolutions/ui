@@ -18,6 +18,14 @@ interface InPage {
   };
 }
 
+/** An element of the page as a spec reads its computed style, which this project types without the DOM's library. */
+interface Styled {
+  parentElement: Styled | null;
+  ownerDocument: {
+    defaultView: { getComputedStyle(element: Styled): { fontWeight: string; listStyleType: string } };
+  };
+}
+
 /** Opens the demo's document and empties it, so a spec types into a document of its own, not the demo's text. */
 async function openEmptied(page: Page): Promise<Locator> {
   await openDemo(page, 'document-editor-demo');
@@ -31,6 +39,59 @@ async function openEmptied(page: Page): Promise<Locator> {
   await expect(textbox).toHaveText('');
   return textbox;
 }
+
+// On the web export the content shares the page with the app's own sheet, whose reset would strip its typography.
+test("the content keeps its heading's weight and its list's bullets beside the app's own sheet", async ({ page }) => {
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox', { name: 'Trip notes' });
+  const heading = textbox.getByRole('heading', { name: 'Weekend in Hoi An' });
+  await expect(heading).toBeVisible(DRAWN);
+
+  const weight = await heading.evaluate(
+    (element: Styled) => element.ownerDocument.defaultView.getComputedStyle(element).fontWeight,
+  );
+  const bullets = await textbox
+    .getByRole('listitem')
+    .filter({ hasText: 'The old town by lantern light' })
+    .evaluate(
+      (element: Styled) => element.ownerDocument.defaultView.getComputedStyle(element.parentElement!).listStyleType,
+    );
+
+  expect(Number(weight)).toBeGreaterThanOrEqual(600);
+  expect(bullets).toBe('disc');
+});
+
+test('the host counts the words of the document the editor opens with', async ({ page }) => {
+  await openDemo(page, 'document-editor-demo');
+  await expect(page.getByRole('textbox', { name: 'Trip notes' })).toBeVisible(DRAWN);
+
+  await expect(page.getByText(/^\d+ words?$/)).not.toHaveText('0 words');
+});
+
+test("a toolbar key's panel hangs from the key on a tablet, where the toolbar stands once it is open", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox', { name: 'Trip notes' });
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.getByRole('heading', { name: 'Weekend in Hoi An' }).click();
+
+  await page.getByRole('group', { name: 'Formatting' }).getByRole('button', { name: 'Block type' }).click();
+
+  const panel = page.getByRole('dialog', { name: 'Block type' });
+  await expect(panel).toBeInViewport();
+  // The toolbar leaves the keyboard's dock as the panel takes the focus, and the panel moves after its key; the
+  // popover starts at the key's edge, and moves up or down only as far as the window needs.
+  const key = page.getByRole('group', { name: 'Formatting' }).getByRole('button', { name: 'Block type' });
+  await expect
+    .poll(async () => {
+      const [at, from] = await Promise.all([panel.boundingBox(), key.boundingBox()]);
+      return at === null || from === null ? null : Math.abs(at.x - from.x);
+    })
+    .toBeLessThan(24);
+  await expect(panel).toBeInViewport();
+});
 
 test("typing in the content reaches the host's onChange", async ({ page }) => {
   const textbox = await openEmptied(page);
