@@ -76,7 +76,7 @@ test('a tag input keeps a tag whose remove its caller prevents', async ({ page }
   await expect(page.getByText('design', { exact: true })).toHaveCount(0);
 });
 
-test('a file tree moves focus on the arrows, Home and End, opens and closes a folder on Right and Left, selects on Enter and Space, and keeps one row in the tab order', async ({
+test('a file tree moves focus on the arrows, Home and End, opens and closes a folder on Right and Left, selects on Enter and Space, keeps one row in the tab order, and lets Tab out', async ({
   page,
 }) => {
   await openDemo(page, 'file-tree-demo');
@@ -137,6 +137,15 @@ test('a file tree moves focus on the arrows, Home and End, opens and closes a fo
   await page.keyboard.press('Tab');
   await expect(readme).toBeFocused();
   await expect(src).not.toBeFocused();
+
+  // A field after the tree gives a Tab out of it somewhere in the page to land, in Firefox too. A field, since WebKit
+  // tabs past a button.
+  await page.evaluate(
+    "document.body.append(Object.assign(document.createElement('input'), { ariaLabel: 'After the tree' }))",
+  );
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('textbox', { name: 'After the tree', exact: true })).toBeFocused();
 });
 
 test('a tree row being renamed keeps its old name on Escape', async ({ page }) => {
