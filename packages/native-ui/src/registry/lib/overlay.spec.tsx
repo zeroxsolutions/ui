@@ -35,7 +35,9 @@ describe('usePortalHostCheck', () => {
     await elapse(1_000);
 
     expect(error).toHaveBeenCalledTimes(1);
-    expect(error.mock.calls[0]?.[0]).toMatch(/Dialog.*no <PortalHost \/>.*root.*installation#add-a-portal-host/s);
+    expect(error.mock.calls[0]?.[0]).toMatch(
+      /Dialog.*no <PortalHost \/>.*root.*\/docs\/installation\?platform=react-native#add-a-portal-host/s,
+    );
   });
 
   it('names the host an overlay asked for by name', async () => {

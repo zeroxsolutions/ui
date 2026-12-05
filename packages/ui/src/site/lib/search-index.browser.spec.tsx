@@ -6,13 +6,14 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { searchIndex } from './search-index';
 
 const { staticGET } = createSearchAPI('advanced', {
-  indexes: ['web', 'native'].map((tag) => ({
-    id: `/${tag}/label`,
-    title: 'Label',
-    url: `/${tag}/label`,
-    tag,
-    structuredData: { headings: [], contents: [{ heading: undefined, content: `The label of a ${tag} field.` }] },
-  })),
+  indexes: [
+    {
+      id: '/docs/label',
+      title: 'Label',
+      url: '/docs/label',
+      structuredData: { headings: [], contents: [{ heading: undefined, content: 'The label of a field.' }] },
+    },
+  ],
 });
 
 const worker = setupWorker();
@@ -22,17 +23,17 @@ afterEach(() => worker.resetHandlers());
 afterAll(() => worker.stop());
 
 describe('searchIndex', () => {
-  it("finds its own tag's pages, fetching the index once", async () => {
+  it('finds the pages of the index, fetching it once', async () => {
     const fetched = vi.fn<() => void>();
     worker.use(
-      http.get('*/tagged/search', () => {
+      http.get('*/once/search', () => {
         fetched();
         return staticGET();
       }),
     );
-    const index = searchIndex({ from: '/tagged/search', tag: 'web' });
+    const index = searchIndex({ from: '/once/search' });
 
-    expect(new Set((await index.search('label')).map(({ url }) => url))).toEqual(new Set(['/web/label']));
+    expect(new Set((await index.search('label')).map(({ url }) => url))).toEqual(new Set(['/docs/label']));
     await index.search('field');
 
     expect(fetched).toHaveBeenCalledTimes(1);
@@ -46,7 +47,7 @@ describe('searchIndex', () => {
     const from = `/${how.replaceAll(' ', '-')}/search`;
     let down = true;
     worker.use(http.get(`*${from}`, () => (down ? failed() : staticGET())));
-    const index = searchIndex({ from, tag: 'web' });
+    const index = searchIndex({ from });
 
     await expect(index.search('label')).rejects.toThrow();
     await expect(index.search('label')).rejects.toThrow();
@@ -64,7 +65,7 @@ describe('searchIndex', () => {
         return answers.pop() ?? staticGET();
       }),
     );
-    const index = searchIndex({ from: '/kept/search', tag: 'web' });
+    const index = searchIndex({ from: '/kept/search' });
 
     await expect(index.search('label')).rejects.toThrow();
     await index.search('label');

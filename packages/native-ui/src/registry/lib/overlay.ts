@@ -38,7 +38,7 @@ function usePortalHostCheck(shown: boolean, part: string, hostName?: string): Re
       console.error(
         `${part} opened, but no ${host} drew it, so nothing is shown. Render ${host} from @rn-primitives/portal ` +
           "once, as the last child of the app's root (app/_layout.tsx in Expo Router); see " +
-          '/native/docs/installation#add-a-portal-host.',
+          '/docs/installation?platform=react-native#add-a-portal-host.',
       );
     }, PORTAL_HOST_WAIT);
     return () => clearTimeout(timer);

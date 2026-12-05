@@ -34,15 +34,6 @@
       "path": "./packages/ui-docs-web"
     },
     {
-      "path": "./packages/native-ui-docs-web"
-    },
-    {
-      "path": "./apps/registry-native-ui-docs-zone"
-    },
-    {
-      "path": "./apps/registry-native-ui-docs-zone-e2e"
-    },
-    {
       "path": "./packages/shadcn-upstream"
     },
     {

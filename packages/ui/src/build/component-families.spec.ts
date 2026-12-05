@@ -7,9 +7,7 @@ import { familyFindings } from './component-families';
 const ROOT = resolve(import.meta.dirname, '../..');
 const BASE = join(ROOT, 'registry/bases/base-ui');
 
-const APPS = ['registry-ui', 'registry-editor-docs-zone', 'registry-native-ui-docs-zone'].map((app) =>
-  resolve(ROOT, '../../apps', app, 'src'),
-);
+const APPS = ['registry-ui', 'registry-editor-docs-zone'].map((app) => resolve(ROOT, '../../apps', app, 'src'));
 
 /**
  * The folders of composed items, demos and the docs sites, the packages their pages come from included, whose files
@@ -18,7 +16,7 @@ const APPS = ['registry-ui', 'registry-editor-docs-zone', 'registry-native-ui-do
 const FAMILIES = [
   ...['components', 'editor', 'examples', 'hooks'].map((folder) => join(BASE, folder)),
   join(ROOT, 'src/site'),
-  ...['ui-docs-web', 'editor-docs-web', 'native-ui-docs-web'].map((name) => resolve(ROOT, '..', name, 'src')),
+  ...['ui-docs-web', 'editor-docs-web'].map((name) => resolve(ROOT, '..', name, 'src')),
   ...APPS,
 ];
 
@@ -75,40 +73,10 @@ const KEPT: Record<string, string> = {
     'draws no element of its own, only the context its children read',
   'no-data-slot ../../apps/registry-editor-docs-zone/src/providers/editor-nav-provider.tsx EditorNavProvider':
     'draws no element of its own, only the context its children read',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/providers/app-providers.tsx AppProviders':
-    'draws no element of its own, only the context its children read',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/providers/native-nav-provider.tsx NativeNavProvider':
-    'draws no element of its own, only the context its children read',
   'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExamplesProvider':
     'draws no element of its own, only the context its children read',
   'no-data-slot src/site/providers/site-nav-provider.tsx SiteNavProvider':
     'draws no element of its own, only the context its children read',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/components-json.tsx ComponentsJson':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/components-json.tsx ComponentsJsonFromUrl':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-add-command.tsx NativeAddCommand':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-add-command.tsx NativeAddCommandFromUrl':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-frame.tsx NativePreviewFrame':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-frame.tsx NativePreviewFrameFromPage':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-platform.tsx NativePreviewPlatform':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-qr-code.tsx NativePreviewQrCode':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-preview-qr-code.tsx NativePreviewQrCodeFromUrl':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-registry-entry.tsx NativeRegistryEntry':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/data-display/native-registry-entry.tsx NativeRegistryEntryFromUrl':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page.tsx NativeCopyPage':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../native-ui-docs-web/src/components/general/native-copy-page.tsx NativeCopyPageFromUrl':
-    'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../ui-docs-web/src/components/data-display/web-components-json.tsx WebComponentsJson':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot ../ui-docs-web/src/components/data-display/web-components-json.tsx WebComponentsJsonFromUrl':
@@ -127,14 +95,6 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
   'no-data-slot src/site/components/navigation/style-picker.tsx StylePickerFromUrl':
     'draws no element of its own; it reads the choice the component it draws shows, whose data-slot names it',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsEngineTabs':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsAddCommand':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsJson':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../../apps/registry-native-ui-docs-zone/src/mdx-components.tsx MdxComponentsPreview':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsJson':
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../../apps/registry-ui/src/providers/next-host.tsx NextHostLink':
@@ -144,10 +104,6 @@ const KEPT: Record<string, string> = {
   'no-data-slot src/site/components/data-display/registry-example.tsx RegistryExample':
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../ui-docs-web/src/pages/docs-layout-page.tsx DocsLayoutPage':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../native-ui-docs-web/src/pages/native-components-layout-page.tsx NativeComponentsLayoutPage':
-    'draws no element of its own; the component it hands its props to has its own data-slot',
-  'no-data-slot ../native-ui-docs-web/src/pages/native-docs-layout-page.tsx NativeDocsLayoutPage':
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsPlatformTabs':
     'draws no element of its own; the component it hands its props to has its own data-slot',

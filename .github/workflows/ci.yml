@@ -1,10 +1,10 @@
-# The pull-request gate. Seven jobs:
+# The pull-request gate. Six jobs:
 #
 #   gate  - the shared `nx-gate` workflow: the pre-push hook's targets plus
 #           `test`, over the projects the change reaches, on a clean checkout.
 #   build - `build` over the same projects, less those tagged `build:remote`, whose
 #           build runs on a vendor's servers with a login the gate does not hold.
-#   e2e   - gate-only, in three jobs split by tag. The hook's set stays inside the gate's and never
+#   e2e   - gate-only, in two jobs split by tag. The hook's set stays inside the gate's and never
 #           the reverse, so a target that starts a runtime, or runs every spec, lands here instead.
 #   format - the whole tree through the formatter, which no nx target runs.
 #   dependabot - the Dependabot config's ignore list checked against what `nx migrate` manages.
@@ -70,16 +70,16 @@ jobs:
   # own. `affected` runs it only for changes that can reach it, from the base
   # `nx-gate` resolves out of the event payload.
   #
-  # Three jobs, one per `e2e-job:` tag, each leaving the other two tags out: an e2e target runs one at a time
-  # on a runner, as each starts its own server, so on one runner the web suites, the native preview's
-  # exports and suite, and the native docs zone ran end to end past the hour. A new e2e project takes one
-  # of the tags, or every job runs it.
+  # Two jobs, one per `e2e-job:` tag, each leaving the other tag out: an e2e target runs one at a time
+  # on a runner, as each starts its own server, so on one runner the web suites and the native preview's
+  # exports and suite run end to end past the hour. A new e2e project takes one of the tags, or both jobs
+  # run it.
   e2e:
     uses: zeroxsolutions/github-actions/.github/workflows/nx-gate.yml@v1
     with:
       runs-on: ubuntu-latest
       targets: e2e
-      exclude: tag:e2e-job:native-preview,tag:e2e-job:native-docs
+      exclude: tag:e2e-job:native-preview
       timeout-minutes: 60
 
   e2e-native-preview:
@@ -87,15 +87,7 @@ jobs:
     with:
       runs-on: ubuntu-latest
       targets: e2e
-      exclude: tag:e2e-job:web,tag:e2e-job:native-docs
-      timeout-minutes: 60
-
-  e2e-native-docs:
-    uses: zeroxsolutions/github-actions/.github/workflows/nx-gate.yml@v1
-    with:
-      runs-on: ubuntu-latest
-      targets: e2e
-      exclude: tag:e2e-job:web,tag:e2e-job:native-preview
+      exclude: tag:e2e-job:web
       timeout-minutes: 60
 
   dependabot:

@@ -9,8 +9,8 @@
   // defines, so it throws and the theme is set only after hydration.
   "keep_names": false,
   "observability": { "enabled": true },
-  // Both addresses `wrangler dev` binds, beside registry-ui's 8787 and 9229 and the native zone's 8788
-  // and 9230. Unset, the server port silently becomes the next free one.
+  // Both addresses `wrangler dev` binds, beside registry-ui's 8787 and 9229. Unset, the server port
+  // silently becomes the next free one.
   "dev": { "port": 8789, "inspector_port": 9231 },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "env": {

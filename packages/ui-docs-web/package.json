@@ -68,7 +68,6 @@
             "transitive": true
           },
           "{workspaceRoot}/packages/native-ui/registry.json",
-          "{workspaceRoot}/packages/native-ui-docs-web/content/**/*",
           "{workspaceRoot}/packages/editor-docs-web/content/**/*",
           "{workspaceRoot}/packages/shadcn-upstream/snapshot/**/*"
         ]

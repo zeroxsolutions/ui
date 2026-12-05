@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Serves the registry's three zones on one local origin, routed by path as production routes them, and an
+// Serves the registry's zones on one local origin, routed by path as production routes them, and an
 // index of review links at /__review. Each zone runs its own `wrangler:dev` on the port its wrangler.jsonc
 // names; this server only forwards. The routes, the ports and the production origin are read from the
 // zones' configs and the web registry, so a route added to a zone is routed here with no edit.
@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 
 /**
- * The port this server answers on; the zones hold 8787 to 8789, their inspectors 9229 to 9231, and
+ * The port this server answers on; the zones hold 8787 and 8789, their inspectors 9229 and 9231, and
  * `@zeroxsolutions/native-preview:serve-static` 8790.
  */
 const PORT = 8780;

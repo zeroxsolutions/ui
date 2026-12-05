@@ -1,8 +1,6 @@
 /**
  * The messages the icon gallery demo and the docs page framing it pass each other: the page sends the search, and
- * the demo says it is ready for one and which icon was tapped. The site's copies of these types
- * (packages/native-ui-docs-web/src/lib/native-icon-gallery.ts) are checked against these by that module's spec.
- * The demo lives beside the other demos rather than in the preview screen because a demo is copied into each
+ * the demo says it is ready for one and which icon was tapped. The demo lives beside the other demos rather than in the preview screen because a demo is copied into each
  * style's sources and imports nothing outside them.
  */
 

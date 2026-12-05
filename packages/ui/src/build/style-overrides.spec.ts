@@ -400,7 +400,7 @@ function overrides(path: string): string[] {
 
 /** The docs packages and the apps, which render the design system's components as the registry's items do. */
 const DOCS_AND_APPS = [
-  ...['ui-docs-web', 'native-ui-docs-web', 'editor-docs-web'].map((name) => resolve(ROOT, '..', name, 'src')),
+  ...['ui-docs-web', 'editor-docs-web'].map((name) => resolve(ROOT, '..', name, 'src')),
   ...readdirSync(resolve(ROOT, '../../apps'))
     .filter((name) => !name.endsWith('-e2e') && !name.startsWith('native-preview'))
     .map((name) => resolve(ROOT, '../../apps', name, 'src'))
@@ -429,7 +429,7 @@ const WORKSPACE = resolve(ROOT, '../..');
 const MARKUP = [
   ...['components', 'editor', 'examples', 'hooks', 'icons', 'lib'].map((folder) => join(BASE, folder)),
   join(ROOT, 'src'),
-  ...['fluent-emoji', 'icons', 'ui-docs-web', 'native-ui-docs-web', 'editor-docs-web'].map((name) =>
+  ...['fluent-emoji', 'icons', 'ui-docs-web', 'editor-docs-web'].map((name) =>
     join(WORKSPACE, 'packages', name, 'src'),
   ),
   ...readdirSync(join(WORKSPACE, 'apps'))
