@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COMPONENT_BASES } from '@zeroxsolutions/ui/site/constants/component-bases';
 import { Index } from '@zeroxsolutions/ui/registry/bases/base-ui/examples/__index__';
+import { nativeOnlyListItems } from '@zeroxsolutions/ui-docs-web/lib/native-only-items';
 
 const APP = resolve(import.meta.dirname, '../..');
 /** The web registry's package, whose `registry.json` paths are relative to it. */
@@ -127,10 +128,22 @@ function readExampleNames(): string[] {
   return items.filter((item) => item.type === 'registry:example' && !inEditorSet(item)).map((item) => item.name);
 }
 
-/** Every page directly under `components/base/`, its own index aside, that names nothing `registry.json` publishes as a `registry:component`. */
+/**
+ * The native items the web registry lacks, by name, with each one's title. Each has a page under `components/base/`
+ * that its native item alone fills, whose React tab, where it has one, installs shadcn's own primitive.
+ */
+const NATIVE_ONLY: ReadonlyMap<string, string> = new Map(
+  nativeOnlyListItems(() => undefined).map(({ name, title }) => [name, title]),
+);
+
+/**
+ * Every page directly under `components/base/`, its own index and the native-only pages aside, that names nothing
+ * `registry.json` publishes as a `registry:component`.
+ */
 function nonComponentPages(sources: Record<string, string>, components: Set<string>): string[] {
   return Object.keys(sources)
     .filter((slug) => /^components\/base\/[^/]+$/.test(slug) && slug !== 'components/base/index')
+    .filter((slug) => !NATIVE_ONLY.has(slug.slice('components/base/'.length)))
     .filter((slug) => !components.has(slug.slice('components/base/'.length)))
     .sort()
     .map((slug) => `${slug}: names no registry:component item`);
@@ -165,11 +178,16 @@ function namedPages(sources: Record<string, string>): [slug: string, name: strin
 
 /**
  * Every page under `components/base/` or `blocks/` that names no registry item, and every item
- * page whose title or description is not the item's.
+ * page whose title or description is not the item's. A native-only page repeats its native item's title alone,
+ * since its description is the native page's.
  */
 function unnamedPages(sources: Record<string, string>, items: Map<string, ItemText>): string[] {
   return namedPages(sources).flatMap(([slug, name, source]) => {
     const item = items.get(name);
+    const nativeTitle = NATIVE_ONLY.get(name);
+    if (!item && nativeTitle !== undefined) {
+      return readFrontmatter(source).title === nativeTitle ? [] : [`${slug}: title is not "${nativeTitle}"`];
+    }
     if (!item) return [`${slug}: is not a registry item`];
     const { title, description } = readFrontmatter(source);
     return [
@@ -189,9 +207,13 @@ function cliBlock(source: string): string {
   return /<TabsContent value="cli">([\s\S]*?)<\/TabsContent>/.exec(source)?.[1] ?? '';
 }
 
-/** Every item or primitive page whose CLI tab has no line that is exactly its install command. */
+/**
+ * Every item or primitive page whose CLI tab has no line that is exactly its install command. A native-only page
+ * has no CLI tab: its React tab, where it has one, is held to shadcn's add line by ui-docs-web's native pages spec.
+ */
 function missingAddCommands(sources: Record<string, string>, items: Map<string, ItemText>): string[] {
   return namedPages(sources)
+    .filter(([, name]) => !NATIVE_ONLY.has(name))
     .filter(
       ([, name, source]) =>
         !cliBlock(source)

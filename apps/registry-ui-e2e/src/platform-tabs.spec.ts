@@ -97,6 +97,20 @@ test('a page with no twin has no tabs, with React Native stored', async ({ page 
   await expect(platformTab(page, 'React Native')).toHaveCount(0);
 });
 
+test('a native-only page has the React Native tab alone and a Preview that draws', async ({ page }) => {
+  await page.goto('/docs/components/base/text');
+  await waitForHydration(page);
+
+  await expect(platformTab(page, 'React Native')).toHaveCount(3);
+  await expect(platformTab(page, 'React')).toHaveCount(0);
+  for (const tab of await platformTab(page, 'React Native').all()) {
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+  }
+  // The Preview stands above every tab set, so the first of the demo's lines on the page is the one it draws.
+  await expect(page.getByText('Invoice 1042', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('text-demo.tsx').filter({ visible: true })).toBeVisible();
+});
+
 test('the static HTML holds both tabs', async ({ request }) => {
   const response = await request.get(TWIN);
   expect(response.status()).toBe(200);

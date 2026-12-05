@@ -62,6 +62,14 @@ const MOVED: Record<string, string> = {
   'components/closable-tab.mdx': 'packages/ui-docs-web/content/docs/components/base/closable-tab.mdx',
   'components/command-menu.mdx': 'packages/ui-docs-web/content/docs/components/base/command-menu.mdx',
   'components/tab-bar.mdx': 'packages/ui-docs-web/content/docs/components/base/tab-bar.mdx',
+  'components/theme.mdx': 'packages/ui-docs-web/content/docs/components/base/theme.mdx',
+  'components/text.mdx': 'packages/ui-docs-web/content/docs/components/base/text.mdx',
+  'components/icon.mdx': 'packages/ui-docs-web/content/docs/components/base/icon.mdx',
+  'components/direction.mdx': 'packages/ui-docs-web/content/docs/components/base/direction.mdx',
+  'components/button.mdx': 'packages/ui-docs-web/content/docs/components/base/button.mdx',
+  'components/button-group.mdx': 'packages/ui-docs-web/content/docs/components/base/button-group.mdx',
+  'components/toggle.mdx': 'packages/ui-docs-web/content/docs/components/base/toggle.mdx',
+  'components/toggle-group.mdx': 'packages/ui-docs-web/content/docs/components/base/toggle-group.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

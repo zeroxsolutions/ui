@@ -5773,6 +5773,91 @@
       ]
     },
     {
+      "name": "direction-demo",
+      "type": "registry:example",
+      "title": "Direction Demo",
+      "description": "A login card in English or Arabic, which a toggle group switches, laid out in the language's direction.",
+      "categories": ["examples"],
+      "registryDependencies": [
+        "@shadcn/button",
+        "@shadcn/card",
+        "@shadcn/direction",
+        "@shadcn/input",
+        "@shadcn/label",
+        "@shadcn/toggle-group"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/direction-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/direction-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button-demo",
+      "type": "registry:example",
+      "title": "Button Demo",
+      "description": "Every variant of a button in one row, then its sizes, an icon button and a disabled button in another.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/button"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/button-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/button-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button-group-demo",
+      "type": "registry:example",
+      "title": "Button Group Demo",
+      "description": "A toolbar of nested groups, a split button, a text cell beside a button, and a vertical pair.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/button-group"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/button-group-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/button-group-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toggle-demo",
+      "type": "registry:example",
+      "title": "Toggle Demo",
+      "description": "A pressed bold toggle, an outlined italic toggle and a small labelled one, each holding its own state.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/toggle"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/toggle-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/toggle-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group-demo",
+      "type": "registry:example",
+      "title": "Toggle Group Demo",
+      "description": "Left, center and right joined into one outlined bar, of which one is pressed.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/toggle-group"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/toggle-group-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/toggle-group-demo.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-a-arrow-down-icon",
       "type": "registry:ui",
       "title": "A Arrow Down Icon",

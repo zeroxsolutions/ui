@@ -54,6 +54,7 @@ export default defineConfig({
   // own, and the spec importing it fails reading a hook from a null React.
   optimizeDeps: {
     include: [
+      '@base-ui/react/direction-provider',
       'fumadocs-core/page-tree',
       'fumadocs-core/search/client',
       'fumadocs-core/search/client/orama-static',

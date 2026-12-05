@@ -565,6 +565,18 @@ describe('demoProblems', () => {
     ]);
   });
 
+  it('accepts the demo of an upstream primitive, which names that primitive among its registry dependencies', () => {
+    const buttonDemo = { ...example('button-demo'), registryDependencies: ['@shadcn/button'] };
+    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, buttonDemo])).toEqual([]);
+  });
+
+  it('reports a demo of an upstream primitive that does not name it', () => {
+    const buttonDemo = { ...example('button-demo'), registryDependencies: ['@shadcn/toggle'] };
+    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, buttonDemo])).toEqual([
+      'button-demo: is the demo of no item',
+    ]);
+  });
+
   it('reports a demo whose files[0] names another file', () => {
     expect(demoProblems([...familyItems, example('tree-item-demo', 'button-demo'), responsiveGridDemo])).toEqual([
       `tree-item-demo: files[0] should be ${JSON.stringify({

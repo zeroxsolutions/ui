@@ -69,6 +69,16 @@
     "nav-sheet",
     "tab-bar",
     "link-tabs",
-    "marker-table-of-contents"
+    "marker-table-of-contents",
+    "---Primitives---",
+    "button",
+    "button-group",
+    "direction",
+    "toggle",
+    "toggle-group",
+    "---React Native foundations---",
+    "theme",
+    "text",
+    "icon"
   ]
 }

@@ -17,6 +17,9 @@
   "references": [
     {
       "path": "../ui/tsconfig.lib.json"
+    },
+    {
+      "path": "../native-ui/tsconfig.lib.json"
     }
   ],
   "exclude": [

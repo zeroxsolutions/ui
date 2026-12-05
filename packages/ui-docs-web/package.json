@@ -23,6 +23,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@zeroxsolutions/native-ui": "workspace:*",
     "@zeroxsolutions/routing": "catalog:",
     "@zeroxsolutions/ui": "workspace:*",
     "fumadocs-core": "catalog:"

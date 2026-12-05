@@ -509,10 +509,15 @@ export function registryChecks(root: string) {
 
   /**
    * Whether some published item owns the example: its `<name>-demo`, or a further `<name>-<state>`
-   * example for a state the demo itself never reaches.
+   * example for a state the demo itself never reaches. An upstream primitive's `<name>-demo`, which names
+   * `@shadcn/<name>` among its registry dependencies, is the web demo of the native-only page of `<name>`.
    */
   function hasOwner(example: RegistryItem, names: string[]): boolean {
-    return names.some((name) => example.name === `${name}-demo` || example.name.startsWith(`${name}-`));
+    const primitive = /^(.+)-demo$/.exec(example.name)?.[1];
+    return (
+      names.some((name) => example.name === `${name}-demo` || example.name.startsWith(`${name}-`)) ||
+      (primitive !== undefined && (example.registryDependencies ?? []).includes(`@shadcn/${primitive}`))
+    );
   }
 
   /**
