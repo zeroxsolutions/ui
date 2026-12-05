@@ -12,20 +12,7 @@ const EDITOR_CONTENT = resolve(PACKAGES, 'editor-docs-web/content');
  * The native items whose page has no React Native tab yet. Each content move deletes the names it gives a tab, and
  * the list is empty once every native page has moved.
  */
-const PENDING: ReadonlySet<string> = new Set([
-  'breadcrumb',
-  'command',
-  'context-menu',
-  'document-editor',
-  'dropdown-menu',
-  'email-editor',
-  'menubar',
-  'navigation-menu',
-  'pagination',
-  'sidebar',
-  'sms-editor',
-  'tabs',
-]);
+const PENDING: ReadonlySet<string> = new Set(['document-editor', 'email-editor', 'sms-editor']);
 
 /** The React Native tab's opening tag, which a page with a native twin holds. */
 const NATIVE_TAB = '<PlatformTab platform="react-native">';

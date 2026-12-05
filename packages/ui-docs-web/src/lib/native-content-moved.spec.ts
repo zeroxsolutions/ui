@@ -121,6 +121,15 @@ const MOVED: Record<string, string> = {
   'components/popover.mdx': 'packages/ui-docs-web/content/docs/components/base/popover.mdx',
   'components/tooltip.mdx': 'packages/ui-docs-web/content/docs/components/base/tooltip.mdx',
   'components/hover-card.mdx': 'packages/ui-docs-web/content/docs/components/base/hover-card.mdx',
+  'components/dropdown-menu.mdx': 'packages/ui-docs-web/content/docs/components/base/dropdown-menu.mdx',
+  'components/context-menu.mdx': 'packages/ui-docs-web/content/docs/components/base/context-menu.mdx',
+  'components/menubar.mdx': 'packages/ui-docs-web/content/docs/components/base/menubar.mdx',
+  'components/command.mdx': 'packages/ui-docs-web/content/docs/components/base/command.mdx',
+  'components/tabs.mdx': 'packages/ui-docs-web/content/docs/components/base/tabs.mdx',
+  'components/navigation-menu.mdx': 'packages/ui-docs-web/content/docs/components/base/navigation-menu.mdx',
+  'components/sidebar.mdx': 'packages/ui-docs-web/content/docs/components/base/sidebar.mdx',
+  'components/breadcrumb.mdx': 'packages/ui-docs-web/content/docs/components/base/breadcrumb.mdx',
+  'components/pagination.mdx': 'packages/ui-docs-web/content/docs/components/base/pagination.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

@@ -6642,6 +6642,144 @@
       ]
     },
     {
+      "name": "dropdown-menu-demo",
+      "type": "registry:example",
+      "title": "Dropdown Menu Demo",
+      "description": "A button that opens an account menu: grouped items with shortcuts, a sub-menu, a disabled and a destructive item.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/dropdown-menu"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/dropdown-menu-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/dropdown-menu-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "context-menu-demo",
+      "type": "registry:example",
+      "title": "Context Menu Demo",
+      "description": "An area that opens a browser's page menu on a right click: navigation, a sub-menu, two checkboxes and a choice of person.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/context-menu", "@shadcn/item"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/context-menu-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/context-menu-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "menubar-demo",
+      "type": "registry:example",
+      "title": "Menubar Demo",
+      "description": "A browser's File, Edit, View and Profiles menus, with shortcuts, a sub-menu, checkboxes and a choice of profile.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/menubar"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/menubar-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/menubar-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command-demo",
+      "type": "registry:example",
+      "title": "Command Demo",
+      "description": "A searchable list of suggestions and settings, one disabled, the settings with shortcuts.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/command"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/command-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/command-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tabs-demo",
+      "type": "registry:example",
+      "title": "Tabs Demo",
+      "description": "Account and Password tabs, each showing one line.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/tabs"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/tabs-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/tabs-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "navigation-menu-demo",
+      "type": "registry:example",
+      "title": "Navigation Menu Demo",
+      "description": "A site's menu: Getting started, Components and With Icon open lists of links, and Docs is a link of its own.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/navigation-menu"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/navigation-menu-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/navigation-menu-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-demo",
+      "type": "registry:example",
+      "title": "Sidebar Demo",
+      "description": "A workspace's sidebar that folds to a rail of icons: a team switcher, the main navigation's sections, the projects and the signed-in user, beside a page whose header holds the trigger.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/avatar", "@shadcn/collapsible", "@shadcn/dropdown-menu", "@shadcn/sidebar"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/sidebar-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/sidebar-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb-demo",
+      "type": "registry:example",
+      "title": "Breadcrumb Demo",
+      "description": "Home, a collapsed middle, Components, and the page being read.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/breadcrumb"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/breadcrumb-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/breadcrumb-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pagination-demo",
+      "type": "registry:example",
+      "title": "Pagination Demo",
+      "description": "Ten pages, the first three and the last shown, that Previous, Next and each number move between.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/pagination"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/pagination-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/pagination-demo.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-a-arrow-down-icon",
       "type": "registry:ui",
       "title": "A Arrow Down Icon",
