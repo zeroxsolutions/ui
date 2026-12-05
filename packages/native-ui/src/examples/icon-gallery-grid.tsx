@@ -88,10 +88,6 @@ function IconGalleryGridTile({ icon, picked, onPick }: IconGalleryGridTileProps)
 }
 
 interface IconGalleryGridProps {
-  /** What the reader typed in the docs page's search box, already read as a glyph name (`arrow-up`). */
-  query: string;
-  /** The same search as the reader typed it (`Arrow Up`), which the list names when no glyph holds `query`. */
-  typed: string;
   /** The item name of the icon last tapped, whose tile is marked; `undefined` before a tap. */
   picked: string | undefined;
   /** Called with the item name of the icon tapped. */
@@ -99,14 +95,12 @@ interface IconGalleryGridProps {
 }
 
 /**
- * The lucide set's icons whose glyph holds `query`, under the set's name, in a list that fills the height it is
- * given and scrolls itself.
+ * The lucide set's icons, under the set's name, in a list that fills the height it is given and scrolls itself.
  * The list draws only the rows near what it shows, so an icon, with its motion, is mounted as it is scrolled to.
  */
-function IconGalleryGrid({ query, typed, picked, onPick }: IconGalleryGridProps): ReactNode {
+function IconGalleryGrid({ picked, onPick }: IconGalleryGridProps): ReactNode {
   const [width, setWidth] = useState(0);
   const columns = Math.max(1, Math.floor(width / TILE_SIZE));
-  const shown = ICONS.filter(({ glyph }) => glyph.includes(query));
 
   return (
     <View className="flex-1 gap-3">
@@ -114,25 +108,21 @@ function IconGalleryGrid({ query, typed, picked, onPick }: IconGalleryGridProps)
         {SET}
       </Text>
       <View className="flex-1" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        {shown.length === 0 ? (
-          <Text className="text-muted-foreground">No icon has a name holding &quot;{typed}&quot;.</Text>
-        ) : (
-          <FlatList
-            // A list cannot change its column count in place, so a new count draws a new list.
-            key={columns}
-            data={shown}
-            numColumns={columns}
-            keyExtractor={(icon) => icon.name}
-            renderItem={({ item }) => <IconGalleryGridTile icon={item} picked={item.name === picked} onPick={onPick} />}
-            initialNumToRender={columns * 4}
-            maxToRenderPerBatch={columns * 2}
-            windowSize={3}
-            // Every row is one tile tall, so the list knows its whole height before it draws a row. Without it the
-            // list grows only as rows are measured, and a browser that sends no scroll event once the list is at the
-            // end of what it has drawn leaves it there.
-            getItemLayout={(_rows, row) => ({ length: TILE_SIZE, offset: TILE_SIZE * row, index: row })}
-          />
-        )}
+        <FlatList
+          // A list cannot change its column count in place, so a new count draws a new list.
+          key={columns}
+          data={ICONS}
+          numColumns={columns}
+          keyExtractor={(icon) => icon.name}
+          renderItem={({ item }) => <IconGalleryGridTile icon={item} picked={item.name === picked} onPick={onPick} />}
+          initialNumToRender={columns * 4}
+          maxToRenderPerBatch={columns * 2}
+          windowSize={3}
+          // Every row is one tile tall, so the list knows its whole height before it draws a row. Without it the
+          // list grows only as rows are measured, and a browser that sends no scroll event once the list is at the
+          // end of what it has drawn leaves it there.
+          getItemLayout={(_rows, row) => ({ length: TILE_SIZE, offset: TILE_SIZE * row, index: row })}
+        />
       </View>
     </View>
   );
