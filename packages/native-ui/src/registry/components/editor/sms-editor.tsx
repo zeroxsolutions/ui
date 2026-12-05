@@ -7,7 +7,7 @@ import { hostProfileWordsOf } from '@/components/editor/web/editor/native/host-w
 import type { ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { BracesIcon } from '../../icons/lucide/braces-icon';
-import { rehung } from '../../lib/editor-anchor';
+import { rehung, usePanelKeys, type PanelKeys } from '../../lib/editor-anchor';
 import {
   useEditorBridge,
   type ContentConfig,
@@ -59,10 +59,11 @@ interface SmsEditorState {
   readOnly: boolean;
   /** The body the meter measures: as the content last reported it, or the host's value before its first report. */
   body: string;
-  /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
-  openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
-  /** Hangs the open panel `panel` from `anchor`, where its key now stands; does nothing for any other. */
-  rehangPanel(panel: EditorPanelName, anchor: ContentRect): void;
+  /**
+   * The toolbar's key that opens the variable menu: a press opens it over any panel the content asked for, hanging
+   * from the key, and the key laid out again re-hangs the open menu from where it now stands.
+   */
+  panelKeys: PanelKeys<EditorPanelName>;
 }
 
 const [SmsEditorProvider, useSmsEditor] = createFamilyContext<SmsEditorState>('SmsEditor');
@@ -132,6 +133,13 @@ function SmsEditor({
   const config: ContentConfig = { profile: builtProfile, label, readOnly, messages: builtMessages };
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<SmsEditorOpenPanel | null>(null);
+  const panelKeys = usePanelKeys<EditorPanelName>({
+    open: (name, anchor) => {
+      bridge.dismissRequest();
+      setPanel({ name, anchor });
+    },
+    rehang: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
+  });
 
   // The body the content last reported or loaded, and a host's value it is loading, whose report is no edit.
   const reported = useRef<string | null>(null);
@@ -175,11 +183,7 @@ function SmsEditor({
     profile: builtProfile,
     readOnly,
     body: bridge.snapshot?.body ?? value,
-    openPanel: (name, anchor) => {
-      bridge.dismissRequest();
-      setPanel({ name, anchor });
-    },
-    rehangPanel: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
+    panelKeys,
   };
   return (
     <View {...props}>
@@ -248,26 +252,15 @@ type SmsEditorToolbarProps = Omit<ViewProps, 'children'>;
  * editor's and cannot run here, nor its `messages`: the toolbar is named in the root's words.
  */
 function SmsEditorToolbar(props: SmsEditorToolbarProps): ReactNode {
-  const { bridge, readOnly, words, openPanel, rehangPanel } = useSmsEditor('SmsEditorToolbar');
-  const key = useRef<View>(null);
+  const { bridge, readOnly, words, panelKeys } = useSmsEditor('SmsEditorToolbar');
   if (bridge.snapshot === null || readOnly) return null;
-  const press = () => {
-    const measured = key.current;
-    if (measured === null) {
-      openPanel('variable', null);
-      return;
-    }
-    measured.measureInWindow((x, y, width, height) => openPanel('variable', { x, y, width, height }));
-  };
   return (
     <EditorToolbar label={words.formatting} {...props}>
       <EditorToolbarTrigger
-        ref={key}
+        ref={panelKeys.refOf('variable')}
         label={words.variable}
-        onPress={press}
-        onLayout={() =>
-          key.current?.measureInWindow((x, y, width, height) => rehangPanel('variable', { x, y, width, height }))
-        }
+        onPress={() => panelKeys.press('variable')}
+        onLayout={() => panelKeys.laidOut('variable')}
       >
         <Icon as={BracesIcon} />
       </EditorToolbarTrigger>

@@ -19,7 +19,7 @@ import { EyeIcon } from '../../icons/lucide/eye-icon';
 import { LinkIcon } from '../../icons/lucide/link-icon';
 import { PencilLineIcon } from '../../icons/lucide/pencil-line-icon';
 import { useEditorLayout } from '../../hooks/use-editor-layout';
-import { rehung } from '../../lib/editor-anchor';
+import { rehung, usePanelKeys, type PanelKeys } from '../../lib/editor-anchor';
 import {
   useEditorBridge,
   type ContentConfig,
@@ -124,10 +124,11 @@ interface EmailEditorState {
   rendered: EmailEditorRendered | null;
   /** The problems no block holds, in the host's words. */
   unplaced: readonly string[];
-  /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
-  openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
-  /** Hangs the open panel `panel` from `anchor`, where its key now stands; does nothing for any other. */
-  rehangPanel(panel: EditorPanelName, anchor: ContentRect): void;
+  /**
+   * The toolbar's keys that open panels: a press opens its panel over any the content asked for, hanging from the
+   * key, and a key laid out again re-hangs its open panel from where it now stands.
+   */
+  panelKeys: PanelKeys<EditorPanelName>;
 }
 
 const [EmailEditorProvider, useEmailEditor] = createFamilyContext<EmailEditorState>('EmailEditor');
@@ -273,6 +274,13 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   const uploadProps = useNativeUploads(bridge, upload, built.uploads);
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<EmailEditorOpenPanel | null>(null);
+  const panelKeys = usePanelKeys<EditorPanelName>({
+    open: (name, anchor) => {
+      bridge.dismissRequest();
+      setPanel({ name, anchor });
+    },
+    rehang: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
+  });
   const [tab, setTab] = useState<EmailEditorTab>('edit');
   const { sideBySide } = useEditorLayout();
 
@@ -375,11 +383,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     previewShown: renderer !== undefined && (!tabbed || tab === 'preview'),
     rendered,
     unplaced: (bridge.snapshot?.problems ?? []).filter((problem) => problem.block === null).map(words.problem),
-    openPanel: (name, anchor) => {
-      bridge.dismissRequest();
-      setPanel({ name, anchor });
-    },
-    rehangPanel: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
+    panelKeys,
   };
   const editing = !tabbed || tab === 'edit';
   return (
@@ -457,7 +461,7 @@ type EmailEditorToolbarProps = Omit<ViewProps, 'children'>;
  * editor's and cannot run here, nor its `messages`: the toolbar is named in the root's words.
  */
 function EmailEditorToolbar(props: EmailEditorToolbarProps): ReactNode {
-  const { bridge, readOnly, words, tab, openPanel, rehangPanel } = useEmailEditor('EmailEditorToolbar');
+  const { bridge, readOnly, words, tab } = useEmailEditor('EmailEditorToolbar');
   if (bridge.snapshot === null || readOnly || tab?.value === 'preview') return null;
   const controls: ReactNode[] = [];
   // A group opens after a rule only once a control is drawn before it and one of its own is drawn.
@@ -473,13 +477,7 @@ function EmailEditorToolbar(props: EmailEditorToolbarProps): ReactNode {
       <Fragment key={item.id}>
         {opensGroup && controls.length > 0 && <EditorToolbarSeparator />}
         {'panel' in control ? (
-          <EmailEditorToolbarTrigger
-            label={label}
-            disabled={!item.can}
-            panel={control.panel}
-            onOpen={openPanel}
-            onRehang={rehangPanel}
-          >
+          <EmailEditorToolbarTrigger label={label} disabled={!item.can} panel={control.panel}>
             {icon}
           </EmailEditorToolbarTrigger>
         ) : (
@@ -495,13 +493,7 @@ function EmailEditorToolbar(props: EmailEditorToolbarProps): ReactNode {
     <EditorToolbar label={words.formatting} {...props}>
       {controls}
       <EditorToolbarSeparator />
-      <EmailEditorToolbarTrigger
-        label={words.variable}
-        disabled={false}
-        panel="variable"
-        onOpen={openPanel}
-        onRehang={rehangPanel}
-      >
+      <EmailEditorToolbarTrigger label={words.variable} disabled={false} panel="variable">
         <Icon as={BracesIcon} />
       </EmailEditorToolbarTrigger>
     </EditorToolbar>
@@ -513,33 +505,20 @@ interface EmailEditorToolbarTriggerProps {
   disabled: boolean;
   /** The panel it opens. */
   panel: EditorPanelName;
-  onOpen(panel: EditorPanelName, anchor: ContentRect | null): void;
-  /** Hangs `panel`, where it is open, from the key once the key is laid out again. */
-  onRehang(panel: EditorPanelName, anchor: ContentRect): void;
   children: ReactNode;
 }
 
 /** A key of the toolbar that opens `panel`, hanging from the key itself on a tablet. */
-function EmailEditorToolbarTrigger({
-  label,
-  disabled,
-  panel,
-  onOpen,
-  onRehang,
-  children,
-}: EmailEditorToolbarTriggerProps) {
-  const key = useRef<View>(null);
-  const press = () => {
-    const measured = key.current;
-    if (measured === null) {
-      onOpen(panel, null);
-      return;
-    }
-    measured.measureInWindow((x, y, width, height) => onOpen(panel, { x, y, width, height }));
-  };
-  const laidOut = () => key.current?.measureInWindow((x, y, width, height) => onRehang(panel, { x, y, width, height }));
+function EmailEditorToolbarTrigger({ label, disabled, panel, children }: EmailEditorToolbarTriggerProps) {
+  const { panelKeys } = useEmailEditor('EmailEditorToolbar');
   return (
-    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press} onLayout={laidOut}>
+    <EditorToolbarTrigger
+      ref={panelKeys.refOf(panel)}
+      label={label}
+      disabled={disabled}
+      onPress={() => panelKeys.press(panel)}
+      onLayout={() => panelKeys.laidOut(panel)}
+    >
       {children}
     </EditorToolbarTrigger>
   );

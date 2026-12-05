@@ -1,6 +1,6 @@
 import { PortalHost } from '@rn-primitives/portal';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import {
   emailPreset,
   emailProfile,
@@ -106,6 +106,15 @@ const LOGO = { url: 'https://cdn.example.test/logo.png', alt: 'Logo', width: 120
 /** Where a device lays the content out in the window. */
 const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 120 };
 
+/** Where the view that places `node` in the window puts it, as a panel hung from a key is placed. */
+function hungAt(node: ReturnType<typeof screen.getByRole>): { left: unknown; top: unknown } | null {
+  for (let around: typeof node | null = node; around !== null; around = around.parent) {
+    const style = StyleSheet.flatten(around.props.style) ?? {};
+    if (style.left !== undefined && style.top !== undefined) return { left: style.left, top: style.top };
+  }
+  return null;
+}
+
 /** Readies the fake content, registers its handle and sends `snapshot`. */
 async function load(snapshot: ContentSnapshot): Promise<void> {
   const content = mockContent.props;
@@ -166,6 +175,41 @@ describe('EmailEditor', () => {
     await act(async () => windowOf(750, 1334));
     jest.useRealTimers();
     jest.restoreAllMocks();
+  });
+
+  it("hangs a tablet's variable menu from the docked key when the key pressed left before it was measured", async () => {
+    windowOf(1024, 768);
+    const docked: ContentRect = { x: 344, y: 730, width: 32, height: 32 };
+    // Each measure answers only when the spec says, as a device answers a frame later; by then the key pressed may
+    // be gone, and a view gone from the window measures as an empty box at its origin.
+    const asked: { view: object; answer(...args: number[]): void }[] = [];
+    jest
+      .spyOn(
+        View.prototype as unknown as { measureInWindow(callback: (...args: number[]) => void): void },
+        'measureInWindow',
+      )
+      .mockImplementation(function (this: object, answer) {
+        asked.push({ view: this, answer });
+      });
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderEditor();
+    await load(snapshotOf(emailOf('Hi'), 1, { focused: false, variables: DECLARATIONS }));
+
+    await user.press(screen.getByRole('button', { name: 'Variable' }));
+    const pressed = asked.at(-1)?.view;
+    // The content's snapshot of the focus the press arrived after moves the toolbar onto the keyboard's dock.
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf(emailOf('Hi'), 2, { variables: DECLARATIONS })));
+    while (asked.length > 0) {
+      const { view, answer } = asked.shift()!;
+      const at = view === pressed ? { x: 0, y: 0, width: 0, height: 0 } : docked;
+      await act(async () => answer(at.x, at.y, at.width, at.height));
+    }
+    await act(() => jest.advanceTimersByTimeAsync(600));
+
+    expect(hungAt(screen.getByRole('button', { name: 'First name', ...FADING_IN }))).toEqual({
+      left: docked.x,
+      top: docked.y + docked.height + 4,
+    });
   });
 
   it('reports each edit as email blocks', async () => {
