@@ -16,8 +16,7 @@ interface DocsNotFoundPageProps {
 
 /**
  * The docs' 404: the section the missing path sits in, the components or the rest of the docs, listed
- * in place of the page asked for, which the native platform switch links to without knowing whether
- * the web has it.
+ * in place of the page asked for.
  */
 function DocsNotFoundPage({ docs, components }: DocsNotFoundPageProps): ReactNode {
   const pathname = useHost().usePathname();

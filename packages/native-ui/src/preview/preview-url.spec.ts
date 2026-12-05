@@ -20,12 +20,10 @@ describe('demoNameFromSearch', () => {
 });
 
 describe('demoNameFromDeepLink', () => {
-  const update = 'exp://u.expo.dev/0f6c4b9e-2d1a-4c3b-9e8f-7a6b5c4d3e2f';
+  const devServer = 'exp://127.0.0.1:8081';
 
-  it("takes the demo's name from the path after Expo Go's /--/, before the update's query", () => {
-    expect(demoNameFromDeepLink(`${update}/--/button-demo?runtime-version=exposdk%3A56.0.0&channel-name=nova`)).toBe(
-      'button-demo',
-    );
+  it("takes the demo's name from the path after Expo Go's /--/, before the link's query", () => {
+    expect(demoNameFromDeepLink(`${devServer}/--/button-demo?theme=dark`)).toBe('button-demo');
   });
 
   it('reads the name from a dev server link and ignores a trailing slash', () => {
@@ -33,8 +31,8 @@ describe('demoNameFromDeepLink', () => {
   });
 
   it('has no name when the link carries no path, or an empty one', () => {
-    expect(demoNameFromDeepLink(`${update}?channel-name=vega`)).toBeUndefined();
-    expect(demoNameFromDeepLink(`${update}/--/?channel-name=vega`)).toBeUndefined();
+    expect(demoNameFromDeepLink(`${devServer}?theme=dark`)).toBeUndefined();
+    expect(demoNameFromDeepLink(`${devServer}/--/?theme=dark`)).toBeUndefined();
   });
 
   it('has no name when the app was opened without a link', () => {

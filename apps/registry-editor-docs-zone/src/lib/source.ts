@@ -37,7 +37,7 @@ const markdownComponents = platformMarkdownComponents({ origin: registryHomepage
 /**
  * The editor docs as Markdown, for a language model: `index()` is `llms.txt`, `page()` one page, `full()`
  * every page in one file. A page is its title and URL over the Markdown fumadocs-mdx keeps of its body,
- * with every platform's tab under its heading, where a component such as `ExamplePreview` stays as its JSX line.
+ * with every platform's tab under a bold label, where a component such as `ExamplePreview` stays as its JSX line.
  */
 export const docsLlms = llms(source, { renderPage: (page) => pageMarkdown(page, markdownComponents) });
 

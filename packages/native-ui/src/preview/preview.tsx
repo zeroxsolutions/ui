@@ -144,7 +144,7 @@ function usePreviewDemoName(): [string | undefined | typeof LINK_UNREAD, (name: 
 
 interface PreviewProps {
   /**
-   * The style a native update was published in, which the app reads from the update's manifest. On
+   * The style a native run draws, which the app reads from its config's `extra`. On
    * native the preview draws it, `vega` when it is unset; on web it draws the page's `?style=`, `vega`
    * without one.
    */
@@ -222,7 +222,7 @@ function PreviewScreen({ bundledStyle, applyColorScheme }: PreviewProps): ReactN
 /**
  * Draws the demo the address names, in the style it names, such as
  * `/native-preview/index.html?style=nova&demo=button-demo` on web or
- * `exp://u.expo.dev/<project>/--/button-demo` in Expo Go, in the colour scheme `?theme=light|dark` asks
+ * `exp://127.0.0.1:8081/--/button-demo` in Expo Go, in the colour scheme `?theme=light|dark` asks
  * for on web, or the system's without one; a name no demo has says so above the list of demos, and no
  * name lists them. A demo that scrolls itself fills the screen in place of the scroll view the others are
  * drawn in. The splash screen stays up until the fonts and, on native, the link are read.

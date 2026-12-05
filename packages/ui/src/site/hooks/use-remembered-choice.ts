@@ -86,7 +86,7 @@ export function rememberDocsPlatform(platform: DocsPlatform): void {
   write(DOCS_PLATFORM_KEY, platform);
 }
 
-/** The engine the reader last read a native page under, or the default engine; a page with no engine in its path uses it. */
+/** The engine the reader last chose on a React Native tab, or the default engine; the default too while the page hydrates. */
 export function useRememberedEngine(): NativeEngine {
   const stored = useStored(ENGINE_KEY);
   return NATIVE_ENGINES.find((engine) => engine === stored) ?? DEFAULT_NATIVE_ENGINE;

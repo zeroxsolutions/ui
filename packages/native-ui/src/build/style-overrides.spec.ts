@@ -30,7 +30,7 @@ const UPSTREAM_ITEMS = new Set(
 
 /**
  * Whether a source is the demo of one of upstream's own items. Each ports upstream's published demo as upstream
- * writes it, classes and all, so the native docs draw what the web docs, which render upstream's demo, draw.
+ * writes it, classes and all, so a native demo draws what upstream's web demo draws.
  */
 function portsUpstreamDemo(path: string): boolean {
   const match = /^examples\/(.+)-demo\.tsx$/.exec(relative(SRC, path));

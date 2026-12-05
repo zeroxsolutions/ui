@@ -10,7 +10,7 @@ import { Preview } from './preview';
 // own mock reports zero insets at once.
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 
-const UPDATE = 'exp://u.expo.dev/0f6c4b9e-2d1a-4c3b-9e8f-7a6b5c4d3e2f';
+const DEV_SERVER = 'exp://127.0.0.1:8081';
 
 describe('Preview', () => {
   afterEach(() => {
@@ -18,7 +18,7 @@ describe('Preview', () => {
   });
 
   it('draws the demo the link that opened the app names', async () => {
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${UPDATE}/--/badge-demo?channel-name=nova`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${DEV_SERVER}/--/badge-demo`);
 
     await render(<Preview bundledStyle="nova" applyColorScheme={() => undefined} />);
 
@@ -35,7 +35,7 @@ describe('Preview', () => {
   });
 
   it('says no demo has the name a link carries, above the list of demos', async () => {
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${UPDATE}/--/no-such-demo`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${DEV_SERVER}/--/no-such-demo`);
 
     await render(<Preview bundledStyle={undefined} applyColorScheme={() => undefined} />);
 
@@ -44,7 +44,7 @@ describe('Preview', () => {
   });
 
   it("draws the content a demo's dialog portals out when its trigger is pressed", async () => {
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${UPDATE}/--/dialog-demo`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${DEV_SERVER}/--/dialog-demo`);
     await render(<Preview bundledStyle={undefined} applyColorScheme={() => undefined} />);
 
     await userEvent.press(await screen.findByRole('button', { name: 'Open Dialog' }));
@@ -53,7 +53,7 @@ describe('Preview', () => {
   });
 
   it("draws a toast that the style's sonner raises, as a demo's button raises one", async () => {
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${UPDATE}/--/badge-demo`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${DEV_SERVER}/--/badge-demo`);
     await render(<Preview bundledStyle="nova" applyColorScheme={() => undefined} />);
     await screen.findByText('Overdue');
 
@@ -70,7 +70,7 @@ describe('Preview', () => {
   });
 
   it("draws a toast that the style's toast manager adds, as a demo's button adds one", async () => {
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${UPDATE}/--/badge-demo`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`${DEV_SERVER}/--/badge-demo`);
     await render(<Preview bundledStyle="nova" applyColorScheme={() => undefined} />);
     await screen.findByText('Overdue');
 
