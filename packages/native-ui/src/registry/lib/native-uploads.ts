@@ -70,7 +70,8 @@ function nativeUploadFileOf(value: unknown): NativeFile | PastedFile | null {
 interface NativeUploadsGuard {
   /**
    * The addresses of the files the host's pickers handed the content. The content's WebView is not trusted, so a
-   * file it names at any other address, such as one of the app's own, is never handed to the host's upload.
+   * file it names at any other address, such as one of the app's own, is never handed to the host's upload. An
+   * address the content was handed but never began an upload of stays here for the editor's life.
    */
   handed: Set<string>;
   /** The host's cap in bytes, which a pasted file's bytes are checked against before they are written. */
@@ -87,13 +88,14 @@ function decodedSizeOf(base64: string): number {
 function cachedFileOf(id: number, pasted: PastedFile): NativeFile {
   const cached = new File(Paths.cache, `upload-${id}-${Date.now()}-${pasted.name.replace(/[/\\]/g, '_')}`);
   cached.write(pasted.base64, { encoding: 'base64' });
-  return { uri: cached.uri, name: pasted.name, mimeType: pasted.mimeType, size: pasted.size };
+  return { uri: cached.uri, name: pasted.name, mimeType: pasted.mimeType, size: decodedSizeOf(pasted.base64) };
 }
 
 /**
  * Runs `upload` for the content, telling it through `port` how each upload goes. A failure, the cache's included,
- * settles as `{ error }` with its message, and so does a file `guard` refuses, before the host's upload is called. A
- * handed file is forgotten once its upload lands or the content cancels it, and kept for a retry after a failure.
+ * settles as `{ error }` with its message; a file `guard` refuses settles as `{ refused }`, which offers no retry,
+ * before the host's upload is called. A handed file is forgotten once no upload of it is left that a retry could
+ * begin again: on landing, or on the content's cancel.
  */
 function createNativeUploads(upload: NativeUpload, port: UploadPort, guard: NativeUploadsGuard): NativeUploads {
   const running = new Map<number, AbortController>();
@@ -106,8 +108,9 @@ function createNativeUploads(upload: NativeUpload, port: UploadPort, guard: Nati
   };
   const forget = (id: number) => {
     const address = addresses.get(id);
-    if (address !== undefined) guard.handed.delete(address);
     addresses.delete(id);
+    // Another upload of the same file keeps it for its own retry.
+    if (address !== undefined && ![...addresses.values()].includes(address)) guard.handed.delete(address);
   };
 
   return {
@@ -115,13 +118,13 @@ function createNativeUploads(upload: NativeUpload, port: UploadPort, guard: Nati
       stop(id);
       if ('base64' in file) {
         if (guard.maxBytes !== undefined && decodedSizeOf(file.base64) > guard.maxBytes) {
-          port.settled(id, { error: 'The file is larger than the editor takes' });
+          port.settled(id, { refused: 'The file is larger than the editor takes' });
           return;
         }
       } else if (guard.handed.has(file.uri)) {
         addresses.set(id, file.uri);
       } else {
-        port.settled(id, { error: 'The file was not chosen on this device' });
+        port.settled(id, { refused: 'The file was not chosen on this device' });
         return;
       }
       const controller = new AbortController();

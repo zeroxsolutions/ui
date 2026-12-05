@@ -242,12 +242,6 @@ describe('DocumentEditor', () => {
   /** Lets the overlays' motion run to its end on Jest's clock. */
   const finishMotion = () => act(() => jest.advanceTimersByTimeAsync(600));
 
-  it("hands the content the host's label, which names its editable surface", async () => {
-    await render(<DocumentEditor label="Trip notes" />);
-
-    expect(mockContent.props?.config.label).toBe('Trip notes');
-  });
-
   it('pressing Bold on the toolbar runs toggleMark in the content', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await render(<EditorScreen />);

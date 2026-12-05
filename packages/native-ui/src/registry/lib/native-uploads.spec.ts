@@ -119,7 +119,7 @@ describe('createNativeUploads', () => {
     const { port, settled } = recordingPort();
     const uploads = createNativeUploads(upload, port, handedPhoto());
 
-    uploads.begin(3, { name: 'image.png', mimeType: 'image/png', size: 68, base64: 'iVBORw0KGgo=' });
+    uploads.begin(3, { name: 'image.png', mimeType: 'image/png', size: 8, base64: 'iVBORw0KGgo=' });
     await settle();
 
     expect(written).toEqual([
@@ -131,12 +131,45 @@ describe('createNativeUploads', () => {
     ]);
     expect(calls).toHaveLength(1);
     expect(calls[0].cachedBefore).toBe(1);
-    expect(calls[0].file).toEqual({ uri: written[0].uri, name: 'image.png', mimeType: 'image/png', size: 68 });
+    expect(calls[0].file).toEqual({ uri: written[0].uri, name: 'image.png', mimeType: 'image/png', size: 8 });
     expect(calls[0].options.id).toBe(3);
 
     calls[0].resolve({ url: 'https://cdn.test/image.png' });
     await settle();
     expect(settled).toEqual([[3, { url: 'https://cdn.test/image.png' }]]);
+  });
+
+  it("hands the host a pasted file's decoded size, not the size the content claims", async () => {
+    const { upload, calls } = heldHostUpload();
+    const { port } = recordingPort();
+    const uploads = createNativeUploads(upload, port, handedPhoto());
+
+    // Eight bytes.
+    uploads.begin(3, { name: 'image.png', mimeType: 'image/png', size: 1, base64: 'iVBORw0KGgo=' });
+    await settle();
+
+    expect(calls[0].file.size).toBe(8);
+  });
+
+  it('keeps a handed file for a retry of a second upload of it after the first lands', async () => {
+    const { upload, calls } = heldHostUpload();
+    const { port, settled } = recordingPort();
+    const uploads = createNativeUploads(upload, port, handedPhoto());
+    uploads.begin(7, PHOTO);
+    uploads.begin(8, PHOTO);
+    await settle();
+    calls[1].reject(new Error('offline'));
+    calls[0].resolve({ url: 'https://cdn.test/cat.jpg' });
+    await settle();
+
+    uploads.begin(8, PHOTO);
+    await settle();
+
+    expect(calls).toHaveLength(3);
+    expect(settled).toEqual([
+      [8, { error: 'offline' }],
+      [7, { url: 'https://cdn.test/cat.jpg' }],
+    ]);
   });
 
   it('begins no host upload for a file no picker of the host handed the content', async () => {
@@ -148,7 +181,7 @@ describe('createNativeUploads', () => {
     await settle();
 
     expect(calls).toEqual([]);
-    expect(settled).toEqual([[7, { error: expect.any(String) }]]);
+    expect(settled).toEqual([[7, { refused: expect.any(String) }]]);
   });
 
   it('takes a handed file again on a retry after a failure, and not once its upload has landed', async () => {
@@ -171,7 +204,7 @@ describe('createNativeUploads', () => {
     expect(settled).toEqual([
       [7, { error: 'offline' }],
       [7, { url: 'https://cdn.test/cat.jpg' }],
-      [8, { error: expect.any(String) }],
+      [8, { refused: expect.any(String) }],
     ]);
   });
 
@@ -187,7 +220,7 @@ describe('createNativeUploads', () => {
     await settle();
 
     expect(calls).toHaveLength(1);
-    expect(settled).toEqual([[7, { error: expect.any(String) }]]);
+    expect(settled).toEqual([[7, { refused: expect.any(String) }]]);
   });
 
   it("refuses a pasted file whose bytes are over the host's maxBytes before writing it to the cache", async () => {
@@ -201,6 +234,6 @@ describe('createNativeUploads', () => {
 
     expect(written).toEqual([]);
     expect(calls).toEqual([]);
-    expect(settled).toEqual([[3, { error: expect.any(String) }]]);
+    expect(settled).toEqual([[3, { refused: expect.any(String) }]]);
   });
 });
