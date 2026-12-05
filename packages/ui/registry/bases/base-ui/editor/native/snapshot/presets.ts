@@ -23,9 +23,9 @@ function offeredPresets({ source }: SnapshotContext): OfferedPreset[] {
   });
 }
 
-/** Whether the editor's features hold a preset, which the toolbar's presets key is drawn for. */
-export function offersPresets(context: SnapshotContext): boolean {
-  return offeredPresets(context).length > 0;
+/** How many presets the editor's features hold; the toolbar's presets key is drawn for one or more. */
+export function presetCountOf(context: SnapshotContext): number {
+  return offeredPresets(context).length;
 }
 
 /**

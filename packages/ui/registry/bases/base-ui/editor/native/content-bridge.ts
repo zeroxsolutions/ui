@@ -17,7 +17,7 @@ import { engineOf } from './request-rect';
 import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
 import { layoutOf } from './snapshot/layout';
-import { offersPresets, presetsOf } from './snapshot/presets';
+import { presetCountOf, presetsOf } from './snapshot/presets';
 import { onProblemsChange, problemsOf } from './snapshot/problems';
 import { slashItemsOf } from './snapshot/slash-items';
 import { smsBodyOf } from './snapshot/sms-body';
@@ -190,6 +190,8 @@ export interface ContentSnapshot {
   layout: BlockLayoutAtCaret | null;
   /** The presets the presets panel offers, filtered by the query the host last set. */
   presets: readonly PresetSnapshot[];
+  /** How many presets the editor's features hold, which the web's panel offers a search over beyond six. */
+  presetCount: number;
   /** An SMS's body as the editor last reported it through `onChange`, or loaded it; null in an editor that has none. */
   body: string | null;
   /**
@@ -274,12 +276,13 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       focused: editor.isFocused(),
       active,
       can,
-      toolbarItems: toolbarItemsOf({ layout, presets: offersPresets(context) }, words, can, active),
+      toolbarItems: toolbarItemsOf({ layout, presets: presetCountOf(context) > 0 }, words, can, active),
       link: linkAt(editor),
       slashItems: slashItemsOf(context),
       blockMenu: blockMenuOf(context),
       layout,
       presets: presetsOf(context),
+      presetCount: presetCountOf(context),
       body: smsBodyOf(context),
       variables: variablesOf(context),
       blocks: emailBlocksOf(context),

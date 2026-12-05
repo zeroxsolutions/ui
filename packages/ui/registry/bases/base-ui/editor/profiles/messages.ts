@@ -63,6 +63,8 @@ export interface ProfileEditorMessages extends ToolbarWords {
   problemMarker: string;
   /** The title of the email preview's frame. */
   emailPreview: string;
+  /** What the footer lists where the host's renderer threw instead of rendering the preview. */
+  previewFailed: string;
   /** The tab that shows the email editor where the editor and the preview take turns. */
   editTab: string;
   /** The tab that shows the email preview there. */
@@ -221,6 +223,7 @@ export const DEFAULT_PROFILE_MESSAGES: ProfileEditorMessages = {
   },
   problemMarker: 'Problem',
   emailPreview: 'Email preview',
+  previewFailed: 'The preview could not be rendered',
   editTab: 'Edit',
   previewTab: 'Preview',
   emptyLine: "Type '/' for blocks",

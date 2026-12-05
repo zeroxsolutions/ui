@@ -152,6 +152,8 @@ describe('the presets a host draws', () => {
     bridged.bridge.run({ name: 'setPresetQuery', args: { query: 'TI' } });
 
     expect(bridged.snapshot().presets.map(({ id }) => id)).toEqual(shown);
+    // The web's panel offers its search by every preset it is given, which the search does not narrow.
+    expect(bridged.snapshot().presetCount).toBe(presets.length);
   });
 
   it('reads no preset while the presets panel is closed', async () => {
