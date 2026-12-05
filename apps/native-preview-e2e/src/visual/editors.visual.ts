@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
-import { DRAWN, type DemoLook, openDemo } from '../test/preview';
+import { DRAWN, type DemoLook, boxOf, openDemo } from '../test/preview';
 
 /** The instant the page's clock reads throughout a run, as in `packages/ui`'s visual suite. */
 const VISUAL_CLOCK = '2026-01-15T09:30:00Z';
@@ -43,10 +43,32 @@ async function openDocument(page: Page): Promise<Locator> {
   return textbox;
 }
 
+/**
+ * Waits for the formatting toolbar to stand on the keyboard's dock, across the window's bottom, or off it. The root
+ * moves it there once the content's snapshot says the content holds the focus, a frame or more after the click that
+ * gave the focus, and the dock and the place under the content are two toolbars: a key pressed as one replaces the
+ * other is lost, and a panel opened from the one under the content reads a snapshot from before the caret was placed.
+ */
+async function expectToolbarDocked(page: Page, docked: boolean): Promise<void> {
+  const window = page.viewportSize();
+  if (window === null) throw new Error('The page has no viewport');
+  await expect
+    .poll(async () => {
+      // A sheet is modal, and hides the toolbar under it from assistive technology. Both toolbars are drawn for a
+      // moment as the root moves it.
+      const toolbars = page.getByRole('group', { name: 'Formatting', includeHidden: true });
+      if ((await toolbars.count()) !== 1) return null;
+      const box = await toolbars.boundingBox();
+      return box !== null && Math.round(box.y + box.height) === window.height;
+    })
+    .toBe(docked);
+}
+
 /** Opens the document editor's demo with the caret in its heading, where every toolbar key acts. */
 async function openDocumentAtHeading(page: Page): Promise<Locator> {
   const textbox = await openDocument(page);
   await textbox.getByRole('heading', { name: 'Weekend in Hoi An' }).click();
+  await expectToolbarDocked(page, true);
   return textbox;
 }
 
@@ -87,6 +109,32 @@ async function expectPanel(page: Page, title: string): Promise<void> {
   const heading = page.getByRole('dialog', { name: title }).getByRole('heading', { name: title });
   await expect(heading).toBeVisible();
   await expect(heading).toBeInViewport();
+}
+
+/**
+ * Presses the toolbar's key `key` and waits for its panel titled `title` to settle: `shows` of the panel drawn in the
+ * window, which a lazy panel draws after its title and a popover's list after its header, and the toolbar off the
+ * keyboard's dock, as the panel takes the focus. On a tablet the popover then hangs from the key where it stands.
+ */
+async function openToolbarPanel(
+  page: Page,
+  key: { name: string; exact?: boolean },
+  title: string,
+  shows: (panel: Locator) => Locator,
+): Promise<void> {
+  await toolbarOf(page).getByRole('button', key).click();
+  await expectPanel(page, title);
+  const panel = page.getByRole('dialog', { name: title });
+  await expect(shows(panel)).toBeInViewport();
+  await expectToolbarDocked(page, false);
+  if (page.viewportSize()?.width !== TABLET.width) return;
+  const pressed = toolbarOf(page).getByRole('button', key);
+  await expect
+    .poll(async () => {
+      const [at, from] = await Promise.all([panel.boundingBox(), pressed.boundingBox()]);
+      return at === null || from === null ? null : Math.abs(at.x - from.x);
+    })
+    .toBeLessThan(24);
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -131,8 +179,9 @@ for (const window of [PHONE, TABLET]) {
     test('the block type panel open', async ({ page }) => {
       await openDocumentAtHeading(page);
 
-      await toolbarOf(page).getByRole('button', { name: 'Block type' }).click();
-      await expectPanel(page, 'Block type');
+      await openToolbarPanel(page, { name: 'Block type' }, 'Block type', (panel) =>
+        panel.getByRole('radio', { name: 'Text', exact: true }),
+      );
 
       await expect(page).toHaveScreenshot(`block-type-panel-${window.width}.png`);
     });
@@ -143,10 +192,15 @@ test.describe('on a phone', () => {
   test.use({ viewport: PHONE });
 
   test('the slash menu open', async ({ page }) => {
-    await openDocumentAtHeading(page);
+    const textbox = await openDocument(page);
+    const heading = textbox.getByRole('heading', { name: 'Weekend in Hoi An' });
+    // Past the end of the heading's last line, so the caret lands after its last word however its lines wrap.
+    const { width, height } = await boxOf(heading);
+    await heading.click({ position: { x: width - 1, y: height - 1 } });
+    await expectToolbarDocked(page, true);
 
-    await page.keyboard.press('End');
     await page.keyboard.press('Enter');
+    await expect(heading).toHaveText('Weekend in Hoi An');
     await page.keyboard.type('/');
     await expect(page.getByRole('button', { name: 'Quote' })).toBeVisible();
 
@@ -166,8 +220,9 @@ test.describe('on a phone', () => {
   test('the text alignment panel open', async ({ page }) => {
     await openDocumentAtHeading(page);
 
-    await toolbarOf(page).getByRole('button', { name: 'Text alignment' }).click();
-    await expectPanel(page, 'Text alignment');
+    await openToolbarPanel(page, { name: 'Text alignment' }, 'Text alignment', (panel) =>
+      panel.getByRole('radio', { name: 'Align left' }),
+    );
 
     await expect(page).toHaveScreenshot('align-panel.png');
   });
@@ -175,8 +230,9 @@ test.describe('on a phone', () => {
   test('the text color panel open', async ({ page }) => {
     await openDocumentAtHeading(page);
 
-    await toolbarOf(page).getByRole('button', { name: 'Text color' }).click();
-    await expectPanel(page, 'Text color');
+    await openToolbarPanel(page, { name: 'Text color' }, 'Text color', (panel) =>
+      panel.getByRole('radio', { name: 'Red' }).first(),
+    );
 
     await expect(page).toHaveScreenshot('color-panel.png');
   });
@@ -184,8 +240,7 @@ test.describe('on a phone', () => {
   test('the link panel open', async ({ page }) => {
     await openDocumentAtHeading(page);
 
-    await toolbarOf(page).getByRole('button', { name: 'Link', exact: true }).click();
-    await expectPanel(page, 'Link');
+    await openToolbarPanel(page, { name: 'Link', exact: true }, 'Link', (panel) => panel.getByRole('textbox'));
 
     await expect(page).toHaveScreenshot('link-panel.png');
   });
@@ -193,8 +248,9 @@ test.describe('on a phone', () => {
   test('the presets panel open', async ({ page }) => {
     await openDocumentAtHeading(page);
 
-    await toolbarOf(page).getByRole('button', { name: 'Presets' }).click();
-    await expectPanel(page, 'Presets');
+    await openToolbarPanel(page, { name: 'Presets' }, 'Presets', (panel) =>
+      panel.getByRole('button', { name: 'Two columns' }),
+    );
 
     await expect(page).toHaveScreenshot('presets-panel.png');
   });
@@ -205,9 +261,11 @@ test.describe('on a phone', () => {
     const textbox = page.getByRole('textbox').first();
     await expect(textbox).toBeVisible(DRAWN);
     await textbox.getByText('C1', { exact: true }).click();
+    await expectToolbarDocked(page, true);
 
-    await toolbarOf(page).getByRole('button', { name: 'Block settings' }).click();
-    await expectPanel(page, 'Block settings');
+    await openToolbarPanel(page, { name: 'Block settings' }, 'Block settings', (panel) =>
+      panel.getByRole('button', { name: 'Full width' }),
+    );
 
     await expect(page).toHaveScreenshot('layout-panel.png');
   });
