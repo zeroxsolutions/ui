@@ -13,6 +13,7 @@ import type { UploadLimits } from '@/components/editor/web/editor/document/uploa
 import type {
   BridgeCommandArgs,
   ChromeRequest,
+  HostUploadWords,
   JSONValue,
   NativeFile,
   PastedFile,
@@ -72,6 +73,24 @@ interface ContentConfig {
    * pasted or dropped file becomes the block that uploads it; absent, they take an address only. Read once.
    */
   uploads?: UploadLimits;
+  /** The host's words for the upload status the content draws, a pasted file's included; English when absent. Read once. */
+  uploadWords?: HostUploadWords;
+  /** An email's blocks the author may not remove, by id. */
+  required?: string[];
+  /** An email's structure: `locked` lets the author edit text and variables only. Default: `free`. */
+  structure?: 'free' | 'locked';
+}
+
+/** What the email preview's DOM frame is given: the rendered email, its name, and the style and theme it is drawn in. */
+interface EmailPreviewFrameContentProps {
+  html: string;
+  /** The frame's accessible name, in the host's words. */
+  title: string;
+  /** The style whose sheet draws the frame. */
+  style: string;
+  /** The scheme the email's own scheme queries are answered in. */
+  theme: 'light' | 'dark';
+  dom?: DOMProps;
 }
 
 /** The panels the native chrome opens, by the name a toolbar's `onOpen` and the panels' table share. */
@@ -285,5 +304,6 @@ export type {
   EditorContentHandle,
   EditorContentProps,
   EditorPanelName,
+  EmailPreviewFrameContentProps,
   StandardFeatureName,
 };

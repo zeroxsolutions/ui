@@ -1,0 +1,263 @@
+import { PortalHost } from '@rn-primitives/portal';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { AccessibilityInfo, View } from 'react-native';
+import {
+  emailProfile,
+  validate,
+  type EditorEmailBlock,
+  type EditorProfile,
+  type ProfileProblem,
+  type VariableDeclaration,
+} from '@zeroxsolutions/editor-core/profiles/index';
+import type { RenderedEmail } from '@zeroxsolutions/editor-core/template/email/index';
+import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
+import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
+import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
+import { AppScreen, windowOf } from '../../ui/overlay.testing';
+import { EmailEditor, type EmailEditorProps, type EmailEditorRenderer } from './email-editor';
+
+/**
+ * Jest runs no Reanimated frame into the props a query reads, so an overlay that fades in is still hidden to a
+ * query that leaves hidden elements out.
+ */
+const FADING_IN = { includeHiddenElements: true } as const;
+
+/** What the fake content was last given, and the commands it ran. */
+const mockContent: { props: EditorContentProps | null; runs: unknown[][]; register(): void } = {
+  props: null,
+  runs: [],
+  register: () => undefined,
+};
+
+// Jest draws a DOM component as a WebView with no page in it; the fake stands where the content's page would.
+jest.mock('./editor-content', () => {
+  const { useImperativeHandle, useState } = jest.requireActual<typeof import('react')>('react');
+  function FakeEditorContent(props: EditorContentProps): null {
+    const [registered, setRegistered] = useState(false);
+    mockContent.props = props;
+    mockContent.register = () => setRegistered(true);
+    useImperativeHandle(
+      props.ref,
+      () =>
+        registered
+          ? {
+              run: (...args) => void mockContent.runs.push(args),
+              uploadProgress: () => undefined,
+              uploadSettled: () => undefined,
+            }
+          : ({} as EditorContentHandle),
+      [registered],
+    );
+    return null;
+  }
+  return { __esModule: true, default: FakeEditorContent };
+});
+
+// The preview's frame is a DOM component too, whose page jest does not draw.
+jest.mock('./email-preview-frame', () => ({ __esModule: true, default: () => null }));
+
+/** The profile's variables. */
+const DECLARATIONS: VariableDeclaration[] = [
+  { name: 'first_name', label: 'First name', type: 'string' },
+  { name: 'order_url', label: 'Order link', type: 'url' },
+];
+
+/** An email of one line reading `text`. */
+const emailOf = (text: string): EditorEmailBlock[] => [
+  { id: 'p1', key: 'p1', type: 'paragraph', attributes: {}, content: { text } },
+];
+
+/** The content's report of a focused email holding `blocks`, as revision `revision`. */
+const snapshotOf = (
+  blocks: EditorEmailBlock[],
+  revision = 1,
+  fields: Partial<ContentSnapshot> = {},
+): ContentSnapshot => ({
+  revision,
+  doc: { type: 'doc', content: [{ type: 'paragraph' }] },
+  deltas: [],
+  selection: { from: 1, to: 1, empty: true },
+  focused: true,
+  active: {},
+  can: {},
+  toolbarItems: [{ id: 'bold', label: 'Bold', keywords: [], can: true }],
+  link: { href: null },
+  ...EMPTY_SNAPSHOT_FIELDS,
+  blocks,
+  ...fields,
+});
+
+/** A renderer that answers one email, which the preview draws. */
+const RENDERER: EmailEditorRenderer = {
+  render: (): RenderedEmail => ({
+    subject: 'Your order has shipped',
+    preheader: '',
+    html: '<p>Shipped</p>',
+    text: 'Shipped',
+    problems: [],
+  }),
+};
+
+/** The logo the preview's layout draws. */
+const LOGO = { url: 'https://cdn.example.test/logo.png', alt: 'Logo', width: 120 };
+
+/** Where a device lays the content out in the window. */
+const CONTENT: ContentRect = { x: 16, y: 220, width: 343, height: 120 };
+
+/** Readies the fake content, registers its handle and sends `snapshot`. */
+async function load(snapshot: ContentSnapshot): Promise<void> {
+  const content = mockContent.props;
+  if (content === null) throw new Error('The content is not drawn');
+  await act(async () => content.onContentReady());
+  await act(async () => mockContent.register());
+  await act(async () => mockContent.props?.onSnapshot(snapshot));
+}
+
+/** Sends the content's `request`, and lets the panel it opens measure the content and draw. */
+async function ask(request: ChromeRequest): Promise<void> {
+  await act(async () => mockContent.props?.onRequest(request));
+  await act(() => jest.advanceTimersByTimeAsync(600));
+}
+
+/** An app's screen: the editor given `props`, then the PortalHost its docked toolbar and panels draw in. */
+function screenOf(props: Partial<EmailEditorProps>): React.JSX.Element {
+  return (
+    <>
+      <AppScreen />
+      <EmailEditor
+        profile={emailProfile({ variables: DECLARATIONS })}
+        value={emailOf('Hi')}
+        label="Email body"
+        {...props}
+      />
+      <View testID="screen">
+        <PortalHost />
+      </View>
+    </>
+  );
+}
+
+/** Draws the screen, and answers how the host draws it again with other props. */
+async function renderEditor(
+  props: Partial<EmailEditorProps> = {},
+): Promise<(next: Partial<EmailEditorProps>) => Promise<void>> {
+  const drawn = await render(screenOf(props));
+  return (next) => drawn.rerender(screenOf(next));
+}
+
+describe('EmailEditor', () => {
+  beforeEach(() => {
+    mockContent.props = null;
+    mockContent.runs = [];
+    jest.useFakeTimers();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    jest
+      .spyOn(
+        View.prototype as unknown as { measureInWindow(callback: (...args: number[]) => void): void },
+        'measureInWindow',
+      )
+      .mockImplementation((callback) => callback(CONTENT.x, CONTENT.y, CONTENT.width, CONTENT.height));
+    windowOf(375, 812);
+  });
+
+  afterEach(async () => {
+    await act(async () => windowOf(750, 1334));
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('reports each edit as email blocks', async () => {
+    const onChange = jest.fn();
+    const redraw = await renderEditor({ onChange });
+    await load(snapshotOf(emailOf('Hi')));
+
+    const edited = emailOf('Hi there');
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf(edited, 2)));
+    await redraw({ value: emailOf('Bye'), onChange });
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf(emailOf('Bye'), 3)));
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf(emailOf('Bye now'), 4)));
+
+    expect(onChange.mock.calls).toEqual([[edited], [emailOf('Bye now')]]);
+    // The host hands back the very blocks it was given, which the content then leaves alone.
+    expect(onChange.mock.calls[0][0]).toBe(edited);
+  });
+
+  it("reports the profile's problems to onValidate", async () => {
+    const onValidate = jest.fn();
+    await renderEditor({ onValidate });
+    const missing: ProfileProblem = { kind: 'variable-undeclared', block: 'p1', name: 'plan' };
+    await load(snapshotOf(emailOf('Hi')));
+
+    await act(async () =>
+      mockContent.props?.onSnapshot(snapshotOf(emailOf('Hi {{plan}}'), 2, { problems: [missing] })),
+    );
+    await act(async () =>
+      mockContent.props?.onSnapshot(snapshotOf(emailOf('Hi {{plan}}!'), 3, { problems: [missing] })),
+    );
+
+    expect(onValidate.mock.calls).toEqual([[[]], [[missing]]]);
+  });
+
+  it('a profile crosses the bridge and validates as the original does', () => {
+    const profile = emailProfile({ variables: DECLARATIONS });
+    const crossed = JSON.parse(JSON.stringify(profile)) as EditorProfile;
+    const fixed: EditorEmailBlock[] = [
+      ...emailOf('Hi {{first_name}} and {{plan}}'),
+      {
+        id: 'i1',
+        key: 'i1',
+        type: 'image',
+        attributes: {},
+        content: { src: 'http://cdn.example.test/a.png', alt: '' },
+      },
+      { id: 'b1', key: 'b1', type: 'button', attributes: {}, content: { label: 'Open', href: '{{order_url}}' } },
+    ];
+
+    const problems = validate(fixed, profile);
+
+    expect(problems.length).toBeGreaterThan(0);
+    expect(validate(fixed, crossed)).toEqual(problems);
+  });
+
+  it('read only shows no toolbar and no panel opens', async () => {
+    await renderEditor({ readOnly: true });
+    await load(snapshotOf(emailOf('Hi'), 1, { focused: false }));
+
+    await ask({ type: 'slash', query: '', rect: { x: 20, y: 10, width: 1, height: 18 } });
+
+    expect(screen.queryByRole('group', { name: 'Formatting', ...FADING_IN })).toBeNull();
+    expect(screen.queryByRole('dialog', FADING_IN)).toBeNull();
+    expect(screen.queryByRole('heading', FADING_IN)).toBeNull();
+  });
+
+  it("offers the email profile's variables when the content asks", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderEditor();
+    await load(snapshotOf(emailOf('Hi'), 1, { variables: DECLARATIONS }));
+
+    await ask({ type: 'variable', query: '', rect: { x: 60, y: 10, width: 1, height: 18 } });
+    await user.press(screen.getByRole('button', { name: 'First name', ...FADING_IN }));
+
+    expect(mockContent.runs.filter(([name]) => name !== 'setVariablePanel')).toEqual([
+      ['insertVariable', { name: 'first_name' }],
+      ['dismissRequest', { type: 'variable' }],
+    ]);
+  });
+
+  it('shows the preview behind a tab on a phone and on a portrait tablet, and beside the editor on a landscape tablet', async () => {
+    const tabsAt = async (width: number, height: number): Promise<number> => {
+      await act(async () => windowOf(width, height));
+      return screen.queryAllByRole('tab').length;
+    };
+    await renderEditor({
+      renderer: RENDERER,
+      previewInput: { subject: 'Shipped', preheader: null, locale: 'en', layoutProps: { logo: LOGO, footer: [] } },
+    });
+    await load(snapshotOf(emailOf('Hi')));
+
+    expect(await tabsAt(375, 812)).toBe(2);
+    expect(await tabsAt(768, 1024)).toBe(2);
+    expect(await tabsAt(1024, 768)).toBe(0);
+  });
+});

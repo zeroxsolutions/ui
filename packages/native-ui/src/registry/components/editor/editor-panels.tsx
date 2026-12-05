@@ -117,6 +117,7 @@ const EDITOR_PANELS_BY_REQUEST: Partial<Record<ChromeRequest['type'], EditorPane
   link: 'link',
   'block-menu': 'block-menu',
   upload: 'upload',
+  address: 'address',
   variable: 'variable',
 };
 

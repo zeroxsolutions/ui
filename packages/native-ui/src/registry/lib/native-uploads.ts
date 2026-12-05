@@ -3,9 +3,21 @@
  * stays the one record of every upload. The content begins and cancels an upload by the store's id, and hears its
  * progress and its settlement through the port.
  */
+import { useEffect, useRef, useState } from 'react';
 import { File, Paths } from 'expo-file-system';
-import type { EditorUploadOptions } from '@/components/editor/web/editor/document/uploads/upload';
-import type { NativeFile, PastedFile, UploadSettlement } from '@/components/editor/web/editor/native/protocol';
+import type {
+  EditorUploadOptions,
+  UploadLimits,
+  UploadMessages,
+} from '@/components/editor/web/editor/document/uploads/upload';
+import { HOST_UPLOAD_FILE_NAME } from '@/components/editor/web/editor/native/bridged-upload';
+import type {
+  HostUploadWords,
+  NativeFile,
+  PastedFile,
+  UploadSettlement,
+} from '@/components/editor/web/editor/native/protocol';
+import type { EditorBridge, EditorContentProps } from './editor-bridge';
 
 /**
  * The host's upload: stores `file`, which the app reads at its `uri`, where the host keeps files and answers the web
@@ -106,5 +118,77 @@ function createNativeUploads(upload: NativeUpload, port: UploadPort): NativeUplo
   };
 }
 
-export { createNativeUploads, nativeUploadFileOf };
-export type { NativeFile, NativeUpload, NativeUploads, PastedFile, UploadPort };
+/** What an editor's root hands its content for the uploads the host runs, beside the bridge's own props. */
+type NativeUploadContentProps = Required<Pick<EditorContentProps, 'onUploadBegin' | 'onUploadCancel'>> & {
+  /** The bridge's ready call, which first stops every upload begun before the content reloaded. */
+  onContentReady(): void;
+};
+
+/**
+ * Runs the host's `upload` for `bridge`'s content: an upload the content begins is checked, as JSON it cannot trust,
+ * and run; its progress and settlement go back through the content's handle once the WebView proxy has its methods.
+ * A reload of the content and an unmount stop every upload still running. The latest `upload` is the one called.
+ */
+function useNativeUploads(bridge: EditorBridge, upload: NativeUpload | undefined): NativeUploadContentProps {
+  const hostUpload = useRef(upload);
+  hostUpload.current = upload;
+  // The uploads the content began and has not seen settle.
+  const begun = useRef(new Set<number>());
+  const [uploads] = useState(() =>
+    createNativeUploads(
+      (file, options) =>
+        hostUpload.current?.(file, options) ?? Promise.reject(new Error('The editor was given no upload')),
+      {
+        progress: (id, fraction) => {
+          const handle = bridge.contentRef.current;
+          if (typeof handle?.uploadProgress === 'function') handle.uploadProgress(id, fraction);
+        },
+        settled: (id, result) => {
+          begun.current.delete(id);
+          const handle = bridge.contentRef.current;
+          if (typeof handle?.uploadSettled === 'function') handle.uploadSettled(id, result);
+        },
+      },
+    ),
+  );
+  const stop = () => {
+    for (const id of begun.current) uploads.cancel(id);
+    begun.current.clear();
+  };
+  useEffect(() => stop, []);
+  return {
+    onUploadBegin: (id, file) => {
+      const checked = nativeUploadFileOf(file);
+      if (!Number.isSafeInteger(id) || checked === null) return;
+      begun.current.add(id);
+      uploads.begin(id, checked);
+    },
+    onUploadCancel: (id) => {
+      if (!Number.isSafeInteger(id)) return;
+      begun.current.delete(id);
+      uploads.cancel(id);
+    },
+    onContentReady: () => {
+      // A reloaded content numbers its uploads from 1 again, so an answer to one begun before would reach another.
+      stop();
+      bridge.contentProps.onContentReady();
+    },
+  };
+}
+
+/**
+ * `words` as they cross to the content, which draws the status of an upload it began itself, as a pasted file's:
+ * `uploading` with the mark the content puts the file's name in, and `tooLarge` naming the host's `maxBytes`. A
+ * host's `uploading` that changes the name it is given, rather than placing it, shows the mark changed.
+ */
+function hostUploadWordsOf(words: UploadMessages, limits: UploadLimits): HostUploadWords {
+  const { uploading, tooLarge, ...strings } = words;
+  return {
+    ...strings,
+    uploading: uploading(HOST_UPLOAD_FILE_NAME),
+    tooLarge: limits.maxBytes === undefined ? null : tooLarge(limits.maxBytes),
+  };
+}
+
+export { createNativeUploads, hostUploadWordsOf, nativeUploadFileOf, useNativeUploads };
+export type { NativeFile, NativeUpload, NativeUploadContentProps, NativeUploads, PastedFile, UploadPort };

@@ -13,13 +13,14 @@ module.exports = {
     '[.]svg$': '@nx/expo/plugins/jest/svg-mock',
     // Icon, Input, Textarea, Skeleton, the chart's theme and the colour scheme have one file per engine, and the registry ships one of them as icon.tsx, input.tsx, textarea.tsx, skeleton.tsx, lib/chart-theme.ts and lib/color-scheme.ts; the specs run NativeWind's.
     // A composed component under components/<category>/ imports Icon, Input and Skeleton as ../../ui/icon, ../../ui/input and ../../ui/skeleton, a spec under icons/lucide/ Icon as ../../ui/icon, and a lib file the chart's
-    // theme and the colour scheme as ./chart-theme and ./color-scheme.
+    // theme and the colour scheme as ./chart-theme and ./color-scheme; the email preview reads the colour scheme as
+    // ../../lib/color-scheme.
     '^(?:[.]|[.][.](?:/[.][.])?/ui)/icon$': '<rootDir>/src/registry/ui/icon.nativewind.tsx',
     '^(?:[.]|[.][.]/[.][.]/ui)/input$': '<rootDir>/src/registry/ui/input.nativewind.tsx',
     '^[.]/textarea$': '<rootDir>/src/registry/ui/textarea.nativewind.tsx',
     '^(?:[.]|[.][.]/[.][.]/ui)/skeleton$': '<rootDir>/src/registry/ui/skeleton.nativewind.tsx',
     '^(?:[.]|[.][.]/lib)/chart-theme$': '<rootDir>/src/registry/lib/chart-theme.nativewind.ts',
-    '^(?:[.]|[.][.]/lib)/color-scheme$': '<rootDir>/src/registry/lib/color-scheme.nativewind.ts',
+    '^(?:[.]|[.][.](?:/[.][.])?/lib)/color-scheme$': '<rootDir>/src/registry/lib/color-scheme.nativewind.ts',
     // editor-core exports its subpaths to `import` only, which Jest's `require` does not match; its tests build it first.
     '^@zeroxsolutions/editor-core/(.*)$': '<rootDir>/../editor-core/dist/$1',
     // The demos import the items as an app does; build-registry writes NativeWind's Vega sources there.

@@ -42,11 +42,7 @@ import {
 } from '@/components/editor/web/editor/document/features/index';
 import { documentPresets, presetsFeature } from '@/components/editor/web/editor/document/features/presets/index';
 import type { BlockUploadOptions } from '@/components/editor/web/editor/document/uploads/upload';
-import {
-  EmailEditor,
-  EmailEditorContent,
-  EmailEditorFooter,
-} from '@/components/editor/web/editor/profiles/email/email-editor';
+import { EmailEditor, EmailEditorContent } from '@/components/editor/web/editor/profiles/email/email-editor';
 import { SmsEditor, SmsEditorContent } from '@/components/editor/web/editor/profiles/sms/sms-editor';
 import '@/components/editor/web/content.css';
 import type {
@@ -158,9 +154,19 @@ function EditorContent({
   const [features] = useState(() =>
     documentFeatures(
       config.features ?? [],
-      upload === null ? {} : { ...config.uploads, upload, messages: () => hostUploadMessages(editorRef.current) },
+      upload === null
+        ? {}
+        : {
+            ...config.uploads,
+            upload,
+            messages: () => hostUploadMessages(editorRef.current, config.uploadWords),
+          },
     ),
   );
+  // The host's upload words, a pasted file's included; an email reads them from its messages.
+  const [emailMessages] = useState(() => ({
+    uploads: hostUploadMessages(() => editorRef.current, config.uploadWords),
+  }));
   const [profile] = useState(() =>
     kind === 'sms' ? (config.profile ?? smsProfile()) : withContentBlocks(config.profile ?? emailProfile()),
   );
@@ -230,9 +236,12 @@ function EditorContent({
             value={applied.value as EditorEmailBlock[]}
             label={config.label ?? ''}
             readOnly={config.readOnly}
+            required={config.required}
+            structure={config.structure}
+            messages={emailMessages}
+            {...(upload === null ? {} : { upload, uploadLimits: config.uploads })}
           >
             <EmailEditorContent />
-            <EmailEditorFooter />
           </EmailEditor>
         )}
         {kind === 'sms' && (

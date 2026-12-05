@@ -261,6 +261,11 @@ const selfScrollingDemos: ReadonlySet<string> = new Set(['icon-gallery-demo']);
  * The names of the demos `editor-demos.ts` holds, which `demos` leaves out so that importing it does not bring the
  * web editor, and which every style draws as it draws the rest.
  */
-const editorDemoNames: readonly string[] = ['document-editor-demo', 'document-editor-table-demo', 'sms-editor-demo'];
+const editorDemoNames: readonly string[] = [
+  'document-editor-demo',
+  'document-editor-table-demo',
+  'email-editor-demo',
+  'sms-editor-demo',
+];
 
 export { demos, editorDemoNames, selfScrollingDemos };

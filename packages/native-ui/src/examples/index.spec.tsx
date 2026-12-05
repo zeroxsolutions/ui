@@ -32,7 +32,7 @@ const GALLERY_DEMOS = ['icon-gallery-demo'];
  */
 const BROWSER_CASE_DEMOS = ['direction-controls-demo', 'questionnaire-review-demo', 'document-editor-table-demo'];
 /** The native editors' demos, whose items the registry lists once they carry the web editor they draw. */
-const UNLISTED_ITEM_DEMOS = ['document-editor-demo', 'sms-editor-demo'];
+const UNLISTED_ITEM_DEMOS = ['document-editor-demo', 'email-editor-demo', 'sms-editor-demo'];
 const drawnItems = registry.items
   .filter((item) => DRAWN_TYPES.has(item.type) && !isAnimatedIcon(item))
   .map((item) => item.name);

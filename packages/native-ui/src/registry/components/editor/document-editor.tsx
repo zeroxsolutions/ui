@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
 import type { Delta, DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
@@ -6,21 +6,6 @@ import type { ContentSnapshot } from '@/components/editor/web/editor/native/cont
 import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentRect, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import { DEFAULT_TOOLBAR_WORDS } from '@/components/editor/web/editor/native/toolbar-words';
-import { CodeIcon } from '../../icons/lucide/code-icon';
-import { Heading1Icon } from '../../icons/lucide/heading-1-icon';
-import { HighlighterIcon } from '../../icons/lucide/highlighter-icon';
-import { ItalicIcon } from '../../icons/lucide/italic-icon';
-import { LayoutPanelTopIcon } from '../../icons/lucide/layout-panel-top-icon';
-import { LetterBIcon } from '../../icons/lucide/letter-b-icon';
-import { LinkIcon } from '../../icons/lucide/link-icon';
-import { PaletteIcon } from '../../icons/lucide/palette-icon';
-import { PlusIcon } from '../../icons/lucide/plus-icon';
-import { RedoIcon } from '../../icons/lucide/redo-icon';
-import { Settings2Icon } from '../../icons/lucide/settings-2-icon';
-import { StrikethroughIcon } from '../../icons/lucide/strikethrough-icon';
-import { TextAlignStartIcon } from '../../icons/lucide/text-align-start-icon';
-import { UnderlineIcon } from '../../icons/lucide/underline-icon';
-import { UndoIcon } from '../../icons/lucide/undo-icon';
 import { useEditorLayout } from '../../hooks/use-editor-layout';
 import {
   useEditorBridge,
@@ -32,8 +17,9 @@ import {
   type StandardFeatureName,
 } from '../../lib/editor-bridge';
 import { createFamilyContext } from '../../lib/family-context';
-import { createNativeUploads, nativeUploadFileOf, type NativeUpload } from '../../lib/native-uploads';
-import { Icon, type IconProps } from '../../ui/icon';
+import { EDITOR_TOOLBAR_CONTROLS } from '../../lib/editor-toolbar-controls';
+import { useNativeUploads, type NativeUpload } from '../../lib/native-uploads';
+import { Icon } from '../../ui/icon';
 import EditorContent from './editor-content';
 import { EditorKeyboardDock } from './editor-keyboard-dock';
 import { EditorPanels } from './editor-panels';
@@ -119,28 +105,6 @@ const DOCUMENT_EDITOR_BLOCK_MENU_PANELS: readonly EditorPanelName[] = ['block-me
 
 const [DocumentEditorProvider, useDocumentEditor] = createFamilyContext<DocumentEditorState>('DocumentEditor');
 
-/** What a toolbar item the content reports does when pressed: run a command, or open a panel. */
-type ToolbarControl = { icon: IconProps['as'] } & ({ command: string; args?: JSONValue } | { panel: EditorPanelName });
-
-/** The toolbar's controls, by the id the content reports each item by; an item with no row here is not drawn. */
-const TOOLBAR_CONTROLS: Readonly<Record<string, ToolbarControl>> = {
-  bold: { icon: LetterBIcon, command: 'toggleMark', args: { name: 'bold' } },
-  italic: { icon: ItalicIcon, command: 'toggleMark', args: { name: 'italic' } },
-  underline: { icon: UnderlineIcon, command: 'toggleMark', args: { name: 'underline' } },
-  strike: { icon: StrikethroughIcon, command: 'toggleMark', args: { name: 'strike' } },
-  code: { icon: CodeIcon, command: 'toggleMark', args: { name: 'code' } },
-  highlight: { icon: HighlighterIcon, command: 'toggleMark', args: { name: 'highlight' } },
-  align: { icon: TextAlignStartIcon, panel: 'align' },
-  color: { icon: PaletteIcon, panel: 'color' },
-  link: { icon: LinkIcon, panel: 'link' },
-  'block-type': { icon: Heading1Icon, panel: 'block-type' },
-  layout: { icon: Settings2Icon, panel: 'layout' },
-  undo: { icon: UndoIcon, command: 'undo' },
-  redo: { icon: RedoIcon, command: 'redo' },
-  slash: { icon: PlusIcon, panel: 'slash' },
-  presets: { icon: LayoutPanelTopIcon, panel: 'presets' },
-};
-
 interface DocumentEditorProps extends Omit<ViewProps, 'children'> {
   /** The standard features the document holds, by name, before the app's own from `content-features.ts`. Read once. */
   features?: StandardFeatureName[];
@@ -203,33 +167,7 @@ function DocumentEditor({
   const [builtFeatures] = useState(features);
   const [builtUploads] = useState(upload === undefined ? undefined : (uploadLimits ?? {}));
   const config: ContentConfig = { features: builtFeatures, editable, blockMenuLabel, gripLabel, uploads: builtUploads };
-  const hostUpload = useRef(upload);
-  hostUpload.current = upload;
-  // The uploads the content began and has not seen settle, which a reload of the content or an unmount stops.
-  const begun = useRef(new Set<number>());
-  const [uploads] = useState(() =>
-    createNativeUploads(
-      (file, options) =>
-        hostUpload.current?.(file, options) ?? Promise.reject(new Error('The editor was given no upload')),
-      {
-        // The WebView's proxy answers no method until the content registers its handle.
-        progress: (id, fraction) => {
-          const handle = bridge.contentRef.current;
-          if (typeof handle?.uploadProgress === 'function') handle.uploadProgress(id, fraction);
-        },
-        settled: (id, result) => {
-          begun.current.delete(id);
-          const handle = bridge.contentRef.current;
-          if (typeof handle?.uploadSettled === 'function') handle.uploadSettled(id, result);
-        },
-      },
-    ),
-  );
-  const stopUploads = () => {
-    for (const id of begun.current) uploads.cancel(id);
-    begun.current.clear();
-  };
-  useEffect(() => stopUploads, []);
+  const uploadProps = useNativeUploads(bridge, upload);
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const { sideBySide } = useEditorLayout();
@@ -241,22 +179,7 @@ function DocumentEditor({
 
   const contentProps: DocumentEditorContentProps = {
     ...bridge.contentProps,
-    onUploadBegin: (id, file) => {
-      const checked = nativeUploadFileOf(file);
-      if (!Number.isSafeInteger(id) || checked === null) return;
-      begun.current.add(id);
-      uploads.begin(id, checked);
-    },
-    onUploadCancel: (id) => {
-      if (!Number.isSafeInteger(id)) return;
-      begun.current.delete(id);
-      uploads.cancel(id);
-    },
-    onContentReady: () => {
-      // A reloaded content numbers its uploads from 1 again, so an answer to one begun before would reach another.
-      stopUploads();
-      bridge.contentProps.onContentReady();
-    },
+    ...uploadProps,
     onSnapshot: (snapshot) => {
       last.current = snapshot;
       bridge.contentProps.onSnapshot(snapshot);
@@ -352,7 +275,7 @@ function DocumentEditorToolbar({ onOpen, ...props }: DocumentEditorToolbarProps)
   let opensGroup = false;
   for (const item of bridge.snapshot.toolbarItems) {
     opensGroup ||= item.separatorBefore === true;
-    const control = TOOLBAR_CONTROLS[item.id];
+    const control = EDITOR_TOOLBAR_CONTROLS[item.id];
     if (control === undefined) continue;
     const icon = <Icon as={control.icon} />;
     controls.push(

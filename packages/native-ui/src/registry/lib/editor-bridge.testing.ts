@@ -10,7 +10,7 @@ import type {
 import type { ChromeRequest, JSONValue } from '@/components/editor/web/editor/native/protocol';
 import type { EditorBridge } from './editor-bridge';
 
-/** The snapshot fields the content reports for an editor with no menu, preset, variable or block to offer. */
+/** The snapshot fields the content reports for an editor with no menu, preset, variable, block or address to offer. */
 const EMPTY_SNAPSHOT_FIELDS = {
   slashItems: [],
   blockMenu: [],
@@ -20,9 +20,10 @@ const EMPTY_SNAPSHOT_FIELDS = {
   variables: [],
   blocks: null,
   problems: [],
+  address: null,
 } as const satisfies Pick<
   ContentSnapshot,
-  'slashItems' | 'blockMenu' | 'layout' | 'presets' | 'body' | 'variables' | 'blocks' | 'problems'
+  'slashItems' | 'blockMenu' | 'layout' | 'presets' | 'body' | 'variables' | 'blocks' | 'problems' | 'address'
 >;
 
 /** What the stand-in reports at the caret, over an empty paragraph where nothing is active or runnable. */
