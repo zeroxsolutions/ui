@@ -130,6 +130,9 @@ const MOVED: Record<string, string> = {
   'components/sidebar.mdx': 'packages/ui-docs-web/content/docs/components/base/sidebar.mdx',
   'components/breadcrumb.mdx': 'packages/ui-docs-web/content/docs/components/base/breadcrumb.mdx',
   'components/pagination.mdx': 'packages/ui-docs-web/content/docs/components/base/pagination.mdx',
+  'components/document-editor.mdx': 'packages/editor-docs-web/content/docs/editor/document-editor.mdx',
+  'components/email-editor.mdx': 'packages/editor-docs-web/content/docs/editor/email-editor.mdx',
+  'components/sms-editor.mdx': 'packages/editor-docs-web/content/docs/editor/sms-editor.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

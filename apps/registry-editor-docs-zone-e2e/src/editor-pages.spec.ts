@@ -1,5 +1,6 @@
 import { editorItems as items } from './test/editor-items';
 import { expect, test } from './test/fixtures';
+import { waitForHydration } from './test/hydrated';
 
 /**
  * What WebKit logs when leaving a page cancels a link's RSC prefetch it started (`Fetch API cannot load
@@ -61,4 +62,41 @@ test('every editor page renders its demo on the server, and throws nothing once 
 
   await served.close();
   expect(errors).toEqual([]);
+});
+
+/** The editors a React Native app installs, each with a page whose sections hold a React Native tab. */
+const NATIVE_EDITORS = ['document-editor', 'email-editor', 'sms-editor'];
+
+test("each editor page's React Native tab installs @zui/<editor> and shows its setup", async ({ browser }) => {
+  for (const name of NATIVE_EDITORS) {
+    // A context of its own, so no choice stored by the page before decides which tabs open.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`/docs/editor/${name}`);
+    await waitForHydration(page);
+
+    const reactNative = page.getByRole('tab', { name: 'React Native', exact: true });
+    await expect(reactNative, name).toHaveCount(3);
+    await reactNative.first().click();
+    // An engine press made before this write lands is lost.
+    await expect(page, name).toHaveURL(/[?&]platform=react-native\b/);
+    // The React tab's command is the same line, so its panel has to be gone before the line is looked for.
+    await expect(page.getByRole('tabpanel', { name: 'Command' }), name).toBeHidden();
+    await expect(
+      page.getByText(`pnpm dlx shadcn@latest add @zui/${name}`).filter({ visible: true }),
+      name,
+    ).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Uniwind', exact: true }).first().click();
+    await expect(page, name).toHaveURL(/[?&]engine=uniwind\b/);
+    await expect(
+      page.getByText("withUniwindConfig(config, { cssEntryFile: './global.css' })").filter({ visible: true }),
+      name,
+    ).toBeVisible();
+    await expect(
+      page.getByText("@source not './components/editor/web';").filter({ visible: true }),
+      name,
+    ).toBeVisible();
+    await context.close();
+  }
 });
