@@ -3055,6 +3055,11 @@
           "path": "registry/bases/base-ui/examples/document-editor-demo.tsx",
           "type": "registry:example",
           "target": "@components/document-editor-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/examples/document-editor-demo.content.ts",
+          "type": "registry:example",
+          "target": "@components/document-editor-demo.content.ts"
         }
       ]
     },
@@ -3453,6 +3458,11 @@
           "path": "registry/bases/base-ui/examples/editor-layout-document-demo.tsx",
           "type": "registry:example",
           "target": "@components/editor-layout-document-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/examples/editor-layout-document-demo.content.ts",
+          "type": "registry:example",
+          "target": "@components/editor-layout-document-demo.content.ts"
         }
       ]
     },
@@ -5421,6 +5431,11 @@
           "path": "registry/bases/base-ui/examples/email-editor-demo.tsx",
           "type": "registry:example",
           "target": "@components/email-editor-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/examples/email-editor-demo.content.ts",
+          "type": "registry:example",
+          "target": "@components/email-editor-demo.content.ts"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core"]
@@ -5437,6 +5452,11 @@
           "path": "registry/bases/base-ui/examples/sms-editor-demo.tsx",
           "type": "registry:example",
           "target": "@components/sms-editor-demo.tsx"
+        },
+        {
+          "path": "registry/bases/base-ui/examples/sms-editor-demo.content.ts",
+          "type": "registry:example",
+          "target": "@components/sms-editor-demo.content.ts"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core"]

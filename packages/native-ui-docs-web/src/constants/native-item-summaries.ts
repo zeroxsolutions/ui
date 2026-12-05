@@ -115,4 +115,7 @@ export const NATIVE_ITEM_SUMMARIES: Readonly<Record<string, string>> = {
   sidebar: 'Side navigation: a sheet on a phone, a panel beside the screen from the md width.',
   breadcrumb: 'The trail from the top of the app to the current screen.',
   pagination: 'The pages of a long list, with previous and next.',
+  'document-editor': 'A block document editor with a keyboard toolbar and panels, and a viewer for a saved document.',
+  'email-editor': 'An email body editor with variables, block settings, presets and a preview of the rendered email.',
+  'sms-editor': 'A plain-text editor for one SMS body with variables and a meter of its segments.',
 };

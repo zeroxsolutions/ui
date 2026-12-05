@@ -126,18 +126,22 @@ export function registryChecks(root: string) {
     );
   }
 
-  /** Each component, block or editor file an item ships, and each file a one-file lib item publishes, mapped to that item's name. */
+  /**
+   * Each component, block or editor file an item ships, each file a one-file lib item publishes, and each file a demo
+   * lists beside its own, such as its `.content.ts`, mapped to that item's name.
+   */
   function ownersOf(items: RegistryItem[]): Map<string, string> {
     return new Map(
       items.flatMap((item) =>
         item.files
           .filter(
-            (file) =>
+            (file, index) =>
               file.path.startsWith(`${BASE}/components/`) ||
               file.path.startsWith(`${BASE}/blocks/`) ||
               file.path.startsWith(`${BASE}/editor/`) ||
               HOUSE_ICON.test(file.path) ||
-              isOwnLib(item),
+              isOwnLib(item) ||
+              (item.type === 'registry:example' && index > 0 && file.path.startsWith(`${BASE}/examples/`)),
           )
           .map((file) => [file.path, item.name] as const),
       ),

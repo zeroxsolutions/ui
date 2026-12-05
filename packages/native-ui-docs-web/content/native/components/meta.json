@@ -125,6 +125,10 @@
     "navigation-menu",
     "sidebar",
     "breadcrumb",
-    "pagination"
+    "pagination",
+    "---Editors---",
+    "document-editor",
+    "email-editor",
+    "sms-editor"
   ]
 }

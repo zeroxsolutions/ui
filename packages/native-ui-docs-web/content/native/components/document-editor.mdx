@@ -1,0 +1,238 @@
+---
+title: Document editor
+description: A native block document editor that runs the web Document Editor and takes its props, with its toolbar above the keyboard and its panels, and the viewer that shows a document read only.
+---
+
+<NativePreview name="document-editor-demo" />
+
+## Installation
+
+<AddCommand name="document-editor" />
+
+The CLI writes `components/editor/document-editor.tsx` and `components/editor/document-viewer.tsx`. It installs two
+items the three native editors share: Editor content, which holds the web editor the document is drawn with in a DOM
+component, and Editor chrome, which holds the native toolbar, panels, menus and keyboard dock. It also installs
+[Icon](/native/components/nativewind/icon) and the color scheme lib, and adds `@zeroxsolutions/editor-core`.
+
+Editor content writes the web editor's own files into `components/editor/web/`, and `components/editor/content-features.ts`.
+Editor chrome adds `expo-image-picker`, `expo-document-picker`, `expo-file-system`, `@rn-primitives/portal`,
+`react-native-reanimated` and `react-native-safe-area-context`. The toolbar rides on the keyboard in the app's
+`PortalHost`; see [Add a portal host](/native/docs/installation#add-a-portal-host). Without one it draws nothing.
+
+`content-features.ts` is yours from the first install, since a feature holds functions and cannot cross into the
+content as a prop. A later `add` of any editor offers to overwrite it. Answer no, or your own features and presets are
+replaced by the empty file.
+
+A standalone app that takes a photo from the upload panel needs a camera usage string. Add it to `app.json`:
+
+```json
+["expo-image-picker", { "cameraPermission": "The editor takes a photo to put in a document." }]
+```
+
+Expo Go needs none. The photo library and the document picker need no entry.
+
+## Usage
+
+```tsx
+import {
+  DocumentEditor,
+  DocumentEditorBlockMenu,
+  DocumentEditorContent,
+  DocumentEditorSlashMenu,
+  DocumentEditorToolbar,
+  type DocumentEditorHandle,
+} from '@/components/editor/document-editor';
+import { DocumentViewer } from '@/components/editor/document-viewer';
+```
+
+```tsx
+const editor = useRef<DocumentEditorHandle | null>(null);
+
+<DocumentEditor
+  features={['standard', 'image', 'columns']}
+  content={initialDocument}
+  upload={upload}
+  onReady={(ready) => {
+    editor.current = ready;
+  }}
+  onChange={(delta) => markDirty(delta)}
+/>;
+```
+
+As on the web, `content` is read once. The editor owns the document from then on, and the host follows it through
+`onChange` and `getJSON()`. A document saved here opens on the web with the same `getJSON()`, and the reverse holds.
+`onChange` fires at most once per frame, with the step-sized deltas of that frame one after another.
+
+To show a saved document without editing it, pass what `getJSON()` gave to the viewer, with the features whose blocks
+it holds:
+
+```tsx
+<DocumentViewer doc={saved} features={['standard', 'image', 'columns']} />
+```
+
+### Features
+
+`features` lists standard features by name, read once, since the web builds its features once too. A name is one of
+`standard`, `callout`, `toggle`, `link`, `image`, `table`, `codeBlock`, `mermaid`, `math`, `mention`, `embed`,
+`toggleHeading`, `button`, `columns`, `bookmark`, `file`, `media`, `tableOfContents` and `presets`. The web takes
+feature objects, which hold functions and cannot cross to the content. Features of your own go in
+`components/editor/content-features.ts` as `contentFeatures`, and are added after the named ones. Your own presets go
+in `contentPresets` in the same file; `presets` adds the library's, each offered where the features hold every block
+of it.
+
+### Uploads
+
+Give `upload` and the image, file and media blocks upload, and a pasted file becomes a block that uploads it.
+Without it they take an address only. `uploadLimits` takes the web's `accept` and `maxBytes`.
+
+```tsx
+const upload: NativeUpload = async (file, { signal, onProgress }) => {
+  const body = new FormData();
+  body.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+  const response = await fetch(uploadUrl, { method: 'POST', body, signal });
+  onProgress(1);
+  return { url: (await response.json()).url };
+};
+```
+
+`file` is a `NativeFile`: `{ uri, name, mimeType, size }`, the file the picker chose at its `uri`. A pasted file is
+written to the app's cache first, so the host sees the same shape. `options` also carries the upload's `id`.
+`signal` aborts when the author cancels, the block is deleted or the editor unmounts. A rejection shows the block's
+failure with a retry. No `blob:` or `data:` address reaches the document.
+
+The panel offers the camera, the photo library and the device's files, by the types the block takes. A file of another
+type or over `maxBytes` is refused in the panel and sends nothing.
+
+### Placing the toolbar
+
+Given no children, the root draws the content, the toolbar, and the slash and block menus. The toolbar sits under the
+content, and docks on the keyboard in an `EditorKeyboardDock` while the content has focus. While it is docked the
+root is shorter by the toolbar's height, so what the host draws below the editor moves as the focus comes and goes.
+
+To place the parts yourself, give the root children. A host that wants nothing to move places `DocumentEditorToolbar`
+in a header of its own, where it never docks:
+
+```tsx
+<DocumentEditor features={['standard', 'image']}>
+  <View>
+    <DocumentEditorToolbar />
+  </View>
+  <DocumentEditorContent />
+  <DocumentEditorSlashMenu />
+  <DocumentEditorBlockMenu />
+</DocumentEditor>
+```
+
+Each part reads the root through context, so it works wherever it sits inside the root, and throws outside it. A host
+that places its own parts decides which menus exist: without `DocumentEditorSlashMenu`, typing `/` offers nothing, and
+without `DocumentEditorBlockMenu` a tap on the grip opens nothing, as on the web.
+
+### Panels and layouts
+
+Block settings is a key of the toolbar. It opens the layout panel for the block the selection is in: an image's alignment and
+full width, a columns block's lanes and weights, a table's widths, a section's background, padding and width, and the
+space before and after any block. It never opens by itself.
+
+| Window                | Panels                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| Phone, under 640 wide | Sheets. The slash menu is a non-modal panel above the keyboard dock, so the caret stays in the content. |
+| Tablet in portrait    | Popovers anchored to the toolbar key or the block, the presets panel among them.                        |
+| Tablet in landscape   | Popovers, and the presets panel opens beside the editor, on the right, and stays open after a tap.      |
+
+A tablet is 640 wide or more, and landscape is wider than tall. The layout follows the window as it resizes or turns.
+
+## Composition
+
+```text
+DocumentEditor
+|-- DocumentEditorToolbar
+|-- DocumentEditorContent
+|-- DocumentEditorSlashMenu
+`-- DocumentEditorBlockMenu
+DocumentViewer
+```
+
+## API reference
+
+### DocumentEditor
+
+Takes every prop of a View but `children`, plus:
+
+| Prop             | Type                                     | Default           |
+| ---------------- | ---------------------------------------- | ----------------- |
+| `features`       | `StandardFeatureName[]`                  | none              |
+| `content`        | `DocJSON`                                | -                 |
+| `editable`       | `boolean`                                | `true`            |
+| `upload`         | `NativeUpload`                           | -                 |
+| `uploadLimits`   | `{ accept?: string; maxBytes?: number }` | -                 |
+| `onReady`        | `(editor: DocumentEditorHandle) => void` | -                 |
+| `onChange`       | `(delta: Delta) => void`                 | -                 |
+| `blockMenuLabel` | `string`                                 | `'Block actions'` |
+| `gripLabel`      | `string`                                 | `'Block handle'`  |
+| `children`       | `ReactNode`                              | the parts above   |
+
+`features`, `content`, `upload` and `uploadLimits` are read once. The chrome shows English words, since the web
+Document Editor takes no `messages`. `onReady` runs once, with the content's first snapshot, and hands the host a
+`DocumentEditorHandle`:
+
+| Member             | Does                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `run(name, args?)` | Runs an editor-core command, such as `run('toggleMark', { name: 'bold' })`. Dropped before the content is ready. |
+| `can(key)`         | Whether the command `key`, such as `toggleMark:bold`, can run at the caret.                                      |
+| `getJSON()`        | The document as the content last reported it, or null before its first snapshot.                                 |
+
+### DocumentEditorContent
+
+Draws the document in a WebView, which grows with it. It takes no props.
+
+### DocumentEditorToolbar
+
+Renders `EditorToolbar` and takes every prop of a View but `children`, plus `onOpen(panel)`, called with the name of the
+panel a key opens. It draws the items the content reports, in their order, and nothing until the content sends its
+first snapshot. It is disabled while `editable` is false.
+
+### DocumentEditorSlashMenu
+
+| Prop        | Type     | Default                |
+| ----------- | -------- | ---------------------- |
+| `emptyText` | `string` | `'No matching blocks'` |
+| `label`     | `string` | `'Blocks'`             |
+
+The `/` insert menu: it opens after a typed `/`, or from the toolbar's slash key, and lists the features' slash items.
+
+### DocumentEditorBlockMenu
+
+Takes no props. The block actions menu: it opens from a tap on the grip beside a block and lists the features' block
+menu items for that block. Its list is named by the root's `blockMenuLabel`.
+
+### DocumentViewer
+
+| Prop         | Type                    | Default       |
+| ------------ | ----------------------- | ------------- |
+| `doc`        | `DocJSON`               | required      |
+| `features`   | `StandardFeatureName[]` | none          |
+| `forcedMode` | `'light' \| 'dark'`     | the app's own |
+
+Draws a stored document read only, in a WebView as tall as the document. A link in it opens through `Linking` when it
+is an http, https, mailto or tel address, and never navigates the WebView.
+
+## Differences from upstream
+
+- `features` takes names, and the app's own features go in `content-features.ts`, where the web takes `EditorFeature`
+  objects. `onReady` hands a `DocumentEditorHandle` where the web hands the `IEditor`, which does not cross the
+  WebView.
+- `upload` takes a `NativeUpload`, which is handed the file's `uri`, `name`, `mimeType` and `size`, where the web's takes
+  a `File` or, from a native app's picker, a `HostFile`. React Native has no `File`. Dropping a file on a block is
+  dropped: a phone has nothing to drag one from.
+- The root takes the props of a View where the web takes a div's. It has no `chrome` or `onChromeRequest`, since the
+  native chrome is the host's whenever it is installed, and it takes `uploadLimits` for the `accept` and `maxBytes`
+  options of the web's features.
+- `DocumentEditorSlashMenu` drops `placeholder` and `items`. The content draws the placeholder text itself, and native
+  cannot run the command of an `items` entry, so the features' own items stand for them.
+- `DocumentEditorBlockMenu` takes none of the web's props, for the same reason about `items`; the rest are its dropdown's.
+- There is no `DocumentEditorBubbleMenu`. The toolbar carries the marks, and the link panel opens from its link key.
+- `renderBlockAdornment` is gone, since the nodes it returns would be drawn inside the content.
+- `DocumentViewer` takes `doc`, `features` and `forcedMode`. `theme` holds functions, which do not cross to the
+  viewer, and the rest of its props are a div's.
+- The toolbar, the menus and the panels are native parts drawn in the style you installed. A part carries no
+  `data-slot`.

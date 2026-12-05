@@ -58,6 +58,8 @@ const TREE: Record<string, string> = {
   ].join('\n'),
   [`${BASE}/editor/document/features/mention/mention.tsx`]: '',
   [`${BASE}/editor/code/multi-file-code-editor.tsx`]: '',
+  [`${BASE}/examples/x-demo.tsx`]: "import { content } from '@/registry/bases/base-ui/examples/x-demo.content';\n",
+  [`${BASE}/examples/x-demo.content.ts`]: '',
   [`${BASE}/editor/x.tsx`]: '',
   [`${BASE}/editor/x.spec.tsx`]: '',
   [`${BASE}/styles.css`]: [
@@ -299,6 +301,18 @@ describe('declarationProblems', () => {
     expect(declarationProblems(multiFileCodeEditor, new Map())).toEqual([
       'multi-file-code-editor: registryDependencies declares @zui/document-editor, which its files do not import',
     ]);
+  });
+
+  it("takes the content file a demo lists beside its own file as the demo's, without a registry dependency", () => {
+    const demo: RegistryItem = {
+      name: 'x-demo',
+      type: 'registry:example',
+      files: [
+        { path: `${BASE}/examples/x-demo.tsx`, type: 'registry:example' },
+        { path: `${BASE}/examples/x-demo.content.ts`, type: 'registry:example' },
+      ],
+    };
+    expect(declarationProblems(demo, ownersOf([demo]))).toEqual([]);
   });
 
   it('reports a component file the item imports that no item ships', () => {
