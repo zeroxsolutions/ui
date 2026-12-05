@@ -9208,12 +9208,25 @@
       "title": "Fluent emoji",
       "description": "fluentEmojiUrl, an emoji glyph's Fluent artwork URL on the house CDN in one of five styles, or none where the package's manifest lists no artwork for it, and FluentEmoji, which draws that artwork through expo-image, tints the black mono style the foreground colour, and draws the glyph as text where there is no artwork or it fails to load.",
       "dependencies": ["@zeroxsolutions/fluent-emoji", "expo-image"],
-      "registryDependencies": ["@zui/chart-theme", "@zui/text", "@zui/utils"],
+      "registryDependencies": ["@zui/chart-theme", "@zui/fluent-emoji-base", "@zui/text", "@zui/utils"],
       "files": [
         {
           "path": "src/registry/lib/fluent-emoji.tsx",
           "type": "registry:lib",
           "target": "@lib/fluent-emoji.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fluent-emoji-base",
+      "type": "registry:lib",
+      "title": "Fluent emoji base",
+      "description": "FLUENT_EMOJI_BASE, the house CDN's address that every Fluent emoji style's artwork is served under, which the native emoji and the editor's web content both resolve against.",
+      "files": [
+        {
+          "path": "src/registry/lib/fluent-emoji-base.ts",
+          "type": "registry:lib",
+          "target": "@lib/fluent-emoji-base.ts"
         }
       ]
     },
@@ -9744,6 +9757,7 @@
       ],
       "registryDependencies": [
         "@zui/color-scheme",
+        "@zui/fluent-emoji-base",
         "@zui/icon",
         "@zui/lucide-arrow-down-icon",
         "@zui/lucide-arrow-up-icon",

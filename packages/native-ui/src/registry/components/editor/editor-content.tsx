@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useDOMImperativeHandle } from 'expo/dom';
+import { setFluentEmojiBase } from '@zeroxsolutions/fluent-emoji';
 import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
   emailProfile,
@@ -53,7 +54,12 @@ import type {
   StandardFeatureName,
 } from '../../lib/editor-bridge';
 import { EditorPortalContainerContext } from '../../lib/editor-portal-container';
+import { FLUENT_EMOJI_BASE } from '../../lib/fluent-emoji-base';
 import { contentBlocks, contentFeatures, contentPresets } from './content-features';
+
+// The web package's default base is an `assets/` folder beside its own module, which a native app's bundle
+// does not carry, so a callout's emoji would 404 against the bundle's address.
+setFluentEmojiBase(FLUENT_EMOJI_BASE);
 
 /**
  * Each standard feature a host names, built with its default options; a feature whose blocks upload takes the

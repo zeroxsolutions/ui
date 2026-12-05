@@ -29,6 +29,14 @@ test("the email content is a textbox named by the host's label", async ({ page }
   await expect(page.getByRole('textbox', { name: 'Email body' })).toBeVisible(DRAWN);
 });
 
+test("the callout's emoji artwork loads", async ({ page }) => {
+  const artwork = page.waitForResponse((response) => response.url().endsWith('/flat/2139-fe0f.svg'), DRAWN);
+
+  await openDemo(page, 'email-editor-demo');
+
+  expect((await artwork).status()).toBe(200);
+});
+
 test('the preview frame shows the rendered email', async ({ page }) => {
   await openEmailEditor(page);
 

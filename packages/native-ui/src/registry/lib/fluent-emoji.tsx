@@ -8,6 +8,7 @@ import { useEffect, useState, type ComponentPropsWithRef, type ReactNode } from 
 import { View } from 'react-native';
 import { Text } from '../ui/text';
 import { useChartTheme } from './chart-theme';
+import { FLUENT_EMOJI_BASE } from './fluent-emoji-base';
 import { cn } from './utils';
 
 /**
@@ -15,9 +16,6 @@ import { cn } from './utils';
  * `'mono'` (black) as svg.
  */
 type FluentEmojiStyle = '3d' | 'flat' | 'modern' | 'mono' | 'anim';
-
-/** Where the house CDN serves every style's artwork, under `<style>/<codepoint>.<ext>`. */
-const FLUENT_EMOJI_BASE = 'https://fluent-emoji.zeroxsolutions.com';
 
 const STYLE_EXTENSION: Record<FluentEmojiStyle, string> = {
   '3d': 'webp',
