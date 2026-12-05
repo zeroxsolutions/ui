@@ -17,7 +17,7 @@ import {
   type EditorPanelName,
   type StandardFeatureName,
 } from '../../lib/editor-bridge';
-import { rehung } from '../../lib/editor-anchor';
+import { rehung, usePanelKeys, type PanelKeys } from '../../lib/editor-anchor';
 import { createFamilyContext } from '../../lib/family-context';
 import { openLink } from '../../lib/open-link';
 import { EDITOR_TOOLBAR_CONTROLS } from '../../lib/editor-toolbar-controls';
@@ -60,10 +60,11 @@ interface DocumentEditorState {
   config: ContentConfig;
   /** The view the content draws in, which the panels measure a request's rect from. */
   contentView: RefObject<View | null>;
-  /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
-  openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
-  /** Hangs the open panel `panel` from `anchor`, where its key now stands; does nothing for any other. */
-  rehangPanel(panel: EditorPanelName, anchor: ContentRect): void;
+  /**
+   * The toolbar's keys that open panels: a press opens its panel over any the content asked for, hanging from the
+   * key, and a key laid out again re-hangs its open panel from where it now stands.
+   */
+  panelKeys: PanelKeys<EditorPanelName>;
   /** The panel a toolbar's key opened, and where it hangs; null with none open. */
   panel: DocumentEditorOpenPanel | null;
   /** Closes the panel a toolbar's key opened. */
@@ -192,11 +193,14 @@ function DocumentEditor({
   const contentView = useRef<View>(null);
   const [panel, setPanel] = useState<DocumentEditorOpenPanel | null>(null);
   const { sideBySide } = useEditorLayout();
-  const openPanel = (name: EditorPanelName, anchor: ContentRect | null) => {
-    bridge.dismissRequest();
-    // The presets beside the editor stay open after a tap, as the web's do, so their key closes them too.
-    setPanel((open) => (sideBySide && name === 'presets' && open?.name === 'presets' ? null : { name, anchor }));
-  };
+  const panelKeys = usePanelKeys<EditorPanelName>({
+    open: (name, anchor) => {
+      bridge.dismissRequest();
+      // The presets beside the editor stay open after a tap, as the web's do, so their key closes them too.
+      setPanel((open) => (sideBySide && name === 'presets' && open?.name === 'presets' ? null : { name, anchor }));
+    },
+    rehang: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
+  });
 
   const contentProps: DocumentEditorContentProps = {
     ...bridge.contentProps,
@@ -222,8 +226,7 @@ function DocumentEditor({
     contentProps,
     config,
     contentView,
-    openPanel,
-    rehangPanel: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
+    panelKeys,
     panel,
     closePanel: () => setPanel(null),
   };
@@ -356,21 +359,19 @@ function DocumentEditorToolbarTrigger({
   onOpen,
   children,
 }: DocumentEditorToolbarTriggerProps): ReactNode {
-  const { openPanel, rehangPanel } = useDocumentEditor('DocumentEditorToolbar');
-  const key = useRef<View>(null);
+  const { panelKeys } = useDocumentEditor('DocumentEditorToolbar');
   const press = () => {
     onOpen?.(panel);
-    const measured = key.current;
-    if (measured === null) {
-      openPanel(panel, null);
-      return;
-    }
-    measured.measureInWindow((x, y, width, height) => openPanel(panel, { x, y, width, height }));
+    panelKeys.press(panel);
   };
-  const laidOut = () =>
-    key.current?.measureInWindow((x, y, width, height) => rehangPanel(panel, { x, y, width, height }));
   return (
-    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press} onLayout={laidOut}>
+    <EditorToolbarTrigger
+      ref={panelKeys.refOf(panel)}
+      label={label}
+      disabled={disabled}
+      onPress={press}
+      onLayout={() => panelKeys.laidOut(panel)}
+    >
       {children}
     </EditorToolbarTrigger>
   );

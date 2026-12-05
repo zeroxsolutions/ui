@@ -317,6 +317,40 @@ describe('DocumentEditor', () => {
     expect(viewsOver(COLOR_KEY)).toHaveLength(1);
   });
 
+  it("hangs a tablet's panel from the docked key when the key pressed left before it was measured", async () => {
+    windowOf(1024, 768);
+    const docked: ContentRect = { x: 344, y: 730, width: 32, height: 32 };
+    measureAt(docked);
+    // Each measure answers only when the spec says, as a device answers a frame later; by then the key pressed may
+    // be gone, and a view gone from the window measures as an empty box at its origin.
+    const asked: { view: object; answer(...args: number[]): void }[] = [];
+    jest
+      .spyOn(
+        View.prototype as unknown as { measureInWindow(callback: (...args: number[]) => void): void },
+        'measureInWindow',
+      )
+      .mockImplementation(function (this: object, answer) {
+        asked.push({ view: this, answer });
+      });
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await render(<EditorScreen />);
+    await load({ ...SNAPSHOT, focused: false });
+
+    await user.press(within(screen.getByTestId('editor')).getByRole('button', { name: 'Text color' }));
+    const pressed = asked.at(-1)?.view;
+    // The content's snapshot of the focus the press arrived after moves the toolbar onto the keyboard's dock.
+    await act(async () => mockContent.props?.onSnapshot({ ...SNAPSHOT, revision: 2 }));
+    while (asked.length > 0) {
+      const { view, answer } = asked.shift()!;
+      const at = view === pressed ? { x: 0, y: 0, width: 0, height: 0 } : docked;
+      await act(async () => answer(at.x, at.y, at.width, at.height));
+    }
+    await finishMotion();
+
+    expect(screen.getByRole('heading', { name: 'Text color', ...FADING_IN })).toBeOnTheScreen();
+    expect(viewsOver(docked)).toHaveLength(1);
+  });
+
   it('closes the link panel on Apply and gives the content its focus back', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await render(<EditorScreen />);

@@ -1,4 +1,5 @@
-import type { LayoutRectangle } from 'react-native';
+import { useRef, type RefCallback } from 'react';
+import type { LayoutRectangle, View } from 'react-native';
 import type { ContentRect } from '@/components/editor/web/editor/native/protocol';
 
 /**
@@ -54,5 +55,86 @@ function popoverPlacement(
   return { side, maxHeight: side === 'bottom' ? below : above };
 }
 
-export { anchorOf, popoverPlacement, rehung };
-export type { PopoverPlacement };
+/** What a toolbar's keys are drawn with by `usePanelKeys`, and what they call. */
+interface PanelKeys<Name extends string> {
+  /** The ref of the key that opens `panel`, wherever its toolbar is drawn. */
+  refOf(panel: Name): RefCallback<View>;
+  /** Called as the key that opens `panel` is pressed. */
+  press(panel: Name): void;
+  /** Called as the key that opens `panel` is laid out. */
+  laidOut(panel: Name): void;
+}
+
+/**
+ * The keys of an editor's toolbar that open panels, each measured in the window wherever the toolbar stands now:
+ * a press calls `open` with the key's box, and a key laid out again calls `rehang` with it, as its toolbar moves
+ * between the keyboard's dock and its place above the editor. The two places are two toolbars, and a measure answers
+ * a frame after it is asked for, so the key asked about may be gone by then; its answer is dropped. A press whose key
+ * left opens its panel at the key that took its place, once one is laid out. A press while no key has a view opens
+ * its panel with no anchor.
+ */
+function usePanelKeys<Name extends string>(handlers: {
+  open(panel: Name, anchor: ContentRect | null): void;
+  rehang(panel: Name, anchor: ContentRect): void;
+}): PanelKeys<Name> {
+  const latest = useRef(handlers);
+  latest.current = handlers;
+  const keys = useRef<PanelKeys<Name> | null>(null);
+  if (keys.current === null) {
+    const drawn = new Map<Name, View>();
+    const refs = new Map<Name, RefCallback<View>>();
+    // A panel whose key left between the press and the measure's answer.
+    let pressed: Name | null = null;
+    const measure = (panel: Name, answer: (anchor: ContentRect) => void, gone: () => void = () => undefined) => {
+      const view = drawn.get(panel);
+      view?.measureInWindow((x, y, width, height) => {
+        if (drawn.get(panel) === view) answer({ x, y, width, height });
+        else gone();
+      });
+    };
+    keys.current = {
+      refOf: (panel) => {
+        let ref = refs.get(panel);
+        if (ref === undefined) {
+          ref = (view) => {
+            if (view === null) return;
+            drawn.set(panel, view);
+            return () => {
+              if (drawn.get(panel) === view) drawn.delete(panel);
+            };
+          };
+          refs.set(panel, ref);
+        }
+        return ref;
+      },
+      press: (panel) => {
+        pressed = null;
+        if (!drawn.has(panel)) {
+          latest.current.open(panel, null);
+          return;
+        }
+        const follow = (): void => {
+          if (!drawn.has(panel)) {
+            pressed = panel;
+            return;
+          }
+          measure(panel, (anchor) => latest.current.open(panel, anchor), follow);
+        };
+        follow();
+      },
+      laidOut: (panel) =>
+        measure(panel, (anchor) => {
+          if (pressed !== panel) {
+            latest.current.rehang(panel, anchor);
+            return;
+          }
+          pressed = null;
+          latest.current.open(panel, anchor);
+        }),
+    };
+  }
+  return keys.current;
+}
+
+export { anchorOf, popoverPlacement, rehung, usePanelKeys };
+export type { PanelKeys, PopoverPlacement };
