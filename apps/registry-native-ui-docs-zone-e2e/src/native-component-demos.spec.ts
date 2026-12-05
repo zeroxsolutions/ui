@@ -210,3 +210,21 @@ test('a column menu item whose caller prevents the default keeps the column, and
   await expect(sizeHeader).toHaveCount(0);
   await expect(nameHeader).toBeVisible();
 });
+
+// The document editor's demo passes no label, so its content is the one textbox its frame holds, unnamed.
+const EDITORS = [
+  { item: 'document-editor', demo: 'Document editor demo', label: undefined },
+  { item: 'email-editor', demo: 'Email editor demo', label: 'Email body' },
+  { item: 'sms-editor', demo: 'Sms editor demo', label: 'Message' },
+] as const;
+
+for (const { item, demo, label } of EDITORS) {
+  test(`the ${item} page's demo holds an editable content named by its label`, async ({ page }) => {
+    await page.goto(`${COMPONENTS}/${item}`);
+
+    const content = inside(page, demo).getByRole('textbox', label === undefined ? {} : { name: label, exact: true });
+
+    await expect(content).toBeVisible(DRAWN);
+    await expect(content).toBeEditable();
+  });
+}
