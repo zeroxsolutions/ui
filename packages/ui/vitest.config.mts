@@ -62,6 +62,7 @@ export default defineConfig({
       'fumadocs-core/toc',
       'msw',
       'msw/browser',
+      'recharts',
     ],
   },
   test: {

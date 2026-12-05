@@ -86,6 +86,17 @@ const MOVED: Record<string, string> = {
   'components/slider.mdx': 'packages/ui-docs-web/content/docs/components/base/slider.mdx',
   'components/calendar.mdx': 'packages/ui-docs-web/content/docs/components/base/calendar.mdx',
   'components/switch.mdx': 'packages/ui-docs-web/content/docs/components/base/switch.mdx',
+  'components/alert.mdx': 'packages/ui-docs-web/content/docs/components/base/alert.mdx',
+  'components/avatar.mdx': 'packages/ui-docs-web/content/docs/components/base/avatar.mdx',
+  'components/badge.mdx': 'packages/ui-docs-web/content/docs/components/base/badge.mdx',
+  'components/card.mdx': 'packages/ui-docs-web/content/docs/components/base/card.mdx',
+  'components/empty.mdx': 'packages/ui-docs-web/content/docs/components/base/empty.mdx',
+  'components/item.mdx': 'packages/ui-docs-web/content/docs/components/base/item.mdx',
+  'components/kbd.mdx': 'packages/ui-docs-web/content/docs/components/base/kbd.mdx',
+  'components/table.mdx': 'packages/ui-docs-web/content/docs/components/base/table.mdx',
+  'components/chart.mdx': 'packages/ui-docs-web/content/docs/components/base/chart.mdx',
+  'components/code-block.mdx': 'packages/ui-docs-web/content/docs/components/base/code-block.mdx',
+  'components/attachment.mdx': 'packages/ui-docs-web/content/docs/components/base/attachment.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */
