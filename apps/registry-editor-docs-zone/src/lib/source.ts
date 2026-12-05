@@ -6,6 +6,8 @@ import { editorDocsShareImageRoute } from '@zeroxsolutions/editor-docs-web/route
 
 import { docsTree, editorSection } from '@/lib/docs-tree';
 import { pageMarkdown } from '@zeroxsolutions/ui/site/lib/page-markdown';
+import { platformMarkdownComponents } from '@zeroxsolutions/ui/site/lib/platform-markdown';
+import { registryHomepage } from '@/lib/registry';
 import { webDocsRoute } from '@/routes/web-paths';
 import { webDocsSections } from '@/routes/web-docs-paths';
 
@@ -29,12 +31,15 @@ export function editorPage(slug: string[] = []): ReturnType<typeof source.getPag
   return source.getPage(['editor', ...slug]);
 }
 
+/** The Markdown form of the React and React Native tabs, the native install and the native demo's code. */
+const markdownComponents = platformMarkdownComponents({ origin: registryHomepage });
+
 /**
  * The editor docs as Markdown, for a language model: `index()` is `llms.txt`, `page()` one page, `full()`
  * every page in one file. A page is its title and URL over the Markdown fumadocs-mdx keeps of its body,
- * where a component such as `ExamplePreview` stays as its JSX line.
+ * with every platform's tab under its heading, where a component such as `ExamplePreview` stays as its JSX line.
  */
-export const docsLlms = llms(source, { renderPage: pageMarkdown });
+export const docsLlms = llms(source, { renderPage: (page) => pageMarkdown(page, markdownComponents) });
 
 /**
  * The address of an editor docs page's share image, which `/og/docs/editor/[...slug]` draws at build,

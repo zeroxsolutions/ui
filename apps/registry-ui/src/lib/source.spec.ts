@@ -392,10 +392,13 @@ function exportedNames(source: string): string[] {
     .map((name) => name.split(/\s+as\s+/).pop() ?? name);
 }
 
-/** A page's `## API reference` section, up to the next `##` heading. */
+/** A React Native tab, whose tables document the native item rather than the web registry's. */
+const NATIVE_TAB = /<PlatformTab platform="react-native">[\s\S]*?<\/PlatformTab>/g;
+
+/** A page's `## API reference` section, up to the next `##` heading, without its React Native tab. */
 function apiReference(page: string): string {
   const [, after = ''] = page.split(/^## API reference$/m);
-  return after.split(/^## /m)[0] ?? '';
+  return (after.split(/^## /m)[0] ?? '').replace(NATIVE_TAB, '');
 }
 
 /** The `###` headings under a page's `## API reference`, in order. */

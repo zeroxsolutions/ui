@@ -7,6 +7,10 @@ description: A small decorative dot colored by a semantic status tone (online, o
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -54,7 +58,24 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="status-indicator" />
+
+The CLI writes `components/feedback/status-indicator.tsx`, installs Motion and Utils, and adds
+`class-variance-authority` and `react-native-reanimated`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { StatusIndicator } from '@/components/feedback/status-indicator';
@@ -72,7 +93,37 @@ The dot is hidden from assistive technology, so the text beside it carries the s
 It is not for an identity colour, and not for an unsaved-changes flag, which is
 [Unsaved Indicator](/docs/components/base/unsaved-indicator).
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="status-indicator-demo" />
+
+```tsx
+import { StatusIndicator } from '@/components/feedback/status-indicator';
+```
+
+The dot is hidden from a screen reader, so the text beside it carries the status:
+
+```tsx
+<View className="flex-row items-center gap-2">
+  <StatusIndicator tone="online" />
+  <Text>Online</Text>
+</View>
+```
+
+It is not for an identity colour, and not for an unsaved-changes flag, which is
+[Unsaved indicator](/docs/components/base/unsaved-indicator?platform=react-native).
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### StatusIndicator
 
@@ -85,3 +136,30 @@ Renders a `span` and takes every prop a `span` takes, plus:
 
 Offline draws as a hollow ring rather than a fill. It sets `data-slot="status-indicator"`, `data-tone` to
 its tone, `data-pulse` while it pulses, and `aria-hidden`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### StatusIndicator
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop    | Type                                        | Default  |
+| ------- | ------------------------------------------- | -------- |
+| `tone`  | `'online' \| 'offline' \| 'busy' \| 'idle'` | required |
+| `pulse` | `boolean`                                   | `false`  |
+
+Online fills the dot with `success`, idle with `warning` and busy with `destructive`; offline draws a hollow ring
+in the muted foreground. `pulse` fades the dot to half opacity and back on a loop, and it stands still when the
+system asks for reduced motion. The `StatusTone` type is exported from the same file.
+
+### Differences from the web
+
+- The web dot sits in a line of text as an `inline-block`; a device has no inline flow, so place it in a row
+  beside its text.
+- The web's `data-tone` and `data-pulse` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

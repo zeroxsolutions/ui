@@ -1,0 +1,127 @@
+import { type Page } from '@playwright/test';
+
+import { expect, test } from './test/fixtures';
+import { waitForHydration } from './test/hydrated';
+
+/** A component page with a native twin: its Installation, Usage and API reference each hold a React and a React Native tab. */
+const TWIN = '/docs/components/base/status-indicator';
+
+const WEB_COMMAND = 'pnpm dlx shadcn@latest add @zui/status-indicator';
+
+function platformTab(page: Page, name: 'React' | 'React Native') {
+  return page.getByRole('tab', { name, exact: true });
+}
+
+/** The URL form of the React Native install, in the Installation's visible React Native tab. */
+async function urlForm(page: Page) {
+  await page.getByRole('tab', { name: 'URL', exact: true }).click();
+  // Every panel stays in the page, so a lookup by text keeps to what the selected tabs show.
+  return page.getByText(/^pnpm dlx shadcn@latest add https:\/\/\S+\/status-indicator\.json$/).filter({ visible: true });
+}
+
+async function chooseReactNative(page: Page): Promise<void> {
+  await page.goto(TWIN);
+  await waitForHydration(page);
+  await platformTab(page, 'React Native').first().click();
+  await expect(page).toHaveURL(/[?&]platform=react-native\b/);
+}
+
+test('React is selected and shows the web command', async ({ page }) => {
+  await page.goto(TWIN);
+  await waitForHydration(page);
+
+  for (const tab of await platformTab(page, 'React').all()) await expect(tab).toHaveAttribute('aria-selected', 'true');
+  await expect(platformTab(page, 'React')).toHaveCount(3);
+  await expect(page.getByRole('tabpanel', { name: 'Command' }).getByText(WEB_COMMAND)).toBeVisible();
+  expect(new URL(page.url()).searchParams.has('platform')).toBe(false);
+});
+
+test('React Native shows both forms and moves every tab set', async ({ page }) => {
+  await chooseReactNative(page);
+
+  await expect(platformTab(page, 'React Native')).toHaveCount(3);
+  for (const tab of await platformTab(page, 'React Native').all()) {
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+  }
+  await expect(page.getByText(WEB_COMMAND).filter({ visible: true })).toBeVisible();
+  await expect(await urlForm(page)).toContainText('/r/styles/nativewind-nova/status-indicator.json');
+  // Usage opens on the native demo's code, and API reference on the native table.
+  await expect(page.getByText('status-indicator-demo.tsx').filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Takes every prop of React Native's").filter({ visible: true })).toBeVisible();
+});
+
+test('Uniwind writes &engine=uniwind and the URL form names uniwind-nova', async ({ page }) => {
+  await chooseReactNative(page);
+
+  await page.getByRole('tab', { name: 'Uniwind', exact: true }).click();
+
+  await expect(page).toHaveURL(/[?&]platform=react-native&engine=uniwind\b/);
+  await expect(await urlForm(page)).toContainText('/r/styles/uniwind-nova/status-indicator.json');
+});
+
+test('a reload keeps both, and another page keeps them from storage', async ({ page }) => {
+  await chooseReactNative(page);
+  await page.getByRole('tab', { name: 'Uniwind', exact: true }).click();
+  await expect(page).toHaveURL(/engine=uniwind/);
+
+  await page.reload();
+  await waitForHydration(page);
+  await expect(platformTab(page, 'React Native').first()).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Uniwind', exact: true })).toHaveAttribute('aria-selected', 'true');
+
+  await page.goto(TWIN);
+  await waitForHydration(page);
+  await expect(platformTab(page, 'React Native').first()).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Uniwind', exact: true })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a style change keeps the keys and moves the URL form to nativewind-lyra', async ({ page }) => {
+  await chooseReactNative(page);
+
+  await page.getByRole('button', { name: /^Style/ }).click();
+  await page.getByRole('menuitem', { name: 'Lyra' }).click();
+
+  await expect(page).toHaveURL(/[?&]style=lyra\b/);
+  await expect(page).toHaveURL(/[?&]platform=react-native\b/);
+  await expect(await urlForm(page)).toContainText('/r/styles/nativewind-lyra/status-indicator.json');
+});
+
+test('a page with no twin has no tabs, with React Native stored', async ({ page }) => {
+  await chooseReactNative(page);
+
+  await page.goto('/docs/components/base/shadcn-cli-tabs');
+  await waitForHydration(page);
+
+  await expect(page.getByRole('tabpanel', { name: 'Command' }).getByText('@zui/shadcn-cli-tabs')).toBeVisible();
+  await expect(platformTab(page, 'React')).toHaveCount(0);
+  await expect(platformTab(page, 'React Native')).toHaveCount(0);
+});
+
+test('the static HTML holds both tabs', async ({ request }) => {
+  const response = await request.get(TWIN);
+  expect(response.status()).toBe(200);
+  // The highlighter splits a command into one span per token, so the text is read with the tags stripped.
+  const text = (await response.text()).replace(/<[^>]*>/g, '');
+
+  expect(text).toContain(WEB_COMMAND);
+  expect(text).toContain('/r/styles/nativewind-nova/status-indicator.json');
+  expect(text).toContain('Takes every prop of React Native');
+});
+
+test('every id on a twin page is unique', async ({ page }) => {
+  await page.goto(TWIN);
+  await waitForHydration(page);
+
+  const ids = await page
+    .locator('[id]')
+    .evaluateAll((elements: { id: string }[]) => elements.map((element) => element.id));
+  expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+});
+
+test("a page's .md prints ### React and ### React Native and no PlatformTab", async ({ request }) => {
+  const text = await (await request.get(`${TWIN}.md`)).text();
+
+  expect(text).toMatch(/^### React$/m);
+  expect(text).toMatch(/^### React Native$/m);
+  expect(text).not.toContain('PlatformTab');
+});

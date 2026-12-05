@@ -1,12 +1,13 @@
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
 
-import { rehypeDocsCode } from '@zeroxsolutions/ui/site/lib/rehype-docs-code';
+import { nativeDemoSourceOf, rehypeDocsCode } from '@zeroxsolutions/ui/site/lib/rehype-docs-code';
+import { remarkNativeDemoSource } from '@zeroxsolutions/ui/site/lib/remark-native-demo-source';
 
 // `async`: a page's compiled body is imported only by the route that loads it, so a route reading
 // frontmatter alone (the sitemap, the share images, `llms.txt`) does not bundle every page.
 export const editorDocs = defineDocs({
   dir: '../../packages/editor-docs-web/content/docs',
-  docs: { async: true, postprocess: { includeProcessedMarkdown: { output: 'string' } } },
+  docs: { async: true, postprocess: { includeProcessedMarkdown: { output: 'function' } } },
 });
 
 export default defineConfig({
@@ -14,6 +15,7 @@ export default defineConfig({
     // No fumadocs Shiki pass: `rehypeDocsCode` highlights with the registry's own highlighter and
     // theme as the page compiles, so the site has one Shiki and one theme.
     rehypeCodeOptions: false,
+    remarkPlugins: (plugins) => [...plugins, [remarkNativeDemoSource, { demoSource: nativeDemoSourceOf }]],
     rehypePlugins: (plugins) => [...plugins, rehypeDocsCode],
   },
 });

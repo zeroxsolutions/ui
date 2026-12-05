@@ -18,6 +18,12 @@ import { writtenDocsPage } from '@/lib/source';
 
 import { BlockPreview } from '@zeroxsolutions/ui-docs-web/components/data-display/block-preview';
 import { ComponentsList } from '@zeroxsolutions/ui-docs-web/components/data-display/components-list';
+import { ComponentsJson } from '@zeroxsolutions/ui/site/components/data-display/components-json';
+import { NativeAddCommand } from '@zeroxsolutions/ui/site/components/data-display/native-add-command';
+import { NativeDemoSource } from '@zeroxsolutions/ui/site/components/data-display/native-demo-source';
+import { EngineTabs, EngineTabsContent } from '@zeroxsolutions/ui/site/components/navigation/engine-tabs';
+import { PlatformTabs, PlatformTabsContent } from '@zeroxsolutions/ui/site/components/navigation/platform-tabs';
+import { NATIVE_ENGINES } from '@zeroxsolutions/ui/site/constants/native-engines';
 import { ComponentSource } from '@zeroxsolutions/ui/site/components/data-display/component-source';
 import { ExamplePreview } from '@zeroxsolutions/ui/site/components/data-display/example-preview';
 import { exampleDemos } from '@zeroxsolutions/ui/site/lib/example-demos';
@@ -80,6 +86,39 @@ function MdxComponentsJson(): ReactNode {
   return <WebComponentsJson origin={registryHomepage} className="mt-6" />;
 }
 
+/** What a page says per platform, React and React Native, as tabs that every set on the page moves together. */
+function MdxComponentsPlatformTabs(props: ComponentProps<typeof PlatformTabs>): ReactNode {
+  return <PlatformTabs className="mt-6" {...props} />;
+}
+
+/** What the React Native tab says per styling engine, as tabs that every set on the page moves together. */
+function MdxComponentsEngineTabs(props: ComponentProps<typeof EngineTabs>): ReactNode {
+  return <EngineTabs className="mt-6" {...props} />;
+}
+
+/** The commands that add a React Native item, under one tab per engine, from this app's registry. */
+function MdxComponentsNativeAddCommand({ name }: { name: string }): ReactNode {
+  return (
+    <EngineTabs className="mt-6">
+      {NATIVE_ENGINES.map((engine) => (
+        <EngineTabsContent key={engine} engine={engine}>
+          <NativeAddCommand name={name} engine={engine} origin={registryHomepage} />
+        </EngineTabsContent>
+      ))}
+    </EngineTabs>
+  );
+}
+
+/** A React Native app's `components.json` for one engine, naming this app's registry. */
+function MdxComponentsComponentsJson(props: Omit<ComponentProps<typeof ComponentsJson>, 'origin'>): ReactNode {
+  return <ComponentsJson origin={registryHomepage} className="mt-6" {...props} />;
+}
+
+/** A React Native demo's source, as a code card. */
+function MdxComponentsNativeDemoSource(props: ComponentProps<typeof NativeDemoSource>): ReactNode {
+  return <NativeDemoSource className="mt-6" {...props} />;
+}
+
 /**
  * Every element and component a page in `content/docs` may use, passed to its compiled body: the site's
  * own, and the components that read this app's registry and docs.
@@ -89,6 +128,13 @@ const mdxComponents = {
   ExamplePreview: MdxComponentsPreview,
   BlockPreview: MdxComponentsBlockPreview,
   ComponentSource: MdxComponentsSource,
+  PlatformTabs: MdxComponentsPlatformTabs,
+  PlatformTab: PlatformTabsContent,
+  EngineTabs: MdxComponentsEngineTabs,
+  EngineTab: EngineTabsContent,
+  NativeAddCommand: MdxComponentsNativeAddCommand,
+  ComponentsJson: MdxComponentsComponentsJson,
+  NativeDemoSource: MdxComponentsNativeDemoSource,
   ComponentsList: MdxComponentsComponentsList,
   InitCommand: MdxComponentsInitCommand,
   WebComponentsJson: MdxComponentsJson,

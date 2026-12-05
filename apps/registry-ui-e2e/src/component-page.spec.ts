@@ -9,11 +9,12 @@ test('a component page previews the item, shows its source, and pages on', async
   const viewCode = page.getByRole('button', { name: 'View code' }).first();
   await waitForHydration(page);
   await viewCode.click();
-  await expect(page.getByText('function StatusIndicatorDemo')).toBeVisible();
+  // The React Native tab keeps the native demo's code in the page too, hidden until it is chosen.
+  await expect(page.getByText('function StatusIndicatorDemo').filter({ visible: true })).toBeVisible();
 
   // The Command tab is the install section's default: one pnpm command, headed by its language.
   await expect(page.getByRole('tab', { name: 'Command', selected: true })).toBeVisible();
-  const install = page.getByRole('tabpanel').filter({ hasText: 'pnpm dlx shadcn@latest add' }).first();
+  const install = page.getByRole('tabpanel', { name: 'Command' });
   await expect(install.getByText('bash', { exact: true })).toBeVisible();
   await expect(install.getByRole('tab')).toHaveCount(0);
 

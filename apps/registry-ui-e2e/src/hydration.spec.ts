@@ -26,3 +26,22 @@ for (const path of PAGES) {
     expect(errors.filter((error) => HYDRATION_ERROR.test(error))).toEqual([]);
   });
 }
+
+test('a twin page opened on React Native and Uniwind hydrates without a mismatch', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  await page.goto('/docs/components/base/status-indicator?platform=react-native&engine=uniwind');
+  await waitForHydration(page);
+  // The tabs draw the URL's choice inside boundaries that may hydrate after the page; selected, they have.
+  await expect(page.getByRole('tab', { name: 'React Native', exact: true }).first()).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByRole('tab', { name: 'Uniwind', exact: true })).toHaveAttribute('aria-selected', 'true');
+
+  expect(errors.filter((error) => HYDRATION_ERROR.test(error))).toEqual([]);
+});

@@ -17,11 +17,11 @@ type EngineTabsProps = Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultValue
  * stays in the HTML, so a reader without script and a crawler get both.
  */
 function EngineTabs({ children, ...props }: EngineTabsProps): ReactNode {
-  const parts = Children.toArray(children);
-  const engines = parts.flatMap((part) =>
-    isValidElement<EngineTabsContentProps>(part) && part.type === EngineTabsContent ? [part.props.engine] : [],
-  );
-  const listed = parts.some((part) => isValidElement(part) && part.type === EngineTabsList);
+  // A part a server component passes reaches this client component as a lazy reference, never as the
+  // function itself, so the parts are told apart by their props: a content part names its engine.
+  const parts = Children.toArray(children).filter(isValidElement<Partial<EngineTabsContentProps>>);
+  const engines = parts.flatMap((part) => (part.props.engine ? [part.props.engine] : []));
+  const listed = parts.some((part) => !part.props.engine);
   const body = listed ? (
     children
   ) : (

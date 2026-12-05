@@ -15,6 +15,8 @@ import type { PlatformStyle } from '../../types/platform';
 interface NativeAddCommandProps {
   /** The registry item's name. */
   name: string;
+  /** The engine whose registry it installs from; the engine the page's engine tabs select when omitted. */
+  engine?: NativeEngine;
   /** The origin the registry is served from, which the MDX components bind. */
   origin: string;
   /** The tabs' classes, such as their place in the page. */
@@ -22,14 +24,20 @@ interface NativeAddCommandProps {
 }
 
 /**
- * The command that adds a React Native item: by its `@zui` name, or by its URL in the engine the page's engine tabs
- * select and the style the page shows, for an app without the `@zui` entry.
+ * The command that adds a React Native item: by its `@zui` name, or by its URL in `engine`, else the engine the page's
+ * engine tabs select, and the style the page shows, for an app without the `@zui` entry. Both forms stay in the HTML.
  */
 function NativeAddCommand(props: NativeAddCommandProps): ReactNode {
   return (
     // Until the search params are read on the client, a statically rendered page shows the defaults.
     <Suspense
-      fallback={<NativeAddCommandTabs {...props} engine={DEFAULT_NATIVE_ENGINE} style={DEFAULT_PLATFORM_STYLE.web} />}
+      fallback={
+        <NativeAddCommandTabs
+          {...props}
+          engine={props.engine ?? DEFAULT_NATIVE_ENGINE}
+          style={DEFAULT_PLATFORM_STYLE.web}
+        />
+      }
     >
       <NativeAddCommandFromUrl {...props} />
     </Suspense>
@@ -38,10 +46,10 @@ function NativeAddCommand(props: NativeAddCommandProps): ReactNode {
 
 function NativeAddCommandFromUrl(props: NativeAddCommandProps): ReactNode {
   const { engine } = usePlatformChoice();
-  return <NativeAddCommandTabs {...props} engine={engine} style={useCurrentStyle('web')} />;
+  return <NativeAddCommandTabs {...props} engine={props.engine ?? engine} style={useCurrentStyle('web')} />;
 }
 
-interface NativeAddCommandTabsProps extends NativeAddCommandProps {
+interface NativeAddCommandTabsProps extends Omit<NativeAddCommandProps, 'engine'> {
   engine: NativeEngine;
   style: PlatformStyle<'web'>;
 }
@@ -72,8 +80,8 @@ function NativeAddCommandTrigger(props: ComponentProps<typeof TabsTrigger>): Rea
   return <TabsTrigger data-slot="native-add-command-trigger" {...props} />;
 }
 
-function NativeAddCommandContent(props: ComponentProps<typeof TabsContent>): ReactNode {
-  return <TabsContent data-slot="native-add-command-content" {...props} />;
+function NativeAddCommandContent(props: Omit<ComponentProps<typeof TabsContent>, 'keepMounted'>): ReactNode {
+  return <TabsContent data-slot="native-add-command-content" {...props} keepMounted />;
 }
 
 export { NativeAddCommand };

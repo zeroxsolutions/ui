@@ -5,15 +5,16 @@ import { render } from 'vitest-browser-react';
 import { HostProvider } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { createMemoryHost } from '../../../../registry/bases/base-ui/lib/memory-host';
 
+import type { NativeEngine } from '../../types/native-engine';
 import { NativeAddCommand } from './native-add-command';
 
 const ORIGIN = 'https://ui.zeroxsolutions.com';
 
 /** The command under the URL tab, on a page at `href`. */
-async function urlCommandAt(href: string) {
+async function urlCommandAt(href: string, engine?: NativeEngine) {
   render(
     <HostProvider host={createMemoryHost({ href })}>
-      <NativeAddCommand name="status-indicator" origin={ORIGIN} />
+      <NativeAddCommand name="status-indicator" origin={ORIGIN} engine={engine} />
     </HostProvider>,
   );
   await userEvent.click(page.getByRole('tab', { name: 'URL', exact: true }));
@@ -41,5 +42,16 @@ describe('NativeAddCommand', () => {
     await expect
       .element(command)
       .toHaveTextContent(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/uniwind-lyra/status-indicator.json`);
+  });
+
+  it('names the engine it is given over the one the URL names', async () => {
+    const command = await urlCommandAt(
+      '/docs/components/status-indicator?platform=react-native&engine=uniwind',
+      'nativewind',
+    );
+
+    await expect
+      .element(command)
+      .toHaveTextContent(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/nativewind-nova/status-indicator.json`);
   });
 });

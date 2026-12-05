@@ -17,11 +17,11 @@ type PlatformTabsProps = Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultVal
  * panel stays in the HTML, so a reader without script and a crawler get both.
  */
 function PlatformTabs({ children, ...props }: PlatformTabsProps): ReactNode {
-  const parts = Children.toArray(children);
-  const platforms = parts.flatMap((part) =>
-    isValidElement<PlatformTabsContentProps>(part) && part.type === PlatformTabsContent ? [part.props.platform] : [],
-  );
-  const listed = parts.some((part) => isValidElement(part) && part.type === PlatformTabsList);
+  // A part a server component passes reaches this client component as a lazy reference, never as the
+  // function itself, so the parts are told apart by their props: a content part names its platform.
+  const parts = Children.toArray(children).filter(isValidElement<Partial<PlatformTabsContentProps>>);
+  const platforms = parts.flatMap((part) => (part.props.platform ? [part.props.platform] : []));
+  const listed = parts.some((part) => !part.props.platform);
   const body = listed ? (
     children
   ) : (
