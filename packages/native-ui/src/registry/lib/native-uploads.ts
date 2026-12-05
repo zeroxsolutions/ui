@@ -10,7 +10,7 @@ import type {
   UploadLimits,
   UploadMessages,
 } from '@/components/editor/web/editor/document/uploads/upload';
-import { HOST_UPLOAD_FILE_NAME } from '@/components/editor/web/editor/native/bridged-upload';
+import { HOST_UPLOAD_FILE_NAME } from '@/components/editor/web/editor/document/uploads/bridged-upload';
 import type {
   HostUploadWords,
   NativeFile,

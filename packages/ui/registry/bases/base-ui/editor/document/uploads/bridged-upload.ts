@@ -1,12 +1,7 @@
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import {
-  DEFAULT_UPLOAD_MESSAGES,
-  type EditorUploadOptions,
-  type UploadMessages,
-  type UploadSource,
-} from '../document/uploads/upload';
-import { hostUploadingWords } from './host-uploads';
-import type { HostUploadWords, NativeFile, PastedFile } from './protocol';
+import { DEFAULT_UPLOAD_MESSAGES, type EditorUploadOptions, type UploadMessages, type UploadSource } from './upload';
+import { hostUploadingWords } from '../../native/host-uploads';
+import type { HostUploadWords, NativeFile, PastedFile } from '../../native/protocol';
 
 /** What a bridged upload tells the native host, by the id the editor's upload store gave the upload. */
 export interface UploadBridgePort {

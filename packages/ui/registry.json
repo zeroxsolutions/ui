@@ -4093,9 +4093,9 @@
           "target": "@components/editor/document/uploads/simulated-upload.ts"
         },
         {
-          "path": "registry/bases/base-ui/editor/native/bridged-upload.ts",
+          "path": "registry/bases/base-ui/editor/document/uploads/bridged-upload.ts",
           "type": "registry:component",
-          "target": "@components/editor/native/bridged-upload.ts"
+          "target": "@components/editor/document/uploads/bridged-upload.ts"
         }
       ],
       "dependencies": ["@zeroxsolutions/editor-core"]

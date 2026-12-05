@@ -56,8 +56,6 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; each menu it mounts opens over the page with its own data-slot',
   'no-data-slot registry/bases/base-ui/editor/shared/theme/editor-theme-provider.tsx EditorThemeProvider':
     'draws no element of its own, only the context its children read the theme from',
-  'class-const registry/bases/base-ui/examples/email-editor-demo.tsx css':
-    'the stylesheet the email renderer inlines into the mail, which no class recipe can hold',
   'slot-off-root registry/bases/base-ui/editor/document/blocks/block-layout-frame.tsx BlockLayoutFrame block-layout':
     "the layout every block carries, which the document's stylesheet and its resize handles select by this name",
   'slot-off-root registry/bases/base-ui/editor/document/layout/resize-handles.tsx ResizeHandles resize-handle':

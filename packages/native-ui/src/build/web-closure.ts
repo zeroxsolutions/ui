@@ -35,6 +35,7 @@ export function webEntries(uiRoot: string): string[] {
     'editor/document/features/index.ts',
     'editor/document/features/presets/index.ts',
     'editor/document/uploads/index.ts',
+    'editor/document/uploads/bridged-upload.ts',
   ];
 }
 

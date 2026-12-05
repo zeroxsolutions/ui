@@ -14,7 +14,7 @@ import {
   hostUploadMessages,
   uploadFileOf,
   type BridgedUpload,
-} from '@/components/editor/web/editor/native/bridged-upload';
+} from '@/components/editor/web/editor/document/uploads/bridged-upload';
 import { createContentBridge, type ContentBridge } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeSource } from '@/components/editor/web/editor/native/chrome-source';
 import { profileMessagesOfHost } from '@/components/editor/web/editor/native/host-words';
