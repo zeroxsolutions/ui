@@ -5,6 +5,7 @@ import { Children, type ComponentProps, isValidElement, type ReactNode } from 'r
 import { Tabs } from '../../../../registry/bases/base-ui/ui/tabs';
 import { usePlatformChoice } from '../../hooks/use-platform-choice';
 import type { PlatformChoice } from '../../lib/platform-choice';
+import type { NativeEngine } from '../../types/native-engine';
 import { PlatformChoiceFromUrl } from './platform-choice-from-url';
 
 interface ChoiceTabsProps extends Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultValue' | 'onValueChange'> {
@@ -50,15 +51,17 @@ function ChoiceTabs({ field, family, list, children, ...props }: ChoiceTabsProps
   const choice = usePlatformChoice();
   const chosen = choice[field];
   const value = values.includes(chosen) ? chosen : (values[0] ?? chosen);
+  // An engine set is only ever read under React Native, but a React Native panel alone in its set shows while the
+  // choice is still React, under which the URL keeps no engine; so an engine press chooses React Native too.
+  const choiceOf = (next: string): Partial<PlatformChoice> =>
+    field === 'engine'
+      ? { platform: 'react-native', engine: next as NativeEngine }
+      : ({ [field]: next } as Partial<PlatformChoice>);
 
   return (
     <>
       <PlatformChoiceFromUrl />
-      <Tabs
-        {...props}
-        value={value}
-        onValueChange={(next: string) => choice.choose({ [field]: next } as Partial<PlatformChoice>)}
-      >
+      <Tabs {...props} value={value} onValueChange={(next: string) => choice.choose(choiceOf(next))}>
         {listed ? null : list(values)}
         {children}
       </Tabs>

@@ -12,7 +12,7 @@ type EngineTabsProps = Omit<ComponentProps<typeof ChoiceTabs>, 'field' | 'family
 /**
  * What the React Native tab says per styling engine, NativeWind and Uniwind, as tabs. Every set on the page
  * selects the reader's engine, read from `?engine=`, else the last choice, and a press on any of them
- * writes the URL and moves them all. A set that holds no content for the engine selects its first content
+ * chooses React Native with that engine, writes the URL and moves them all. A set that holds no content for the engine selects its first content
  * part, and writes nothing. Without an `EngineTabsList` it draws one trigger per content part; a child that
  * is neither a content part nor a list throws. Every panel stays in the HTML, so a reader without script and
  * a crawler get both.

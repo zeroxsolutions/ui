@@ -114,6 +114,21 @@ test('a native-only page has the React Native tab alone and a Preview that draws
   await expect(page.getByText('text-demo.tsx').filter({ visible: true })).toBeVisible();
 });
 
+test('a native-only page writes Uniwind into its URL, and a reload keeps it', async ({ page }) => {
+  await page.goto('/docs/components/base/text');
+  await waitForHydration(page);
+
+  await page.getByRole('tab', { name: 'Uniwind', exact: true }).first().click();
+  await expect(page).toHaveURL(/[?&]platform=react-native&engine=uniwind\b/);
+  await page.reload();
+  await waitForHydration(page);
+
+  await expect(page.getByRole('tab', { name: 'Uniwind', exact: true }).first()).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+});
+
 test('the form page, whose item ships no files, installs Field under either engine', async ({ page }) => {
   await page.goto('/docs/components/base/form');
   await waitForHydration(page);

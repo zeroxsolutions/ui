@@ -135,6 +135,25 @@ describe('PlatformTabs', () => {
     await expect.element(page.getByRole('status')).toHaveTextContent(/^\/docs\/x$/);
   });
 
+  it('writes platform=react-native beside the engine pressed in a set that holds React Native alone', async () => {
+    await onPage(
+      '/docs/x',
+      <PlatformTabs>
+        <PlatformTabsContent platform="react-native">
+          <EngineTabs>
+            <EngineTabsContent engine="nativewind">NativeWind usage</EngineTabsContent>
+            <EngineTabsContent engine="uniwind">Uniwind usage</EngineTabsContent>
+          </EngineTabs>
+        </PlatformTabsContent>
+      </PlatformTabs>,
+    );
+
+    await userEvent.click(tab('Uniwind'));
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('/docs/x?platform=react-native&engine=uniwind');
+    await expect.element(page.getByText('Uniwind usage')).toBeVisible();
+  });
+
   it('throws for a child that is neither a content part nor a list of triggers', async () => {
     await onPage(
       '/docs/x',
