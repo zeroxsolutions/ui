@@ -9714,6 +9714,7 @@
         "@codemirror/language",
         "@codemirror/state",
         "@codemirror/view",
+        "@expo/metro-runtime",
         "@shikijs/langs",
         "@tiptap/extension-highlight",
         "@tiptap/extension-link",
@@ -9736,6 +9737,7 @@
         "lucide-react",
         "motion",
         "react-dom",
+        "react-native-web",
         "shiki",
         "tiptap-extension-global-drag-handle",
         "zod"

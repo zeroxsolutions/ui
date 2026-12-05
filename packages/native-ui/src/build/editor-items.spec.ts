@@ -12,6 +12,11 @@ const EDITOR_CONTENT = 'editor-content';
 const EDITOR_ITEMS = [EDITOR_CONTENT, 'editor-chrome', 'document-editor', 'email-editor', 'sms-editor'];
 /** Every app the items install into already holds React, as every native item takes for granted. */
 const HOST_PACKAGES: ReadonlySet<string> = new Set(['react']);
+/**
+ * What Expo bundles a `'use dom'` component with, on iOS and Android as on web. A blank app has none of them, and an
+ * Expo Router app has them already.
+ */
+const DOM_COMPONENT_PACKAGES = ['@expo/metro-runtime', 'react-dom', 'react-native-web'];
 
 const { items } = JSON.parse(readFileSync(join(PROJECT, 'registry.json'), 'utf8')) as Registry;
 const closure = webClosure(webEntries(UI_ROOT), UI_ROOT);
@@ -50,6 +55,12 @@ describe('the native editor items', () => {
 
     expect(closure.packages.length).toBeGreaterThan(0);
     expect(closure.packages.filter((name) => !HOST_PACKAGES.has(name) && !declared.has(name))).toEqual([]);
+  });
+
+  it('declares what its DOM component is bundled with, which a blank app lacks', () => {
+    const declared = new Set((items.find((item) => item.name === EDITOR_CONTENT)?.dependencies ?? []).map(packageName));
+
+    expect(DOM_COMPONENT_PACKAGES.filter((name) => !declared.has(name))).toEqual([]);
   });
 
   it('declares the types of each package the closure imports that ships none, for a host that type checks', () => {
