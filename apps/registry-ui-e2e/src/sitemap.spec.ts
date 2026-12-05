@@ -1,4 +1,5 @@
 import { expect, test } from './test/fixtures';
+import { nativeOnlyPages } from './test/native-only-pages';
 
 const HOST = 'https://ui.zeroxsolutions.com';
 
@@ -25,4 +26,11 @@ test('/docs-sitemap.xml lists the web pages at the registry host, and no native 
   expect(sitemap).toContain(`<loc>${HOST}/blocks/base</loc>`);
   expect(sitemap).not.toContain(`${HOST}/native`);
   expect(sitemap).not.toContain(`${HOST}/docs/editor`);
+});
+
+test('/docs-sitemap.xml lists every native-only page', async ({ request }) => {
+  const sitemap = await (await request.get('/docs-sitemap.xml')).text();
+  for (const { name } of await nativeOnlyPages(request)) {
+    expect(sitemap).toContain(`<loc>${HOST}/docs/components/base/${name}</loc>`);
+  }
 });

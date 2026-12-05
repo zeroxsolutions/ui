@@ -1,4 +1,5 @@
 import { expect, test } from './test/fixtures';
+import { nativeOnlyPages } from './test/native-only-pages';
 
 test('/llms.txt indexes the pages and /docs/<slug>.md answers with one page as Markdown', async ({ request }) => {
   const index = await request.get('/llms.txt');
@@ -32,4 +33,15 @@ test("/llms.txt links the editor zone's index and no native docs, and neither fi
   expect(full).not.toContain('(/native/');
   // The components list links the editor zone's pages, whose own titles the file does not hold.
   expect(full).not.toMatch(/^# .*\(\/docs\/editor/m);
+});
+
+test('/llms.txt lists every native-only page, and each answers as Markdown', async ({ request }) => {
+  const index = await (await request.get('/llms.txt')).text();
+  for (const { name, title } of await nativeOnlyPages(request)) {
+    const path = `/docs/components/base/${name}`;
+    expect(index).toContain(`[${title}](${path})`);
+    const page = await request.get(`${path}.md`);
+    expect(page.status(), `${path}.md`).toBe(200);
+    expect(await page.text()).toContain(`# ${title} (${path})`);
+  }
 });

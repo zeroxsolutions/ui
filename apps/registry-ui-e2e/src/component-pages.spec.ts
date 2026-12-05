@@ -1,4 +1,5 @@
 import { expect, test } from './test/fixtures';
+import { nativeOnlyPages } from './test/native-only-pages';
 
 /**
  * What WebKit logs when leaving a page cancels a link's RSC prefetch it started (`Fetch API cannot load
@@ -49,4 +50,14 @@ test('every component page renders its heading and preview, and throws nothing',
     await expect(page.getByRole('button', { name: 'View code' }).first()).toBeVisible();
   }
   expect(errors).toEqual([]);
+});
+
+test('every native-only page renders its heading and its React Native tab', async ({ page, request }) => {
+  // 68 pages across a cold worker outrun the default deadline.
+  test.setTimeout(270_000);
+  for (const { name, title } of await nativeOnlyPages(request)) {
+    await page.goto(`/docs/components/base/${name}`);
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true }), name).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'React Native', exact: true }).first(), name).toBeVisible();
+  }
 });
