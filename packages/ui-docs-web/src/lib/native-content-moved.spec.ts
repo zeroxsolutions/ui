@@ -97,6 +97,17 @@ const MOVED: Record<string, string> = {
   'components/chart.mdx': 'packages/ui-docs-web/content/docs/components/base/chart.mdx',
   'components/code-block.mdx': 'packages/ui-docs-web/content/docs/components/base/code-block.mdx',
   'components/attachment.mdx': 'packages/ui-docs-web/content/docs/components/base/attachment.mdx',
+  'components/bubble.mdx': 'packages/ui-docs-web/content/docs/components/base/bubble.mdx',
+  'components/marker.mdx': 'packages/ui-docs-web/content/docs/components/base/marker.mdx',
+  'components/message.mdx': 'packages/ui-docs-web/content/docs/components/base/message.mdx',
+  'components/message-scroller.mdx': 'packages/ui-docs-web/content/docs/components/base/message-scroller.mdx',
+  'components/trace.mdx': 'packages/ui-docs-web/content/docs/components/base/trace.mdx',
+  'components/progress.mdx': 'packages/ui-docs-web/content/docs/components/base/progress.mdx',
+  'components/spinner.mdx': 'packages/ui-docs-web/content/docs/components/base/spinner.mdx',
+  'components/sonner.mdx': 'packages/ui-docs-web/content/docs/components/base/sonner.mdx',
+  'components/toast.mdx': 'packages/ui-docs-web/content/docs/components/base/toast.mdx',
+  'components/separator.mdx': 'packages/ui-docs-web/content/docs/components/base/separator.mdx',
+  'components/skeleton.mdx': 'packages/ui-docs-web/content/docs/components/base/skeleton.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

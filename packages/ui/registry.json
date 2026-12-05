@@ -6258,6 +6258,192 @@
       ]
     },
     {
+      "name": "bubble-demo",
+      "type": "registry:example",
+      "title": "Bubble Demo",
+      "description": "A short thread: own bubbles on the end side, a muted group with a reaction, and a reply with four reactions.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/bubble"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/bubble-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/bubble-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "marker-demo",
+      "type": "registry:example",
+      "title": "Marker Demo",
+      "description": "Four events in a conversation: a branch switch, a pending thought, a separator, and files explored.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/marker", "@shadcn/spinner"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/marker-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/marker-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "message-demo",
+      "type": "registry:example",
+      "title": "Message Demo",
+      "description": "A Friday deploy argued in four messages, one delivered and one with a reaction, then a typing marker.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/avatar", "@shadcn/bubble", "@shadcn/marker", "@shadcn/message"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/message-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/message-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller-demo",
+      "type": "registry:example",
+      "title": "Message Scroller Demo",
+      "description": "A chat that streams a scripted reply to each question sent, in a scroller that follows the reply and anchors each turn.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@shadcn/bubble",
+        "@shadcn/button",
+        "@shadcn/card",
+        "@shadcn/dropdown-menu",
+        "@shadcn/empty",
+        "@shadcn/input-group",
+        "@shadcn/message",
+        "@shadcn/message-scroller",
+        "@shadcn/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/message-scroller-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/message-scroller-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "trace-demo",
+      "type": "registry:example",
+      "title": "Trace Demo",
+      "description": "An agent's run replayed step by step: thinking, three commands, the last one failing, two sources, an answer.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": [
+        "@shadcn/bubble",
+        "@shadcn/button",
+        "@shadcn/code-block",
+        "@shadcn/message",
+        "@shadcn/spinner",
+        "@shadcn/trace"
+      ],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/trace-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/trace-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress-demo",
+      "type": "registry:example",
+      "title": "Progress Demo",
+      "description": "Three bars at 20, 60 and 100 percent, and one at 56 percent with its label and value.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/progress"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/progress-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/progress-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spinner-demo",
+      "type": "registry:example",
+      "title": "Spinner Demo",
+      "description": "Two spinners named for what they wait on, and one inside a disabled submit button.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/spinner"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/spinner-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/spinner-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sonner-demo",
+      "type": "registry:example",
+      "title": "Sonner Demo",
+      "description": "Five buttons, each raising a kind of toast: plain, with a description and an undo, success, error and a promise.",
+      "categories": ["examples"],
+      "dependencies": ["sonner"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/sonner"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/sonner-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/sonner-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toast-demo",
+      "type": "registry:example",
+      "title": "Toast Demo",
+      "description": "Three buttons raising a toast: one with a description, one with an undo action, and one tracking a promise.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/toast"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/toast-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/toast-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "separator-demo",
+      "type": "registry:example",
+      "title": "Separator Demo",
+      "description": "A heading over a horizontal rule, and three links split by vertical rules.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/separator"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/separator-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/separator-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton-demo",
+      "type": "registry:example",
+      "title": "Skeleton Demo",
+      "description": "A square avatar placeholder beside two lines of text placeholder.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/skeleton"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/skeleton-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/skeleton-demo.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-a-arrow-down-icon",
       "type": "registry:ui",
       "title": "A Arrow Down Icon",
