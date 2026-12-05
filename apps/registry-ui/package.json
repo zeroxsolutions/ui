@@ -82,6 +82,7 @@
           "^default",
           "{workspaceRoot}/packages/native-ui/src/examples/**/*",
           "{workspaceRoot}/tools/check-asset-sizes.sh",
+          "{workspaceRoot}/tools/check-asset-count.sh",
           {
             "runtime": "pwd"
           }
@@ -92,7 +93,7 @@
         "cache": true,
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf .open-next && next build && opennextjs-cloudflare build --skipNextBuild && ../../tools/check-asset-sizes.sh"
+          "command": "rm -rf .open-next && next build && opennextjs-cloudflare build --skipNextBuild && ../../tools/check-asset-sizes.sh && ../../tools/check-asset-count.sh"
         }
       },
       "wrangler:dev": {
@@ -148,7 +149,8 @@
       "shadcn-build": {
         "executor": "nx:run-commands",
         "dependsOn": [
-          "@zeroxsolutions/ui:build-registry"
+          "@zeroxsolutions/ui:build-registry",
+          "@zeroxsolutions/native-ui:build-registry"
         ],
         "outputs": [
           "{workspaceRoot}/apps/registry-ui/public/r"
@@ -158,7 +160,8 @@
           "commands": [
             "rm -rf public/r",
             "mkdir -p public/r/styles",
-            "cp -R ../../packages/ui/dist/r/styles/. public/r/styles/"
+            "cp -R ../../packages/ui/dist/r/styles/. public/r/styles/",
+            "cp -R ../../packages/native-ui/dist/r/styles/nativewind-* ../../packages/native-ui/dist/r/styles/uniwind-* public/r/styles/"
           ],
           "parallel": false
         }

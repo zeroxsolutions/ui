@@ -1,0 +1,32 @@
+import { expect, test } from './test/fixtures';
+import { registryItemNames } from './test/native-registry';
+
+interface RegistryIndex {
+  name: string;
+  items: { name: string }[];
+}
+
+interface RegistryItem {
+  name: string;
+  files?: { path: string; content?: string }[];
+  registryDependencies?: string[];
+}
+
+test('serves every item of the native registry for each engine in each style', async ({ request }) => {
+  const styles = ['vega', 'luma', 'lyra', 'maia', 'mira', 'nova', 'rhea', 'sera'];
+  for (const nativeStyle of styles.flatMap((style) => [`nativewind-${style}`, `uniwind-${style}`])) {
+    const root = `/r/styles/${nativeStyle}`;
+    const index = await request.get(`${root}/registry.json`);
+    expect(index.status(), `${root}/registry.json`).toBe(200);
+    const registry = (await index.json()) as RegistryIndex;
+    expect(registry.name).toBe('zui');
+    expect(registry.items.map(({ name }) => name).sort()).toEqual([...registryItemNames].sort());
+
+    const response = await request.get(`${root}/button.json`);
+    expect(response.status(), `${root}/button.json`).toBe(200);
+    const button = (await response.json()) as RegistryItem;
+    expect(button.files?.length).toBeGreaterThan(0);
+    for (const file of button.files ?? []) expect(file.content, file.path).toBeTruthy();
+    expect(button.registryDependencies).toContain('@zui/text');
+  }
+});
