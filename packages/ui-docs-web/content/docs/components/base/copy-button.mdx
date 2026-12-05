@@ -7,6 +7,10 @@ description: An icon button that copies its value to the clipboard, showing a ch
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,25 @@ pnpm dlx shadcn@latest add button @zui/lucide-check-icon @zui/lucide-copy-icon
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="copy-button" />
+
+The CLI writes `components/feedback/copy-button.tsx`, installs [Button](/docs/components/base/button?platform=react-native),
+[Icon](/docs/components/base/icon?platform=react-native) and [Text](/docs/components/base/text?platform=react-native), and adds
+`expo-clipboard` and `lucide-react-native`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { CopyButton } from '@/components/feedback/copy-button';
@@ -56,7 +78,31 @@ import { CopyButton } from '@/components/feedback/copy-button';
 
 Use it beside a value the reader might want to copy, such as a command or a code snippet's whole block.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="copy-button-demo" />
+
+```tsx
+import { CopyButton } from '@/components/feedback/copy-button';
+```
+
+```tsx
+<CopyButton value={command} />
+```
+
+Use it beside a value the reader might want to copy, such as a command or a code snippet's whole block.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### CopyButton
 
@@ -76,3 +122,36 @@ It defaults `variant` to `ghost` and `size` to `icon-xs`. A caller's `onClick` r
 permission, leaves the button idle. Its icon plays while the button is hovered or focused, and a caller's own
 pointer and focus handlers still run. It sets `data-slot="copy-button"` and `data-copied` while it shows its
 copied state. The check eases in, and reduced motion shows it at once.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### CopyButton
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native) except `children`, plus:
+
+| Prop          | Type                      | Default    |
+| ------------- | ------------------------- | ---------- |
+| `value`       | `string`                  | required   |
+| `label`       | `string`                  | `'Copy'`   |
+| `copiedLabel` | `string`                  | `'Copied'` |
+| `timeout`     | `number`                  | `2000`     |
+| `onCopied`    | `(value: string) => void` | -          |
+
+It defaults `variant` to `ghost` and `size` to `icon-xs`. After a successful copy it shows a check and takes
+`copiedLabel` as its name for `timeout` ms, then resets. A screen reader hears `copiedLabel` once the copy has
+succeeded: iOS through an announcement, Android and the web through a polite live region. A caller's `onPress`
+runs before the copy, and calling `event.preventDefault()` in it skips the copy; a write the clipboard refuses
+leaves the button idle. Pass `label` and `copiedLabel` translated.
+
+### Differences from the web
+
+- `onPress` stands in for the web's `onClick`.
+- The icon is static and the check shows at once; the web's icon plays while the button is hovered or focused,
+  which a phone has not, and its check eases in.
+- The web's `data-slot` and `data-copied` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

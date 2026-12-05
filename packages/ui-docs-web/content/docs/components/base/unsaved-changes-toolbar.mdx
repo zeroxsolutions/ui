@@ -7,6 +7,10 @@ description: A toolbar shown while a form has unsaved changes, with a polite mes
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add button spinner utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="unsaved-changes-toolbar" />
+
+The CLI writes `components/feedback/unsaved-changes-toolbar.tsx` and installs [Button](/docs/components/base/button?platform=react-native),
+[Spinner](/docs/components/base/spinner?platform=react-native), [Text](/docs/components/base/text?platform=react-native) and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -88,6 +109,50 @@ goes with it, so focus would fall to the page's body. Move focus first to an ele
 the field that was edited or the form's heading: in Reset's handler, and after a save when focus is inside
 the toolbar.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="unsaved-changes-toolbar-demo" />
+
+```tsx
+import {
+  UnsavedChangesToolbar,
+  UnsavedChangesToolbarActions,
+  UnsavedChangesToolbarMessage,
+  UnsavedChangesToolbarReset,
+  UnsavedChangesToolbarSave,
+} from '@/components/feedback/unsaved-changes-toolbar';
+```
+
+```tsx
+{
+  isDirty && (
+    <View pointerEvents="box-none" className="absolute inset-x-4 bottom-4 z-50 items-center">
+      <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
+        <UnsavedChangesToolbarMessage>
+          {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
+        </UnsavedChangesToolbarMessage>
+        <UnsavedChangesToolbarActions>
+          <UnsavedChangesToolbarReset onPress={reset}>Reset</UnsavedChangesToolbarReset>
+          <UnsavedChangesToolbarSave onPress={save}>
+            {isSaving ? 'Saving...' : 'Save changes'}
+          </UnsavedChangesToolbarSave>
+        </UnsavedChangesToolbarActions>
+      </UnsavedChangesToolbar>
+    </View>
+  );
+}
+```
+
+The toolbar stands where you put it. The `View` above, inside a parent that fills the screen, floats it 16px from the
+bottom edge; put it in the screen's own header to keep it there instead. Render it only while the form differs from its saved values, and write every word: the message and the labels change with the state. Use `error`
+after a save fails, with `Try again` on Save, and `attention` when the person tries to leave with changes unsaved.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -99,6 +164,10 @@ UnsavedChangesToolbar
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### UnsavedChangesToolbar
 
@@ -130,3 +199,50 @@ Renders shadcn's [`Button`](https://ui.shadcn.com/docs/components/base/button), 
 it takes except `variant` and `size`. Its children are the label. While saving it is disabled, stays
 focusable so focus does not move, and shows shadcn's `Spinner` before the label, hidden from a screen
 reader, which hears the message instead. It sets `data-slot="unsaved-changes-toolbar-save"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### UnsavedChangesToolbar
+
+Takes every prop of `View`, plus:
+
+| Prop    | Type                                              | Default     |
+| ------- | ------------------------------------------------- | ----------- |
+| `state` | `'default' \| 'saving' \| 'error' \| 'attention'` | `'default'` |
+
+It is a group for a screen reader, named by its message, through `aria-labelledby` on Android and
+through `accessibilityLabel` set to the message's text on iOS, which does not read `aria-labelledby`; pass `aria-label`
+or `accessibilityLabel` to name it yourself. It is as wide as its box up to the style's measure. `error` and `attention` turn the message destructive, and
+`attention` turns the border destructive too.
+
+### UnsavedChangesToolbarMessage
+
+Takes every prop of [Text](/docs/components/base/text?platform=react-native) except `children`, plus `children: string`.
+
+It names the group, and is a text with `accessibilityLiveRegion="polite"`, which Android reads out when it changes.
+The first message is passed to `AccessibilityInfo.announceForAccessibility` when the toolbar appears, on both
+platforms. On iOS a later change is passed to it as well, since iOS does not read the live region, so each platform
+speaks a change once.
+
+### UnsavedChangesToolbarActions
+
+Takes every prop of `View`. Its children are the Reset and Save buttons.
+
+### UnsavedChangesToolbarReset
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native) except `variant`, `size` and `children`, plus `children: string`.
+It is a small ghost button, disabled while the toolbar's `state` is `saving`.
+
+### UnsavedChangesToolbarSave
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native) except `variant`, `size` and `children`, plus `children: string`.
+It is a small button. While the toolbar's `state` is `saving` it is disabled and draws a
+[Spinner](/docs/components/base/spinner?platform=react-native) before its label, which you change to say so, such as `Saving...`. A disabled
+`Pressable` is still an element a screen reader reaches, announced as disabled, so a screen reader's focus stays on
+Save. The spinner is hidden from a screen reader, which hears the message.
+
+</PlatformTab>
+
+</PlatformTabs>

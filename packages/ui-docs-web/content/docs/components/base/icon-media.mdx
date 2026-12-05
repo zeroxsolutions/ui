@@ -7,6 +7,10 @@ description: A small square that holds one glyph, tinted through the caller's cl
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="icon-media" />
+
+The CLI writes `components/general/icon-media.tsx` and installs [Icon](/docs/components/base/icon?platform=react-native),
+[Text](/docs/components/base/text?platform=react-native) and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { IconMedia } from '@/components/general/icon-media';
@@ -63,10 +84,66 @@ It carries no meaning of its own, so one serves a model ability, a generation ty
 caller picks; give it an `aria-label`, and compose a tooltip around it when the glyph needs words. For
 a field's own text label, use [Icon Label](/docs/components/base/icon-label) instead.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="icon-media-demo" />
+
+```tsx
+import { IconMedia } from '@/components/general/icon-media';
+```
+
+```tsx
+<Tooltip>
+  <TooltipTrigger aria-label="Vision input">
+    <IconMedia className="bg-muted text-muted-foreground">
+      <Icon as={Eye} />
+    </IconMedia>
+  </TooltipTrigger>
+  <TooltipContent>
+    <Text>Vision input</Text>
+  </TooltipContent>
+</Tooltip>
+```
+
+It carries no meaning of its own, so one serves a model ability, a generation type or any icon the caller picks.
+Give it an `aria-label`, or name the [Tooltip](/docs/components/base/tooltip?platform=react-native) trigger around it, which a
+press opens. For a field's own text label, use [Icon label](/docs/components/base/icon-label?platform=react-native) instead.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### IconMedia
 
 Renders a `span` and takes every prop a `span` takes. The design system ships no tint for it; the
 caller's `className` supplies the colours. An svg child with no `size-*` class of its own is drawn at
 the style's size. It sets `data-slot="icon-media"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### IconMedia
+
+Takes every prop of React Native's `View`. The design system ships no tint for it; the caller's `className`
+supplies the colours. Its text classes, such as `text-muted-foreground`, go to the Icon and Text inside it, since
+a View draws no text colour, and the rest style the square. An Icon inside it with no `size-*` class of its own
+is drawn at the style's size. With an `aria-label` it is one element for a screen reader, announced as an image.
+
+### Differences from the web
+
+- The web sizes any child `svg`; the native square sizes an [Icon](/docs/components/base/icon?platform=react-native), which
+  takes the size through its container.
+- The web tooltip opens on hover; on a device the tooltip trigger around it opens on a press.
+
+</PlatformTab>
+
+</PlatformTabs>

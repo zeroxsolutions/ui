@@ -7,6 +7,10 @@ description: 'The top strip of a side panel: one or more rows of a title and tra
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,23 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="panel-header" />
+
+The CLI writes `components/layout/panel-header.tsx` and installs Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { PanelHeader, PanelHeaderActions, PanelHeaderRow, PanelHeaderTitle } from '@/components/layout/panel-header';
@@ -62,6 +82,38 @@ import { PanelHeader, PanelHeaderActions, PanelHeaderRow, PanelHeaderTitle } fro
 It paints no background, so it takes its panel's own (usually `bg-card`). Stack a second
 `PanelHeaderRow` for a header with a second line, such as a tab strip.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="panel-header-demo" />
+
+```tsx
+import { PanelHeader, PanelHeaderActions, PanelHeaderRow, PanelHeaderTitle } from '@/components/layout/panel-header';
+```
+
+```tsx
+<PanelHeader>
+  <PanelHeaderRow>
+    <PanelHeaderTitle>
+      <Text>Properties</Text>
+    </PanelHeaderTitle>
+    <PanelHeaderActions>
+      <Button variant="ghost" size="icon-sm" aria-label="Collapse panel">
+        <Icon as={PanelLeftClose} />
+      </Button>
+    </PanelHeaderActions>
+  </PanelHeaderRow>
+</PanelHeader>
+```
+
+It paints no background, so it takes its panel's own (usually `bg-card`). Stack a second `PanelHeaderRow` for a
+header with a second line, such as a tab strip.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -73,6 +125,10 @@ PanelHeader
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### PanelHeader
 
@@ -94,3 +150,30 @@ inline with it. It sets `data-slot="panel-header-title"`.
 
 Renders a `div` and takes every prop a `div` takes. The row's trailing buttons; never shrinks. It sets
 `data-slot="panel-header-actions"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### PanelHeader
+
+Takes every prop of React Native's `View`. The top strip of a side panel: one or more `PanelHeaderRow`s over a
+bottom border in the border colour.
+
+### PanelHeaderRow
+
+Takes every prop of React Native's `View`. One fixed-height row of the header, as high as the style's row: 40px in
+Vega, 36px in Lyra and Nova.
+
+### PanelHeaderTitle
+
+Takes every prop of React Native's `View`. The row's growing leading part: the title and anything inline with it.
+Its text goes in a [Text](/docs/components/base/text?platform=react-native).
+
+### PanelHeaderActions
+
+Takes every prop of React Native's `View`. The row's trailing buttons; never shrinks.
+
+</PlatformTab>
+
+</PlatformTabs>

@@ -37,6 +37,31 @@ const MOVED: Record<string, string> = {
   'components/record-field-group.mdx': 'packages/ui-docs-web/content/docs/components/base/record-field-group.mdx',
   'components/tag-input.mdx': 'packages/ui-docs-web/content/docs/components/base/tag-input.mdx',
   'components/width-handle.mdx': 'packages/ui-docs-web/content/docs/components/base/width-handle.mdx',
+  'components/copy-button.mdx': 'packages/ui-docs-web/content/docs/components/base/copy-button.mdx',
+  'components/password-strength-card.mdx':
+    'packages/ui-docs-web/content/docs/components/base/password-strength-card.mdx',
+  'components/permission-card.mdx': 'packages/ui-docs-web/content/docs/components/base/permission-card.mdx',
+  'components/reasoning-collapsible.mdx': 'packages/ui-docs-web/content/docs/components/base/reasoning-collapsible.mdx',
+  'components/unsaved-changes-toolbar.mdx':
+    'packages/ui-docs-web/content/docs/components/base/unsaved-changes-toolbar.mdx',
+  'components/unsaved-indicator.mdx': 'packages/ui-docs-web/content/docs/components/base/unsaved-indicator.mdx',
+  'components/animated-grid-pattern.mdx': 'packages/ui-docs-web/content/docs/components/base/animated-grid-pattern.mdx',
+  'components/meteors.mdx': 'packages/ui-docs-web/content/docs/components/base/meteors.mdx',
+  'components/chat-suggestion-item.mdx': 'packages/ui-docs-web/content/docs/components/base/chat-suggestion-item.mdx',
+  'components/collapsible-card.mdx': 'packages/ui-docs-web/content/docs/components/base/collapsible-card.mdx',
+  'components/icon-label.mdx': 'packages/ui-docs-web/content/docs/components/base/icon-label.mdx',
+  'components/icon-media.mdx': 'packages/ui-docs-web/content/docs/components/base/icon-media.mdx',
+  'components/center.mdx': 'packages/ui-docs-web/content/docs/components/base/center.mdx',
+  'components/floating-toolbar.mdx': 'packages/ui-docs-web/content/docs/components/base/floating-toolbar.mdx',
+  'components/page-container.mdx': 'packages/ui-docs-web/content/docs/components/base/page-container.mdx',
+  'components/panel-field-group.mdx': 'packages/ui-docs-web/content/docs/components/base/panel-field-group.mdx',
+  'components/panel-header.mdx': 'packages/ui-docs-web/content/docs/components/base/panel-header.mdx',
+  'components/panel-row.mdx': 'packages/ui-docs-web/content/docs/components/base/panel-row.mdx',
+  'components/responsive-grid.mdx': 'packages/ui-docs-web/content/docs/components/base/responsive-grid.mdx',
+  'components/scrollable-list.mdx': 'packages/ui-docs-web/content/docs/components/base/scrollable-list.mdx',
+  'components/closable-tab.mdx': 'packages/ui-docs-web/content/docs/components/base/closable-tab.mdx',
+  'components/command-menu.mdx': 'packages/ui-docs-web/content/docs/components/base/command-menu.mdx',
+  'components/tab-bar.mdx': 'packages/ui-docs-web/content/docs/components/base/tab-bar.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

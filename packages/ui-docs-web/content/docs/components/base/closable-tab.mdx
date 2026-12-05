@@ -7,6 +7,10 @@ description: One tab of a strip, whose close button shows the unsaved dot until 
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,25 @@ pnpm dlx shadcn@latest add button item utils @zui/family-context @zui/unsaved-in
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="closable-tab" />
+
+The CLI writes `components/navigation/closable-tab.tsx`, installs [Button](/docs/components/base/button?platform=react-native),
+[Icon](/docs/components/base/icon?platform=react-native), [Item](/docs/components/base/item?platform=react-native),
+[Unsaved indicator](/docs/components/base/unsaved-indicator?platform=react-native) and Utils, and adds `lucide-react-native`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -75,6 +97,45 @@ The consumer composes the parts with upstream `ItemContent` and `ItemActions`, a
 `ClosableTabList`. Use it for a strip whose tabs close, such as a strip of open files; give a tab `active` while
 its content is on show and `dirty` while that content has unsaved changes.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="closable-tab-demo" />
+
+```tsx
+import {
+  ClosableTab,
+  ClosableTabCloseButton,
+  ClosableTabList,
+  ClosableTabTitle,
+  ClosableTabTrigger,
+} from '@/components/navigation/closable-tab';
+```
+
+```tsx
+<ClosableTabList aria-label="Open files">
+  <ClosableTab active dirty>
+    <ClosableTabTrigger onPress={show}>
+      <ItemContent>
+        <ClosableTabTitle>page.tsx</ClosableTabTitle>
+      </ItemContent>
+    </ClosableTabTrigger>
+    <ItemActions>
+      <ClosableTabCloseButton aria-label="Close page.tsx" onPress={close} />
+    </ItemActions>
+  </ClosableTab>
+</ClosableTabList>
+```
+
+Compose the parts with [Item](/docs/components/base/item?platform=react-native)'s `ItemContent` and `ItemActions`, and place the
+tabs in a named `ClosableTabList`. Use it for a strip whose tabs close, such as a strip of open files; give a tab
+`active` while its content is on show and `dirty` while that content has unsaved changes.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -88,6 +149,10 @@ ClosableTabList
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### ClosableTab
 
@@ -134,3 +199,55 @@ plays its animation only while the button itself is hovered or focused, not mere
 It takes no Tab stop of its own: Delete on the focused tab clicks it. A click on it does not reach the tab, so
 closing a tab does not also activate it. It throws outside a `ClosableTabList`. It sets
 `data-slot="closable-tab-close-button"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### ClosableTab
+
+Takes every prop of [Item](/docs/components/base/item?platform=react-native) except `variant` and `size`, which it fixes to
+`outline` and `xs`, plus:
+
+| Prop     | Type      | Default |
+| -------- | --------- | ------- |
+| `active` | `boolean` | `false` |
+| `dirty`  | `boolean` | `false` |
+
+It is as wide as its content.
+
+### ClosableTabList
+
+The strip: a row `View` of role `tablist` that takes every prop a `View` takes; name it with `aria-label`.
+
+### ClosableTabTrigger
+
+The tab itself: a `Pressable` of role `tab` that takes every prop a `Pressable` takes. Its `onPress` shows the tab's
+content. It is selected while its `ClosableTab` is active. The close button sits beside it rather than inside it, so a
+screen reader reaches both. It throws outside a `ClosableTabList`.
+
+### ClosableTabTitle
+
+Takes every prop of `ItemTitle`. It is muted until its tab is active.
+
+### ClosableTabCloseButton
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native) except `children`, which it supplies: a ghost
+extra-small icon button with an X, named "Close" unless given its own `aria-label`. On a dirty tab that is not
+active, the [Unsaved indicator](/docs/components/base/unsaved-indicator?platform=react-native) sits before it. A press on it does
+not reach the tab, so closing a tab does not also activate it. It throws outside a `ClosableTabList`.
+
+### Differences from the web
+
+- The close button's X shows at all times, since a phone has no hover to reveal it. On a dirty tab the web shows the
+  unsaved dot in the X's place until the tab is hovered, focused or active; here the dot sits before the X while the
+  tab is dirty and not active.
+- `onPress` stands in for the web's `onClick`. The web's strip also moves the focus along its tabs with the arrow
+  keys, Home and End, closes the focused one with Delete and keeps the focus on a neighbour when a tab closes, and its
+  trigger activates with Enter or Space. The X is a static icon; the web's plays while the button is hovered
+  or focused.
+- The web's `data-slot`, `data-active` and `data-dirty` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

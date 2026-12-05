@@ -7,6 +7,10 @@ description: 'A list that scrolls under its header: a title and controls over a 
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add scroll-area utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="scrollable-list" />
+
+The CLI writes `components/layout/scrollable-list.tsx`, and installs
+[Scroll area](/docs/components/base/scroll-area?platform=react-native), [Text](/docs/components/base/text?platform=react-native) and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -88,7 +109,71 @@ It owns no list state: filtering, grouping, sorting and pagination are the calle
 such as `flex-1` in a column of one, so `ScrollableListContent` scrolls. A row, its controls and the placeholders of a
 list that loads are the caller's too, as the demo draws them.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="scrollable-list-demo" />
+
+```tsx
+import {
+  ScrollableList,
+  ScrollableListAction,
+  ScrollableListContent,
+  ScrollableListHeader,
+  ScrollableListTitle,
+} from '@/components/layout/scrollable-list';
+import { Button } from '@/components/ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
+import { Text } from '@/components/ui/text';
+```
+
+```tsx
+<ScrollableList className="flex-1">
+  <ScrollableListHeader>
+    <ScrollableListTitle>Invoices</ScrollableListTitle>
+    <ScrollableListAction>{search}</ScrollableListAction>
+  </ScrollableListHeader>
+  <ScrollableListContent>
+    <ItemGroup>
+      <Item size="sm">
+        <ItemContent>
+          <ItemTitle>March 2026</ItemTitle>
+          <ItemDescription>Paid</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button variant="outline" size="sm">
+            <Text>Download</Text>
+          </Button>
+        </ItemActions>
+      </Item>
+    </ItemGroup>
+  </ScrollableListContent>
+</ScrollableList>
+```
+
+It owns no list state: it does not filter, group, sort or paginate. Give it a height, such as `flex-1` in a column
+of one, so the content scrolls. A row, its controls and the placeholders of a list that loads are yours too, as the
+demo draws them.
+
+A `TabsList` in the header takes `basis-full` from the caller, so it has a line of its own:
+
+```tsx
+<ScrollableListHeader>
+  <ScrollableListTitle>Invoices</ScrollableListTitle>
+  <TabsList className="basis-full">{triggers}</TabsList>
+</ScrollableListHeader>
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```text
 ScrollableList
@@ -104,7 +189,30 @@ ScrollableList
             `-- ItemActions
 ```
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+```text
+ScrollableList
+|-- ScrollableListHeader
+|   |-- ScrollableListTitle
+|   `-- ScrollableListAction
+`-- ScrollableListContent
+    `-- ItemGroup
+        `-- Item
+            `-- ItemActions
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### ScrollableList
 
@@ -132,3 +240,38 @@ Renders a `div` and takes every prop a `div` takes. The row above the list: a ti
 
 Renders an `h3` and takes every prop an `h3` takes. The list's heading, growing to push the header's
 controls to its end. It sets `data-slot="scrollable-list-title"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### ScrollableList
+
+Takes every prop of a `View`. A column, whose own height its content scrolls in.
+
+### ScrollableListHeader
+
+Takes every prop of a `View`. A row of the title and trailing controls, wrapping onto a second line when they do not
+fit.
+
+### ScrollableListTitle
+
+Takes every prop of [Text](/docs/components/base/text?platform=react-native). The list's heading, announced as a heading,
+growing to push the header's controls to its end.
+
+### ScrollableListAction
+
+Takes every prop of a `View`. Trailing header controls, such as a search field or a refresh button.
+
+### ScrollableListContent
+
+Takes every prop of [ScrollArea](/docs/components/base/scroll-area?platform=react-native). The scrolling region filling the rest of
+the frame; its children stack with a gap.
+
+### Differences from the web
+
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

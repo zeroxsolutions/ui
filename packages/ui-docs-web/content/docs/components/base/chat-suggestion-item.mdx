@@ -7,6 +7,10 @@ description: One starter prompt in an empty conversation, an upstream Item rende
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add item utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="chat-suggestion-item" />
+
+The CLI writes `components/general/chat-suggestion-item.tsx` and installs
+[Item](/docs/components/base/item?platform=react-native) and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { ChatSuggestionItem } from '@/components/general/chat-suggestion-item';
@@ -77,7 +98,48 @@ import { ChatSuggestionItem } from '@/components/general/chat-suggestion-item';
 The consumer composes the empty state and each item's content around it. Use it for a starter prompt in an empty
 conversation; a plain upstream `Item` fits a row that is not itself selectable.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="chat-suggestion-item-demo" />
+
+```tsx
+import { ChatSuggestionItem } from '@/components/general/chat-suggestion-item';
+```
+
+```tsx
+<Empty>
+  <EmptyHeader>
+    <EmptyTitle>Start a conversation</EmptyTitle>
+  </EmptyHeader>
+  <EmptyContent>
+    <ItemGroup>
+      <ChatSuggestionItem prompt="Summarise this document" onSelectPrompt={send}>
+        <ItemMedia variant="icon">
+          <Icon as={FileText} />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Summarise</ItemTitle>
+        </ItemContent>
+      </ChatSuggestionItem>
+    </ItemGroup>
+  </EmptyContent>
+</Empty>
+```
+
+Use it for the starter prompts of an empty conversation, inside an
+[Empty](/docs/components/base/empty?platform=react-native) state.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### ChatSuggestionItem
 
@@ -93,3 +155,32 @@ An upstream `Item` at `size="sm"`, rendered as this button; upstream's own hover
 `onSelectPrompt`, after the caller's own `onClick`, unless that call `preventDefault()`s. Without
 `onSelectPrompt` it renders disabled - a read-only preview - unless `disabled` says otherwise. It sets
 `data-slot="chat-suggestion-item"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### ChatSuggestionItem
+
+Takes every prop of React Native's `Pressable`, plus:
+
+| Prop             | Type                       | Default  |
+| ---------------- | -------------------------- | -------- |
+| `prompt`         | `string`                   | required |
+| `onSelectPrompt` | `(prompt: string) => void` | -        |
+
+A small [Item](/docs/components/base/item?platform=react-native), announced as a button named by its content. Pressing it hands
+`prompt` to `onSelectPrompt`, after the caller's `onPress`, unless that handler called `event.preventDefault()`.
+Without `onSelectPrompt` it is disabled, a read-only preview, unless `disabled` says otherwise; a disabled item stays
+announced, as dimmed. Its background turns muted while it is held down and enabled.
+
+### Differences from the web
+
+- `onPress` stands in for the web's `onClick`, and pressing for hovering: the muted background the web draws while
+  the item is hovered shows while it is pressed.
+- The web's `text-left` is not set; a Text starts at the leading edge already.
+- The web's `data-slot` attribute is not set; a Pressable takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

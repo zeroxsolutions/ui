@@ -7,6 +7,10 @@ description: A thinking disclosure that opens itself while a reasoning stream is
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -60,7 +64,26 @@ pnpm dlx shadcn@latest add button collapsible utils @zui/lucide-brain-icon @zui/
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="reasoning-collapsible" />
+
+The CLI writes `components/feedback/reasoning-collapsible.tsx` and `hooks/use-reasoning-collapsible.ts`, installs
+[Button](/docs/components/base/button?platform=react-native), [Collapsible](/docs/components/base/collapsible?platform=react-native),
+[Icon](/docs/components/base/icon?platform=react-native), [Text](/docs/components/base/text?platform=react-native), Motion, Text children and
+Utils, and adds `lucide-react-native` and `react-native-reanimated`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -93,7 +116,50 @@ ends, once only, so a reader who reopens old reasoning keeps it open. `useReason
 `{ streaming, isOpen, duration }` from inside a `<ReasoningCollapsible>`; `duration` is the last stream's
 whole seconds, rounded up, undefined until one has ended, and it throws outside one.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="reasoning-collapsible-demo" />
+
+```tsx
+import {
+  ReasoningCollapsible,
+  ReasoningCollapsibleContent,
+  ReasoningCollapsibleTrigger,
+} from '@/components/feedback/reasoning-collapsible';
+import { useReasoningCollapsible } from '@/hooks/use-reasoning-collapsible';
+```
+
+```tsx
+function ReasoningLabel() {
+  const { streaming, duration } = useReasoningCollapsible();
+  return streaming ? 'Thinking...' : `Thought for ${duration ?? 'a few'} seconds`;
+}
+
+<ReasoningCollapsible streaming={isLive}>
+  <ReasoningCollapsibleTrigger>
+    <ReasoningLabel />
+  </ReasoningCollapsibleTrigger>
+  <ReasoningCollapsibleContent>{text}</ReasoningCollapsibleContent>
+</ReasoningCollapsible>;
+```
+
+The label and the body are the consumer's; `useReasoningCollapsible` hands the label its timing. It opens while
+`streaming` is true (unless `defaultOpen` is `false`) and closes about a second after the stream ends, once only,
+so a reader who reopens old reasoning keeps it open. `useReasoningCollapsible()` returns
+`{ streaming, isOpen, duration }` from inside a `<ReasoningCollapsible>`; `duration` is the last stream's whole
+seconds, rounded up, undefined until one has ended, and it throws outside one.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```text
 ReasoningCollapsible
@@ -102,7 +168,25 @@ ReasoningCollapsible
     `-- MarkdownView
 ```
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+```text
+ReasoningCollapsible
+|-- ReasoningCollapsibleTrigger
+`-- ReasoningCollapsibleContent
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### ReasoningCollapsible
 
@@ -131,3 +215,43 @@ It sets `data-slot="reasoning-collapsible-trigger"`.
 Renders shadcn's [`CollapsibleContent`](https://ui.shadcn.com/docs/components/base/collapsible) and takes
 every prop it takes. The reasoning body, in muted text under the trigger; unmounted while closed. It sets
 `data-slot="reasoning-collapsible-content"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### ReasoningCollapsible
+
+Takes every prop of [Collapsible](/docs/components/base/collapsible?platform=react-native) except `open`, plus:
+
+| Prop          | Type      | Default              |
+| ------------- | --------- | -------------------- |
+| `streaming`   | `boolean` | `false`              |
+| `defaultOpen` | `boolean` | value of `streaming` |
+
+A thinking / reasoning disclosure. It opens while `streaming` is true (unless `defaultOpen` is `false`) and closes
+itself once about a second after the stream ends. Each press on its trigger is reported through `onOpenChange`.
+
+### ReasoningCollapsibleTrigger
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native), drawn as a full-width small ghost Button
+announced as a button with its expanded state. Its `children` are the label, set in one line of Text, so a label
+component may return a string as above. The label fades to half opacity and back while the root is streaming,
+and stands still when the system asks for reduced motion. A brain icon leads it, and a chevron ends it, pointing
+up while the body is open.
+
+### ReasoningCollapsibleContent
+
+Takes every prop of [CollapsibleContent](/docs/components/base/collapsible?platform=react-native). The reasoning body, in small
+muted text under the trigger; unmounted while closed. A string body is set in a Text.
+
+### Differences from the web
+
+- The brain and the chevron are static icons; the web's play while the row is hovered or focused, which a phone
+  has not, and its chevron turns over where this one points up.
+- The web's `data-slot` and `data-streaming` attributes are not set; a View takes no data attributes.
+- `onOpenChange` is called with the open state alone; base-ui's event details have no counterpart on a device.
+
+</PlatformTab>
+
+</PlatformTabs>
