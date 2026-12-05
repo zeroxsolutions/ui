@@ -82,11 +82,7 @@
         "continuous": true,
         "options": {
           "cwd": "{projectRoot}",
-          "command": "opennextjs-cloudflare preview --env development",
-          "env": {
-            "CHOKIDAR_USEPOLLING": "1",
-            "CHOKIDAR_INTERVAL": "10000"
-          }
+          "command": "opennextjs-cloudflare populateCache local --env development && CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false node ../../tools/serve-worker.mjs --env development"
         }
       },
       "wrangler:deploy": {
