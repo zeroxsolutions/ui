@@ -110,6 +110,7 @@
       "export": {
         "dependsOn": [
           "...",
+          "^build",
           "^build-registry"
         ],
         "outputs": [
