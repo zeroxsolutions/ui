@@ -27,10 +27,15 @@ const GALLERY_DEMOS = ['icon-gallery-demo'];
 
 /**
  * The demos that set up what an item's own demo does not, for native-preview-e2e to drive in a browser: items laid
- * out right to left, a questionnaire with a disabled choice and a note of several lines, and a document opened on a
- * table.
+ * out right to left, a questionnaire with a disabled choice and a note of several lines, a document opened on a
+ * table, and a read-only email holding a link.
  */
-const BROWSER_CASE_DEMOS = ['direction-controls-demo', 'questionnaire-review-demo', 'document-editor-table-demo'];
+const BROWSER_CASE_DEMOS = [
+  'direction-controls-demo',
+  'questionnaire-review-demo',
+  'document-editor-table-demo',
+  'email-editor-read-only-demo',
+];
 const drawnItems = registry.items
   .filter((item) => DRAWN_TYPES.has(item.type) && !isAnimatedIcon(item))
   .map((item) => item.name);

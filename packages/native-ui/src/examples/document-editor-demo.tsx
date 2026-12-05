@@ -19,6 +19,7 @@ function textOf(node: NodeJSON): string {
 /** The features the demo's editor holds, which its viewer draws the blocks of. */
 const DEMO_FEATURES = [
   'standard',
+  'link',
   'columns',
   'toggleHeading',
   'callout',
@@ -74,6 +75,7 @@ function DocumentEditorDemo(): ReactNode {
   return (
     <View className="gap-4">
       <DocumentEditor
+        label="Trip notes"
         features={[...DEMO_FEATURES]}
         content={documentEditorDemoContent}
         upload={simulatedNativeUpload}

@@ -265,6 +265,7 @@ const editorDemoNames: readonly string[] = [
   'document-editor-demo',
   'document-editor-table-demo',
   'email-editor-demo',
+  'email-editor-read-only-demo',
   'sms-editor-demo',
 ];
 

@@ -33,8 +33,8 @@ const TABLE_DOCUMENT: DocJSON = {
 
 /**
  * A Document Editor opened on an image, a table and a code block, whose layout the author sets from the native layout
- * panel and the width handles in the content, under a caption the host draws outside the content, and the document
- * it saves.
+ * panel and the width handles in the content, under a caption and a Save the host draws outside the content, and
+ * over the document it saves.
  */
 function DocumentEditorTableDemo(): ReactNode {
   const editor = useRef<DocumentEditorHandle | null>(null);
@@ -42,6 +42,10 @@ function DocumentEditorTableDemo(): ReactNode {
   return (
     <View className="gap-4">
       <Text>Quarterly figures</Text>
+      {/* Above the editor: the toolbar docked over the keyboard while the content has the focus covers what is below. */}
+      <Button onPress={() => setSaved(JSON.stringify(editor.current?.getJSON() ?? null))}>
+        <Text>Save</Text>
+      </Button>
       <DocumentEditor
         features={['standard', 'image', 'table', 'codeBlock']}
         content={TABLE_DOCUMENT}
@@ -49,9 +53,6 @@ function DocumentEditorTableDemo(): ReactNode {
           editor.current = ready;
         }}
       />
-      <Button onPress={() => setSaved(JSON.stringify(editor.current?.getJSON() ?? null))}>
-        <Text>Save</Text>
-      </Button>
       <View role="region" aria-label="Saved document">
         <Text>{saved}</Text>
       </View>

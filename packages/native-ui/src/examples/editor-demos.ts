@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { DocumentEditorDemo } from './document-editor-demo';
 import { DocumentEditorTableDemo } from './document-editor-table-demo';
 import { EmailEditorDemo } from './email-editor-demo';
+import { EmailEditorReadOnlyDemo } from './email-editor-read-only-demo';
 import { SmsEditorDemo } from './sms-editor-demo';
 
 /**
@@ -14,6 +15,7 @@ const editorDemos: Readonly<Record<string, ComponentType>> = {
   'document-editor-demo': DocumentEditorDemo,
   'document-editor-table-demo': DocumentEditorTableDemo,
   'email-editor-demo': EmailEditorDemo,
+  'email-editor-read-only-demo': EmailEditorReadOnlyDemo,
   'sms-editor-demo': SmsEditorDemo,
 };
 

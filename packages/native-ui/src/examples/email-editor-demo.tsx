@@ -5,6 +5,7 @@ import { createEmailRenderer } from '@zeroxsolutions/editor-core/template/email/
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { DEFAULT_UPLOAD_MESSAGES } from '@/components/editor/web/editor/document/uploads/upload';
 import { DEFAULT_IMAGE_WORDS } from '@/components/editor/web/editor/document/features/image/image-words';
+import type { EditorPresetsPanelMessages } from '@/components/editor/web/editor/document/features/presets/editor-presets-panel-messages';
 
 import { EmailEditor, type EmailEditorPreviewInput, type EmailEditorRenderer } from '@/components/editor/email-editor';
 import type { NativeUpload } from '@/lib/native-uploads';
@@ -112,6 +113,14 @@ const FRENCH: Partial<ProfileEditorMessages> = {
   },
 };
 
+/** The words a French host hands the presets panel the editor opens. */
+const FRENCH_PRESETS_PANEL: EditorPresetsPanelMessages = {
+  title: 'Modèles',
+  search: 'Chercher un modèle',
+  empty: 'Aucun modèle ne va ici',
+  notAtCaret: 'Ne va pas où le toucher le pose ; glissez-le à un endroit qui le prend',
+};
+
 /** Stores a file after a second, reporting ten steps of progress, and answers the address it is read from. */
 const SIMULATED_UPLOAD: NativeUpload = (_file, { signal, onProgress }) =>
   new Promise((resolve, reject) => {
@@ -153,6 +162,11 @@ function EmailEditorDemo(): ReactNode {
           <Text>Français</Text>
         </ToggleGroupItem>
       </ToggleGroup>
+      <Text>
+        {french
+          ? "Le profil exige un code promo qu'aucun bloc n'affiche encore : l'éditeur s'ouvre sur ce problème."
+          : 'The profile requires a promo code that no block prints yet, so the editor opens on that problem.'}
+      </Text>
       <EmailEditor
         // The content reads the host's upload words once, so another language opens a new editor.
         key={language}
@@ -164,6 +178,7 @@ function EmailEditorDemo(): ReactNode {
         renderer={EMAIL_RENDERER}
         previewInput={PREVIEW_INPUT}
         presets={PRESETS}
+        presetsPanelMessages={french ? FRENCH_PRESETS_PANEL : undefined}
         upload={SIMULATED_UPLOAD}
         uploadLimits={{ maxBytes: 1_000_000 }}
         onChange={setBlocks}
