@@ -54,11 +54,25 @@ describe('the native editor items', () => {
 
   it('declares the types of each package the closure imports that ships none, for a host that type checks', () => {
     const item = items.find((candidate) => candidate.name === EDITOR_CONTENT);
-    const declared = new Set((item?.devDependencies ?? []).map(packageName));
+    const declared = new Set((item?.dependencies ?? []).map(packageName));
     const untyped = closure.packages.filter((name) => !HOST_PACKAGES.has(name) && !shipsTypes(name));
 
     expect(untyped).toContain('react-dom');
     expect(untyped.map(typesPackageOf).filter((types) => !declared.has(types))).toEqual([]);
+  });
+
+  it("pins react-dom's types at the minor of the react-dom the SDK installs", () => {
+    const sdk = JSON.parse(readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8')) as Record<
+      string,
+      string
+    >;
+    const minorOf = (version: string) => /(\d+)\.(\d+)/.exec(version)?.slice(1, 3).join('.');
+    const types = items
+      .find((candidate) => candidate.name === EDITOR_CONTENT)
+      ?.dependencies?.find((dependency) => packageName(dependency) === '@types/react-dom');
+
+    expect(types).toMatch(/^@types\/react-dom@\d+\.\d+\.\d+$/);
+    expect(minorOf(types ?? '')).toBe(minorOf(sdk['react-dom'] ?? ''));
   });
 
   it('no editor item writes a file the native ui items write', () => {
