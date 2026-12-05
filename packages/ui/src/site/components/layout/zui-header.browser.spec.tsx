@@ -15,7 +15,6 @@ import { SiteSearch } from '../navigation/site-search';
 import { ZuiHeader } from './zui-header';
 
 const nav: SiteNav = {
-  locate: () => ({ platform: 'web' }),
   home: () => '/',
   items: () =>
     ['Docs', 'Components', 'Blocks', 'Icons', 'Editor'].map((label) => ({
@@ -23,8 +22,6 @@ const nav: SiteNav = {
       label,
       pattern: `/${label.toLowerCase()}{/*rest}`,
     })),
-  counterpart: () => '/native',
-  withEngine: (href) => href,
 };
 
 const header = (search: ReactNode): ReactNode => (
@@ -32,7 +29,7 @@ const header = (search: ReactNode): ReactNode => (
     <SiteNavProvider nav={nav}>
       <SidebarProvider>
         <div className="w-full min-w-0">
-          <ZuiHeader docs={{ web: [] }}>{search}</ZuiHeader>
+          <ZuiHeader docs={[]}>{search}</ZuiHeader>
         </div>
       </SidebarProvider>
     </SiteNavProvider>
@@ -42,6 +39,15 @@ const header = (search: ReactNode): ReactNode => (
 // A font that lands after the first measure changes every width.
 beforeAll(async () => {
   await document.fonts.load('16px "Geist Variable"');
+});
+
+describe('ZuiHeader', () => {
+  it('draws no platform switch', async () => {
+    await render(header(<SiteSearch docs={[]} onSearch={() => Promise.resolve([])} />));
+
+    await expect.element(page.getByRole('banner')).toBeVisible();
+    await expect.element(page.getByRole('navigation', { name: 'Platform' })).not.toBeInTheDocument();
+  });
 });
 
 describe.each(PLATFORM_STYLES.web.flatMap((style) => (['light', 'dark'] as const).map((theme) => ({ style, theme }))))(
@@ -57,7 +63,7 @@ describe.each(PLATFORM_STYLES.web.flatMap((style) => (['light', 'dark'] as const
     it('keeps every control in reach at every width', { timeout: 60_000 }, async () => {
       document.documentElement.classList.add(`style-${style}`);
       document.documentElement.classList.toggle('dark', theme === 'dark');
-      await render(header(<SiteSearch docs={{ web: [] }} onSearch={() => Promise.resolve([])} />));
+      await render(header(<SiteSearch docs={[]} onSearch={() => Promise.resolve([])} />));
       const row = page.getByRole('banner').element().firstElementChild;
       if (!row) throw new Error('the header has no row');
 

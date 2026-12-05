@@ -10,9 +10,8 @@ import {
   SplitHeaderNav,
 } from '../../../../registry/bases/base-ui/components/layout/split-header';
 import { Separator } from '../../../../registry/bases/base-ui/ui/separator';
-import { useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
+import type { DocsPageGroup } from '../../lib/docs-pages';
 import { SiteLogo } from '../general/site-logo';
-import { PlatformSwitch } from '../navigation/platform-switch';
 import { SiteHomeLink } from '../navigation/site-home-link';
 import { SiteLinkNav } from '../navigation/site-link-nav';
 import { SiteNavSheet } from '../navigation/site-nav-sheet';
@@ -20,7 +19,7 @@ import { StylePicker } from '../navigation/style-picker';
 
 interface ZuiHeaderProps extends ComponentProps<typeof SplitHeader> {
   /** The docs the app serves, which the phone's menu lists. */
-  docs: SiteDocsPages;
+  docs: DocsPageGroup[];
 }
 
 /**
@@ -28,11 +27,10 @@ interface ZuiHeaderProps extends ComponentProps<typeof SplitHeader> {
  * the host and a `SiteNavProvider`.
  */
 function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
-  const { platform } = useSiteSections();
   return (
     <SplitHeader data-slot="zui-header" {...props}>
-      {/* On a phone the menu's word gives way first, then the name's, then the platforms' padding. The factors are so
-          far apart because a word gives way whole at the first fraction of a pixel it lacks. */}
+      {/* On a phone the menu's word gives way first, then the name's. The factors are so far apart because a word
+          gives way whole at the first fraction of a pixel it lacks. */}
       <SiteHomeLink className="max-sm:min-w-9 sm:shrink-0">
         <SiteLogo />
         <SplitHeaderLabel>ZUI</SplitHeaderLabel>
@@ -46,9 +44,8 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
         </SplitHeaderNav>
       </div>
       <SplitHeaderActions className="min-w-0 shrink">
-        <PlatformSwitch className="max-sm:min-w-0 max-sm:*:data-[slot=link-tabs-list]:min-w-0" />
         <div className="hidden md:block">
-          <StylePicker platform={platform} />
+          <StylePicker platform="web" />
         </div>
         {/* It gives up its width, down to what it holds, before the header overflows, as a style's wider type leaves
             less of it. */}

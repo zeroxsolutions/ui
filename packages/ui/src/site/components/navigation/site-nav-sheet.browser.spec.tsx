@@ -15,14 +15,11 @@ import { SiteNavSheet } from './site-nav-sheet';
 const groups: DocsPageGroup[] = [{ pages: [{ name: 'Introduction', url: '/docs' }] }];
 
 const nav: SiteNav = {
-  locate: (pathname) => ({ platform: pathname.startsWith('/native') ? 'native' : 'web' }),
   home: () => '/',
   items: () => [
     { href: '/blocks', label: 'Blocks', pattern: '/blocks' },
     { href: '/components/base', label: 'Components', pattern: '/components{/*rest}' },
   ],
-  counterpart: () => '/',
-  withEngine: (href) => href,
 };
 
 function renderNav(pathname = '/docs') {
@@ -30,7 +27,7 @@ function renderNav(pathname = '/docs') {
     <TestHost pathname={pathname}>
       <SiteNavProvider nav={nav}>
         <SidebarProvider>
-          <SiteNavSheet docs={{ web: groups }} />
+          <SiteNavSheet docs={groups} />
         </SidebarProvider>
       </SiteNavProvider>
     </TestHost>,
@@ -91,15 +88,7 @@ describe('SiteNavSheet', () => {
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('offers the native style picker on a native page', async () => {
-    await renderNav('/native/components/nativewind/button');
-
-    await userEvent.click(menu());
-
-    await expect.element(page.getByRole('dialog').getByRole('button', { name: /^Style\s*Vega/ })).toBeVisible();
-  });
-
-  it('offers the web style picker on a web page', async () => {
+  it('offers the style picker', async () => {
     await renderNav();
 
     await userEvent.click(menu());

@@ -12,11 +12,7 @@ interface SectionNotFoundProps extends ComponentProps<'div'> {
   children: ReactNode;
 }
 
-/**
- * A section's 404 body: the section's pages in place of the one asked for. The other platform's switch
- * links a page's counterpart without knowing whether this platform has it, so a reader who lands here
- * picks from the section instead.
- */
+/** A section's 404 body: the section's pages in place of the one asked for, for the reader to pick from. */
 function SectionNotFound({ section, className, children, ...props }: SectionNotFoundProps): ReactNode {
   const headingId = useId();
 

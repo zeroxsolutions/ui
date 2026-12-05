@@ -4,7 +4,7 @@ import { DocsNotFoundPage } from '@zeroxsolutions/ui-docs-web/pages/docs-not-fou
 
 import { docsSectionPages } from '@/lib/source';
 
-/** What a docs path the content lacks answers, with its 404, such as a native-only component's counterpart. */
+/** What a docs path the content lacks answers, with its 404. */
 export default function DocsNotFound(): ReactNode {
   const { docs, components } = docsSectionPages();
   return <DocsNotFoundPage docs={docs} components={components} />;

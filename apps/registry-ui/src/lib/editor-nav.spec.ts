@@ -67,10 +67,7 @@ describe('inEditorZone', () => {
     },
   );
 
-  it.each(['/', '/docs', '/docs/editor-foo', '/docs/components/base/button', '/native/docs'])(
-    'keeps %s in this app',
-    (href) => {
-      expect(inEditorZone(href)).toBe(false);
-    },
-  );
+  it.each(['/', '/docs', '/docs/editor-foo', '/docs/components/base/button'])('keeps %s in this app', (href) => {
+    expect(inEditorZone(href)).toBe(false);
+  });
 });

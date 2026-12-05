@@ -13,7 +13,7 @@ describe('inZone', () => {
     },
   );
 
-  it.each(['/', '/docs', '/docs/installation', '/docs/editor-foo', '/docs/components/base/button', '/native/docs'])(
+  it.each(['/', '/docs', '/docs/installation', '/docs/editor-foo', '/docs/components/base/button'])(
     'hands %s to another zone',
     (href) => {
       expect(inZone(href)).toBe(false);

@@ -47,7 +47,7 @@ export function styleHref<P extends Platform>(
 
 /** Where a style is read: a native one under its engine, a web one under its base. */
 export type RegistryStyleOf =
-  | { platform: 'native'; engine: NativeEngine; style: PlatformStyle<'native'> }
+  | { platform: 'native'; engine: NativeEngine; style: PlatformStyle<'web'> }
   | { platform: 'web'; base: ComponentBase; style: PlatformStyle<'web'> };
 
 /** The registry style an app names as `style` in `components.json`, and the CLI fills `{style}` from: `uniwind-nova`, `base-vega`. */

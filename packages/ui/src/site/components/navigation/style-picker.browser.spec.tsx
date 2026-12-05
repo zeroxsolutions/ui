@@ -33,13 +33,13 @@ describe('StylePicker before it hydrates', () => {
   });
 });
 
-const BUTTON = '/native/components/nativewind/button';
+const BUTTON = '/docs/components/base/button';
 
 /** The picker on a page at `pathname` whose query is `search`. */
-function picker(platform: 'web' | 'native', pathname = BUTTON, search = '') {
+function picker(pathname = BUTTON, search = '') {
   return render(
     <TestHost pathname={pathname} search={search}>
-      <StylePicker platform={platform} />
+      <StylePicker platform="web" />
     </TestHost>,
   );
 }
@@ -61,54 +61,43 @@ describe('StylePicker', () => {
   drawnInNova();
 
   it("shows a pasted link's style over the one the reader picked last", async () => {
-    localStorage.setItem('zui:style:native', 'nova');
+    localStorage.setItem('zui:style:web', 'rhea');
 
-    await picker('native', BUTTON, '?style=vega');
+    await picker(BUTTON, '?style=vega');
 
     await expect.element(trigger()).toHaveTextContent('Vega');
   });
 
   it('shows the style the reader picked last where the URL names none', async () => {
-    localStorage.setItem('zui:style:native', 'nova');
+    localStorage.setItem('zui:style:web', 'rhea');
 
-    await picker('native');
+    await picker();
 
-    await expect.element(trigger()).toHaveTextContent('Nova');
+    await expect.element(trigger()).toHaveTextContent('Rhea');
   });
 
-  it("links each of the platform's styles, writing no ?style= for the default and keeping the rest of the query", async () => {
-    await picker('native', BUTTON, '?style=nova&q=x');
+  it('links each of the styles, writing no ?style= for the default and keeping the rest of the query', async () => {
+    await picker(BUTTON, '?style=rhea&q=x');
 
     await userEvent.click(trigger());
 
-    await expect.element(page.getByRole('menuitem', { name: 'Vega' })).toHaveAttribute('href', `${BUTTON}?q=x`);
-    const nova = page.getByRole('menuitem', { name: 'Nova' });
-    await expect.element(nova).toHaveAttribute('href', `${BUTTON}?style=nova&q=x`);
-    await expect.element(nova).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('lists the web styles on a web page', async () => {
-    await picker('web', '/docs/installation');
-
-    await userEvent.click(trigger());
-
-    await expect.element(page.getByRole('menuitem', { name: 'Nova' })).toHaveAttribute('href', '/docs/installation');
-    await expect
-      .element(page.getByRole('menuitem', { name: 'Rhea' }))
-      .toHaveAttribute('href', '/docs/installation?style=rhea');
+    await expect.element(page.getByRole('menuitem', { name: 'Nova' })).toHaveAttribute('href', `${BUTTON}?q=x`);
+    const rhea = page.getByRole('menuitem', { name: 'Rhea' });
+    await expect.element(rhea).toHaveAttribute('href', `${BUTTON}?style=rhea&q=x`);
+    await expect.element(rhea).toHaveAttribute('aria-current', 'page');
   });
 
   it('remembers the style a reader picks, for pages whose URL names none', async () => {
-    await picker('native', '/native/docs');
+    await picker('/docs');
     await userEvent.click(trigger());
 
-    await userEvent.click(page.getByRole('menuitem', { name: 'Nova' }));
+    await userEvent.click(page.getByRole('menuitem', { name: 'Rhea' }));
 
-    await expect.element(trigger()).toHaveTextContent('Nova');
+    await expect.element(trigger()).toHaveTextContent('Rhea');
   });
 
   it("leaves the style in use's check as drawn under reduced motion", async () => {
-    await picker('web', '/docs/installation');
+    await picker('/docs/installation');
     await userEvent.click(trigger());
     const item = page.getByRole('menuitem', { name: 'Nova' });
     await expect.element(item).toBeVisible();
@@ -124,7 +113,7 @@ describe('StylePicker with motion', () => {
   playMotion();
 
   it("plays the trigger's icon while the pointer or the focus is on it", async () => {
-    await picker('native');
+    await picker();
 
     await userEvent.hover(trigger());
     await expectPlaying(trigger().element(), drawingIn(trigger().element()));
@@ -137,19 +126,19 @@ describe('StylePicker with motion', () => {
   });
 
   it('plays the check of the style in use as the highlight reaches it, and again as it comes back', async () => {
-    await picker('native', BUTTON, '?style=nova');
+    await picker(BUTTON, '?style=rhea');
     await userEvent.click(trigger());
-    const nova = page.getByRole('menuitem', { name: 'Nova' });
-    await expect.element(nova).toBeVisible();
-    const rest = await settled(nova.element());
+    const rhea = page.getByRole('menuitem', { name: 'Rhea' });
+    await expect.element(rhea).toBeVisible();
+    const rest = await settled(rhea.element());
 
-    await userEvent.hover(nova);
-    await expectPlaying(nova.element(), rest);
+    await userEvent.hover(rhea);
+    await expectPlaying(rhea.element(), rest);
     await userEvent.hover(page.getByRole('menuitem', { name: 'Vega' }));
-    await settled(nova.element());
-    await expectStill(nova.element());
+    await settled(rhea.element());
+    await expectStill(rhea.element());
 
-    await userEvent.hover(nova);
-    await expectPlaying(nova.element(), rest);
+    await userEvent.hover(rhea);
+    await expectPlaying(rhea.element(), rest);
   });
 });

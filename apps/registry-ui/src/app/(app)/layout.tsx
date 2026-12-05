@@ -13,15 +13,13 @@ import { RegistrySearch } from '@/components/navigation/registry-search';
 import { docsGroups } from '@/lib/docs-tree';
 import { PlatformNavProvider } from '@/providers/platform-nav-provider';
 
-const docs = { web: docsGroups };
-
 export default function AppLayout({ children }: { children: ReactNode }): ReactNode {
   return (
     <PlatformNavProvider>
       <SiteLayout>
         <SiteLayoutHeader>
-          <ZuiHeader docs={docs}>
-            <RegistrySearch docs={docs} />
+          <ZuiHeader docs={docsGroups}>
+            <RegistrySearch docs={docsGroups} />
           </ZuiHeader>
         </SiteLayoutHeader>
         <SiteLayoutMain>{children}</SiteLayoutMain>

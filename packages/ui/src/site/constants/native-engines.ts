@@ -1,11 +1,11 @@
 /**
- * The styling engines a native item is published for, each the `<engine>` segment of
- * `/native/components/<engine>` and `/native/blocks/<engine>`, and the first half of its registry style
- * (`nativewind-vega`). `native-engines.config.mjs` lists them too, for the Next config's redirects.
+ * The styling engines a native item is published for, each the value of a docs page's `?engine=` and the
+ * first half of its registry style (`nativewind-vega`). `native-engines.config.mjs` lists them too, for
+ * the review server, which runs before anything compiles TypeScript.
  */
 export const NATIVE_ENGINES = ['nativewind', 'uniwind'] as const satisfies readonly string[];
 
-/** The engine a link lands on when nothing names one: an old `/docs/native/<name>` URL, or a reader with none remembered. */
+/** The engine a page opens on when neither its URL nor the reader's last choice names one. */
 export const DEFAULT_NATIVE_ENGINE = 'nativewind' satisfies (typeof NATIVE_ENGINES)[number];
 
 /** Each engine as the site names it to a reader. */

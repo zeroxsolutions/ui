@@ -5,43 +5,40 @@ import { currentStyle, parseStyle, registryStyle, styleHref } from './style-choi
 
 describe('parseStyle', () => {
   it("takes a style the platform publishes, and nothing else, as a URL's or a store's value", () => {
-    expect(parseStyle('native', 'nova')).toBe('nova');
     expect(parseStyle('web', 'rhea')).toBe('rhea');
-    expect(parseStyle('native', 'rhea')).toBe('rhea');
-    expect(parseStyle('native', 'base-nova')).toBeUndefined();
-    expect(parseStyle('native', 'Nova')).toBeUndefined();
-    expect(parseStyle('native', '')).toBeUndefined();
-    expect(parseStyle('native', null)).toBeUndefined();
+    expect(parseStyle('web', 'base-nova')).toBeUndefined();
+    expect(parseStyle('web', 'Nova')).toBeUndefined();
+    expect(parseStyle('web', '')).toBeUndefined();
+    expect(parseStyle('web', null)).toBeUndefined();
   });
 });
 
 describe('currentStyle', () => {
   it("shows a pasted link's style over the one the reader last chose", () => {
-    expect(currentStyle('native', 'vega', 'nova')).toBe('vega');
+    expect(currentStyle('web', 'vega', 'rhea')).toBe('vega');
   });
 
   it("shows the reader's last choice where the URL names none", () => {
-    expect(currentStyle('native', null, 'nova')).toBe('nova');
+    expect(currentStyle('web', null, 'rhea')).toBe('rhea');
   });
 
   it('falls back past a style the platform does not publish, to the last choice and then the default', () => {
-    expect(currentStyle('native', 'base-nova', 'nova')).toBe('nova');
-    expect(currentStyle('native', 'base-nova', 'nativewind-luma')).toBe('vega');
+    expect(currentStyle('web', 'base-vega', 'rhea')).toBe('rhea');
+    expect(currentStyle('web', 'base-vega', 'nativewind-luma')).toBe('nova');
     expect(currentStyle('web', null, null)).toBe('nova');
   });
 });
 
 describe('styleHref', () => {
   it('writes a style other than the default as ?style=, keeping the rest of the query', () => {
-    expect(styleHref('/native/components/nativewind/button', '', 'native', 'nova')).toBe(
-      '/native/components/nativewind/button?style=nova',
+    expect(styleHref('/docs/components/base/button', '', 'web', 'rhea')).toBe(
+      '/docs/components/base/button?style=rhea',
     );
     expect(styleHref('/docs/installation', '?q=x', 'web', 'vega')).toBe('/docs/installation?q=x&style=vega');
   });
 
   it('writes no ?style= for the default, and drops one the URL had', () => {
-    expect(styleHref('/native/docs', '', 'native', 'vega')).toBe('/native/docs');
-    expect(styleHref('/native/docs', '?style=nova', 'native', 'vega')).toBe('/native/docs');
+    expect(styleHref('/docs', '', 'web', 'nova')).toBe('/docs');
     expect(styleHref('/docs', '?style=vega&q=x', 'web', 'nova')).toBe('/docs?q=x');
   });
 });

@@ -3,12 +3,10 @@ import { useSyncExternalStore } from 'react';
 import { DEFAULT_DOCS_PLATFORM, DOCS_PLATFORMS } from '../constants/docs-platforms';
 import { DEFAULT_NATIVE_ENGINE, NATIVE_ENGINES } from '../constants/native-engines';
 import { DEFAULT_NATIVE_INSTALL_FORM, NATIVE_INSTALL_FORMS } from '../constants/native-install-forms';
-import { DEFAULT_PREVIEW_PLATFORM, PREVIEW_PLATFORMS } from '../constants/preview-platforms';
 import type { DocsPlatform } from '../types/docs-platform';
 import type { NativeEngine } from '../types/native-engine';
 import type { NativeInstallForm } from '../types/native-install-form';
 import type { Platform, PlatformStyle } from '../types/platform';
-import type { PreviewPlatform } from '../types/preview-platform';
 
 // `storage` fires only in the other tabs, so a write here announces itself to this tab's readers too.
 const CHANGED = 'zui:remembered-choice';
@@ -18,8 +16,6 @@ const DOCS_PLATFORM_KEY = 'zui:platform';
 const ENGINE_KEY = 'zui:native-engine';
 
 const INSTALL_FORM_KEY = 'zui:native-install-form';
-
-const PREVIEW_PLATFORM_KEY = 'zui:native-preview-platform';
 
 /** Where the style the reader last picked on `platform` is stored. */
 export function styleKey(platform: Platform): string {
@@ -110,18 +106,4 @@ export function useRememberedInstallForm(): NativeInstallForm {
 /** Remembers `form` as the one every native add command on every page opens on. */
 export function rememberInstallForm(form: NativeInstallForm): void {
   write(INSTALL_FORM_KEY, form);
-}
-
-/**
- * The platform the reader last picked for a native page's preview, or the default; the default too while
- * the page renders on the server and hydrates.
- */
-export function useRememberedPreviewPlatform(): PreviewPlatform {
-  const stored = useStored(PREVIEW_PLATFORM_KEY);
-  return PREVIEW_PLATFORMS.find((platform) => platform === stored) ?? DEFAULT_PREVIEW_PLATFORM;
-}
-
-/** Remembers `platform` as the one every native page's preview shows. */
-export function rememberPreviewPlatform(platform: PreviewPlatform): void {
-  write(PREVIEW_PLATFORM_KEY, platform);
 }

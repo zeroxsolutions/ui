@@ -16,14 +16,15 @@ import {
   NavSheetTitle,
   NavSheetTrigger,
 } from '../../../../registry/bases/base-ui/components/navigation/nav-sheet';
-import { useSitePages, useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
+import { useSitePages, useSiteSections } from '../../hooks/use-site-sections';
+import type { DocsPageGroup } from '../../lib/docs-pages';
 
 import { SiteSidebar } from './site-sidebar';
 import { StylePicker } from './style-picker';
 
 interface SiteNavSheetProps extends Omit<ComponentProps<typeof NavSheet>, 'items' | 'current' | 'children'> {
   /** The docs the app serves, listed group by group under the site's sections. */
-  docs: SiteDocsPages;
+  docs: DocsPageGroup[];
 }
 
 /**
@@ -31,7 +32,7 @@ interface SiteNavSheetProps extends Omit<ComponentProps<typeof NavSheet>, 'items
  * with the style picker the header hides at that width. Reads the host and a `SiteNavProvider`.
  */
 function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
-  const { platform, sections, current } = useSiteSections();
+  const { sections, current } = useSiteSections();
   const groups = useSitePages(docs);
 
   return (
@@ -43,7 +44,7 @@ function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
         <NavSheetHeader>
           <NavSheetTitle>Menu</NavSheetTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <StylePicker platform={platform} />
+            <StylePicker platform="web" />
           </div>
         </NavSheetHeader>
         {/* The docs layout's own sidebar keeps the morph's name; this copy can be mounted at the same time,

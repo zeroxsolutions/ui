@@ -2,7 +2,6 @@ import { DEFAULT_COMPONENT_BASE } from '@zeroxsolutions/ui/site/constants/compon
 import type { SiteNavItem } from '@zeroxsolutions/ui/site/types/site-nav-item';
 import { editorDocsRoute } from '@zeroxsolutions/editor-docs-web/routes';
 
-import { nativeDocsRoute } from '@/routes/native-paths';
 import { webBlocksRoute, webComponentsRoute, webDocsRoute, webHomeRoute, webIconsRoute } from '@/routes/web-paths';
 
 /**
@@ -13,11 +12,6 @@ import { webBlocksRoute, webComponentsRoute, webDocsRoute, webHomeRoute, webIcon
 export function inZone(href: string): boolean {
   const path = href.split(/[?#]/, 1)[0];
   return path === '' || path === editorDocsRoute.pathname || path.startsWith(`${editorDocsRoute.pathname}/`);
-}
-
-/** The native page an editor page switches to: the native docs' introduction, since no native editor is published. */
-export function nativeCounterpart(): string {
-  return nativeDocsRoute.build();
 }
 
 /** The registry's home page, which every link home points to. */

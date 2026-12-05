@@ -8,15 +8,12 @@ import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider
 import { SiteLinkNav } from './site-link-nav';
 
 const nav: SiteNav = {
-  locate: () => ({ platform: 'web' }),
   home: () => '/',
   items: () => [
     { href: '/docs', label: 'Docs', pattern: '/docs{/installation}' },
     { href: '/docs/components/base', label: 'Components', pattern: '/docs/components{/*rest}' },
     { href: '/blocks', label: 'Blocks', pattern: '/blocks' },
   ],
-  counterpart: () => '/',
-  withEngine: (href) => href,
 };
 
 /** Each section's name, with the mark it carries. */

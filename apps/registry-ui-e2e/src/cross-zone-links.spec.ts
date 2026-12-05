@@ -1,13 +1,7 @@
-import { test } from './test/fixtures';
-import { expectDocumentLoadsAcrossZones } from './test/cross-zone-links';
+import { expect, test } from './test/fixtures';
 
-/** Whether `pathname` is one of the web zone's pages, `/native` and under it being the native zone's. */
-function isWeb(pathname: string): boolean {
-  return pathname !== '/native' && !pathname.startsWith('/native/');
-}
+test('/docs/native answers 404', async ({ request }) => {
+  const response = await request.get('/docs/native', { maxRedirects: 0 });
 
-test('cross-zone links are plain anchors', async ({ page }) => {
-  for (const start of ['/', '/docs']) {
-    await expectDocumentLoadsAcrossZones(page, start, isWeb);
-  }
+  expect(response.status()).toBe(404);
 });

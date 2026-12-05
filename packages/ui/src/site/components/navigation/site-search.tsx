@@ -10,35 +10,26 @@ import {
   SearchDialogResults,
   SearchDialogTrigger,
 } from '../../../../registry/bases/base-ui/components/navigation/search-dialog';
-import { useSitePages, useSiteSections, type SiteDocsPages } from '../../hooks/use-site-sections';
-import { useSiteNav } from '../../providers/site-nav-provider';
+import { useSitePages, useSiteSections } from '../../hooks/use-site-sections';
+import type { DocsPageGroup } from '../../lib/docs-pages';
 
 interface SiteSearchProps extends Omit<ComponentProps<typeof SearchDialog>, 'children'> {
   /** The docs the app serves, whose pages the search lists and filters by name. */
-  docs: SiteDocsPages;
+  docs: DocsPageGroup[];
 }
 
 /**
- * The docs search, listing the site's sections and the docs' pages above what `onSearch` finds. The native index
- * lists each component page under the default engine, so a result opens under the engine the page is on. Reads the
- * host and a `SiteNavProvider`.
+ * The docs search, listing the site's sections and the docs' pages above what `onSearch` finds. Reads the host and a
+ * `SiteNavProvider`.
  */
 function SiteSearch({ docs, onSearch, messages, ...props }: SiteSearchProps): ReactNode {
-  const nav = useSiteNav();
-  const { engine, sections } = useSiteSections();
+  const { sections } = useSiteSections();
   const groups = useSitePages(docs);
 
   return (
     <SearchDialog
       data-slot="site-search"
-      onSearch={async (query) => {
-        const answer = await onSearch(query);
-        const found = 'results' in answer ? answer : { results: answer };
-        return {
-          ...found,
-          results: found.results.map((result) => ({ ...result, url: nav.withEngine(result.url, engine) })),
-        };
-      }}
+      onSearch={onSearch}
       messages={{ title: 'Search documentation', placeholder: 'Search documentation...', ...messages }}
       {...props}
     >

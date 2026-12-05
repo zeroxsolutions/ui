@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -9,38 +9,25 @@ import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider
 
 import { SiteSearch } from './site-search';
 
-const push = vi.fn<(href: string) => void>();
-
-const pages = (engine: string): DocsPageGroup[] => [
-  { name: 'Components', pages: [{ name: `Label on ${engine}`, url: `/native/components/${engine}/label` }] },
+const docs: DocsPageGroup[] = [
+  {
+    pages: [
+      { name: 'Introduction', url: '/docs' },
+      { name: 'Status Indicator', url: '/docs/components/status-indicator' },
+    ],
+  },
 ];
 
-const docs = {
-  web: [
-    {
-      pages: [
-        { name: 'Introduction', url: '/docs' },
-        { name: 'Status Indicator', url: '/docs/components/status-indicator' },
-      ],
-    },
-  ],
-  native: { nativewind: pages('nativewind'), uniwind: pages('uniwind') },
-};
-
 const nav: SiteNav = {
-  locate: (pathname) =>
-    pathname.startsWith('/native') ? { platform: 'native', engine: 'uniwind' } : { platform: 'web' },
   home: () => '/',
   items: () => [{ href: '/blocks', label: 'Blocks', pattern: '/blocks' }],
-  counterpart: () => '/',
-  withEngine: (href, engine) => href.replace('/nativewind/', `/${engine}/`),
 };
 
 type OnSearch = Parameters<typeof SiteSearch>[0]['onSearch'];
 
-async function openSearch(onSearch: OnSearch = () => Promise.resolve([]), pathname = '/docs'): Promise<void> {
+async function openSearch(onSearch: OnSearch = () => Promise.resolve([])): Promise<void> {
   await render(
-    <TestHost pathname={pathname} push={push}>
+    <TestHost pathname="/docs">
       <SiteNavProvider nav={nav}>
         <SiteSearch docs={docs} onSearch={onSearch} />
       </SiteNavProvider>
@@ -52,14 +39,10 @@ async function openSearch(onSearch: OnSearch = () => Promise.resolve([]), pathna
 const field = () => page.getByRole('combobox');
 const option = (name: string | RegExp) => page.getByRole('option', { name });
 
-afterEach(() => {
-  push.mockClear();
-});
-
 describe('SiteSearch', () => {
   it('keeps its other words where the app sets one of them', async () => {
     await render(
-      <TestHost push={push}>
+      <TestHost>
         <SiteNavProvider nav={nav}>
           <SiteSearch docs={docs} onSearch={() => Promise.resolve([])} messages={{ empty: 'Nothing here.' }} />
         </SiteNavProvider>
@@ -93,19 +76,6 @@ describe('SiteSearch', () => {
           .map((each) => each.textContent),
       )
       .toEqual(['Status Indicator', 'It sets data-slot on its root.']);
-  });
-
-  it("lists a native page's docs under its engine, and opens a result under it", async () => {
-    await openSearch(
-      () => Promise.resolve([{ title: 'Give the field its nativeID.', url: '/native/components/nativewind/label#a' }]),
-      '/native/components/uniwind/button',
-    );
-
-    await expect.element(option('Label on uniwind')).toBeVisible();
-    await userEvent.fill(field(), 'nativeID');
-    await userEvent.click(option(/nativeID/));
-
-    expect(push).toHaveBeenCalledWith('/native/components/uniwind/label#a');
   });
 
   it('keeps what a search answers as incomplete so', async () => {
