@@ -54,4 +54,18 @@ describe("a web host's upload", () => {
     expectTypeOf(upload).toExtend<NonNullable<BlockUploadOptions['upload']>>();
     expectTypeOf(upload).toExtend<NonNullable<EmailEditorProps['upload']>>();
   });
+
+  it('types a callback written inline with no annotation by the prop it is given to', () => {
+    const block: BlockUploadOptions = {
+      upload: async (file, { id }) => ({ url: `https://cdn.test/${file.name}#${id}` }),
+    };
+    const email: Pick<EmailEditorProps, 'upload'> = {
+      upload: async (file) => ({ url: `https://cdn.test/${file.name}` }),
+    };
+
+    expect(block.upload).toBeTypeOf('function');
+    expect(email.upload).toBeTypeOf('function');
+    expectTypeOf<NonNullable<BlockUploadOptions['upload']>>().parameter(0).toEqualTypeOf<File>();
+    expectTypeOf<NonNullable<EmailEditorProps['upload']>>().parameter(0).toEqualTypeOf<File>();
+  });
 });

@@ -3,10 +3,10 @@ export {
   DEFAULT_UPLOAD_MESSAGES,
   uploadMessagesOf,
   uploadRefusal,
+  UploadRefusedError,
   type BlockUploadOptions,
   type EditorUpload,
   type EditorUploadOptions,
-  type HostEditorUpload,
   type UploadLimits,
   type UploadMessages,
 } from './upload';

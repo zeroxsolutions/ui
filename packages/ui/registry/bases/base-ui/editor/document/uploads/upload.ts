@@ -39,15 +39,20 @@ export type EditorUpload<Source extends UploadSource = File> = (
   options: EditorUploadOptions,
 ) => Promise<{ readonly url: string }>;
 
-/** What a host gives a feature or an editor to upload with: a web page's, or a native app's content's. */
-export type HostEditorUpload = EditorUpload | EditorUpload<UploadSource>;
+/**
+ * What an upload rejects with where trying again cannot help, such as a file the host will never take: the block
+ * says the upload failed and offers no Retry. Any other rejection offers one.
+ */
+export class UploadRefusedError extends Error {
+  override name = 'UploadRefusedError';
+}
 
 /**
  * `upload` as the upload store runs it, handed any source. A `HostFile` reaches the store only through a native
  * host's `startUpload`, and such a host builds its content with an `EditorUpload<UploadSource>`, so a web page's
  * upload is only ever handed a `File`.
  */
-export function storedUploadOf(upload: HostEditorUpload): EditorUpload<UploadSource> {
+export function storedUploadOf(upload: EditorUpload): EditorUpload<UploadSource> {
   return upload as EditorUpload<UploadSource>;
 }
 
@@ -150,7 +155,7 @@ export function uploadRefusal(
 /** What a feature whose blocks take an image or a file is given to upload with. */
 export interface BlockUploadOptions extends UploadLimits {
   /** The host's upload; without it a block takes an address only, as before. */
-  readonly upload?: HostEditorUpload;
+  readonly upload?: EditorUpload;
   /** The words the upload controls draw, over the English; a getter is read each time they are drawn. */
   readonly messages?: Partial<UploadMessages> | (() => UploadMessages);
 }
