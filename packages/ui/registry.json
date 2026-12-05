@@ -5858,6 +5858,232 @@
       ]
     },
     {
+      "name": "label-demo",
+      "type": "registry:example",
+      "title": "Label Demo",
+      "description": "An email field named by its label, which focuses the field when pressed.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/input", "@shadcn/label"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/label-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/label-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "field-demo",
+      "type": "registry:example",
+      "title": "Field Demo",
+      "description": "An account form: a name, an email that reports its error, a notifications switch, and its actions.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/field", "@shadcn/input", "@shadcn/switch"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/field-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/field-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire-demo",
+      "type": "registry:example",
+      "title": "Questionnaire Demo",
+      "description": "Three questions asked one at a time, with choices, a free-text answer and letter shortcuts, then the saved plan.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/questionnaire"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/questionnaire-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/questionnaire-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input-demo",
+      "type": "registry:example",
+      "title": "Input Demo",
+      "description": "An email field, a disabled field and a field marked invalid.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/input"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/input-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/input-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input-group-demo",
+      "type": "registry:example",
+      "title": "Input Group Demo",
+      "description": "A website field between a prefix and a copy button, a search field, and a message box with a send button below.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/input-group"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/input-group-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/input-group-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input-otp-demo",
+      "type": "registry:example",
+      "title": "Input OTP Demo",
+      "description": "A six-character code in two groups of three, its first three characters filled.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/input-otp"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/input-otp-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/input-otp-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "textarea-demo",
+      "type": "registry:example",
+      "title": "Textarea Demo",
+      "description": "A notes field, and one marked invalid.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/textarea"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/textarea-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/textarea-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-demo",
+      "type": "registry:example",
+      "title": "Checkbox Demo",
+      "description": "A checked box, an unchecked one and one marked invalid, each beside its label.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/checkbox", "@shadcn/label"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/checkbox-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/checkbox-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "radio-group-demo",
+      "type": "registry:example",
+      "title": "Radio Group Demo",
+      "description": "A monthly or yearly plan, of which one is selected.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/label", "@shadcn/radio-group"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/radio-group-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/radio-group-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "select-demo",
+      "type": "registry:example",
+      "title": "Select Demo",
+      "description": "A fruit picked from a labelled group of five.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/select"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/select-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/select-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "native-select-demo",
+      "type": "registry:example",
+      "title": "Native Select Demo",
+      "description": "A status picked from five options, written as HTML's select is written.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/native-select"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/native-select-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/native-select-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "combobox-demo",
+      "type": "registry:example",
+      "title": "Combobox Demo",
+      "description": "One framework picked by typing, then any number of them as removable chips.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/combobox"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/combobox-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/combobox-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider-demo",
+      "type": "registry:example",
+      "title": "Slider Demo",
+      "description": "One value, a range, three stops, a labelled range with its values, two vertical sliders and a disabled one.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/label", "@shadcn/slider"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/slider-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/slider-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "calendar-demo",
+      "type": "registry:example",
+      "title": "Calendar Demo",
+      "description": "A day picked in a month with month and year dropdowns, and a 30-day range that leaves future days disabled.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/calendar"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/calendar-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/calendar-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "switch-demo",
+      "type": "registry:example",
+      "title": "Switch Demo",
+      "description": "An off switch, an on switch and a disabled one, each beside its label.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/label", "@shadcn/switch"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/switch-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/switch-demo.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-a-arrow-down-icon",
       "type": "registry:ui",
       "title": "A Arrow Down Icon",

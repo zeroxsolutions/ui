@@ -1,0 +1,85 @@
+---
+title: Switch
+description: An on/off control, announced as a switch with its checked and disabled state.
+---
+
+<ExamplePreview name="switch-demo" />
+
+## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+```bash
+pnpm dlx shadcn@latest add switch
+```
+
+[Switch on ui.shadcn.com](https://ui.shadcn.com/docs/components/base/switch)
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="switch" />
+
+The CLI writes `components/ui/switch.tsx`, installs Utils, and adds `@rn-primitives/switch` and
+`class-variance-authority`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="switch-demo" />
+
+```tsx
+import { useState } from 'react';
+
+import { Switch } from '@/components/ui/switch';
+```
+
+```tsx
+const [airplane, setAirplane] = useState(false);
+
+<Switch checked={airplane} onCheckedChange={setAirplane} aria-label="Airplane mode" />;
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+### Switch
+
+Takes every prop of the `@rn-primitives/switch` root, plus:
+
+| Prop              | Type                         | Default     |
+| ----------------- | ---------------------------- | ----------- |
+| `checked`         | `boolean`                    | required    |
+| `onCheckedChange` | `(checked: boolean) => void` | required    |
+| `size`            | `'default' \| 'sm'`          | `'default'` |
+| `aria-invalid`    | `boolean`                    | none        |
+
+Switch is controlled. Pressing it calls `onCheckedChange` with the new value, and it moves only once `checked`
+follows. The thumb slides to the other end in 150ms, or jumps there when the system asks for reduced motion.
+`sm` draws a 24px track and the default is 32px. A disabled switch is dimmed and ignores presses.
+`aria-invalid` draws the destructive border. React Native does not announce it, so carry the error in
+`accessibilityHint` or in a Text the user can reach.
+
+Name it with `aria-label`, which iOS and Android both read. Android also reads a
+[Label](/docs/components/base/label?platform=react-native)'s `nativeID` through `aria-labelledby`; iOS ignores that prop.
+
+</PlatformTab>
+
+</PlatformTabs>

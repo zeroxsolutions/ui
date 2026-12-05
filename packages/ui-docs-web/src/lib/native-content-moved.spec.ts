@@ -70,6 +70,22 @@ const MOVED: Record<string, string> = {
   'components/button-group.mdx': 'packages/ui-docs-web/content/docs/components/base/button-group.mdx',
   'components/toggle.mdx': 'packages/ui-docs-web/content/docs/components/base/toggle.mdx',
   'components/toggle-group.mdx': 'packages/ui-docs-web/content/docs/components/base/toggle-group.mdx',
+  'components/label.mdx': 'packages/ui-docs-web/content/docs/components/base/label.mdx',
+  'components/field.mdx': 'packages/ui-docs-web/content/docs/components/base/field.mdx',
+  'components/form.mdx': 'packages/ui-docs-web/content/docs/components/base/form.mdx',
+  'components/questionnaire.mdx': 'packages/ui-docs-web/content/docs/components/base/questionnaire.mdx',
+  'components/input.mdx': 'packages/ui-docs-web/content/docs/components/base/input.mdx',
+  'components/input-group.mdx': 'packages/ui-docs-web/content/docs/components/base/input-group.mdx',
+  'components/input-otp.mdx': 'packages/ui-docs-web/content/docs/components/base/input-otp.mdx',
+  'components/textarea.mdx': 'packages/ui-docs-web/content/docs/components/base/textarea.mdx',
+  'components/checkbox.mdx': 'packages/ui-docs-web/content/docs/components/base/checkbox.mdx',
+  'components/radio-group.mdx': 'packages/ui-docs-web/content/docs/components/base/radio-group.mdx',
+  'components/select.mdx': 'packages/ui-docs-web/content/docs/components/base/select.mdx',
+  'components/native-select.mdx': 'packages/ui-docs-web/content/docs/components/base/native-select.mdx',
+  'components/combobox.mdx': 'packages/ui-docs-web/content/docs/components/base/combobox.mdx',
+  'components/slider.mdx': 'packages/ui-docs-web/content/docs/components/base/slider.mdx',
+  'components/calendar.mdx': 'packages/ui-docs-web/content/docs/components/base/calendar.mdx',
+  'components/switch.mdx': 'packages/ui-docs-web/content/docs/components/base/switch.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

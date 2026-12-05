@@ -1,0 +1,229 @@
+---
+title: Combobox
+description: A field that picks one or any number of a long list of choices, searched by typing.
+---
+
+<ExamplePreview name="combobox-demo" />
+
+## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+```bash
+pnpm dlx shadcn@latest add combobox
+```
+
+[Combobox on ui.shadcn.com](https://ui.shadcn.com/docs/components/base/combobox)
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="combobox" />
+
+The CLI writes `components/ui/combobox.tsx`, installs [Button](/docs/components/base/button?platform=react-native),
+[Command](/docs/components/base/command?platform=react-native), [Popover](/docs/components/base/popover?platform=react-native),
+[Icon](/docs/components/base/icon?platform=react-native), [Text](/docs/components/base/text?platform=react-native), Text children and Utils, and adds
+`lucide-react-native`. The list draws in the app's `PortalHost`; see [Add a
+portal host](/docs/installation?platform=react-native#add-a-portal-host).
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="combobox-demo" />
+
+```tsx
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxClear,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
+} from '@/components/ui/combobox';
+```
+
+```tsx
+const frameworks = ['Next.js', 'SvelteKit', 'Nuxt.js'];
+
+<Combobox items={frameworks} value={framework} onValueChange={setFramework}>
+  <ComboboxTrigger aria-label="Framework" className="w-64">
+    <ComboboxValue placeholder="Select a framework" />
+  </ComboboxTrigger>
+  <ComboboxContent className="w-64">
+    <ComboboxInput placeholder="Search framework..." />
+    <ComboboxEmpty>No items found.</ComboboxEmpty>
+    <ComboboxList>
+      {(item) => (
+        <ComboboxItem key={item.value} value={item.value}>
+          {item.label}
+        </ComboboxItem>
+      )}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>;
+```
+
+### Multiple
+
+```tsx
+<Combobox multiple items={frameworks} value={chosen} onValueChange={setChosen}>
+  <ComboboxChips className="w-72">
+    <ComboboxValue>{(values) => values.map((value) => <ComboboxChip key={value}>{value}</ComboboxChip>)}</ComboboxValue>
+    <ComboboxChipsInput aria-label="Frameworks" placeholder="Add framework" />
+  </ComboboxChips>
+  <ComboboxContent className="w-72">
+    <ComboboxInput placeholder="Search framework..." />
+    <ComboboxEmpty>No items found.</ComboboxEmpty>
+    <ComboboxList>
+      {(item) => (
+        <ComboboxItem key={item.value} value={item.value}>
+          {item.label}
+        </ComboboxItem>
+      )}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+```
+
+### Clear
+
+```tsx
+<Combobox items={frameworks} value={framework} onValueChange={setFramework}>
+  <View className="flex-row items-center gap-1">
+    <ComboboxTrigger aria-label="Framework" className="w-64">
+      <ComboboxValue placeholder="Select a framework" />
+    </ComboboxTrigger>
+    <ComboboxClear onPress={() => setFramework(null)} />
+  </View>
+  {/* ComboboxContent as above */}
+</Combobox>
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+### Combobox
+
+| Prop            | Type                                                                      | Default |
+| --------------- | ------------------------------------------------------------------------- | ------- |
+| `items`         | `string[] \| { label: string; value: string }[]`                          | -       |
+| `multiple`      | `boolean`                                                                 | `false` |
+| `value`         | `string \| null`, or `string[]` with `multiple`                           | -       |
+| `defaultValue`  | `string \| null`, or `string[]` with `multiple`                           | -       |
+| `onValueChange` | `(value: string) => void`, or `(value: string[]) => void` with `multiple` | -       |
+| `open`          | `boolean`                                                                 | -       |
+| `defaultOpen`   | `boolean`                                                                 | `false` |
+| `onOpenChange`  | `(open: boolean) => void`                                                 | -       |
+
+Without `value` the Combobox holds the chosen value, starting from `defaultValue`; `null` is nothing chosen.
+With `multiple` it holds a list of values, and a press on an item chooses it or lets go of it, leaving the list
+open. `items` gives each value its
+label, so the trigger shows it before the list has first been opened, and gives a function child of ComboboxList
+its items; a string is its own label and value.
+
+### ComboboxTrigger
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native). It is an outline Button with a chevron at its
+end, announced as a `combobox`, expanded while the list is open; name it with `aria-label`.
+
+### ComboboxValue
+
+Takes every prop of [Text](/docs/components/base/text?platform=react-native), plus `placeholder`, shown muted while nothing is
+chosen. With `multiple` it shows the chosen labels, each after a comma. A function child gets the chosen values
+as a list and draws what it returns in place of the Text, such as a ComboboxChip for each.
+
+### ComboboxChips
+
+Takes every prop of React Native's `View`, plus `aria-invalid`. The field of a `multiple` Combobox in place of a
+ComboboxTrigger: a wrapping row of chips with a ComboboxChipsInput at its end. A press on it opens the list below
+it. It takes the focus border while the list is open, and the destructive border while `aria-invalid`.
+
+### ComboboxChip
+
+Takes every prop of `View`, plus `value` and `showRemove` (`true`). Text children are its label. Its remove
+button, a ghost icon button named Remove and the label, lets go of `value`; without `value`, the chosen value
+whose value or label is its text.
+
+### ComboboxChipsInput
+
+Takes every prop of React Native's `Pressable`, plus `placeholder`, shown muted. It opens and closes the list,
+and is announced as a `combobox`, expanded while the list is open; name it with `aria-label`.
+
+### ComboboxClear
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native). A ghost icon button named Clear, drawn while
+something is chosen, that lets go of every chosen item. A `multiple` Combobox reports the empty list through
+`onValueChange`. A single Combobox does not call `onValueChange`, so the owner of its `value` sets it to `null`
+in the button's `onPress`.
+
+### ComboboxContent
+
+Takes every prop of [PopoverContent](/docs/components/base/popover?platform=react-native#popovercontent), with `align`
+(`'start'`) and `sideOffset` (`6`). It holds a [Command](/docs/components/base/command?platform=react-native), so its parts
+filter and are run as a Command's are. It opens with the chosen item highlighted.
+
+### ComboboxInput
+
+Takes every prop of [CommandInput](/docs/components/base/command?platform=react-native#commandinput). It is focused as the list
+opens, which raises the keyboard on a device.
+
+### ComboboxList
+
+Takes every prop of [CommandList](/docs/components/base/command?platform=react-native#commandlist). Its children may be a function
+of each of the Combobox's `items`, given as `{ label, value }`.
+
+### ComboboxItem
+
+Takes every prop of [CommandItem](/docs/components/base/command?platform=react-native#commanditem) but `onSelect`, `checked` and
+`keywords`, plus `value` and `label`. Text children are its label; give `label` when the children draw something
+else. It is announced as selected while chosen, with a check mark at its end. A press, or the return key while it
+is highlighted, chooses it and closes the list.
+
+### ComboboxGroup, ComboboxLabel, ComboboxEmpty and ComboboxSeparator
+
+The group holds items that belong together and is hidden while none of them match; the label is the muted
+heading over it. The empty message shows while the typed text matches no item, and the separator is a hairline
+between groups.
+
+### Differences from upstream
+
+- Upstream builds on Base UI's Combobox, which draws only on the web. The native one is a Popover holding a
+  [Command](/docs/components/base/command?platform=react-native), as upstream's popup example lays it out: the input sits in
+  the list's panel, not in the field.
+- The input draws a search icon at its start, as a Command's does. `showTrigger` and `showClear` are left out.
+- A function child of ComboboxList gets each item as `{ label, value }`, a string item included.
+- ComboboxChipsInput is a button that opens the list, not a text field: the search is typed into the
+  ComboboxInput in the list's panel, as in a single Combobox, since a field outside the panel would sit under the
+  layer that closes it on a press. ComboboxChips anchors the list itself, so `useComboboxAnchor` is left out.
+- A single Combobox's `onValueChange` is never called with `null`, which would change its type for every app
+  holding the value as a string; a ComboboxClear's `onPress` reports the clear instead.
+- A function child of ComboboxValue gets the chosen values as a list in a single Combobox too, one at most.
+- ComboboxClear stands on its own, beside the trigger or in the chips, where upstream's sits in its
+  ComboboxInput's `showClear`.
+
+</PlatformTab>
+
+</PlatformTabs>
