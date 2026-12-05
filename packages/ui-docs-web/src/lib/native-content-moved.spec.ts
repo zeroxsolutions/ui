@@ -12,6 +12,31 @@ const NATIVE_CONTENT = resolve(ROOT, 'packages/native-ui-docs-web/content/native
 /** Each moved native page, by its path under the native content, and the web page it moved to, from the repo root. */
 const MOVED: Record<string, string> = {
   'components/status-indicator.mdx': 'packages/ui-docs-web/content/docs/components/base/status-indicator.mdx',
+  'components/chat-message.mdx': 'packages/ui-docs-web/content/docs/components/base/chat-message.mdx',
+  'components/code-card.mdx': 'packages/ui-docs-web/content/docs/components/base/code-card.mdx',
+  'components/data-table.mdx': 'packages/ui-docs-web/content/docs/components/base/data-table.mdx',
+  'components/data-table-column-header.mdx':
+    'packages/ui-docs-web/content/docs/components/base/data-table-column-header.mdx',
+  'components/detail-card.mdx': 'packages/ui-docs-web/content/docs/components/base/detail-card.mdx',
+  'components/pressable-card.mdx': 'packages/ui-docs-web/content/docs/components/base/pressable-card.mdx',
+  'components/file-tree.mdx': 'packages/ui-docs-web/content/docs/components/base/file-tree.mdx',
+  'components/file-type-icon.mdx': 'packages/ui-docs-web/content/docs/components/base/file-type-icon.mdx',
+  'components/font-preview.mdx': 'packages/ui-docs-web/content/docs/components/base/font-preview.mdx',
+  'components/image-preview.mdx': 'packages/ui-docs-web/content/docs/components/base/image-preview.mdx',
+  'components/markdown-view.mdx': 'packages/ui-docs-web/content/docs/components/base/markdown-view.mdx',
+  'components/tree-item.mdx': 'packages/ui-docs-web/content/docs/components/base/tree-item.mdx',
+  'components/avatar-picker.mdx': 'packages/ui-docs-web/content/docs/components/base/avatar-picker.mdx',
+  'components/emoji-appearance-toggle-group.mdx':
+    'packages/ui-docs-web/content/docs/components/base/emoji-appearance-toggle-group.mdx',
+  'components/emoji-picker.mdx': 'packages/ui-docs-web/content/docs/components/base/emoji-picker.mdx',
+  'components/language-combobox.mdx': 'packages/ui-docs-web/content/docs/components/base/language-combobox.mdx',
+  'components/language-toggle-group.mdx': 'packages/ui-docs-web/content/docs/components/base/language-toggle-group.mdx',
+  'components/number-field.mdx': 'packages/ui-docs-web/content/docs/components/base/number-field.mdx',
+  'components/one-time-code-input.mdx': 'packages/ui-docs-web/content/docs/components/base/one-time-code-input.mdx',
+  'components/password-input.mdx': 'packages/ui-docs-web/content/docs/components/base/password-input.mdx',
+  'components/record-field-group.mdx': 'packages/ui-docs-web/content/docs/components/base/record-field-group.mdx',
+  'components/tag-input.mdx': 'packages/ui-docs-web/content/docs/components/base/tag-input.mdx',
+  'components/width-handle.mdx': 'packages/ui-docs-web/content/docs/components/base/width-handle.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

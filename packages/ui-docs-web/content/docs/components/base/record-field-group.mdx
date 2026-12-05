@@ -7,6 +7,10 @@ description: A field group bound to one record, whose root holds the record and 
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add field utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="record-field-group" />
+
+The CLI writes `components/data-entry/record-field-group.tsx` and installs [Field](/docs/components/base/field?platform=react-native)
+with the items it needs.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -71,6 +92,41 @@ The consumer composes one `RecordFieldGroupField` per key and owns every label, 
 edit one object whose keys are the fields, such as a page's metadata; bind a non-text control, such as a `Switch`,
 through `useRecordFieldGroupField` instead of `RecordFieldGroupFieldControl`.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="record-field-group-demo" />
+
+```tsx
+import {
+  RecordFieldGroup,
+  RecordFieldGroupField,
+  RecordFieldGroupFieldControl,
+  RecordFieldGroupFieldError,
+  RecordFieldGroupFieldLabel,
+} from '@/components/data-entry/record-field-group';
+import { Input } from '@/components/ui/input';
+```
+
+```tsx
+<RecordFieldGroup value={value} onValueChange={setValue}>
+  <RecordFieldGroupField name="name">
+    <RecordFieldGroupFieldLabel>Name</RecordFieldGroupFieldLabel>
+    <RecordFieldGroupFieldControl render={<Input aria-label="Name" placeholder="my-skill" />} />
+    <RecordFieldGroupFieldError />
+  </RecordFieldGroupField>
+</RecordFieldGroup>
+```
+
+The caller composes one `RecordFieldGroupField` per key and owns every label, hint (`FieldDescription`), control
+and validation rule; the component ships no rules of its own. Bind a non-text control, such as a Switch, through
+`useRecordFieldGroupField` instead of `RecordFieldGroupFieldControl`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -83,9 +139,39 @@ RecordFieldGroup
 
 ## Invalid fields
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <ExamplePreview name="record-field-group-invalid" />
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+```tsx
+<RecordFieldGroup value={value} onValueChange={setValue} errors={value.name ? {} : { name: 'A name is required.' }}>
+  <RecordFieldGroupField name="name">
+    <RecordFieldGroupFieldLabel>Name</RecordFieldGroupFieldLabel>
+    <RecordFieldGroupFieldControl render={<Input aria-label="Name" placeholder="my-skill" />} />
+    <RecordFieldGroupFieldError />
+  </RecordFieldGroupField>
+</RecordFieldGroup>
+```
+
+A field whose key `errors` holds draws its label in the destructive colour, its control with the destructive
+border, and the message below it, which a screen reader announces as it appears. The control is given the message
+as its `accessibilityHint`, since React Native announces no `aria-invalid`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### useRecordFieldGroupField
 
@@ -151,3 +237,73 @@ replacing whatever `render` set for itself. A `render={<InputGroupInput />}` los
 Renders shadcn's [`FieldError`](https://ui.shadcn.com/docs/components/base/field) and takes every prop it
 takes. The current field's message from the root's `errors`; renders nothing while the field is valid. It sets
 `data-slot="record-field-group-field-error"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### useRecordFieldGroupField
+
+`useRecordFieldGroupField(): { name: string; value: unknown; setValue: (fieldValue: unknown) => void; error: string |
+undefined; labelId: string }` - reads the current field's binding. `labelId` is the label's `nativeID`, which a
+control names in `aria-labelledby`. Use it to bind a control `RecordFieldGroupFieldControl` does not cover (a Switch,
+a tag input). Throws outside a `RecordFieldGroupField`.
+
+### RecordFieldGroup
+
+Takes every prop of [FieldGroup](/docs/components/base/field?platform=react-native), plus:
+
+| Prop            | Type                                     | Default  |
+| --------------- | ---------------------------------------- | -------- |
+| `value`         | `RecordFieldGroupValue`                  | required |
+| `onValueChange` | `(value: RecordFieldGroupValue) => void` | required |
+| `errors`        | `Record<string, string>`                 | `{}`     |
+
+The root holds the record and its field setters; `RecordFieldGroupValue` is an object of arbitrary keys, values
+usually strings. A change reports the whole record with that key set.
+
+### RecordFieldGroupField
+
+Takes every prop of [Field](/docs/components/base/field?platform=react-native), plus:
+
+| Prop   | Type     | Default  |
+| ------ | -------- | -------- |
+| `name` | `string` | required |
+
+One field, bound to `name`, `invalid` while the root's `errors` hold `name`.
+
+### RecordFieldGroupFieldLabel
+
+Takes every prop of [FieldLabel](/docs/components/base/field?platform=react-native) except `nativeID`, which it sets to the
+field's `labelId`.
+
+### RecordFieldGroupFieldControl
+
+| Prop     | Type                                                     | Default  |
+| -------- | -------------------------------------------------------- | -------- |
+| `render` | `ReactElement<RecordFieldGroupFieldControlElementProps>` | required |
+
+Clones `render`, the text control to bind, such as `<Input placeholder="my-skill" />` or `<Textarea />`, with the
+field's value as a string (a missing one as empty), `onChangeText`, `aria-invalid` and `aria-labelledby` naming the
+label, which replace its own. While the field is invalid the error replaces its `accessibilityHint`; while it is
+valid its own hint stays. Its own `onChangeText` still runs, before the field's.
+
+### RecordFieldGroupFieldError
+
+Takes every prop of [FieldError](/docs/components/base/field?platform=react-native). The current field's message from the root's
+`errors`; draws nothing while the field is valid.
+
+### Differences from the web
+
+- The label names its control through its `nativeID` and the control's `aria-labelledby`, which Android reads; iOS
+  reads only the control's own `aria-label`, so give the control one too, as the demo does. Pressing the label does
+  not focus the control.
+- The error reaches a screen reader as the control's `accessibilityHint`, in place of the web's `aria-describedby`.
+  The hook gives `labelId` in place of the web's `controlId` and `errorId`.
+- `onChangeText` stands in for the web's `onChange`.
+- The label's container-query classes are not set; a horizontal Field already lets its label grow.
+- The web's `data-slot` and `data-invalid` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

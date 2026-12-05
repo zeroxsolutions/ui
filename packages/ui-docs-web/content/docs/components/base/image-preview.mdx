@@ -7,6 +7,10 @@ description: A frame that shows an image contained within it, over a checkerboar
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="image-preview" />
+
+The CLI writes `components/data-display/image-preview.tsx`, installs [Icon](/docs/components/base/icon?platform=react-native)
+and Utils, and adds `lucide-react-native` and `react-native-svg`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { ImagePreview, ImagePreviewImage } from '@/components/data-display/image-preview';
@@ -59,6 +80,29 @@ import { ImagePreview, ImagePreviewImage } from '@/components/data-display/image
 It fills the space it is given, so size its wrapper rather than the frame itself. For a font file's specimen
 instead of an image, use Font Preview.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="image-preview-demo" />
+
+```tsx
+import { ImagePreview, ImagePreviewImage } from '@/components/data-display/image-preview';
+```
+
+```tsx
+<ImagePreview>
+  <ImagePreviewImage src={src} alt="Logo" />
+</ImagePreview>
+```
+
+It fills the space it is given, so size its wrapper rather than the frame itself. For a font file's specimen
+instead of an image, use [Font preview](/docs/components/base/font-preview?platform=react-native).
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -67,6 +111,10 @@ ImagePreview
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### ImagePreview
 
@@ -77,3 +125,30 @@ Renders a `div` and takes every prop a `div` takes. It sets `data-slot="image-pr
 Renders an `img` and takes every prop an `img` takes. It defaults `alt` to empty, since the image usually sits
 decoratively over the checkerboard; give it real text when the image conveys information. It sets
 `data-slot="image-preview-image"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### ImagePreview
+
+Takes every prop of React Native's `View`. A frame on the background colour with a checkerboard of the muted
+colour drawn under its children, hidden from a screen reader and from touches.
+
+### ImagePreviewImage
+
+Takes every prop of React Native's `Image`, `src` included. It fills the frame and draws the image centred and
+scaled down to fit, never up (`resizeMode="center"`, which a caller may override). It defaults `alt` to empty,
+which hides it from a screen reader as decorative; give it real text when the image conveys information, and it
+is announced as an image of that name.
+
+### Differences from the web
+
+- The checkerboard is an svg pattern laid under the image; React Native draws no CSS gradient, which the web's
+  `bg-checkerboard` is, so the item adds no utility to the app's CSS.
+- React Native's Image draws no svg file; preview one with `react-native-svg` instead.
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

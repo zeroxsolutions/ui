@@ -7,6 +7,10 @@ description: A six-character one-time code over upstream InputOTP, in one group 
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -50,7 +54,24 @@ pnpm dlx shadcn@latest add input-otp utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="one-time-code-input" />
+
+The CLI writes `components/data-entry/one-time-code-input.tsx` and installs [Input OTP](/docs/components/base/input-otp?platform=react-native) with the
+items it needs, and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { OneTimeCodeInput } from '@/components/data-entry/one-time-code-input';
@@ -66,6 +87,28 @@ import { OneTimeCodeInput } from '@/components/data-entry/one-time-code-input';
 Use it for a one-time code in a form whose button spans the width. Beside other controls in a row, use
 shadcn's `InputOTP` as it is. Pick `3-3` for a code the person reads off a message in two halves.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="one-time-code-input-demo" />
+
+```tsx
+import { useState } from 'react';
+
+import { OneTimeCodeInput } from '@/components/data-entry/one-time-code-input';
+```
+
+```tsx
+const [code, setCode] = useState('');
+
+<OneTimeCodeInput aria-label="Verification code" pattern="3-3" value={code} onChange={setCode} onComplete={verify} />;
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -75,6 +118,10 @@ OneTimeCodeInput
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### OneTimeCodeInput
 
@@ -93,3 +140,42 @@ Renders shadcn's `InputOTPSlot` and takes every prop it takes: one character, 48
 width. The active slot draws all four of its borders, where upstream leaves its left edge to the slot before
 it. `OneTimeCodeInput` renders these itself; compose them inside `InputOTP` and `InputOTPGroup` only for a grouping
 neither pattern draws. It sets `data-slot="one-time-code-input-slot"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### OneTimeCodeInput
+
+Takes every prop of [InputOTP](/docs/components/base/input-otp?platform=react-native) except `maxLength`, `pattern`, `children` and
+`containerClassName`, plus:
+
+| Prop                | Type               | Default              |
+| ------------------- | ------------------ | -------------------- |
+| `pattern`           | `'6' \| '3-3'`     | `'6'`                |
+| `allowedCharacters` | `string \| RegExp` | `REGEXP_ONLY_DIGITS` |
+
+The code is six characters long. `pattern` `'6'` draws one group of six slots and `'3-3'` two groups of three
+with a separator between, for a code read off a message. Either way the slots share the row's width, and a
+screen reader meets one text field, named with `aria-label` or `accessibilityLabel`, one of which the type requires.
+A `testID` goes to the field and names the parts `<testID>-group-<n>`, `<testID>-separator` and
+`<testID>-slot-<index>`.
+
+`allowedCharacters` is what the whole code must match for a change to be taken, as InputOTP's `pattern`: the
+exports of [Input OTP](/docs/components/base/input-otp?platform=react-native) such as `REGEXP_ONLY_DIGITS_AND_CHARS` fit, and a change that
+does not match is refused as it is typed or pasted, and a paste that overflows the six characters replaces the code.
+The field opens the number pad, so pass `keyboardType` too for a code that is not digits.
+
+The field is marked for the OS to offer a code from a text message (`textContentType="oneTimeCode"` on iOS,
+`autoComplete="sms-otp"` on Android). `aria-invalid` draws every slot with the destructive border and is passed
+to the field. React Native does not announce it, so carry the error in `accessibilityHint` or in a Text the
+user can reach.
+
+### OneTimeCodeInputSlot
+
+Takes every prop of [InputOTPSlot](/docs/components/base/input-otp?platform=react-native). One character of the code, 48 high, sharing its
+group's width with its siblings. OneTimeCodeInput renders these itself.
+
+</PlatformTab>
+
+</PlatformTabs>

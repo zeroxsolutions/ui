@@ -7,6 +7,10 @@ description: A lucide icon chosen for a file's type from its extension, decorati
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -48,7 +52,24 @@ pnpm add lucide-react
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="file-type-icon" />
+
+The CLI writes `components/data-display/file-type-icon.tsx` and `lib/file-type.ts`, installs
+[Icon](/docs/components/base/icon?platform=react-native), and adds `lucide-react-native`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { FileTypeIcon } from '@/components/data-display/file-type-icon';
@@ -60,7 +81,32 @@ import { FileTypeIcon } from '@/components/data-display/file-type-icon';
 
 It is decorative, so pair it with the visible file name, or give it an `aria-label` where it stands alone.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="file-type-icon-demo" />
+
+```tsx
+import { FileTypeIcon } from '@/components/data-display/file-type-icon';
+```
+
+```tsx
+<FileTypeIcon name="run.py" className="text-muted-foreground size-4" />
+```
+
+It is hidden from a screen reader, so pair it with the visible file name, or give it an `aria-label` where it
+stands alone, which makes it an image of that name.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### FileTypeIcon
 
@@ -73,3 +119,27 @@ prop a lucide icon takes, plus:
 
 Every glyph is a static `lucide-react` icon, `FileText` included even where an animated twin is vendored
 elsewhere, so every file type takes the same props. It sets `data-slot="file-type-icon"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### FileTypeIcon
+
+Takes every prop of [Icon](/docs/components/base/icon?platform=react-native) except `as`, plus:
+
+| Prop   | Type     | Default  |
+| ------ | -------- | -------- |
+| `name` | `string` | required |
+
+Draws the `lucide-react-native` icon `name` maps to by its extension, through Icon, so its classes size and
+colour it: code, data, image, font, audio, video, archive and text files each have their own, and any other
+extension a generic file. `lib/file-type.ts` exports the mapping as `fileTypeIcon(name)`.
+
+### Differences from the web
+
+- The web's `data-slot` attribute is not set; an svg on a device takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

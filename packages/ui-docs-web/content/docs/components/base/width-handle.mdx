@@ -7,6 +7,10 @@ description: A vertical resize grip for a panel outside any ResizablePanelGroup 
 
 ## Installation
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 <CodeTabs>
 
 <TabsList>
@@ -48,7 +52,24 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="width-handle" />
+
+The CLI writes `components/data-entry/width-handle.tsx`, and installs the Focus visible, Resize drag and Utils libs,
+with the Resize drag lib in `lib/resize-drag.ts`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { WidthHandle } from '@/components/data-entry/width-handle';
@@ -66,7 +87,48 @@ import { WidthHandle } from '@/components/data-entry/width-handle';
 Use it for a floating or overlaid panel whose width the caller owns. For panes that share a row, compose
 upstream's `ResizablePanelGroup` instead.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="width-handle-demo" />
+
+```tsx
+import { WidthHandle } from '@/components/data-entry/width-handle';
+```
+
+```tsx
+<View className="flex-row">
+  <View style={{ width: collapsed ? 48 : width }}>{panel}</View>
+  <WidthHandle
+    aria-label="Resize panel"
+    value={width}
+    min={120}
+    max={320}
+    onDrag={(dx) => setWidth((current) => Math.min(320, Math.max(120, current + dx)))}
+    onToggle={() => setCollapsed((current) => !current)}
+  />
+</View>
+```
+
+Use it for a floating or overlaid panel whose width you own. Panes that share a row compose
+[Resizable](/docs/components/base/resizable?platform=react-native) instead.
+
+A drag reports its width deltas through `onDrag` only once the finger has moved 4px, so a tap or a jitter never
+resizes, and a scrolling parent cannot take the touch while it lasts. A double tap calls `onToggle`, such as to
+collapse the panel. A screen reader announces it as adjustable, valued at `value`, and its swipe up or down resizes
+by `step`. On the web it is a focusable separator: the Left and Right arrows resize by `step` and Enter calls
+`onToggle`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### WidthHandle
 
@@ -89,3 +151,39 @@ drag after the caller's own handler runs. It is a focusable `separator` with `ar
 `aria-valuenow` from `value` and `aria-valuemin`/`aria-valuemax` from `min`/`max`; Left and Right call `onDrag`
 with `-step`/`step`, Enter calls `onToggle`, and a caller's `onKeyDown` that prevents the default skips both.
 It is named by its `aria-label`, `Resize panel` when omitted. It sets `data-slot="width-handle"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### WidthHandle
+
+Takes every prop of a `View`, plus:
+
+| Prop       | Type                   | Default  |
+| ---------- | ---------------------- | -------- |
+| `onDrag`   | `(dx: number) => void` | required |
+| `onToggle` | `() => void`           | required |
+| `value`    | `number`               | required |
+| `min`      | `number`               | -        |
+| `max`      | `number`               | -        |
+| `step`     | `number`               | `10`     |
+
+`onDrag` receives the width delta in px since the last move or adjustment; `dx` is not flipped when text reads right
+to left. `value`, `min` and `max` are announced as the handle's value and range. The handle takes a touch 20px wide
+or more, though the line it draws is thin. It is named by its `aria-label` or `accessibilityLabel`, `Resize panel` when given
+neither. Your own `onKeyDown` runs first, and one that calls `preventDefault` skips the key's
+action.
+
+### Differences from the web
+
+- A double tap stands in for the web's double-click, and the responder system for its pointer capture.
+- The arrows and Enter work where the platform reports keys: the web, and Android where the app turns key events on;
+  elsewhere a screen reader's adjustments resize instead.
+- The web's own pointer and double-click handlers have no counterpart, so a caller cannot prevent the drag or the
+  toggle through them.
+- The web's `data-slot` attribute is not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>
