@@ -108,6 +108,19 @@ const MOVED: Record<string, string> = {
   'components/toast.mdx': 'packages/ui-docs-web/content/docs/components/base/toast.mdx',
   'components/separator.mdx': 'packages/ui-docs-web/content/docs/components/base/separator.mdx',
   'components/skeleton.mdx': 'packages/ui-docs-web/content/docs/components/base/skeleton.mdx',
+  'components/aspect-ratio.mdx': 'packages/ui-docs-web/content/docs/components/base/aspect-ratio.mdx',
+  'components/scroll-area.mdx': 'packages/ui-docs-web/content/docs/components/base/scroll-area.mdx',
+  'components/carousel.mdx': 'packages/ui-docs-web/content/docs/components/base/carousel.mdx',
+  'components/resizable.mdx': 'packages/ui-docs-web/content/docs/components/base/resizable.mdx',
+  'components/accordion.mdx': 'packages/ui-docs-web/content/docs/components/base/accordion.mdx',
+  'components/collapsible.mdx': 'packages/ui-docs-web/content/docs/components/base/collapsible.mdx',
+  'components/alert-dialog.mdx': 'packages/ui-docs-web/content/docs/components/base/alert-dialog.mdx',
+  'components/dialog.mdx': 'packages/ui-docs-web/content/docs/components/base/dialog.mdx',
+  'components/sheet.mdx': 'packages/ui-docs-web/content/docs/components/base/sheet.mdx',
+  'components/drawer.mdx': 'packages/ui-docs-web/content/docs/components/base/drawer.mdx',
+  'components/popover.mdx': 'packages/ui-docs-web/content/docs/components/base/popover.mdx',
+  'components/tooltip.mdx': 'packages/ui-docs-web/content/docs/components/base/tooltip.mdx',
+  'components/hover-card.mdx': 'packages/ui-docs-web/content/docs/components/base/hover-card.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */

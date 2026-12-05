@@ -13,31 +13,18 @@ const EDITOR_CONTENT = resolve(PACKAGES, 'editor-docs-web/content');
  * the list is empty once every native page has moved.
  */
 const PENDING: ReadonlySet<string> = new Set([
-  'accordion',
-  'alert-dialog',
-  'aspect-ratio',
   'breadcrumb',
-  'carousel',
-  'collapsible',
   'command',
   'context-menu',
-  'dialog',
   'document-editor',
-  'drawer',
   'dropdown-menu',
   'email-editor',
-  'hover-card',
   'menubar',
   'navigation-menu',
   'pagination',
-  'popover',
-  'resizable',
-  'scroll-area',
-  'sheet',
   'sidebar',
   'sms-editor',
   'tabs',
-  'tooltip',
 ]);
 
 /** The React Native tab's opening tag, which a page with a native twin holds. */

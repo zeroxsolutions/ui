@@ -6444,6 +6444,204 @@
       ]
     },
     {
+      "name": "aspect-ratio-demo",
+      "type": "registry:example",
+      "title": "Aspect Ratio Demo",
+      "description": "A 16:9 frame holding an image icon and its ratio, and a square frame half as wide.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/aspect-ratio"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/aspect-ratio-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/aspect-ratio-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area-demo",
+      "type": "registry:example",
+      "title": "Scroll Area Demo",
+      "description": "Thirty tags scrolled down a short box, and six photo placeholders scrolled across a narrow one.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/scroll-area", "@shadcn/separator"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/scroll-area-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/scroll-area-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "carousel-demo",
+      "type": "registry:example",
+      "title": "Carousel Demo",
+      "description": "Five numbered cards one at a time, and the same five two at a time from the start.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/card", "@shadcn/carousel"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/carousel-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/carousel-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "resizable-demo",
+      "type": "registry:example",
+      "title": "Resizable Demo",
+      "description": "Two panels side by side, the second split into two stacked panels, each pair with a grip between.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/resizable"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/resizable-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/resizable-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "accordion-demo",
+      "type": "registry:example",
+      "title": "Accordion Demo",
+      "description": "Three questions about a product, the first one open.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/accordion"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/accordion-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/accordion-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "collapsible-demo",
+      "type": "registry:example",
+      "title": "Collapsible Demo",
+      "description": "A list of starred repositories that shows its first one, and the other two when opened.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/collapsible", "@shadcn/item"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/collapsible-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/collapsible-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog-demo",
+      "type": "registry:example",
+      "title": "Alert Dialog Demo",
+      "description": "A button that asks to confirm deleting the account, with cancel and continue.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/alert-dialog", "@shadcn/button"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/alert-dialog-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/alert-dialog-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog-demo",
+      "type": "registry:example",
+      "title": "Dialog Demo",
+      "description": "A button that opens a profile form of a name and a username, with cancel and save.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/dialog", "@shadcn/input", "@shadcn/label"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/dialog-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/dialog-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sheet-demo",
+      "type": "registry:example",
+      "title": "Sheet Demo",
+      "description": "A button that slides in a profile form of a name and a username, with save and close.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/input", "@shadcn/label", "@shadcn/sheet"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/sheet-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/sheet-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "drawer-demo",
+      "type": "registry:example",
+      "title": "Drawer Demo",
+      "description": "A drawer that sets a daily calorie goal between 200 and 400 in steps of ten, over a chart of past goals.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/drawer"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/drawer-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/drawer-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "popover-demo",
+      "type": "registry:example",
+      "title": "Popover Demo",
+      "description": "A button that opens four labelled dimension fields for a layer.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/input", "@shadcn/label", "@shadcn/popover"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/popover-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/popover-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tooltip-demo",
+      "type": "registry:example",
+      "title": "Tooltip Demo",
+      "description": "An outline button that shows \"Add to library\" while hovered or focused.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/tooltip"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/tooltip-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/tooltip-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hover-card-demo",
+      "type": "registry:example",
+      "title": "Hover Card Demo",
+      "description": "A link to @nextjs that shows its avatar, its bio and when it joined while hovered.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/avatar", "@shadcn/button", "@shadcn/hover-card"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/hover-card-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/hover-card-demo.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-a-arrow-down-icon",
       "type": "registry:ui",
       "title": "A Arrow Down Icon",
