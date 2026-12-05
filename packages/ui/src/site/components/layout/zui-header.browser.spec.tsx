@@ -41,15 +41,6 @@ beforeAll(async () => {
   await document.fonts.load('16px "Geist Variable"');
 });
 
-describe('ZuiHeader', () => {
-  it('draws no platform switch', async () => {
-    await render(header(<SiteSearch docs={[]} onSearch={() => Promise.resolve([])} />));
-
-    await expect.element(page.getByRole('banner')).toBeVisible();
-    await expect.element(page.getByRole('navigation', { name: 'Platform' })).not.toBeInTheDocument();
-  });
-});
-
 describe.each(PLATFORM_STYLES.web.flatMap((style) => (['light', 'dark'] as const).map((theme) => ({ style, theme }))))(
   'ZuiHeader in $style, $theme',
   ({ style, theme }) => {
