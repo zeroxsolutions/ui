@@ -16,8 +16,19 @@ const WITH_IMAGE: EditorEmailBlock[] = [
   { id: 'i1', key: 'i1', type: 'image', attributes: {}, content: { src: '', alt: '' } },
 ];
 
-/** An email holding `WITH_IMAGE` that asks a host for its chrome, with a bridge whose frames the spec runs. */
-async function mountBridgedEmail(): Promise<{
+/** A hero with no image yet. */
+const WITH_HERO: EditorEmailBlock[] = [
+  {
+    id: 'h1',
+    key: 'h1',
+    type: 'hero',
+    attributes: { align: 'left' },
+    content: { image: '', alt: 'Parcel', heading: 'Shipped', text: '', buttonLabel: '', buttonHref: '' },
+  },
+];
+
+/** An email holding `value` that asks a host for its chrome, with a bridge whose frames the spec runs. */
+async function mountBridgedEmail(value: EditorEmailBlock[] = WITH_IMAGE): Promise<{
   editor: IEditor;
   requests: ChromeRequest[];
   run(name: string, args?: unknown): boolean;
@@ -34,7 +45,7 @@ async function mountBridgedEmail(): Promise<{
       <EmailEditor
         chrome="host"
         profile={emailProfile({ variables: [] })}
-        value={WITH_IMAGE}
+        value={value}
         label="Body"
         onChange={(blocks) => changes.push(blocks)}
         onChromeRequest={(request) => requests.push(request)}
@@ -113,5 +124,24 @@ describe('an editor whose chrome a host draws', () => {
     expect(run('dismissRequest', { type: 'address' })).toBe(true);
     expect(frame().address).toBeNull();
     expect(run('applyAddress', { value: 'https://a.test/x.png' })).toBe(false);
+  });
+
+  it("asks the host for a hero image's address, refusing one the email cannot load", async () => {
+    const { requests, run, frame, changes } = await mountBridgedEmail(WITH_HERO);
+
+    await userEvent.click(page.getByRole('button', { name: 'Image' }));
+
+    await vi.waitFor(() =>
+      expect(requests.filter((request) => request.type === 'address')).toMatchObject([
+        { type: 'address', slot: 'image', value: '' },
+      ]),
+    );
+    run('setAddressDraft', { value: 'http://cdn.example.test/a.png' });
+    expect(frame().address?.problems).toEqual(['The image must load from https:// or a link variable']);
+
+    expect(run('applyAddress', { value: 'https://cdn.example.test/a.png' })).toBe(true);
+    await vi.waitFor(() =>
+      expect(changes.at(-1)?.[0].content).toMatchObject({ image: 'https://cdn.example.test/a.png' }),
+    );
   });
 });

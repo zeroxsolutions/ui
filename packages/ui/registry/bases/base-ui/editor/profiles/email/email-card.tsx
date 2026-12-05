@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, type ReactNode } from 'react';
+import { useId, useMemo, useRef, type ReactNode } from 'react';
 import { Field, FieldLabel } from '@/registry/bases/base-ui/ui/field';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
@@ -17,10 +17,14 @@ import { EmailAddressPopover, emailImageVariable } from './email-address-popover
 import { emailBlockText, type EmailBlockViewProps } from './email-block';
 import { EmailInlineField } from './email-inline-field';
 import { contextOf } from './kit-context';
+import type { BlockPlace } from '../../document/uploads/use-block-upload';
 import { useEmailImageUpload } from './email-uploads';
 
-/** The card's controls in an email editor: fields that hold variables, and the email's address popover. */
-function emailCardParts(editor: IEditor | null, readOnly: boolean): CardParts {
+/**
+ * The card's controls in an email editor: fields that hold variables, and the email's address popover, which a native
+ * host is asked to edit at `place`.
+ */
+function emailCardParts(editor: IEditor | null, place: BlockPlace | null, readOnly: boolean): CardParts {
   return {
     Text: function EmailCardText({ label, value, placeholder, className, onValueChange }: CardTextProps) {
       return (
@@ -53,6 +57,7 @@ function emailCardParts(editor: IEditor | null, readOnly: boolean): CardParts {
         <EmailAddressPopover
           data-slot="email-card-address"
           editor={editor}
+          hostField={{ place, slot: kind === 'image' ? 'image' : 'buttonHref' }}
           kind={kind}
           secure
           label={label}
@@ -106,7 +111,14 @@ function EmailCard({
     image: url,
   }));
   const label = (name: string) => words.field(name, block.fields.find((field) => field.name === name)?.label ?? name);
-  const parts = useMemo(() => emailCardParts(editor, !editable), [editor, editable]);
+  // The parts are components, so they are built once per editor; the place they ask a host at is read when asked.
+  const placed = useRef(place);
+  placed.current = place;
+  const hostPlace = useMemo<BlockPlace | null>(
+    () => (editor ? { editor, getPos: () => placed.current?.getPos() } : null),
+    [editor],
+  );
+  const parts = useMemo(() => emailCardParts(editor, hostPlace, !editable), [editor, hostPlace, editable]);
   const fields: CardFields = {
     image: emailBlockText(values, 'image'),
     alt: emailBlockText(values, 'alt'),
