@@ -141,6 +141,20 @@ test("a preset tapped on a phone lands after the caret's top-level block", async
   expect(saved?.content.map(({ type }) => type)).toEqual(['paragraph', 'callout', 'paragraph']);
 });
 
+test("a tap on a block's grip opens the block menu on a phone", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox');
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.getByRole('heading', { name: 'Weekend in Hoi An' }).click();
+
+  // The grip is drawn beside the contenteditable, not inside it, as the visual suite's block menu capture finds it.
+  await page.getByRole('button', { name: 'Block handle' }).click();
+
+  const panel = page.getByRole('dialog', { name: 'Block actions' });
+  await expect(panel.getByRole('heading', { name: 'Block actions' })).toBeVisible();
+});
+
 test('the viewer shows the document the editor saved, read only', async ({ page }) => {
   const textbox = await openEmptied(page);
   await textbox.click();

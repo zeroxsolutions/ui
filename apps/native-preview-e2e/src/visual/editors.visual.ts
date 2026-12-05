@@ -139,9 +139,10 @@ test.describe('on a phone', () => {
   });
 
   test('the block menu open', async ({ page }) => {
-    const textbox = await openDocumentAtHeading(page);
+    await openDocumentAtHeading(page);
 
-    await textbox.getByRole('button', { name: 'Block handle' }).first().click();
+    // The grip is drawn beside the contenteditable, not inside it; the hidden one is out of the accessibility tree.
+    await page.getByRole('button', { name: 'Block handle' }).click();
     await expectPanel(page, 'Block actions');
 
     await expect(page).toHaveScreenshot('block-menu.png');
