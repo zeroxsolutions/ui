@@ -16,7 +16,7 @@ import {
   NavSheetTitle,
   NavSheetTrigger,
 } from '../../../../registry/bases/base-ui/components/navigation/nav-sheet';
-import { useSitePages, useSiteSections } from '../../hooks/use-site-sections';
+import { useSiteSections } from '../../hooks/use-site-sections';
 import type { DocsPageGroup } from '../../lib/docs-pages';
 
 import { SiteSidebar } from './site-sidebar';
@@ -33,7 +33,6 @@ interface SiteNavSheetProps extends Omit<ComponentProps<typeof NavSheet>, 'items
  */
 function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
   const { sections, current } = useSiteSections();
-  const groups = useSitePages(docs);
 
   return (
     <NavSheet data-slot="site-nav-sheet" items={sections} current={current} {...props}>
@@ -49,7 +48,7 @@ function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
         </NavSheetHeader>
         {/* The docs layout's own sidebar keeps the morph's name; this copy can be mounted at the same time,
             below the breakpoint where that sidebar is only CSS-hidden. */}
-        <SiteSidebar groups={groups} activeViewTransition={false} className="min-h-0 w-full flex-1">
+        <SiteSidebar groups={docs} activeViewTransition={false} className="min-h-0 w-full flex-1">
           <GroupedSidebarSection>
             <GroupedSidebarSectionLabel>Sections</GroupedSidebarSectionLabel>
             <GroupedSidebarSectionContent>

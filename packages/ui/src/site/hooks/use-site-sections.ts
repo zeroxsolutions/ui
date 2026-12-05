@@ -1,7 +1,6 @@
 'use client';
 
 import { useHost } from '../../../registry/bases/base-ui/lib/host-provider';
-import type { DocsPageGroup } from '../lib/docs-pages';
 import { currentSiteNavItem } from '../lib/site-nav';
 import { useSiteNav } from '../providers/site-nav-provider';
 
@@ -27,9 +26,4 @@ function useSiteSections(): SiteSections {
   };
 }
 
-/** The pages of `docs`, the docs the app serves, as the nav lists them. */
-function useSitePages(docs: DocsPageGroup[]): DocsPageGroup[] {
-  return docs;
-}
-
-export { useSitePages, useSiteSections };
+export { useSiteSections };

@@ -10,7 +10,7 @@ import {
   SearchDialogResults,
   SearchDialogTrigger,
 } from '../../../../registry/bases/base-ui/components/navigation/search-dialog';
-import { useSitePages, useSiteSections } from '../../hooks/use-site-sections';
+import { useSiteSections } from '../../hooks/use-site-sections';
 import type { DocsPageGroup } from '../../lib/docs-pages';
 
 interface SiteSearchProps extends Omit<ComponentProps<typeof SearchDialog>, 'children'> {
@@ -24,7 +24,6 @@ interface SiteSearchProps extends Omit<ComponentProps<typeof SearchDialog>, 'chi
  */
 function SiteSearch({ docs, onSearch, messages, ...props }: SiteSearchProps): ReactNode {
   const { sections } = useSiteSections();
-  const groups = useSitePages(docs);
 
   return (
     <SearchDialog
@@ -58,7 +57,7 @@ function SiteSearch({ docs, onSearch, messages, ...props }: SiteSearchProps): Re
             ))}
           </SearchDialogGroup>
         ) : null}
-        {groups.map((group) => (
+        {docs.map((group) => (
           <SearchDialogGroup key={group.pages[0]?.url} heading={group.name}>
             {group.pages.map((page) => (
               <SearchDialogItem
