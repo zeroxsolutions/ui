@@ -23,3 +23,11 @@ test('a page the web docs lack answers 404 with its section index', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Go to the docs' })).toHaveAttribute('href', '/docs');
 });
+
+test('the native docs paths answer 404, with no redirect', async ({ request }) => {
+  for (const path of ['/native', '/docs/native', '/native/components/nativewind/button']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+
+    expect(response.status(), path).toBe(404);
+  }
+});
