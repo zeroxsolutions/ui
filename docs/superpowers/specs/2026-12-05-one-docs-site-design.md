@@ -1,7 +1,9 @@
 # One docs site, with React and React Native tabs
 
 Decided 2026-12-05 by the owner. The decisions in this spec are the owner's; the three marked "proposal" are the
-writer's, which the owner has seen without objecting. The builder treats both kinds as settled.
+writer's, which the owner has seen without objecting, and the owner accepted the two recommendations under
+"Decided after review". Lines marked "writer's call" settle a question a builder raised. The builder treats every
+kind as settled.
 
 ## Intent and why
 
@@ -205,7 +207,8 @@ Of the 68, 65 are shadcn's own primitives ported to native (`button`, `card`, `d
 `registry:ui` items), and 3 exist only in native: `text`, `icon` and `theme`.
 
 **Proposal 2.** Each of the 68 gets a page in the web docs at `/docs/components/base/<name>`, in the components
-list beside the web items. Its install, usage and API reference show the React Native tab alone, and its Preview
+list beside the web items. Its install, usage and API reference show both tabs: the 65 upstream ports get a React tab as "Decided after
+review" says, and `text`, `icon` and `theme` show the React Native tab alone. Its Preview
 draws a web demo written for the page so the Preview is not empty. For the 65 upstream ports the demo is drawn with
 the web primitive the web registry already vendors in `packages/ui/registry/bases/base-ui/ui/`. For `text`, `icon`
 and `theme` it is a web demo of what the item draws: a line of text in the style's font, an icon at each size, the
@@ -410,14 +413,22 @@ zone's other suites (`hydration`, `phone-width`, `style-picker`, `not-found`, `c
 - Whether the native editor pages' engine tabs nest inside the React Native tab or the React Native tab holds two
   sections per engine, as long as `engine` in the URL selects one.
 
-## Open questions
+## Decided after review
 
-1. **The React tab of the 65 upstream ports.** Proposal 2 gives them the React Native tab alone. Their web
-   counterpart exists: it is shadcn's own primitive, which the web demo is drawn with. Recommendation: give them a
-   React tab holding `pnpm dlx shadcn@latest add <name>` and a link to the item's page on ui.shadcn.com, and no
-   further React content. A reader then sees that the picture is installable on the web, from shadcn, without the
-   site restating shadcn's docs. `text`, `icon` and `theme` keep the React Native tab alone.
-2. **The default native style.** Native's default is `vega` and the web's is `nova`, and the header's one picker
-   now drives both tabs. Recommendation: one default for the page, `nova`, so a link with no `?style=` shows the
-   same style in both tabs. A native app that installed `nativewind-vega` from a URL without `?style=` is not
+1. **The React tab of the 65 upstream ports (owner, 2026-12-05).** Each gets a React tab holding
+   `pnpm dlx shadcn@latest add <name>` and a link to the item's page on ui.shadcn.com, and no further React
+   content. A reader then sees that the picture is installable on the web, from shadcn, without the site restating
+   shadcn's docs. `text`, `icon` and `theme` keep the React Native tab alone.
+2. **The default style (owner, 2026-12-05).** One default for the page, `nova`, so a link with no `?style=` shows
+   the same style in both tabs. A native app that installed `nativewind-vega` from a URL without `?style=` is not
    affected, since its `components.json` names its style.
+3. **The editor zone's handler size (writer's call).** If merging the three native editor pages takes the editor
+   zone's handler past the 56 MiB check, their heavy parts load lazily as 59cb50c0 did for the web editor pages.
+   The pages are not split out and do not move to registry-ui.
+4. **A `/native` path the table does not name (writer's call).** After the table's rules, a catch-all 301 sends any
+   other `/native/components/:engine/:name` or `/native/:rest*` to `/docs/components/base?platform=react-native`,
+   keeping `engine` where the path had one, so no public native link answers 404.
+5. **"Differences from the web" on native-only pages (writer's call).** Kept, retitled "Differences from upstream",
+   since those pages compare the native item with shadcn's web primitive. No sentence is dropped.
+6. **Rollback after the cutover (writer's call).** Redeploying the deleted native worker from the last commit that
+   held the zone restores `/native*`. The cutover's step 3 runs only with the owner's go-ahead at deploy time.
