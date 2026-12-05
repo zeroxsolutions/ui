@@ -1,6 +1,6 @@
 'use dom';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useDOMImperativeHandle } from 'expo/dom';
 import type { DocJSON, EditorFeature, IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
@@ -126,6 +126,7 @@ function EditorContent({
   onContentReady,
   onUploadBegin,
   onUploadCancel,
+  onOpenLink,
   ref,
 }: EditorContentProps): ReactNode {
   const [editor, setEditor] = useState<IEditor | null>(null);
@@ -211,8 +212,16 @@ function EditorContent({
   if (epoch === 0) return null;
   const host = { chrome: 'host', onReady: setEditor, onChromeSource: setSource, onChromeRequest: onRequest } as const;
   const styled = theme === 'dark' ? `style-${style} dark` : `style-${style}`;
+  // A link of a document nobody edits opens on the device, so the page never navigates away from the content.
+  const opensLinks = kind === 'viewer' || (kind === 'document' && config.editable === false);
+  const openLinkTapped = (event: MouseEvent<HTMLDivElement>) => {
+    const href = (event.target as Element).closest('a[href]')?.getAttribute('href');
+    if (!opensLinks || href === null || href === undefined) return;
+    event.preventDefault();
+    void onOpenLink?.(href);
+  };
   return (
-    <div className={styled}>
+    <div className={styled} onClick={openLinkTapped}>
       <EditorPortalContainerContext value={portalContainer}>
         {kind === 'document' && (
           <DocumentEditor

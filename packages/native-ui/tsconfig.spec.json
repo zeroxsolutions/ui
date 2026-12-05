@@ -30,7 +30,8 @@
     "src/registry/components/editor/**/*.ts",
     "src/registry/components/editor/**/*.tsx",
     "src/registry/lib/editor-*.ts",
-    "src/registry/lib/native-uploads.ts"
+    "src/registry/lib/native-uploads.ts",
+    "src/registry/lib/open-link.ts"
   ],
   "references": [
     {

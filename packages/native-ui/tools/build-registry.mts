@@ -133,6 +133,7 @@ const EDITOR_SOURCES = [
   'src/registry/components/editor/color-panel.tsx',
   'src/registry/components/editor/content-features.ts',
   'src/registry/components/editor/document-editor.tsx',
+  'src/registry/components/editor/document-viewer.tsx',
   'src/registry/components/editor/editor-block-menu.tsx',
   'src/registry/components/editor/editor-content.tsx',
   'src/registry/components/editor/editor-keyboard-dock.tsx',
@@ -162,6 +163,7 @@ const EDITOR_SOURCES = [
   'src/registry/lib/editor-words.ts',
   'src/registry/lib/family-context.ts',
   'src/registry/lib/native-uploads.ts',
+  'src/registry/lib/open-link.ts',
 ];
 
 /**

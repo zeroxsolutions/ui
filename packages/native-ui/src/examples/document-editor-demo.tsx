@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import type { NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
+import type { DocJSON, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
 
 import { DocumentEditor, type DocumentEditorHandle } from '@/components/editor/document-editor';
+import { DocumentViewer } from '@/components/editor/document-viewer';
 import type { NativeUpload } from '@/lib/native-uploads';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -13,6 +14,18 @@ function textOf(node: NodeJSON): string {
   const children = node.content ?? [];
   return children.map(textOf).join(children.every((child) => child.text !== undefined) ? '' : ' ');
 }
+
+/** The features the demo's editor holds, which its viewer draws the blocks of. */
+const DEMO_FEATURES = [
+  'standard',
+  'columns',
+  'toggleHeading',
+  'callout',
+  'button',
+  'image',
+  'file',
+  'presets',
+] as const;
 
 /** The picture every file the demo uploads answers with, which the site already serves. */
 const DEMO_PICTURE = 'https://ui.zeroxsolutions.com/og/docs/editor/document-editor/image.png';
@@ -42,7 +55,7 @@ const simulatedNativeUpload: NativeUpload = (_file, { signal, onProgress }) =>
   });
 
 /**
- * A Document Editor whose host counts the words on each change, and shows the document it saves. It offers the
+ * A Document Editor whose host counts the words on each change, and shows the document it saves as JSON and in a `DocumentViewer`. It offers the
  * library's presets whose blocks its features hold: two columns, an FAQ, and a callout with a button. Its images and
  * files upload from the device's camera, photos and files through a simulated upload.
  */
@@ -50,6 +63,7 @@ function DocumentEditorDemo(): ReactNode {
   const editor = useRef<DocumentEditorHandle | null>(null);
   const [words, setWords] = useState(0);
   const [saved, setSaved] = useState('');
+  const [savedDoc, setSavedDoc] = useState<DocJSON | null>(null);
 
   const count = (): void => {
     const doc = editor.current?.getJSON();
@@ -59,7 +73,7 @@ function DocumentEditorDemo(): ReactNode {
   return (
     <View className="gap-4">
       <DocumentEditor
-        features={['standard', 'columns', 'toggleHeading', 'callout', 'button', 'image', 'file', 'presets']}
+        features={[...DEMO_FEATURES]}
         upload={simulatedNativeUpload}
         onReady={(ready) => {
           editor.current = ready;
@@ -67,11 +81,20 @@ function DocumentEditorDemo(): ReactNode {
         onChange={count}
       />
       <Text>{words === 1 ? '1 word' : `${words} words`}</Text>
-      <Button onPress={() => setSaved(JSON.stringify(editor.current?.getJSON() ?? null))}>
+      <Button
+        onPress={() => {
+          const doc = editor.current?.getJSON() ?? null;
+          setSaved(JSON.stringify(doc));
+          setSavedDoc(doc);
+        }}
+      >
         <Text>Save</Text>
       </Button>
       <View role="region" aria-label="Saved document">
         <Text>{saved}</Text>
+      </View>
+      <View role="region" aria-label="Document viewer">
+        {savedDoc !== null && <DocumentViewer doc={savedDoc} features={DEMO_FEATURES} />}
       </View>
     </View>
   );

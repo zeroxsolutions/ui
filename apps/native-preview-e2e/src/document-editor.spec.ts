@@ -132,6 +132,21 @@ test("a preset tapped on a phone lands after the caret's top-level block", async
   expect(saved?.content.map(({ type }) => type)).toEqual(['paragraph', 'callout', 'paragraph']);
 });
 
+test('the viewer shows the document the editor saved, read only', async ({ page }) => {
+  await openDemo(page, 'document-editor-demo');
+  const textbox = page.getByRole('textbox');
+  await expect(textbox).toBeVisible(DRAWN);
+  await textbox.click();
+  await page.keyboard.type('Saved and shown');
+  await expect(page.getByText('3 words')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  const viewer = page.getByRole('region', { name: 'Document viewer' });
+  await expect(viewer.getByText('Saved and shown')).toBeVisible(DRAWN);
+  await expect(viewer.getByRole('textbox')).toHaveCount(0);
+});
+
 /** A picture of one pixel, which the library picker's file chooser is answered with. */
 const ONE_PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',

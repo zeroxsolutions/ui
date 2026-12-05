@@ -34,7 +34,8 @@
     "src/**/*.testing.ts",
     "src/registry/components/editor/**",
     "src/registry/lib/editor-*",
-    "src/registry/lib/native-uploads.ts"
+    "src/registry/lib/native-uploads.ts",
+    "src/registry/lib/open-link.ts"
   ],
   "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"],
   "references": [

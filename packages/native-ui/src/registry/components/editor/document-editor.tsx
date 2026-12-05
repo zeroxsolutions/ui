@@ -17,6 +17,7 @@ import {
   type StandardFeatureName,
 } from '../../lib/editor-bridge';
 import { createFamilyContext } from '../../lib/family-context';
+import { openLink } from '../../lib/open-link';
 import { EDITOR_TOOLBAR_CONTROLS } from '../../lib/editor-toolbar-controls';
 import { useNativeUploads, type NativeUpload } from '../../lib/native-uploads';
 import { Icon } from '../../ui/icon';
@@ -252,7 +253,14 @@ function DocumentEditorContent(): ReactNode {
   // Android drops a view that only lays out its children, and a dropped view cannot be measured.
   return (
     <View ref={contentView} collapsable={false}>
-      <EditorContent kind="document" ref={bridge.contentRef} {...contentProps} config={config} dom={CONTENT_DOM} />
+      <EditorContent
+        kind="document"
+        ref={bridge.contentRef}
+        {...contentProps}
+        config={config}
+        onOpenLink={openLink}
+        dom={CONTENT_DOM}
+      />
     </View>
   );
 }

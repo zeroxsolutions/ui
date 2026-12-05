@@ -151,6 +151,11 @@ interface EditorContentProps extends EditorContentBridgeProps {
   onUploadBegin?(id: number, file: NativeFile | PastedFile): void;
   /** Called as the upload `id` stops in the content: a cancel, its block deleted, or the content unmounting. */
   onUploadCancel?(id: number): void;
+  /**
+   * Called with the address of a link tapped in a viewer, or in an editor that is not editable, which the content
+   * does not follow itself. The address comes from the page, so the host checks it before opening it.
+   */
+  onOpenLink?(href: string): void | Promise<void>;
   ref?: Ref<EditorContentHandle>;
   dom?: DOMProps;
 }
