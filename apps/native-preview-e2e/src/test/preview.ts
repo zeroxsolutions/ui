@@ -6,6 +6,12 @@ import { type Locator, type Page, expect, test } from '@playwright/test';
  */
 export const CHROMIUM_ONLY = '@chromium-only';
 
+/**
+ * The tag of a case whose failure Firefox cannot show, as one that needs keys typed faster than the content answers,
+ * which Firefox's typing does not reach: the config leaves it out of the firefox project.
+ */
+export const NOT_FIREFOX = '@not-firefox';
+
 /** The export loads its bundle and its fonts before it draws, which a cold worker can take long over. */
 export const DRAWN = { timeout: 30_000 };
 

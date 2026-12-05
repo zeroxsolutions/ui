@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { DRAWN, openDemo } from './test/preview';
+import { DRAWN, NOT_FIREFOX, openDemo } from './test/preview';
 
 test('typing past one segment updates the native counter', async ({ page }) => {
   await openDemo(page, 'sms-editor-demo');
@@ -20,7 +20,7 @@ test('typing past one segment updates the native counter', async ({ page }) => {
   await expect(page.getByText('The message is longer than allowed')).toBeVisible();
 });
 
-test('typing fast while the host echoes value keeps every character', async ({ page }) => {
+test('typing fast while the host echoes value keeps every character', { tag: NOT_FIREFOX }, async ({ page }) => {
   await openDemo(page, 'sms-editor-demo');
   const textbox = page.getByRole('textbox', { name: 'Message' });
   await expect(textbox).toBeVisible(DRAWN);

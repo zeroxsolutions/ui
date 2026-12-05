@@ -21,7 +21,7 @@ interface InPage {
 /** Opens the demo's document and empties it, so a spec types into a document of its own, not the demo's text. */
 async function openEmptied(page: Page): Promise<Locator> {
   await openDemo(page, 'document-editor-demo');
-  const textbox = page.getByRole('textbox');
+  const textbox = page.getByRole('textbox', { name: 'Trip notes' });
   await expect(textbox).toBeVisible(DRAWN);
   // The web demo's document, which the host opens with.
   await expect(textbox.getByRole('heading', { name: 'Weekend in Hoi An' })).toBeVisible();
@@ -168,20 +168,50 @@ test('the viewer shows the document the editor saved, read only', async ({ page 
   await expect(viewer.getByRole('textbox')).toHaveCount(0);
 });
 
+/** The address the viewer's link cases open, which no outside server answers. */
+const GUIDE = 'https://example.com/guide';
+
+test('a link tapped in the viewer opens on the device, and the page stays', async ({ page, context }) => {
+  // The page a device would open, answered here so the run reaches no outside server.
+  await context.route('https://example.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'Guide' }));
+  await page.setViewportSize(PHONE);
+  const textbox = await openEmptied(page);
+  await textbox.click();
+  // The content links an address as it is typed.
+  await page.keyboard.type(`${GUIDE} `);
+  await expect(textbox.getByRole('link', { name: GUIDE })).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+  const viewer = page.getByRole('region', { name: 'Document viewer' });
+  await expect(viewer.getByRole('link', { name: GUIDE })).toBeVisible(DRAWN);
+  const editorPage = page.url();
+
+  // React Native Web's `Linking.openURL` opens the address in a new window.
+  const opened = context.waitForEvent('page');
+  await viewer.getByRole('link', { name: GUIDE }).click();
+
+  await expect.poll(async () => (await opened).url()).toBe(GUIDE);
+  expect(page.url()).toBe(editorPage);
+});
+
 /** A picture of one pixel, which the library picker's file chooser is answered with. */
 const ONE_PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',
 );
 
-test('an image chosen through the library picker uploads and lands', async ({ page }) => {
+test('an image inserted from the slash menu takes a photo from the library through its Upload', async ({ page }) => {
+  // NativeWind's page sheet holds an unlayered `.hidden`, which on the web export also hides the empty image's Edit
+  // button inside the content; a device's WebView loads no page sheet.
+  test.skip(test.info().project.name.startsWith('nativewind'), 'the page sheet hides the content Edit button');
   await page.setViewportSize(PHONE);
   const textbox = await openEmptied(page);
   await textbox.click();
-  await page.keyboard.type('/file');
-  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.keyboard.type('/image');
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
 
-  await textbox.getByRole('button', { name: 'Choose a file' }).click();
+  await textbox.getByRole('button', { name: 'Edit' }).click();
+  const address = page.getByRole('dialog', { name: 'Link' });
+  await address.getByRole('button', { name: 'Upload' }).click();
   const panel = page.getByRole('dialog', { name: 'Upload' });
   await expect(panel.getByRole('heading', { name: 'Upload' })).toBeVisible();
   // On the web the picker opens the browser's file chooser, which a person answers with a file from the disk.
@@ -194,11 +224,10 @@ test('an image chosen through the library picker uploads and lands', async ({ pa
   await expect(textbox.getByRole('progressbar')).toHaveCount(0);
   await page.getByRole('button', { name: 'Save' }).click();
   const saved = JSON.parse((await page.getByRole('region', { name: 'Saved document' }).textContent()) || 'null') as {
-    content: { type: string; attrs?: { href?: string; name?: string } }[];
+    content: { type: string; attrs?: { src?: string } }[];
   } | null;
-  expect(saved?.content.find(({ type }) => type === 'file')?.attrs).toMatchObject({
-    href: 'https://ui.zeroxsolutions.com/og/docs/editor/document-editor/image.png',
-    name: 'pixel.png',
+  expect(saved?.content.find(({ type }) => type === 'image')?.attrs).toMatchObject({
+    src: 'https://ui.zeroxsolutions.com/og/docs/editor/document-editor/image.png',
   });
 });
 

@@ -96,3 +96,23 @@ test("refused inputs answer with the email's own messages", async ({ page }) => 
   await (await chooser).setFiles({ name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(2_000_000) });
   await expect(page.getByText(/^The file is larger than/)).toBeVisible();
 });
+
+test("a link tapped in a read-only email opens on the device, and the editor's page stays", async ({
+  page,
+  context,
+}) => {
+  // The page a device would open, answered here so the run reaches no outside server.
+  await context.route('https://example.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'Guide' }));
+  await openDemo(page, 'email-editor-read-only-demo');
+  const textbox = page.getByRole('textbox', { name: 'Sent email' });
+  await expect(textbox).toBeVisible(DRAWN);
+  const editorPage = page.url();
+
+  // React Native Web's `Linking.openURL` opens the address in a new window.
+  const opened = context.waitForEvent('page');
+  await textbox.getByRole('link', { name: 'getting started guide' }).click();
+
+  await expect.poll(async () => (await opened).url()).toBe('https://example.com/guide');
+  expect(page.url()).toBe(editorPage);
+  await expect(textbox).toBeVisible();
+});
