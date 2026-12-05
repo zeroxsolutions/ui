@@ -7,6 +7,7 @@ import { hostProfileWordsOf } from '@/components/editor/web/editor/native/host-w
 import type { ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { BracesIcon } from '../../icons/lucide/braces-icon';
+import { rehung } from '../../lib/editor-anchor';
 import {
   useEditorBridge,
   type ContentConfig,
@@ -60,6 +61,8 @@ interface SmsEditorState {
   body: string;
   /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
   openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
+  /** Hangs the open panel `panel` from `anchor`, where its key now stands; does nothing for any other. */
+  rehangPanel(panel: EditorPanelName, anchor: ContentRect): void;
 }
 
 const [SmsEditorProvider, useSmsEditor] = createFamilyContext<SmsEditorState>('SmsEditor');
@@ -176,6 +179,7 @@ function SmsEditor({
       bridge.dismissRequest();
       setPanel({ name, anchor });
     },
+    rehangPanel: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
   };
   return (
     <View {...props}>
@@ -244,7 +248,7 @@ type SmsEditorToolbarProps = Omit<ViewProps, 'children'>;
  * editor's and cannot run here, nor its `messages`: the toolbar is named in the root's words.
  */
 function SmsEditorToolbar(props: SmsEditorToolbarProps): ReactNode {
-  const { bridge, readOnly, words, openPanel } = useSmsEditor('SmsEditorToolbar');
+  const { bridge, readOnly, words, openPanel, rehangPanel } = useSmsEditor('SmsEditorToolbar');
   const key = useRef<View>(null);
   if (bridge.snapshot === null || readOnly) return null;
   const press = () => {
@@ -257,7 +261,14 @@ function SmsEditorToolbar(props: SmsEditorToolbarProps): ReactNode {
   };
   return (
     <EditorToolbar label={words.formatting} {...props}>
-      <EditorToolbarTrigger ref={key} label={words.variable} onPress={press}>
+      <EditorToolbarTrigger
+        ref={key}
+        label={words.variable}
+        onPress={press}
+        onLayout={() =>
+          key.current?.measureInWindow((x, y, width, height) => rehangPanel('variable', { x, y, width, height }))
+        }
+      >
         <Icon as={BracesIcon} />
       </EditorToolbarTrigger>
     </EditorToolbar>

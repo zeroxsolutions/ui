@@ -19,6 +19,7 @@ import { EyeIcon } from '../../icons/lucide/eye-icon';
 import { LinkIcon } from '../../icons/lucide/link-icon';
 import { PencilLineIcon } from '../../icons/lucide/pencil-line-icon';
 import { useEditorLayout } from '../../hooks/use-editor-layout';
+import { rehung } from '../../lib/editor-anchor';
 import {
   useEditorBridge,
   type ContentConfig,
@@ -125,6 +126,8 @@ interface EmailEditorState {
   unplaced: readonly string[];
   /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
   openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
+  /** Hangs the open panel `panel` from `anchor`, where its key now stands; does nothing for any other. */
+  rehangPanel(panel: EditorPanelName, anchor: ContentRect): void;
 }
 
 const [EmailEditorProvider, useEmailEditor] = createFamilyContext<EmailEditorState>('EmailEditor');
@@ -376,6 +379,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       bridge.dismissRequest();
       setPanel({ name, anchor });
     },
+    rehangPanel: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
   };
   const editing = !tabbed || tab === 'edit';
   return (
@@ -453,7 +457,7 @@ type EmailEditorToolbarProps = Omit<ViewProps, 'children'>;
  * editor's and cannot run here, nor its `messages`: the toolbar is named in the root's words.
  */
 function EmailEditorToolbar(props: EmailEditorToolbarProps): ReactNode {
-  const { bridge, readOnly, words, tab, openPanel } = useEmailEditor('EmailEditorToolbar');
+  const { bridge, readOnly, words, tab, openPanel, rehangPanel } = useEmailEditor('EmailEditorToolbar');
   if (bridge.snapshot === null || readOnly || tab?.value === 'preview') return null;
   const controls: ReactNode[] = [];
   // A group opens after a rule only once a control is drawn before it and one of its own is drawn.
@@ -469,7 +473,13 @@ function EmailEditorToolbar(props: EmailEditorToolbarProps): ReactNode {
       <Fragment key={item.id}>
         {opensGroup && controls.length > 0 && <EditorToolbarSeparator />}
         {'panel' in control ? (
-          <EmailEditorToolbarTrigger label={label} disabled={!item.can} panel={control.panel} onOpen={openPanel}>
+          <EmailEditorToolbarTrigger
+            label={label}
+            disabled={!item.can}
+            panel={control.panel}
+            onOpen={openPanel}
+            onRehang={rehangPanel}
+          >
             {icon}
           </EmailEditorToolbarTrigger>
         ) : (
@@ -485,7 +495,13 @@ function EmailEditorToolbar(props: EmailEditorToolbarProps): ReactNode {
     <EditorToolbar label={words.formatting} {...props}>
       {controls}
       <EditorToolbarSeparator />
-      <EmailEditorToolbarTrigger label={words.variable} disabled={false} panel="variable" onOpen={openPanel}>
+      <EmailEditorToolbarTrigger
+        label={words.variable}
+        disabled={false}
+        panel="variable"
+        onOpen={openPanel}
+        onRehang={rehangPanel}
+      >
         <Icon as={BracesIcon} />
       </EmailEditorToolbarTrigger>
     </EditorToolbar>
@@ -498,11 +514,20 @@ interface EmailEditorToolbarTriggerProps {
   /** The panel it opens. */
   panel: EditorPanelName;
   onOpen(panel: EditorPanelName, anchor: ContentRect | null): void;
+  /** Hangs `panel`, where it is open, from the key once the key is laid out again. */
+  onRehang(panel: EditorPanelName, anchor: ContentRect): void;
   children: ReactNode;
 }
 
 /** A key of the toolbar that opens `panel`, hanging from the key itself on a tablet. */
-function EmailEditorToolbarTrigger({ label, disabled, panel, onOpen, children }: EmailEditorToolbarTriggerProps) {
+function EmailEditorToolbarTrigger({
+  label,
+  disabled,
+  panel,
+  onOpen,
+  onRehang,
+  children,
+}: EmailEditorToolbarTriggerProps) {
   const key = useRef<View>(null);
   const press = () => {
     const measured = key.current;
@@ -512,8 +537,9 @@ function EmailEditorToolbarTrigger({ label, disabled, panel, onOpen, children }:
     }
     measured.measureInWindow((x, y, width, height) => onOpen(panel, { x, y, width, height }));
   };
+  const laidOut = () => key.current?.measureInWindow((x, y, width, height) => onRehang(panel, { x, y, width, height }));
   return (
-    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press}>
+    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press} onLayout={laidOut}>
       {children}
     </EditorToolbarTrigger>
   );

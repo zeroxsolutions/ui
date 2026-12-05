@@ -152,23 +152,26 @@ function EditorPanelPopover({ open, onOpenChange, anchor, portalHost, children }
   const at = `${anchor.x},${anchor.y},${anchor.width},${anchor.height}`;
   return (
     <Portal name={`editor-panel-${name}`} hostName={portalHost}>
-      <Popover key={at} open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger
-          accessible={false}
-          aria-hidden
-          style={{
-            position: 'absolute',
-            left: anchor.x,
-            top: anchor.y,
-            width: anchor.width,
-            height: anchor.height,
-            pointerEvents: 'none',
-          }}
-        />
-        <PopoverContent portalHost={portalHost} align="start">
-          {children}
-        </PopoverContent>
-      </Popover>
+      {/* The window's origin: the Popover's own view sits in the flow where the PortalHost is, below the screen. */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' }}>
+        <Popover key={at} open={open} onOpenChange={onOpenChange}>
+          <PopoverTrigger
+            accessible={false}
+            aria-hidden
+            style={{
+              position: 'absolute',
+              left: anchor.x,
+              top: anchor.y,
+              width: anchor.width,
+              height: anchor.height,
+              pointerEvents: 'none',
+            }}
+          />
+          <PopoverContent portalHost={portalHost} align="start">
+            {children}
+          </PopoverContent>
+        </Popover>
+      </View>
     </Portal>
   );
 }

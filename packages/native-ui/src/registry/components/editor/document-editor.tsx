@@ -17,6 +17,7 @@ import {
   type EditorPanelName,
   type StandardFeatureName,
 } from '../../lib/editor-bridge';
+import { rehung } from '../../lib/editor-anchor';
 import { createFamilyContext } from '../../lib/family-context';
 import { openLink } from '../../lib/open-link';
 import { EDITOR_TOOLBAR_CONTROLS } from '../../lib/editor-toolbar-controls';
@@ -61,6 +62,8 @@ interface DocumentEditorState {
   contentView: RefObject<View | null>;
   /** Opens the panel a toolbar's key names, hanging from `anchor` in the window, over any the content asked for. */
   openPanel(panel: EditorPanelName, anchor: ContentRect | null): void;
+  /** Hangs the open panel `panel` from `anchor`, where its key now stands; does nothing for any other. */
+  rehangPanel(panel: EditorPanelName, anchor: ContentRect): void;
   /** The panel a toolbar's key opened, and where it hangs; null with none open. */
   panel: DocumentEditorOpenPanel | null;
   /** Closes the panel a toolbar's key opened. */
@@ -220,6 +223,7 @@ function DocumentEditor({
     config,
     contentView,
     openPanel,
+    rehangPanel: (name, anchor) => setPanel((open) => rehung(open, name, anchor)),
     panel,
     closePanel: () => setPanel(null),
   };
@@ -352,7 +356,7 @@ function DocumentEditorToolbarTrigger({
   onOpen,
   children,
 }: DocumentEditorToolbarTriggerProps): ReactNode {
-  const { openPanel } = useDocumentEditor('DocumentEditorToolbar');
+  const { openPanel, rehangPanel } = useDocumentEditor('DocumentEditorToolbar');
   const key = useRef<View>(null);
   const press = () => {
     onOpen?.(panel);
@@ -363,8 +367,10 @@ function DocumentEditorToolbarTrigger({
     }
     measured.measureInWindow((x, y, width, height) => openPanel(panel, { x, y, width, height }));
   };
+  const laidOut = () =>
+    key.current?.measureInWindow((x, y, width, height) => rehangPanel(panel, { x, y, width, height }));
   return (
-    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press}>
+    <EditorToolbarTrigger ref={key} label={label} disabled={disabled} onPress={press} onLayout={laidOut}>
       {children}
     </EditorToolbarTrigger>
   );
