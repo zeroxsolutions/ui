@@ -1,6 +1,7 @@
 'use client';
 
 import type { Host, HostTheme } from '@zeroxsolutions/ui/host';
+import { replaceAddress } from '@zeroxsolutions/ui/site/lib/replace-address';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -36,7 +37,10 @@ function useNextHost(): Host {
       usePathname: () => usePathname(),
       useSearchParams: () => new URLSearchParams(useSearchParams().toString()),
       push: (href) => (inZone(href) ? router.push(href) : window.location.assign(href)),
-      replace: (href) => (inZone(href) ? router.replace(href, { scroll: false }) : window.location.replace(href)),
+      replace: (href) =>
+        inZone(href)
+          ? replaceAddress(href, (to) => router.replace(to, { scroll: false }))
+          : window.location.replace(href),
       useTheme: useNextTheme,
     }),
     [router],

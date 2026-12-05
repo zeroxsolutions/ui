@@ -1,6 +1,7 @@
 'use client';
 
 import type { Host, HostTheme } from '@zeroxsolutions/ui/host';
+import { replaceAddress } from '@zeroxsolutions/ui/site/lib/replace-address';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -36,18 +37,10 @@ function useNextHost(): Host {
       usePathname: () => usePathname(),
       useSearchParams: () => new URLSearchParams(useSearchParams().toString()),
       push: (href) => (inEditorZone(href) ? window.location.assign(href) : router.push(href)),
-      replace: (href) => {
-        if (inEditorZone(href)) {
-          window.location.replace(href);
-        } else if (new URL(href, window.location.href).pathname === window.location.pathname) {
-          // Next reads a URL written through the history API back into `useSearchParams` with no request. A
-          // `router.replace` fetches the page again, and where that answer does not match the page's tree, Next
-          // retries the navigation with its default scroll and moves the page to the top.
-          window.history.replaceState(null, '', href);
-        } else {
-          router.replace(href, { scroll: false });
-        }
-      },
+      replace: (href) =>
+        inEditorZone(href)
+          ? window.location.replace(href)
+          : replaceAddress(href, (to) => router.replace(to, { scroll: false })),
       useTheme: useNextTheme,
     }),
     [router],

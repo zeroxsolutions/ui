@@ -100,3 +100,20 @@ test("each editor page's React Native tab installs @zui/<editor> and shows its s
     await context.close();
   }
 });
+
+test('a tab press keeps the page where it was', async ({ page }) => {
+  await page.goto('/docs/editor/document-editor?platform=react-native');
+  await waitForHydration(page);
+  const uniwind = page.getByRole('tab', { name: 'Uniwind', exact: true }).first();
+  // The tab sits low enough that a jump to the top of the page would move it.
+  const box = await uniwind.boundingBox();
+  await page.evaluate(`window.scrollTo(0, window.scrollY + ${(box?.y ?? 0) - 200})`);
+  const before = Number(await page.evaluate('window.scrollY'));
+  expect(before).toBeGreaterThan(0);
+
+  await uniwind.click();
+  await expect(page).toHaveURL(/engine=uniwind/);
+  await page.evaluate('new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)))');
+
+  expect(Number(await page.evaluate('window.scrollY'))).toBe(before);
+});
