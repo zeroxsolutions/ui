@@ -29,7 +29,16 @@ interface HastNode {
 }
 
 /** The components whose source this step reads and highlights for them. */
-const SOURCE_COMPONENTS = new Set(['ExamplePreview', 'BlockPreview', 'ComponentSource', 'NativePreview']);
+const SOURCE_COMPONENTS = new Set([
+  'ExamplePreview',
+  'BlockPreview',
+  'ComponentSource',
+  'NativeDemoSource',
+  'NativePreview',
+]);
+
+/** The components that show a native demo's source, which `nativeDemoSourceOf` reads. */
+const NATIVE_DEMO_COMPONENTS = new Set(['NativeDemoSource', 'NativePreview']);
 
 /**
  * Where the web registry's package sits, relative to the app, which is where the build runs. The paths
@@ -77,8 +86,8 @@ function sourceFileOf(name: string, file?: string): string {
 }
 
 /**
- * The file a `NativePreview` shows: its demo in native-ui's examples. Throws for a name that is not a
- * demo's, so a page naming one fails its build.
+ * The file a `NativeDemoSource` or `NativePreview` shows: its demo in native-ui's examples. Throws for a
+ * name that is not a demo's, so a page naming one fails its build.
  */
 export async function nativeDemoSourceOf(name: string): Promise<string> {
   const path = NATIVE_DEMO_NAME.test(name) ? join(process.cwd(), NATIVE_EXAMPLES_DIR, `${name}.tsx`) : undefined;
@@ -127,7 +136,7 @@ async function highlightSource(element: HastNode): Promise<void> {
   const name = stringAttribute(element, 'name') ?? '';
   let path: string;
   let code: string;
-  if (element.name === 'NativePreview') {
+  if (NATIVE_DEMO_COMPONENTS.has(element.name ?? '')) {
     path = `${name}.tsx`;
     code = (await nativeDemoSourceOf(name)).trimEnd();
   } else {
@@ -161,8 +170,8 @@ async function highlightSource(element: HastNode): Promise<void> {
  * Highlights a docs page's code as the page compiles, with the registry's own highlighter, so nothing
  * the server runs to render a page imports Shiki. A fence's `pre` gets its `title` from the fence's
  * meta and its tokenized `lines`, packed by `packHighlightLines`. A `ExamplePreview`, `BlockPreview`,
- * `ComponentSource` or native page's `NativePreview` gets the source of the file it shows as `code`, its
- * `language`, and its `lines`, packed the same;
+ * `ComponentSource`, `NativeDemoSource` or native page's `NativePreview` gets the source of the file it
+ * shows as `code`, its `language`, and its `lines`, packed the same;
  * a `ComponentSource` of a file that writes slots gets the default style's code, and every other style's
  * that differs as `styleSources`. It runs after fumadocs has kept
  * the page's Markdown, so none of this reaches the page's `.md`. A demo's source is read once, as its

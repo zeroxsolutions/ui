@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+
+import { HostProvider } from '../../../../registry/bases/base-ui/lib/host-provider';
+import { createMemoryHost } from '../../../../registry/bases/base-ui/lib/memory-host';
+
+import { NativeAddCommand } from './native-add-command';
+
+const ORIGIN = 'https://ui.zeroxsolutions.com';
+
+/** The command under the URL tab, on a page at `href`. */
+async function urlCommandAt(href: string) {
+  render(
+    <HostProvider host={createMemoryHost({ href })}>
+      <NativeAddCommand name="status-indicator" origin={ORIGIN} />
+    </HostProvider>,
+  );
+  await userEvent.click(page.getByRole('tab', { name: 'URL', exact: true }));
+  return page.getByText(/^pnpm dlx shadcn@latest add https:/);
+}
+
+describe('NativeAddCommand', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('names nativewind-nova where the URL names nothing', async () => {
+    const command = await urlCommandAt('/docs/components/status-indicator');
+
+    await expect
+      .element(command)
+      .toHaveTextContent(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/nativewind-nova/status-indicator.json`);
+  });
+
+  it('names uniwind-lyra under ?platform=react-native&engine=uniwind&style=lyra', async () => {
+    const command = await urlCommandAt(
+      '/docs/components/status-indicator?platform=react-native&engine=uniwind&style=lyra',
+    );
+
+    await expect
+      .element(command)
+      .toHaveTextContent(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/uniwind-lyra/status-indicator.json`);
+  });
+});

@@ -96,6 +96,25 @@ describe('rehypeDocsCode', () => {
     await expect(run(jsx('NativePreview', { name: '../index' }))).rejects.toThrow(/\.\.\/index/);
   });
 
+  it("gives a NativeDemoSource its demo's source and lines", async () => {
+    const source = jsx('NativeDemoSource', { name: 'button-demo' });
+
+    await run(source);
+
+    expect(attribute(source, 'code')).toContain('function ButtonDemo');
+    expect(attribute(source, 'language')).toBe('tsx');
+    const code = String(attribute(source, 'code'));
+    expect(
+      unpackHighlightLines(String(attribute(source, 'lines')), code)?.map((line) =>
+        line.map((token) => token.content).join(''),
+      ),
+    ).toEqual(code.split('\n'));
+  });
+
+  it('fails a NativeDemoSource naming no demo', async () => {
+    await expect(run(jsx('NativeDemoSource', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
+  });
+
   it('fails the page on a name the examples index lacks', async () => {
     await expect(run(jsx('ExamplePreview', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
   });
