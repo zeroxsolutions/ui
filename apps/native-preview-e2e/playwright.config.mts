@@ -7,6 +7,9 @@ const baseURL = process.env['BASE_URL'] || 'http://localhost:8790';
 /** `CHROMIUM_ONLY` in `src/test/preview.ts`: a case driving Chromium's own input, left out of the other browsers. */
 const CHROMIUM_ONLY_TAG = /@chromium-only/;
 
+/** The styling engines whose preview exports the suite opens; `openDemo` reads the project's `engine`. */
+const ENGINES = ['nativewind', 'uniwind'];
+
 const preset = nxE2EPreset(import.meta.dirname, { testDir: './src' });
 
 export default defineConfig({
@@ -18,7 +21,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'pnpm exec nx run @zeroxsolutions/native-preview:serve-static',
-    // The export sits under `/native-preview/`, its base URL on the docs site; `/` answers 404.
+    // Both exports sit in the one public folder, under `/native-preview/` and `/native-preview-uniwind/`; `/` answers 404.
     url: 'http://localhost:8790/native-preview/',
     // A server left on 8790 by an earlier run serves an older export than the one just made, and the suite
     // passes against it. A held port fails the run instead.
@@ -29,20 +32,23 @@ export default defineConfig({
     // Unset, Playwright SIGKILLs nx and the server nx started keeps port 8790, so the next run is refused.
     gracefulShutdown: { signal: 'SIGINT', timeout: 10_000 },
   },
-  projects: [
+  projects: ENGINES.flatMap((engine) => [
     {
-      name: 'chromium',
+      name: `${engine}-chromium`,
+      metadata: { engine },
       use: { ...devices['Desktop Chrome'] },
     },
     {
-      name: 'firefox',
+      name: `${engine}-firefox`,
+      metadata: { engine },
       use: { ...devices['Desktop Firefox'] },
       grepInvert: CHROMIUM_ONLY_TAG,
     },
     {
-      name: 'webkit',
+      name: `${engine}-webkit`,
+      metadata: { engine },
       use: { ...devices['Desktop Safari'] },
       grepInvert: CHROMIUM_ONLY_TAG,
     },
-  ],
+  ]),
 });

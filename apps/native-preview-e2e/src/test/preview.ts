@@ -1,4 +1,4 @@
-import { type Locator, type Page, expect } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 /**
  * The tag of a case that drives Chromium's own input, such as its touch events: the config runs it in the chromium
@@ -9,12 +9,23 @@ export const CHROMIUM_ONLY = '@chromium-only';
 /** The export loads its bundle and its fonts before it draws, which a cold worker can take long over. */
 export const DRAWN = { timeout: 30_000 };
 
+/** Where each styling engine's preview export is served; the config's projects carry the engine in their metadata. */
+const EXPORT_BASES: Record<string, string> = {
+  nativewind: '/native-preview',
+  uniwind: '/native-preview-uniwind',
+};
+
 /**
- * Opens the preview on the demo named `demo`, such as `calendar-demo`, in Vega and the light scheme.
+ * Opens the running project's engine's preview on the demo named `demo`, such as `calendar-demo`, in Vega and the
+ * light scheme.
  * @param demo - the demo's name, as a link to the preview carries it
+ * @throws when the project names no engine whose export is served
  */
 export async function openDemo(page: Page, demo: string): Promise<void> {
-  await page.goto(`/native-preview/index.html?style=vega&demo=${demo}&theme=light`);
+  const engine = String(test.info().project.metadata['engine']);
+  const base = EXPORT_BASES[engine];
+  if (base === undefined) throw new Error(`No preview export for the engine "${engine}"`);
+  await page.goto(`${base}/index.html?style=vega&demo=${demo}&theme=light`);
 }
 
 /**
