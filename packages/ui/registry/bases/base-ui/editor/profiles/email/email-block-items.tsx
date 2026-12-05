@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { ImageIcon } from '@/registry/bases/base-ui/icons/lucide/image-icon';
 import { PlusIcon } from '@/registry/bases/base-ui/icons/lucide/plus-icon';
 import { TrashIcon } from '@/registry/bases/base-ui/icons/lucide/trash-icon';
@@ -23,6 +23,8 @@ import { VariableTextField } from '../variables/variable-text-field';
 import { UploadStatus } from '../../document/uploads/upload-status';
 import { UploadTabs } from '../../document/uploads/upload-tabs';
 import { useUploadEntry, type BlockPlace } from '../../document/uploads/use-block-upload';
+import { useChromeHost } from '../../native/chrome-host';
+import { requestHostAddress } from '../../native/host-addresses';
 import { emailAddressProblems } from './email-address-popover';
 import { useEmailImageUpload } from './email-uploads';
 import { contextOf, selectBlockOf } from './kit-context';
@@ -110,10 +112,71 @@ function EmailBlockItemsField({
   const declarations = () => context?.declarations() ?? [];
   const [draft, setDraft] = useState(value);
   const address = field.kind !== 'plainText';
+  const host = useChromeHost();
+  // The host's panel answers after later edits may have changed the items, so it writes through the latest change.
+  const change = useRef(onValueChange);
+  change.current = onValueChange;
+  const kind = field.kind === 'link' ? 'link' : 'image';
+  const placeholder =
+    field.kind === 'imageUrl'
+      ? messages.imageAddressPlaceholder
+      : field.kind === 'link'
+        ? messages.linkPlaceholder
+        : '';
+
+  // A host draws its own address panel, so the field is a control that asks it to, at the item's slot.
+  if (address && host.chrome === 'host') {
+    const ask = (event: MouseEvent<Element>) => {
+      if (!place) return;
+      const live = upload?.upload;
+      requestHostAddress(host, event.currentTarget, {
+        editor,
+        slot: itemSlot(items, index, field.name),
+        value,
+        position: () => {
+          try {
+            return place.getPos();
+          } catch {
+            return undefined;
+          }
+        },
+        problems: (next) => emailAddressProblems(next, kind, secure, declarations(), messages),
+        apply: (next) => {
+          live?.cancel();
+          change.current(next);
+        },
+        disabledReason: null,
+        ...(live ? { upload: { accept: live.accept, slot: live.slot, start: (file) => live.start(file) } } : {}),
+      });
+    };
+    return (
+      <div data-slot="email-block-items-field" className="contents">
+        <Field>
+          <FieldLabel id={id}>{label}</FieldLabel>
+          <Button
+            type="button"
+            variant="outline"
+            aria-labelledby={id}
+            autoFocus={autoFocus}
+            onClick={ask}
+            className="justify-start truncate"
+          >
+            {value || placeholder}
+          </Button>
+          {upload && entry && (
+            <UploadStatus
+              entry={entry}
+              messages={upload.messages}
+              onCancel={upload.upload.cancel}
+              onRetry={upload.upload.retry}
+            />
+          )}
+        </Field>
+      </div>
+    );
+  }
   const problems =
-    address && draft.trim() !== ''
-      ? emailAddressProblems(draft, field.kind === 'link' ? 'link' : 'image', secure, declarations(), messages)
-      : [];
+    address && draft.trim() !== '' ? emailAddressProblems(draft, kind, secure, declarations(), messages) : [];
   return (
     <div data-slot="email-block-items-field" className="contents">
       <Field data-invalid={problems.length > 0 || undefined}>
@@ -128,7 +191,6 @@ function EmailBlockItemsField({
             onValueChange={(next) => {
               if (!address) return onValueChange(next);
               setDraft(next);
-              const kind = field.kind === 'link' ? 'link' : 'image';
               if (
                 next.trim() === '' ||
                 emailAddressProblems(next, kind, secure, declarations(), messages).length === 0
@@ -141,13 +203,7 @@ function EmailBlockItemsField({
             declarations={declarations}
             variables={context?.variables}
             label={label}
-            placeholder={
-              field.kind === 'imageUrl'
-                ? messages.imageAddressPlaceholder
-                : field.kind === 'link'
-                  ? messages.linkPlaceholder
-                  : ''
-            }
+            placeholder={placeholder}
             invalid={problems.length > 0}
             describedBy={problems.length > 0 ? problemId : undefined}
             autoFocus={autoFocus}

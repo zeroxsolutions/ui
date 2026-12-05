@@ -27,6 +27,24 @@ const WITH_HERO: EditorEmailBlock[] = [
   },
 ];
 
+/** Social links with one icon whose address is not set yet, then a legal footer. */
+const WITH_ITEMS_AND_FOOTER: EditorEmailBlock[] = [
+  {
+    id: 's1',
+    key: 's1',
+    type: 'socialLinks',
+    attributes: { align: 'left', size: 'medium' },
+    content: { links: [{ label: 'Instagram', icon: '', href: '' }] },
+  },
+  {
+    id: 'f1',
+    key: 'f1',
+    type: 'legalFooter',
+    attributes: { align: 'left' },
+    content: { reason: 'You signed up', address: '1 Main St', unsubscribe: '', unsubscribeLabel: '' },
+  },
+];
+
 /** An email holding `value` that asks a host for its chrome, with a bridge whose frames the spec runs. */
 async function mountBridgedEmail(value: EditorEmailBlock[] = WITH_IMAGE): Promise<{
   editor: IEditor;
@@ -142,6 +160,56 @@ describe('an editor whose chrome a host draws', () => {
     expect(run('applyAddress', { value: 'https://cdn.example.test/a.png' })).toBe(true);
     await vi.waitFor(() =>
       expect(changes.at(-1)?.[0].content).toMatchObject({ image: 'https://cdn.example.test/a.png' }),
+    );
+  });
+
+  it.each([
+    {
+      field: "a social link's icon",
+      open: ['Instagram', 'Icon'],
+      slot: 'links.0.icon',
+      refused: 'http://cdn.example.test/i.png',
+      problem: 'The image must load from https:// or a link variable',
+      address: 'https://cdn.example.test/i.png',
+      written: { links: [{ label: 'Instagram', icon: 'https://cdn.example.test/i.png', href: '' }] },
+    },
+    {
+      field: "a social link's link",
+      open: ['Instagram', 'Link'],
+      slot: 'links.0.href',
+      refused: 'ftp://example.test',
+      problem: 'This link must start with https://, http://, mailto: or a link variable',
+      address: 'https://example.test/ig',
+      written: { links: [{ label: 'Instagram', icon: '', href: 'https://example.test/ig' }] },
+    },
+    {
+      field: "a legal footer's unsubscribe link",
+      open: ['Unsubscribe link'],
+      slot: 'unsubscribe',
+      refused: 'ftp://example.test',
+      problem: 'This link must start with https://, http://, mailto: or a link variable',
+      address: 'https://example.test/unsubscribe',
+      written: { unsubscribe: 'https://example.test/unsubscribe' },
+    },
+  ])('asks the host for $field, refusing an address the email cannot send', async (row) => {
+    const { requests, run, frame, changes } = await mountBridgedEmail(WITH_ITEMS_AND_FOOTER);
+
+    for (const name of row.open) await userEvent.click(page.getByRole('button', { name, exact: true }));
+
+    await vi.waitFor(() =>
+      expect(requests.filter((request) => request.type === 'address')).toMatchObject([
+        { type: 'address', slot: row.slot, value: '' },
+      ]),
+    );
+    run('setAddressDraft', { value: row.refused });
+    expect(frame().address?.problems).toEqual([row.problem]);
+    expect(run('applyAddress', { value: row.refused })).toBe(false);
+
+    expect(run('applyAddress', { value: row.address })).toBe(true);
+    await vi.waitFor(() =>
+      expect(
+        changes.at(-1)?.find((block) => block.id === (row.slot === 'unsubscribe' ? 'f1' : 's1'))?.content,
+      ).toMatchObject(row.written),
     );
   });
 });
