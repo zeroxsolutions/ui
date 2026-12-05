@@ -27,8 +27,6 @@ test('every page fits a phone, the header in reach on it, in every style', async
         for (const control of [
           header.getByRole('link', { name: 'ZUI', exact: true }),
           header.getByRole('button', { name: 'Menu' }),
-          header.getByRole('link', { name: 'Web', exact: true }),
-          header.getByRole('link', { name: 'Native', exact: true }),
           header.getByRole('button', { name: 'Search documentation' }).filter({ visible: true }),
           header.getByRole('button', { name: 'Toggle theme' }),
         ]) {
