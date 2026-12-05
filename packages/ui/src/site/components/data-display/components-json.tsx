@@ -1,12 +1,11 @@
 'use client';
 
-import { type ReactNode, Suspense } from 'react';
+import type { ReactNode } from 'react';
 
-import { DEFAULT_PLATFORM_STYLE } from '../../constants/platform-styles';
-import { useCurrentStyle } from '../../hooks/use-current-style';
+import { usePlatformChoice } from '../../hooks/use-platform-choice';
 import { nativeComponentsJson } from '../../lib/native-install';
 import type { NativeEngine } from '../../types/native-engine';
-import type { PlatformStyle } from '../../types/platform';
+import { PlatformChoiceFromUrl } from '../navigation/platform-choice-from-url';
 
 import {
   SourceCodeCard,
@@ -30,44 +29,31 @@ interface ComponentsJsonProps {
 }
 
 /** A React Native app's `components.json` for `engine`, its `style` in the style the page shows. */
-function ComponentsJson(props: ComponentsJsonProps): ReactNode {
+function ComponentsJson({ engine, origin, className }: ComponentsJsonProps): ReactNode {
+  const { style } = usePlatformChoice();
   return (
-    // Until the search params are read on the client, a statically rendered page shows the default style.
-    <Suspense fallback={<ComponentsJsonBlock {...props} style={DEFAULT_PLATFORM_STYLE.web} />}>
-      <ComponentsJsonFromUrl {...props} />
-    </Suspense>
-  );
-}
-
-function ComponentsJsonFromUrl(props: ComponentsJsonProps): ReactNode {
-  return <ComponentsJsonBlock {...props} style={useCurrentStyle('web')} />;
-}
-
-interface ComponentsJsonBlockProps extends ComponentsJsonProps {
-  style: PlatformStyle<'web'>;
-}
-
-function ComponentsJsonBlock({ engine, origin, style, className }: ComponentsJsonBlockProps): ReactNode {
-  return (
-    <SourceCodeCard
-      data-slot="components-json"
-      code={nativeComponentsJson({ engine, style, origin })}
-      language="json"
-      className={className}
-    >
-      <SourceCodeCardHeader>
-        <SourceCodeCardTitle>
-          <SourceCodeCardLanguage>json</SourceCodeCardLanguage>
-          <SourceCodeCardFile>components.json</SourceCodeCardFile>
-        </SourceCodeCardTitle>
-        <SourceCodeCardActions>
-          <SourceCodeCardCopy />
-        </SourceCodeCardActions>
-      </SourceCodeCardHeader>
-      <SourceCodeCardContent>
-        <SourceCodeCardCode />
-      </SourceCodeCardContent>
-    </SourceCodeCard>
+    <>
+      <PlatformChoiceFromUrl />
+      <SourceCodeCard
+        data-slot="components-json"
+        code={nativeComponentsJson({ engine, style, origin })}
+        language="json"
+        className={className}
+      >
+        <SourceCodeCardHeader>
+          <SourceCodeCardTitle>
+            <SourceCodeCardLanguage>json</SourceCodeCardLanguage>
+            <SourceCodeCardFile>components.json</SourceCodeCardFile>
+          </SourceCodeCardTitle>
+          <SourceCodeCardActions>
+            <SourceCodeCardCopy />
+          </SourceCodeCardActions>
+        </SourceCodeCardHeader>
+        <SourceCodeCardContent>
+          <SourceCodeCardCode />
+        </SourceCodeCardContent>
+      </SourceCodeCard>
+    </>
   );
 }
 

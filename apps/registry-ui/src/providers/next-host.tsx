@@ -36,7 +36,7 @@ function useNextHost(): Host {
       usePathname: () => usePathname(),
       useSearchParams: () => new URLSearchParams(useSearchParams().toString()),
       push: (href) => (inEditorZone(href) ? window.location.assign(href) : router.push(href)),
-      replace: (href) => (inEditorZone(href) ? window.location.replace(href) : router.replace(href)),
+      replace: (href) => (inEditorZone(href) ? window.location.replace(href) : router.replace(href, { scroll: false })),
       useTheme: useNextTheme,
     }),
     [router],

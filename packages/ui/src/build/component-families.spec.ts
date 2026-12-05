@@ -149,6 +149,30 @@ const KEPT: Record<string, string> = {
     'draws no element of its own; the component it hands its props to has its own data-slot',
   'no-data-slot ../native-ui-docs-web/src/pages/native-docs-layout-page.tsx NativeDocsLayoutPage':
     'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsPlatformTabs':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsEngineTabs':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsNativeAddCommand':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsComponentsJson':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-ui/src/mdx-components.tsx MdxComponentsNativeDemoSource':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/mdx-components.tsx MdxComponentsPlatformTabs':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/mdx-components.tsx MdxComponentsEngineTabs':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/mdx-components.tsx MdxComponentsNativeAddCommand':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/mdx-components.tsx MdxComponentsComponentsJson':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot ../../apps/registry-editor-docs-zone/src/mdx-components.tsx MdxComponentsNativeDemoSource':
+    'draws no element of its own; the component it hands its props to has its own data-slot',
+  'no-data-slot src/site/components/navigation/choice-tabs.tsx ChoiceTabs':
+    'draws the tabs under the data-slot of the family that renders it, PlatformTabs or EngineTabs',
+  'no-data-slot src/site/components/navigation/platform-choice-from-url.tsx PlatformChoiceFromUrl':
+    'draws no element of its own, only the choice the tab sets and installs on the page read',
   'no-data-slot src/site/components/general/page-style.tsx PageStyle':
     'draws the script that sets the style on <html>, and no element of the page',
 };

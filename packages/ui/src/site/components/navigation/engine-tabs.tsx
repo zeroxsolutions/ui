@@ -1,74 +1,41 @@
 'use client';
 
-import { Children, type ComponentProps, isValidElement, type ReactNode, Suspense } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../../registry/bases/base-ui/ui/tabs';
-import { DEFAULT_NATIVE_ENGINE, NATIVE_ENGINE_LABELS } from '../../constants/native-engines';
-import { usePlatformChoice } from '../../hooks/use-platform-choice';
+import { TabsContent, TabsList, TabsTrigger } from '../../../../registry/bases/base-ui/ui/tabs';
+import { NATIVE_ENGINE_LABELS } from '../../constants/native-engines';
 import type { NativeEngine } from '../../types/native-engine';
+import { ChoiceTabs } from './choice-tabs';
 
-type EngineTabsProps = Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultValue' | 'onValueChange'>;
+type EngineTabsProps = Omit<ComponentProps<typeof ChoiceTabs>, 'field' | 'family' | 'list' | 'data-slot'>;
 
 /**
  * What the React Native tab says per styling engine, NativeWind and Uniwind, as tabs. Every set on the page
  * selects the reader's engine, read from `?engine=`, else the last choice, and a press on any of them
  * writes the URL and moves them all. A set that holds no content for the engine selects its first content
- * part, and writes nothing. Without an `EngineTabsList` it draws one trigger per content part. Every panel
- * stays in the HTML, so a reader without script and a crawler get both.
+ * part, and writes nothing. Without an `EngineTabsList` it draws one trigger per content part; a child that
+ * is neither a content part nor a list throws. Every panel stays in the HTML, so a reader without script and
+ * a crawler get both.
  */
-function EngineTabs({ children, ...props }: EngineTabsProps): ReactNode {
-  // A part a server component passes reaches this client component as a lazy reference, never as the
-  // function itself, so the parts are told apart by their props: a content part names its engine.
-  const parts = Children.toArray(children).filter(isValidElement<Partial<EngineTabsContentProps>>);
-  const engines = parts.flatMap((part) => (part.props.engine ? [part.props.engine] : []));
-  const listed = parts.some((part) => !part.props.engine);
-  const body = listed ? (
-    children
-  ) : (
-    <>
-      <EngineTabsList>
-        {engines.map((engine) => (
-          <EngineTabsTrigger key={engine} engine={engine} />
-        ))}
-      </EngineTabsList>
-      {children}
-    </>
-  );
-  const selected = (choice: NativeEngine): NativeEngine => (engines.includes(choice) ? choice : (engines[0] ?? choice));
-
+function EngineTabs(props: EngineTabsProps): ReactNode {
   return (
-    // Until the search params are read on the client, a statically rendered page shows the default.
-    <Suspense
-      fallback={
-        <Tabs data-slot="engine-tabs" {...props} value={selected(DEFAULT_NATIVE_ENGINE)}>
-          {body}
-        </Tabs>
-      }
-    >
-      <EngineTabsFromUrl {...props} selected={selected}>
-        {body}
-      </EngineTabsFromUrl>
-    </Suspense>
-  );
-}
-
-interface EngineTabsFromUrlProps extends EngineTabsProps {
-  /** The tab this set selects for the page's choice. */
-  selected: (choice: NativeEngine) => NativeEngine;
-}
-
-function EngineTabsFromUrl({ selected, ...props }: EngineTabsFromUrlProps): ReactNode {
-  const { engine, choose } = usePlatformChoice();
-  return (
-    <Tabs
+    <ChoiceTabs
+      field="engine"
+      family="EngineTabs"
       data-slot="engine-tabs"
+      list={(engines) => (
+        <EngineTabsList>
+          {engines.map((engine) => (
+            <EngineTabsTrigger key={engine} engine={engine as NativeEngine} />
+          ))}
+        </EngineTabsList>
+      )}
       {...props}
-      value={selected(engine)}
-      onValueChange={(value: NativeEngine) => choose({ engine: value })}
     />
   );
 }
 
+/** The row of a set's triggers, written by hand only to give a trigger other words than its engine's name. */
 function EngineTabsList(props: Omit<ComponentProps<typeof TabsList>, 'variant'>): ReactNode {
   return <TabsList data-slot="engine-tabs-list" variant="line" {...props} />;
 }
@@ -79,6 +46,7 @@ interface EngineTabsTriggerProps extends Omit<ComponentProps<typeof TabsTrigger>
   children?: ReactNode;
 }
 
+/** The tab that selects `engine` in every set on the page. */
 function EngineTabsTrigger({ engine, children, ...props }: EngineTabsTriggerProps): ReactNode {
   return (
     <TabsTrigger data-slot="engine-tabs-trigger" {...props} value={engine}>
@@ -91,6 +59,7 @@ interface EngineTabsContentProps extends Omit<ComponentProps<typeof TabsContent>
   engine: NativeEngine;
 }
 
+/** What the page says for `engine`; it stays in the HTML while another tab is selected. */
 function EngineTabsContent({ engine, ...props }: EngineTabsContentProps): ReactNode {
   return <TabsContent data-slot="engine-tabs-content" {...props} value={engine} keepMounted />;
 }

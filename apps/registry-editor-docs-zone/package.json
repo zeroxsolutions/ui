@@ -26,7 +26,9 @@
   },
   "nx": {
     "sourceRoot": "apps/registry-editor-docs-zone/src",
-    "tags": ["context:editor-docs"],
+    "tags": [
+      "context:editor-docs"
+    ],
     "targets": {
       "dev": {
         "dependsOn": [
@@ -43,6 +45,20 @@
           "@zeroxsolutions/ui:build-registry",
           "@zeroxsolutions/ui:examples-index",
           "fumadocs-generate"
+        ],
+        "inputs": [
+          "default",
+          "^default",
+          {
+            "externalDependencies": [
+              "next"
+            ]
+          },
+          {
+            "dependentTasksOutputFiles": "**/*.d.ts",
+            "transitive": true
+          },
+          "{workspaceRoot}/packages/native-ui/src/examples/**/*"
         ]
       },
       "wrangler:build": {
@@ -57,12 +73,15 @@
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/packages/native-ui/src/examples/**/*",
           "{workspaceRoot}/tools/check-asset-sizes.sh",
           {
             "runtime": "pwd"
           }
         ],
-        "outputs": ["{projectRoot}/.open-next"],
+        "outputs": [
+          "{projectRoot}/.open-next"
+        ],
         "cache": true,
         "options": {
           "cwd": "{projectRoot}",
@@ -71,7 +90,9 @@
       },
       "wrangler:dev": {
         "executor": "nx:run-commands",
-        "dependsOn": ["wrangler:build"],
+        "dependsOn": [
+          "wrangler:build"
+        ],
         "continuous": true,
         "options": {
           "cwd": "{projectRoot}",
@@ -80,7 +101,10 @@
       },
       "wrangler:deploy": {
         "executor": "nx:run-commands",
-        "dependsOn": ["wrangler:build", "check-zone-routes"],
+        "dependsOn": [
+          "wrangler:build",
+          "check-zone-routes"
+        ],
         "options": {
           "cwd": "{projectRoot}"
         },
@@ -112,8 +136,12 @@
       },
       "fumadocs-generate": {
         "executor": "nx:run-commands",
-        "dependsOn": ["@zeroxsolutions/ui:examples-index"],
-        "outputs": ["{projectRoot}/.source"],
+        "dependsOn": [
+          "@zeroxsolutions/ui:examples-index"
+        ],
+        "outputs": [
+          "{projectRoot}/.source"
+        ],
         "cache": true,
         "options": {
           "cwd": "{projectRoot}",

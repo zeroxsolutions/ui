@@ -26,7 +26,7 @@ interface Host {
   useSearchParams(): URLSearchParams;
   /** Navigates to `href`, adding a history entry. */
   push(href: string): void;
-  /** Navigates to `href` in place of the current history entry. */
+  /** Navigates to `href` in place of the current history entry, leaving the page scrolled where it was. */
   replace(href: string): void;
   /** A hook: the page's theme. */
   useTheme(): HostTheme;

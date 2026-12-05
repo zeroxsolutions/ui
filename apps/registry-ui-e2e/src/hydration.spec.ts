@@ -27,7 +27,7 @@ for (const path of PAGES) {
   });
 }
 
-test('a twin page opened on React Native and Uniwind hydrates without a mismatch', async ({ page }) => {
+test('a twin page opened on React Native and Uniwind hydrates to those tabs, without a mismatch', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -36,12 +36,13 @@ test('a twin page opened on React Native and Uniwind hydrates without a mismatch
 
   await page.goto('/docs/components/base/status-indicator?platform=react-native&engine=uniwind');
   await waitForHydration(page);
-  // The tabs draw the URL's choice inside boundaries that may hydrate after the page; selected, they have.
+  // In production React patches no attribute that differs from the server's, so a mismatch logs nothing: it
+  // leaves the React Native panel hidden under its selected tab, and the engine tabs inside it out of reach.
   await expect(page.getByRole('tab', { name: 'React Native', exact: true }).first()).toHaveAttribute(
     'aria-selected',
     'true',
   );
-  await expect(page.getByRole('tab', { name: 'Uniwind', exact: true })).toHaveAttribute('aria-selected', 'true');
 
   expect(errors.filter((error) => HYDRATION_ERROR.test(error))).toEqual([]);
+  await expect(page.getByRole('tab', { name: 'Uniwind', exact: true })).toHaveAttribute('aria-selected', 'true');
 });

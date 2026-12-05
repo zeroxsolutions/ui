@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -28,6 +28,19 @@ function onPage(href: string) {
   );
 }
 
+/** Shows what its children threw, as an alert, in place of them. */
+class Caught extends Component<{ children: ReactNode }, { message?: string }> {
+  override state: { message?: string } = {};
+
+  static getDerivedStateFromError(error: Error) {
+    return { message: error.message };
+  }
+
+  override render(): ReactNode {
+    return this.state.message === undefined ? this.props.children : <p role="alert">{this.state.message}</p>;
+  }
+}
+
 describe('EngineTabs', () => {
   afterEach(() => {
     localStorage.clear();
@@ -50,5 +63,20 @@ describe('EngineTabs', () => {
 
     await expect.element(page.getByRole('tab', { name: 'Uniwind' })).toHaveAttribute('aria-selected', 'true');
     await expect.element(page.getByText('Uniwind setup')).toBeVisible();
+  });
+
+  it('throws for a child that is neither a content part nor a list of triggers', async () => {
+    render(
+      <HostProvider host={createMemoryHost({ href: '/docs/x' })}>
+        <Caught>
+          <EngineTabs>
+            <p>Stray</p>
+            <EngineTabsContent engine="nativewind">NativeWind setup</EngineTabsContent>
+          </EngineTabs>
+        </Caught>
+      </HostProvider>,
+    );
+
+    await expect.element(page.getByRole('alert')).toHaveTextContent('EngineTabs: a child names no engine');
   });
 });

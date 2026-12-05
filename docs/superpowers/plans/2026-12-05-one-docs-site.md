@@ -512,6 +512,8 @@ specs, `meta.json`.
 - Modify: `packages/editor-docs-web/content/docs/editor/document-editor.mdx`, `email-editor.mdx`, `sms-editor.mdx`
 - Modify: `packages/ui-docs-web/src/lib/native-pages.spec.ts`, `native-content-moved.spec.ts`
 - Modify: `apps/registry-editor-docs-zone-e2e/src/editor-pages.spec.ts`
+- Modify: `apps/registry-editor-docs-zone/src/lib/source.spec.ts`: its API reference check skips the React Native
+  tab, as registry-ui's does since Task 3
 
 - [ ] **Step 1: Write the failing cases.** Delete the three editors from `PENDING` (it is now empty) and add
       `components/document-editor.mdx`, `components/email-editor.mdx`, `components/sms-editor.mdx` to `MOVED`. In
@@ -560,7 +562,10 @@ specs, `meta.json`.
       `docs.spec.ts`: `test('a link into the React Native installation opens the tab at its heading')` on
       `/docs/installation?platform=react-native#add-a-portal-host`, heading "Add a portal host" in view;
       `test("the installation's Uniwind tab says how to write Uniwind's types before a typecheck")`, ported from the
-      native zone's `native-docs.spec.ts`.
+      native zone's `native-docs.spec.ts`;
+      `test("a table of contents entry for a heading in the hidden tab opens that tab and scrolls to it")` on
+      `/docs/components/base/status-indicator`, the React Native `StatusIndicator` entry pressed while React is
+      selected: the mechanism that opens a tab for a heading on load also answers an in-page hash change.
 - [ ] **Step 2:** Run the batch command, `src/site/components/data-display/icon-gallery.browser.spec.tsx` in
       `@zeroxsolutions/ui`, and `src/docs.spec.ts` in `@zeroxsolutions/registry-ui-e2e`; expected FAIL.
 - [ ] **Step 3:** `/docs` gains `## React Native` with the native introduction, its engine table, the sentence

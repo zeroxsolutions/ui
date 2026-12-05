@@ -1,75 +1,41 @@
 'use client';
 
-import { Children, type ComponentProps, isValidElement, type ReactNode, Suspense } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../../registry/bases/base-ui/ui/tabs';
-import { DEFAULT_DOCS_PLATFORM, DOCS_PLATFORM_LABELS } from '../../constants/docs-platforms';
-import { usePlatformChoice } from '../../hooks/use-platform-choice';
+import { TabsContent, TabsList, TabsTrigger } from '../../../../registry/bases/base-ui/ui/tabs';
+import { DOCS_PLATFORM_LABELS } from '../../constants/docs-platforms';
 import type { DocsPlatform } from '../../types/docs-platform';
+import { ChoiceTabs } from './choice-tabs';
 
-type PlatformTabsProps = Omit<ComponentProps<typeof Tabs>, 'value' | 'defaultValue' | 'onValueChange'>;
+type PlatformTabsProps = Omit<ComponentProps<typeof ChoiceTabs>, 'field' | 'family' | 'list' | 'data-slot'>;
 
 /**
  * What a docs page says per platform, React and React Native, as tabs. Every set on the page selects the
  * reader's platform choice, read from `?platform=`, else the last choice, and a press on any of them
  * writes the URL and moves them all. A set that holds no content for the choice selects its first content
- * part, and writes nothing. Without a `PlatformTabsList` it draws one trigger per content part. Every
- * panel stays in the HTML, so a reader without script and a crawler get both.
+ * part, and writes nothing. Without a `PlatformTabsList` it draws one trigger per content part; a child that
+ * is neither a content part nor a list throws. Every panel stays in the HTML, so a reader without script and
+ * a crawler get both.
  */
-function PlatformTabs({ children, ...props }: PlatformTabsProps): ReactNode {
-  // A part a server component passes reaches this client component as a lazy reference, never as the
-  // function itself, so the parts are told apart by their props: a content part names its platform.
-  const parts = Children.toArray(children).filter(isValidElement<Partial<PlatformTabsContentProps>>);
-  const platforms = parts.flatMap((part) => (part.props.platform ? [part.props.platform] : []));
-  const listed = parts.some((part) => !part.props.platform);
-  const body = listed ? (
-    children
-  ) : (
-    <>
-      <PlatformTabsList>
-        {platforms.map((platform) => (
-          <PlatformTabsTrigger key={platform} platform={platform} />
-        ))}
-      </PlatformTabsList>
-      {children}
-    </>
-  );
-  const selected = (choice: DocsPlatform): DocsPlatform =>
-    platforms.includes(choice) ? choice : (platforms[0] ?? choice);
-
+function PlatformTabs(props: PlatformTabsProps): ReactNode {
   return (
-    // Until the search params are read on the client, a statically rendered page shows the default.
-    <Suspense
-      fallback={
-        <Tabs data-slot="platform-tabs" {...props} value={selected(DEFAULT_DOCS_PLATFORM)}>
-          {body}
-        </Tabs>
-      }
-    >
-      <PlatformTabsFromUrl {...props} selected={selected}>
-        {body}
-      </PlatformTabsFromUrl>
-    </Suspense>
-  );
-}
-
-interface PlatformTabsFromUrlProps extends PlatformTabsProps {
-  /** The tab this set selects for the page's choice. */
-  selected: (choice: DocsPlatform) => DocsPlatform;
-}
-
-function PlatformTabsFromUrl({ selected, ...props }: PlatformTabsFromUrlProps): ReactNode {
-  const { platform, choose } = usePlatformChoice();
-  return (
-    <Tabs
+    <ChoiceTabs
+      field="platform"
+      family="PlatformTabs"
       data-slot="platform-tabs"
+      list={(platforms) => (
+        <PlatformTabsList>
+          {platforms.map((platform) => (
+            <PlatformTabsTrigger key={platform} platform={platform as DocsPlatform} />
+          ))}
+        </PlatformTabsList>
+      )}
       {...props}
-      value={selected(platform)}
-      onValueChange={(value: DocsPlatform) => choose({ platform: value })}
     />
   );
 }
 
+/** The row of a set's triggers, written by hand only to give a trigger other words than its platform's name. */
 function PlatformTabsList(props: Omit<ComponentProps<typeof TabsList>, 'variant'>): ReactNode {
   return <TabsList data-slot="platform-tabs-list" variant="line" {...props} />;
 }
@@ -80,6 +46,7 @@ interface PlatformTabsTriggerProps extends Omit<ComponentProps<typeof TabsTrigge
   children?: ReactNode;
 }
 
+/** The tab that selects `platform` in every set on the page. */
 function PlatformTabsTrigger({ platform, children, ...props }: PlatformTabsTriggerProps): ReactNode {
   return (
     <TabsTrigger data-slot="platform-tabs-trigger" {...props} value={platform}>
@@ -92,6 +59,7 @@ interface PlatformTabsContentProps extends Omit<ComponentProps<typeof TabsConten
   platform: DocsPlatform;
 }
 
+/** What the page says for `platform`; it stays in the HTML while another tab is selected. */
 function PlatformTabsContent({ platform, ...props }: PlatformTabsContentProps): ReactNode {
   return <TabsContent data-slot="platform-tabs-content" {...props} value={platform} keepMounted />;
 }

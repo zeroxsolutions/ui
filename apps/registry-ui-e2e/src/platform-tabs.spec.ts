@@ -87,7 +87,7 @@ test('a style change keeps the keys and moves the URL form to nativewind-lyra', 
 });
 
 test('a page with no twin has no tabs, with React Native stored', async ({ page }) => {
-  await chooseReactNative(page);
+  await page.addInitScript("localStorage.setItem('zui:platform', 'react-native')");
 
   await page.goto('/docs/components/base/shadcn-cli-tabs');
   await waitForHydration(page);
@@ -108,6 +108,34 @@ test('the static HTML holds both tabs', async ({ request }) => {
   expect(text).toContain('Takes every prop of React Native');
 });
 
+test('the static HTML draws each tab set once, its headings each with an id of their own', async ({ request }) => {
+  const html = await (await request.get(TWIN)).text();
+  const count = (slot: string) => html.split(`data-slot="${slot}"`).length - 1;
+
+  expect(count('platform-tabs')).toBe(3);
+  expect(count('engine-tabs')).toBe(1);
+  expect(count('native-add-command')).toBe(2);
+  const ids = [...html.matchAll(/<h[1-6][^>]*\sid="([^"]+)"/g)].map(([, id]) => id);
+  expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+});
+
+test('a tab press keeps the page where it was', async ({ page }) => {
+  await page.goto(`${TWIN}?platform=react-native`);
+  await waitForHydration(page);
+  const uniwind = page.getByRole('tab', { name: 'Uniwind', exact: true });
+  // The tab sits low enough that a jump to the top of the page would move it.
+  const box = await uniwind.boundingBox();
+  await page.evaluate(`window.scrollTo(0, window.scrollY + ${(box?.y ?? 0) - 200})`);
+  const before = Number(await page.evaluate('window.scrollY'));
+  expect(before).toBeGreaterThan(0);
+
+  await uniwind.click();
+  await expect(page).toHaveURL(/engine=uniwind/);
+  await page.evaluate('new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)))');
+
+  expect(Number(await page.evaluate('window.scrollY'))).toBe(before);
+});
+
 test('every id on a twin page is unique', async ({ page }) => {
   await page.goto(TWIN);
   await waitForHydration(page);
@@ -118,10 +146,18 @@ test('every id on a twin page is unique', async ({ page }) => {
   expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
 });
 
-test("a page's .md prints ### React and ### React Native and no PlatformTab", async ({ request }) => {
+test("a page's .md prints both tabs under ### React and ### React Native, each engine's install and the demo", async ({
+  request,
+}) => {
   const text = await (await request.get(`${TWIN}.md`)).text();
 
   expect(text).toMatch(/^### React$/m);
   expect(text).toMatch(/^### React Native$/m);
   expect(text).not.toContain('PlatformTab');
+  expect(text).toMatch(/^\*\*NativeWind\*\*$/m);
+  expect(text).toMatch(/^\*\*Uniwind\*\*$/m);
+  expect(text).toContain('/r/styles/nativewind-nova/status-indicator.json');
+  expect(text).toContain('/r/styles/uniwind-nova/status-indicator.json');
+  expect(text).toContain('```tsx title="status-indicator-demo.tsx"');
+  expect(text).toContain("Takes every prop of React Native's `View`, plus:");
 });
