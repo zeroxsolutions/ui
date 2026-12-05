@@ -114,6 +114,20 @@ test('a native-only page has the React Native tab alone and a Preview that draws
   await expect(page.getByText('text-demo.tsx').filter({ visible: true })).toBeVisible();
 });
 
+test('the form page, whose item ships no files, installs Field under either engine', async ({ page }) => {
+  await page.goto('/docs/components/base/form');
+  await waitForHydration(page);
+  await platformTab(page, 'React Native').first().click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Form', exact: true })).toBeVisible();
+  for (const engine of ['NativeWind', 'Uniwind']) {
+    await page.getByRole('tab', { name: engine, exact: true }).click();
+    await expect(
+      page.getByRole('tabpanel', { name: engine, exact: true }).getByText('pnpm dlx shadcn@latest add @zui/field'),
+    ).toBeVisible();
+  }
+});
+
 test('the static HTML holds both tabs', async ({ request }) => {
   const response = await request.get(TWIN);
   expect(response.status()).toBe(200);
