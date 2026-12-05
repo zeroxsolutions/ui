@@ -9701,6 +9701,383 @@
           "target": "@components/layout/responsive-grid.tsx"
         }
       ]
+    },
+    {
+      "name": "editor-content",
+      "type": "registry:lib",
+      "title": "Editor content",
+      "description": "The web editor's content in a DOM component a native editor mounts, with the web modules it runs, their CSS in the chosen style, the app's own features and blocks, and the bridge between the content and the native chrome.",
+      "dependencies": [
+        "@base-ui/react",
+        "@codemirror/autocomplete",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@shikijs/langs",
+        "@tiptap/extension-highlight",
+        "@tiptap/extension-link",
+        "@tiptap/extension-placeholder",
+        "@tiptap/extension-subscript",
+        "@tiptap/extension-superscript",
+        "@tiptap/extension-table",
+        "@tiptap/extension-task-item",
+        "@tiptap/extension-task-list",
+        "@tiptap/react",
+        "@tiptap/starter-kit",
+        "@zeroxsolutions/editor-core",
+        "@zeroxsolutions/fluent-emoji",
+        "@zeroxsolutions/icons",
+        "class-variance-authority",
+        "cmdk",
+        "cn",
+        "katex",
+        "lucide-react",
+        "motion",
+        "react-dom",
+        "shiki",
+        "tiptap-extension-global-drag-handle",
+        "zod"
+      ],
+      "registryDependencies": [
+        "@zui/color-scheme",
+        "@zui/icon",
+        "@zui/lucide-arrow-down-icon",
+        "@zui/lucide-arrow-up-icon",
+        "@zui/lucide-at-sign-icon",
+        "@zui/lucide-audio-lines-icon",
+        "@zui/lucide-blocks-icon",
+        "@zui/lucide-bookmark-icon",
+        "@zui/lucide-braces-icon",
+        "@zui/lucide-chevron-right-icon",
+        "@zui/lucide-chevrons-up-down-icon",
+        "@zui/lucide-circle-question-mark-icon",
+        "@zui/lucide-clapperboard-icon",
+        "@zui/lucide-code-icon",
+        "@zui/lucide-copy-icon",
+        "@zui/lucide-file-text-icon",
+        "@zui/lucide-frame-icon",
+        "@zui/lucide-heading-1-icon",
+        "@zui/lucide-heading-2-icon",
+        "@zui/lucide-heading-3-icon",
+        "@zui/lucide-id-card-icon",
+        "@zui/lucide-image-icon",
+        "@zui/lucide-info-icon",
+        "@zui/lucide-layout-grid-icon",
+        "@zui/lucide-layout-panel-top-icon",
+        "@zui/lucide-list-icon",
+        "@zui/lucide-list-ordered-icon",
+        "@zui/lucide-list-todo-icon",
+        "@zui/lucide-mailbox-icon",
+        "@zui/lucide-minus-icon",
+        "@zui/lucide-mouse-pointer-click-icon",
+        "@zui/lucide-radical-icon",
+        "@zui/lucide-sigma-icon",
+        "@zui/lucide-table-icon",
+        "@zui/lucide-text-align-start-icon",
+        "@zui/lucide-text-quote-icon",
+        "@zui/lucide-trash-icon",
+        "@zui/lucide-workflow-icon"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/editor-content.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-content.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/content-features.ts",
+          "type": "registry:component",
+          "target": "@components/editor/content-features.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-bridge.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-bridge.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-portal-container.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-portal-container.ts"
+        },
+        {
+          "path": "src/registry/lib/content-focus.ts",
+          "type": "registry:lib",
+          "target": "@lib/content-focus.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-anchor.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-anchor.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-words.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-words.ts"
+        },
+        {
+          "path": "src/registry/lib/open-link.ts",
+          "type": "registry:lib",
+          "target": "@lib/open-link.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-block-menu-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-block-menu-icons.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-preset-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-preset-icons.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-slash-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-slash-icons.ts"
+        }
+      ]
+    },
+    {
+      "name": "editor-chrome",
+      "type": "registry:lib",
+      "title": "Editor chrome",
+      "description": "The native editors' shared chrome: the toolbar above the keyboard, the menus and panels it and the content open, as sheets on a phone and popovers on a tablet, and the photo and file uploads they hand to the app.",
+      "dependencies": [
+        "@rn-primitives/portal",
+        "@zeroxsolutions/editor-core",
+        "expo-document-picker",
+        "expo-file-system",
+        "expo-image-picker",
+        "react-native-reanimated",
+        "react-native-safe-area-context"
+      ],
+      "registryDependencies": [
+        "@zui/button",
+        "@zui/button-group",
+        "@zui/card",
+        "@zui/drawer",
+        "@zui/editor-content",
+        "@zui/empty",
+        "@zui/field",
+        "@zui/icon",
+        "@zui/input",
+        "@zui/input-group",
+        "@zui/item",
+        "@zui/lucide-at-sign-icon",
+        "@zui/lucide-braces-icon",
+        "@zui/lucide-code-icon",
+        "@zui/lucide-heading-1-icon",
+        "@zui/lucide-highlighter-icon",
+        "@zui/lucide-italic-icon",
+        "@zui/lucide-layout-panel-top-icon",
+        "@zui/lucide-letter-b-icon",
+        "@zui/lucide-link-icon",
+        "@zui/lucide-palette-icon",
+        "@zui/lucide-plus-icon",
+        "@zui/lucide-redo-icon",
+        "@zui/lucide-search-icon",
+        "@zui/lucide-settings-2-icon",
+        "@zui/lucide-strikethrough-icon",
+        "@zui/lucide-text-align-center-icon",
+        "@zui/lucide-text-align-end-icon",
+        "@zui/lucide-text-align-justify-icon",
+        "@zui/lucide-text-align-start-icon",
+        "@zui/lucide-timer-icon",
+        "@zui/lucide-underline-icon",
+        "@zui/lucide-undo-icon",
+        "@zui/overlay",
+        "@zui/popover",
+        "@zui/separator",
+        "@zui/text",
+        "@zui/toggle",
+        "@zui/toggle-group",
+        "@zui/utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/editor-toolbar.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-toolbar.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-keyboard-dock.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-keyboard-dock.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-panels.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-panels.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-slash-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-slash-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-block-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-block-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/block-type-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/block-type-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/align-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/align-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/color-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/color-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/link-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/link-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/layout-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/layout-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/address-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/address-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/upload-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/upload-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/variable-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/variable-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-presets-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-presets-panel.tsx"
+        },
+        {
+          "path": "src/registry/lib/editor-toolbar-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-toolbar-controls.ts"
+        },
+        {
+          "path": "src/registry/lib/family-context.ts",
+          "type": "registry:lib",
+          "target": "@lib/family-context.ts"
+        },
+        {
+          "path": "src/registry/lib/native-uploads.ts",
+          "type": "registry:lib",
+          "target": "@lib/native-uploads.ts"
+        },
+        {
+          "path": "src/registry/hooks/use-editor-layout.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-editor-layout.ts"
+        }
+      ]
+    },
+    {
+      "name": "document-editor",
+      "type": "registry:component",
+      "title": "Document editor",
+      "description": "A native block document editor that runs the web Document Editor and takes its props, with its toolbar above the keyboard and its panels, and the viewer that shows a document read only.",
+      "categories": ["editor", "document-editor"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": ["@zui/color-scheme", "@zui/editor-chrome", "@zui/editor-content", "@zui/icon"],
+      "files": [
+        {
+          "path": "src/registry/components/editor/document-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/document-editor.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/document-viewer.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/document-viewer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "email-editor",
+      "type": "registry:component",
+      "title": "Email editor",
+      "description": "A native editor for an email body that runs the web Email Editor and takes its props, with {{name}} variables, a block menu per block, presets and a preview of the rendered email.",
+      "categories": ["editor", "message-editor"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": [
+        "@zui/color-scheme",
+        "@zui/editor-chrome",
+        "@zui/editor-content",
+        "@zui/field",
+        "@zui/icon",
+        "@zui/item",
+        "@zui/lucide-braces-icon",
+        "@zui/lucide-eye-icon",
+        "@zui/lucide-link-icon",
+        "@zui/lucide-pencil-line-icon",
+        "@zui/separator",
+        "@zui/tabs",
+        "@zui/text"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/email-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/email-editor.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/email-preview.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/email-preview.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/email-preview-frame.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/email-preview-frame.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sms-editor",
+      "type": "registry:component",
+      "title": "SMS editor",
+      "description": "A native plain-text editor for one SMS body that runs the web SMS Editor and takes its props, with {{name}} variables and a meter of the segments it will cost.",
+      "categories": ["editor", "message-editor"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": [
+        "@zui/editor-chrome",
+        "@zui/editor-content",
+        "@zui/field",
+        "@zui/icon",
+        "@zui/lucide-braces-icon"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/sms-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/sms-editor.tsx"
+        }
+      ]
     }
   ]
 }

@@ -31,8 +31,6 @@ const GALLERY_DEMOS = ['icon-gallery-demo'];
  * table.
  */
 const BROWSER_CASE_DEMOS = ['direction-controls-demo', 'questionnaire-review-demo', 'document-editor-table-demo'];
-/** The native editors' demos, whose items the registry lists once they carry the web editor they draw. */
-const UNLISTED_ITEM_DEMOS = ['document-editor-demo', 'email-editor-demo', 'sms-editor-demo'];
 const drawnItems = registry.items
   .filter((item) => DRAWN_TYPES.has(item.type) && !isAnimatedIcon(item))
   .map((item) => item.name);
@@ -41,15 +39,10 @@ const drawnItems = registry.items
 const allDemos = { ...demos, ...editorDemos };
 
 describe('demos', () => {
-  it('has a <name>-demo for the theme and every ui, component and block item of the registry, the galleries, the unlisted editors, and nothing else', () => {
+  it('has a <name>-demo for the theme and every ui, component and block item of the registry, the galleries, and nothing else', () => {
     expect(drawnItems.length).toBeGreaterThan(0);
     expect(Object.keys(allDemos).sort()).toEqual(
-      [
-        ...drawnItems.map((name) => `${name}-demo`),
-        ...GALLERY_DEMOS,
-        ...BROWSER_CASE_DEMOS,
-        ...UNLISTED_ITEM_DEMOS,
-      ].sort(),
+      [...drawnItems.map((name) => `${name}-demo`), ...GALLERY_DEMOS, ...BROWSER_CASE_DEMOS].sort(),
     );
   });
 

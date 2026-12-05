@@ -10,11 +10,14 @@ const WEB = dirname(require.resolve('@zeroxsolutions/ui/registry.json'));
 /** The editor chrome renders through Tiptap into the DOM; a native editor is a design of its own. */
 const EDITOR = 'drawn by Tiptap, which renders only into the DOM';
 
+/** A part of the web editor that the native editors draw inside their content, and so publish no twin of. */
+const EDITOR_PART =
+  'carries one category, where a twin carries its kind and its role; the native editors draw it in their content';
+
 /** The blocks a docs site is written from are laid out by the window and routed by its address. */
 const DOCS_SITE = 'a block of a docs site, which is a web page';
 
 const NOT_PORTED: ReadonlyMap<string, string> = new Map([
-  ['document-editor', EDITOR],
   ['editor-callout', EDITOR],
   ['editor-code-block', EDITOR],
   ['editor-embed', EDITOR],
@@ -40,9 +43,9 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['math-editor', EDITOR],
   ['mermaid-editor', EDITOR],
   ['multi-file-code-editor', EDITOR],
+  ['editor-layout', EDITOR_PART],
+  ['editor-section', EDITOR_PART],
   ['chat-input', EDITOR],
-  ['email-editor', EDITOR],
-  ['sms-editor', EDITOR],
   ['text-pager', DOCS_SITE],
   ['icon-pager', DOCS_SITE],
   ['article', DOCS_SITE],
@@ -61,10 +64,14 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
 ]);
 
 /** The web items a later wave of the port brings, which the list loses as each wave lands. */
-const PENDING: ReadonlySet<string> = new Set(['editor-layout', 'editor-section']);
+const PENDING: ReadonlySet<string> = new Set();
+
+/** The reason a native editor leaves a slot of its web twin to the web item it runs. */
+const DRAWN_IN_CONTENT = 'drawn inside the content by the web item it runs';
 
 /** Per ported item, the zui slots its web twin writes that a phone does not draw, each with its reason. */
 const UNDRAWN_SLOTS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
+  ['document-editor', new Map([['cn-editor-control-muted', DRAWN_IN_CONTENT]])],
   [
     'avatar-picker',
     new Map([['cn-avatar-picker-drop', 'lights a drop target while a file is dragged over it; a phone drags no file']]),

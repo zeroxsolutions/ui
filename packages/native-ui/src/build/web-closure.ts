@@ -2,9 +2,10 @@
  * The web editor's modules a native editor draws in a DOM component, read from `packages/ui` and emitted
  * as they are into each native tree at {@link WEB_ROOT}, with their alias rewritten to that folder.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
+import type { RegistryFile } from './sources';
 
 /** Where the web closure sits in an emitted tree, under the tree's `@/`. */
 export const WEB_ROOT = 'components/editor/web';
@@ -12,6 +13,39 @@ export const WEB_ROOT = 'components/editor/web';
 /** The web registry's alias for its own sources, which the closure is read from. */
 const WEB_ALIAS = '@/registry/bases/base-ui/';
 const WEB_SOURCES = 'registry/bases/base-ui';
+
+/** The files build-registry writes into the closure for each style: the style's name, and the content's CSS. */
+export const WEB_STYLE_FILES: readonly string[] = ['content-style.ts', 'content.css'];
+
+/**
+ * The modules of the web editor a native editor imports, under the web registry's sources, from which
+ * {@link webClosure} reaches the rest.
+ * @param uiRoot - the `@zeroxsolutions/ui` package's folder
+ */
+export function webEntries(uiRoot: string): string[] {
+  return [
+    ...readdirSync(join(uiRoot, WEB_SOURCES, 'editor/native'))
+      .filter((file) => file.endsWith('.ts') && !/\.spec\.[jt]sx?$/.test(file))
+      .map((file) => `editor/native/${file}`),
+    'editor/document/react/document-editor.tsx',
+    'editor/document/react/document-viewer.tsx',
+    'editor/profiles/email/email-editor.tsx',
+    'editor/profiles/email/email-preview.tsx',
+    'editor/profiles/sms/sms-editor.tsx',
+    'editor/document/features/index.ts',
+    'editor/document/features/presets/index.ts',
+    'editor/document/uploads/index.ts',
+  ];
+}
+
+/**
+ * The registry file that writes `file` of the closure, such as `ui/button.tsx` or `content.css`, to {@link WEB_ROOT}
+ * in the app, apart from every native item's file. Its `path` is where the temporary registry holds it, under
+ * `registry/web/` with the app's path below, as a root file's path is.
+ */
+export function webItemFile(file: string): RegistryFile & { type: 'registry:file'; target: string } {
+  return { path: `registry/web/${WEB_ROOT}/${file}`, type: 'registry:file', target: `~/${WEB_ROOT}/${file}` };
+}
 
 /** A module specifier, with where its text sits in the source, inside its quotes. */
 interface Specifier {

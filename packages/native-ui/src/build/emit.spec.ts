@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { aliasImports, emitSource, type UpstreamStyle } from './emit';
 import { parseSlotMap } from './slot-map';
 import { translateClasses, type Engine } from './translate';
+import { WEB_ROOT } from './web-closure';
 
 const SNAPSHOT_PATH = require.resolve('@zeroxsolutions/shadcn-upstream/snapshot/style-vega.css');
 const NOVA_SNAPSHOT_PATH = require.resolve('@zeroxsolutions/shadcn-upstream/snapshot/style-nova.css');
@@ -280,7 +281,8 @@ function aliasTarget({ path, type }: { path: string; type: string }): string | u
     : undefined;
 }
 
-const PLATFORM_PACKAGES: ReadonlySet<string> = new Set(['react', 'react-native']);
+/** The packages every app the registry installs into holds: it is an Expo app. */
+const PLATFORM_PACKAGES: ReadonlySet<string> = new Set(['react', 'react-native', 'expo']);
 const BARE_WEIGHT = /\bfont-(?:normal|medium|semibold|bold)\b|fontWeight/;
 const IMPORT_SPECIFIER = /from '([^']+)'/g;
 // An item under components/ui, or a composed one under components/<category>, such as a status indicator.
@@ -297,6 +299,24 @@ function itemOf(specifier: string): string | undefined {
 function packageName(specifier: string): string {
   const segments = specifier.split('/');
   return specifier.startsWith('@') ? segments.slice(0, 2).join('/') : segments[0];
+}
+
+/** The import prefix of the web editor's modules, which `editor-content` ships. */
+const WEB_IMPORT = `@/${WEB_ROOT}/`;
+
+/**
+ * Whether `file` is one of the web editor's modules, or their CSS, that `editor-content` ships at {@link WEB_ROOT}. The
+ * web's sheets draw their slots and classes in a DOM component, so the engine never reads them, and they import
+ * each other.
+ */
+function isWebFile(file: { target?: string }): boolean {
+  return file.target?.startsWith(`~/${WEB_ROOT}/`) ?? false;
+}
+
+/** The built item at `path` as text, without the web editor's files, which the engine never reads. */
+function engineJson(path: string): string {
+  const built = JSON.parse(readFileSync(path, 'utf8')) as Partial<BuiltItem>;
+  return JSON.stringify(built.files ? { ...built, files: built.files.filter((file) => !isWebFile(file)) } : built);
 }
 
 function withoutRange(dependency: string): string {
@@ -358,13 +378,13 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
 
   it("holds no slot token, web class or the other engine's package", () => {
     for (const file of files) {
-      const json = readFileSync(join(directory, file), 'utf8');
+      const json = engineJson(join(directory, file));
       expect({ file, slotToken: json.includes('cn-'), web: json.includes('web:') }).toEqual({
         file,
         slotToken: false,
         web: false,
       });
-      expect(json).not.toMatch(OTHER_ENGINE_PACKAGE[engine]);
+      expect(readFileSync(join(directory, file), 'utf8')).not.toMatch(OTHER_ENGINE_PACKAGE[engine]);
     }
   });
 
@@ -392,30 +412,34 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
   });
 
   it('covers every import of every file with a dependency or another item', () => {
+    // An item that ships several files, as use-highlighted-code ships its hook and lib/highlighter, covers their
+    // imports of each other, and an import of one of them from another item needs the item that ships it.
+    const shippedBy = new Map(
+      items.flatMap((built) =>
+        built.files.map((file) => [
+          `@/${file.path
+            .replace(/^registry\//, '')
+            .replace(/^ui\//, 'components/ui/')
+            .replace(/[.][jt]sx?$/, '')}`,
+          built.name,
+        ]),
+      ),
+    );
     for (const built of items) {
       const packages = (built.dependencies ?? []).map(withoutRange);
-      // An item that ships several files, as use-highlighted-code ships its hook and lib/highlighter, covers
-      // their imports of each other.
-      const ownFiles = new Set(
-        built.files.map(
-          (file) =>
-            `@/${file.path
-              .replace(/^registry\//, '')
-              .replace(/^ui\//, 'components/ui/')
-              .replace(/[.][jt]sx?$/, '')}`,
-        ),
-      );
-      for (const file of built.files) {
+      for (const file of built.files.filter((builtFile) => !isWebFile(builtFile))) {
         for (const [, specifier] of file.content.matchAll(IMPORT_SPECIFIER)) {
-          const item = itemOf(specifier);
-          if (ownFiles.has(specifier)) {
+          const item = specifier.startsWith(WEB_IMPORT)
+            ? 'editor-content'
+            : (shippedBy.get(specifier) ?? itemOf(specifier));
+          if (item === built.name) {
             continue;
           } else if (item !== undefined) {
             expect({ file: file.path, needs: `@zui/${item}` }).toEqual({
               file: file.path,
               needs: built.registryDependencies?.find((dependency) => dependency === `@zui/${item}`),
             });
-          } else if (!PLATFORM_PACKAGES.has(specifier)) {
+          } else if (!PLATFORM_PACKAGES.has(packageName(specifier))) {
             expect(packages).toContain(packageName(specifier));
           }
         }
@@ -451,10 +475,13 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
 
   it('names no font weight in any file', () => {
     for (const built of items) {
-      expect({ name: built.name, weight: JSON.stringify(built).match(BARE_WEIGHT) }).toEqual({
-        name: built.name,
-        weight: null,
-      });
+      const engineFiles = built.files.filter((file) => !isWebFile(file));
+      expect({ name: built.name, weight: JSON.stringify({ ...built, files: engineFiles }).match(BARE_WEIGHT) }).toEqual(
+        {
+          name: built.name,
+          weight: null,
+        },
+      );
     }
   });
 
@@ -525,7 +552,7 @@ describe.each(STYLES)('the built nativewind-%s registry', (style) => {
   it('carries no Tailwind 4 class name that Tailwind 3 lacks', () => {
     const directory = join(STYLES_PATH, `nativewind-${style}`);
     for (const file of readdirSync(directory)) {
-      expect(readFileSync(join(directory, file), 'utf8')).not.toMatch(
+      expect(engineJson(join(directory, file))).not.toMatch(
         /\b(shadow-xs|shadow-2xs|rounded-xs|outline-hidden|drop-shadow-xs|inset-shadow-[\w-]+|inset-ring-[\w-]+|bg-linear-[\w-]+|field-sizing-[\w-]+|text-shadow-[\w-]+)\b|[\w\]]!(?=[\s'"])/,
       );
     }
