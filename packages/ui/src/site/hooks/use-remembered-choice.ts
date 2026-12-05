@@ -1,13 +1,17 @@
 import { useSyncExternalStore } from 'react';
 
+import { DEFAULT_DOCS_PLATFORM, DOCS_PLATFORMS } from '../constants/docs-platforms';
 import { DEFAULT_NATIVE_ENGINE, NATIVE_ENGINES } from '../constants/native-engines';
 import { DEFAULT_PREVIEW_PLATFORM, PREVIEW_PLATFORMS } from '../constants/preview-platforms';
+import type { DocsPlatform } from '../types/docs-platform';
 import type { NativeEngine } from '../types/native-engine';
 import type { Platform, PlatformStyle } from '../types/platform';
 import type { PreviewPlatform } from '../types/preview-platform';
 
 // `storage` fires only in the other tabs, so a write here announces itself to this tab's readers too.
 const CHANGED = 'zui:remembered-choice';
+
+const DOCS_PLATFORM_KEY = 'zui:platform';
 
 const ENGINE_KEY = 'zui:native-engine';
 
@@ -62,6 +66,17 @@ export function useRememberedStyle(platform: Platform): string | null {
 /** Remembers `style` as the reader's choice on `platform`, for every page that names none in its URL. */
 export function rememberStyle<P extends Platform>(platform: P, style: PlatformStyle<P>): void {
   write(styleKey(platform), style);
+}
+
+/** The platform the reader last chose on a docs page's tabs, or the default; the default too while the page hydrates. */
+export function useRememberedDocsPlatform(): DocsPlatform {
+  const stored = useStored(DOCS_PLATFORM_KEY);
+  return DOCS_PLATFORMS.find((platform) => platform === stored) ?? DEFAULT_DOCS_PLATFORM;
+}
+
+/** Remembers `platform` as the one every docs page opens its tabs on where its URL names none. */
+export function rememberDocsPlatform(platform: DocsPlatform): void {
+  write(DOCS_PLATFORM_KEY, platform);
 }
 
 /** The engine the reader last read a native page under, or the default engine; a page with no engine in its path uses it. */
