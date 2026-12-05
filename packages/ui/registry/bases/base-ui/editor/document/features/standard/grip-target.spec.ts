@@ -12,6 +12,7 @@ const commandsSource = readFileSync(
   resolve(UI_ROOT, '../editor-core/src/document/core/command/built-in-commands.ts'),
   'utf8',
 );
+const editorSource = readFileSync(resolve(import.meta.dirname, '../../react/document-editor.tsx'), 'utf8');
 
 /**
  * The version `pnpm-workspace.yaml` pins `name` at in the catalog a manifest's `specifier` names: the default
@@ -49,6 +50,15 @@ describe('the grip menu and the drag handle extension it follows', () => {
     expect(extensionSource).toMatch(new RegExp(`dragHandleWidth: ${width},`));
     expect(extensionSource).toContain("name: 'globalDragHandle'");
     expect(commandsSource).toContain("extension.name === 'globalDragHandle'");
+  });
+
+  it('places the grip for a tap as far left of the finger as the extension looks right of the pointer', () => {
+    const offsets = [...extensionSource.matchAll(/clientX \+ (\d+) \+ options\.dragHandleWidth/g)].map(([, n]) =>
+      Number(n),
+    );
+    const lookAhead = Number(editorSource.match(/const GRIP_LOOK_AHEAD_PX = (\d+);/)?.[1]);
+    expect(offsets.length).toBeGreaterThan(0);
+    for (const found of offsets) expect(lookAhead).toBe(found);
   });
 
   it('is installed at the version the package and the registry item pin', () => {
