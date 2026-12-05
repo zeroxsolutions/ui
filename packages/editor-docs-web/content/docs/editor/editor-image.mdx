@@ -97,7 +97,7 @@ function NotesEditor({ content }: { content: DocJSON }) {
 }
 ```
 
-`image` adds the `image` block, with the attributes `src`, `alt`, `title`, `caption` and `href`, and the layout's `align` and `width`. Selecting it shows the block toolbar, which aligns it and makes it full width, and a width handle on each side, which resizes it as a share of the line; its Edit button opens a popover for the address, the alt text, the caption and the link. `layoutWords` names the toolbar and the handles in the host's words. Its slash item is "Image" and its command `insertImage` takes a `src` and an optional `alt` and `title`.
+`image` adds the `image` block, with the attributes `src`, `alt`, `title`, `caption` and `href`, and the layout's `align` and `width`. Selecting it shows the block toolbar, which aligns it and makes it full width, and a width handle on each side, which resizes it as a share of the line; its Edit button opens a popover for the address, the alt text, the caption and the link. `layoutWords` names the toolbar and the handles in the host's words. Its slash item is "Image" and its command `insertImage` takes a `src` and an optional `alt` and `title`. Given `upload`, `src` is optional too: the slash item then inserts an image with no address, which opens on its Upload tab.
 
 `words` sets the popover's button and fields and what an image with no address shows, over the English of
 `DEFAULT_IMAGE_WORDS`. Pass a function to read them each time the block draws, so a change of language shows

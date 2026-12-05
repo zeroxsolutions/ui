@@ -672,7 +672,9 @@ draw nothing wherever they are placed, and the editor asks `onChromeRequest` for
 
 Build `messages` once per locale; a new object rebuilds the toolbar and the menus. Its English defaults are
 `DEFAULT_PROFILE_MESSAGES` in `messages.ts`; `messages.uploads` holds the words of the Upload tab and of an image
-uploading, and `messages.imageBlock` the image block's Edit popover and its empty placeholder.
+uploading, and `messages.imageBlock` the image block's Edit popover and its empty placeholder. `previewFailed` is
+new, and only the native Email Editor draws it: a full translation typed as `ProfileEditorMessages` needs it on
+upgrade.
 
 ### Uploads
 

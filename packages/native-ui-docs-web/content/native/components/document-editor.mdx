@@ -187,21 +187,24 @@ DocumentViewer
 
 Takes every prop of a View but `children`, plus:
 
-| Prop             | Type                                     | Default           |
-| ---------------- | ---------------------------------------- | ----------------- |
-| `features`       | `StandardFeatureName[]`                  | none              |
-| `content`        | `DocJSON`                                | -                 |
-| `editable`       | `boolean`                                | `true`            |
-| `upload`         | `NativeUpload`                           | -                 |
-| `uploadLimits`   | `{ accept?: string; maxBytes?: number }` | -                 |
-| `onReady`        | `(editor: DocumentEditorHandle) => void` | -                 |
-| `onChange`       | `(delta: Delta) => void`                 | -                 |
-| `blockMenuLabel` | `string`                                 | `'Block actions'` |
-| `gripLabel`      | `string`                                 | `'Block handle'`  |
-| `children`       | `ReactNode`                              | the parts above   |
+| Prop                   | Type                                     | Default           |
+| ---------------------- | ---------------------------------------- | ----------------- |
+| `features`             | `StandardFeatureName[]`                  | none              |
+| `content`              | `DocJSON`                                | -                 |
+| `editable`             | `boolean`                                | `true`            |
+| `upload`               | `NativeUpload`                           | -                 |
+| `uploadLimits`         | `{ accept?: string; maxBytes?: number }` | -                 |
+| `onReady`              | `(editor: DocumentEditorHandle) => void` | -                 |
+| `onChange`             | `(delta: Delta) => void`                 | -                 |
+| `blockMenuLabel`       | `string`                                 | `'Block actions'` |
+| `gripLabel`            | `string`                                 | `'Block handle'`  |
+| `label`                | `string`                                 | -                 |
+| `presetsPanelMessages` | `Partial<EditorPresetsPanelMessages>`    | English           |
+| `children`             | `ReactNode`                              | the parts above   |
 
-`features`, `content`, `upload` and `uploadLimits` are read once. The chrome shows English words, since the web
-Document Editor takes no `messages`. `onReady` runs once, with the content's first snapshot, and hands the host a
+`features`, `content`, `upload` and `uploadLimits` are read once. `label` names the editable surface, as a field's
+label does. `presetsPanelMessages` words the presets panel the root places. The rest of the chrome shows English
+words, since the web Document Editor takes no `messages`. `onReady` runs once, with the content's first snapshot, and hands the host a
 `DocumentEditorHandle`:
 
 | Member             | Does                                                                                                             |

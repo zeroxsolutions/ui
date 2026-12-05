@@ -185,29 +185,31 @@ EmailEditor
 
 Takes every prop of a View but `children`, plus:
 
-| Prop           | Type                                     | Default         |
-| -------------- | ---------------------------------------- | --------------- |
-| `profile`      | `EditorProfile`                          | required        |
-| `value`        | `EditorEmailBlock[]`                     | required        |
-| `label`        | `string`                                 | required        |
-| `messages`     | `Partial<ProfileEditorMessages>`         | English         |
-| `sender`       | `string`                                 | -               |
-| `readOnly`     | `boolean`                                | `false`         |
-| `required`     | `readonly string[]`                      | -               |
-| `structure`    | `'free' \| 'locked'`                     | `'free'`        |
-| `presets`      | `readonly BlockPreset[]`                 | -               |
-| `upload`       | `NativeUpload`                           | -               |
-| `uploadLimits` | `{ accept?: string; maxBytes?: number }` | -               |
-| `renderer`     | `EmailEditorRenderer`                    | -               |
-| `previewInput` | `EmailEditorPreviewInput`                | -               |
-| `onChange`     | `(blocks: EditorEmailBlock[]) => void`   | -               |
-| `onBlur`       | `() => void`                             | -               |
-| `onValidate`   | `(problems: ProfileProblem[]) => void`   | -               |
-| `children`     | `ReactNode`                              | the parts above |
+| Prop                   | Type                                     | Default         |
+| ---------------------- | ---------------------------------------- | --------------- |
+| `profile`              | `EditorProfile`                          | required        |
+| `value`                | `EditorEmailBlock[]`                     | required        |
+| `label`                | `string`                                 | required        |
+| `messages`             | `Partial<ProfileEditorMessages>`         | English         |
+| `sender`               | `string`                                 | -               |
+| `readOnly`             | `boolean`                                | `false`         |
+| `required`             | `readonly string[]`                      | -               |
+| `structure`            | `'free' \| 'locked'`                     | `'free'`        |
+| `presets`              | `readonly BlockPreset[]`                 | -               |
+| `presetsPanelMessages` | `Partial<EditorPresetsPanelMessages>`    | English         |
+| `upload`               | `NativeUpload`                           | -               |
+| `uploadLimits`         | `{ accept?: string; maxBytes?: number }` | -               |
+| `renderer`             | `EmailEditorRenderer`                    | -               |
+| `previewInput`         | `EmailEditorPreviewInput`                | -               |
+| `onChange`             | `(blocks: EditorEmailBlock[]) => void`   | -               |
+| `onBlur`               | `() => void`                             | -               |
+| `onValidate`           | `(problems: ProfileProblem[]) => void`   | -               |
+| `children`             | `ReactNode`                              | the parts above |
 
 `profile`, `presets`, `upload` (whether it is given) and `uploadLimits` are read once. `messages` takes the web's
 `ProfileEditorMessages` keys, which are top level (`messages.bold`, `messages.link`), and the chrome reads them as
-given. The content reads its own strings, its problems and its upload status once, so new words need a new editor, as
+given; `messages.previewFailed` is what the problems list where the `renderer` throws. `presetsPanelMessages` words
+the presets panel the root places, as the web host that places one passes its words. The content reads its own strings, its problems and its upload status once, so new words need a new editor, as
 by a `key`. `sender` is the name the preview's inbox line shows above the subject. `readOnly` shows the email and its
 problems with no typing, no toolbar and no panel. `onBlur` fires as the focus leaves the content. `onValidate` fires on
 the content's first report and whenever the list changes.
