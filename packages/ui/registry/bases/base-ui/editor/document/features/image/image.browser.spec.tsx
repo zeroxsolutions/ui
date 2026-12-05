@@ -117,6 +117,28 @@ describe('the image block with uploads', () => {
     expect(page.getByTestId('upload-tabs').query()).toBeNull();
   });
 
+  it('inserts an empty image from its slash item where it uploads, which opens on its Upload tab', async () => {
+    const { upload } = heldUpload();
+    const feature = image({ upload });
+    const editor = await mountDocumentEditor([standardKit(), feature], notes);
+    const item = feature.slash?.find(({ id }) => id === 'image');
+
+    expect(item && editor.run(item.command, item.args)).toBe(true);
+
+    expect(imagesOf(editor)).toEqual([expect.objectContaining({ attrs: expect.objectContaining({ src: '' }) })]);
+    await userEvent.click(page.getByRole('button', { name: 'Edit' }));
+    await expect.element(page.getByRole('tab', { name: 'Upload' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('offers its slash item only with an address where the host gives no upload', async () => {
+    const feature = image();
+    const editor = await mountDocumentEditor([standardKit(), feature], notes);
+    const item = feature.slash?.find(({ id }) => id === 'image');
+
+    expect(item && editor.can(item.command, item.args)).toBe(false);
+    expect(editor.can('insertImage', { src: 'https://cdn.test/bay.png' })).toBe(true);
+  });
+
   it('reaches its tabs and its file picker from the keyboard', async () => {
     const { upload } = heldUpload();
     await mountDocumentEditor([standardKit(), image({ upload })], withImage);

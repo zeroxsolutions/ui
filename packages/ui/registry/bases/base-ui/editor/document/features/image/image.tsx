@@ -469,8 +469,9 @@ interface ImageOptions extends BlockUploadOptions {
 }
 
 /**
- * The image block. Given `upload`, its popover uploads a file beside taking an address, and an image file pasted
- * or dropped into the editor becomes an image block that uploads it.
+ * The image block. Given `upload`, its popover uploads a file beside taking an address, an image file pasted or
+ * dropped into the editor becomes an image block that uploads it, and its slash item inserts an image with no
+ * address yet, which opens on its Upload tab.
  */
 function image(options: ImageOptions = {}): EditorFeature {
   const requestOf = (): UploadRequest | null =>
@@ -519,7 +520,8 @@ function image(options: ImageOptions = {}): EditorFeature {
     commands: {
       insertImage: {
         args: z.object({
-          src: z.string().min(1),
+          // Where the host uploads, an image with no address yet opens on its Upload tab, which asks for the file.
+          src: options.upload ? z.string().default('') : z.string().min(1),
           alt: z.string().optional(),
           title: z.string().optional(),
         }),
@@ -541,10 +543,11 @@ function image(options: ImageOptions = {}): EditorFeature {
         id: 'image',
         icon: ImageIcon,
         title: 'Image',
-        description: 'Embed an image by URL',
+        description: options.upload ? 'Upload an image or embed one by URL' : 'Embed an image by URL',
         group: 'Blocks',
         keywords: ['image', 'img', 'picture', 'photo'],
         command: 'insertImage',
+        args: {},
       },
     ],
     ...(options.upload ? { advanced: { engineExtensions: [uploadsExtension('image', taker)] } } : {}),
