@@ -18,6 +18,8 @@ import { SPACES } from '@zeroxsolutions/editor-core/template/layout/index';
 import type { ReactNodeCodec } from '../../../react-types';
 import { layoutProps } from '../../layout/layout-props';
 import { blockClasses, justifyClass, type BlockStyle } from './block-style';
+import { useChromeHost } from '../../../native/chrome-host';
+import { requestHostAddress } from '../../../native/host-addresses';
 
 interface ButtonAttrs extends BlockStyle {
   label?: string | null;
@@ -82,8 +84,49 @@ function ButtonFrame({ attrs, children }: { attrs: ButtonAttrs; children: ReactN
   );
 }
 
-function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(href: string): void }): ReactNode {
+interface ButtonLinkPopoverProps {
+  href: string;
+  onHrefChange(href: string): void;
+  /** The editor and the block's position, which a native host that draws the chrome edits the link at. */
+  editor: IEditor | null;
+  getPos(): number | undefined;
+}
+
+function ButtonLinkPopover({ href, onHrefChange, editor, getPos }: ButtonLinkPopoverProps): ReactNode {
   const id = useId();
+  const host = useChromeHost();
+  if (host.chrome === 'host') {
+    // A host edits the link in its own address panel, so the button asks it to and the popover is not drawn.
+    return (
+      <span data-slot="button-link-popover">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={(event) => {
+            if (!editor) return;
+            requestHostAddress(host, event.currentTarget, {
+              editor,
+              slot: 'href',
+              value: href,
+              position: () => {
+                try {
+                  return getPos();
+                } catch {
+                  return undefined;
+                }
+              },
+              problems: () => [],
+              apply: onHrefChange,
+              disabledReason: null,
+            });
+          }}
+        >
+          Link
+        </Button>
+      </span>
+    );
+  }
   return (
     // Stopping the pointer keeps opening the popover from moving the editor's selection mid-edit.
     <span
@@ -117,7 +160,7 @@ function ButtonLinkPopover({ href, onHrefChange }: { href: string; onHrefChange(
 }
 
 function buttonBlock(options: ButtonOptions) {
-  return function ButtonBlock({ attrs, updateAttrs, editable, editor }: NodeViewProps<ButtonAttrs>) {
+  return function ButtonBlock({ attrs, updateAttrs, editable, editor, getPos }: NodeViewProps<ButtonAttrs>) {
     const labelId = useId();
     const label = labelOf(attrs);
     const onValueChange = (value: string) => updateAttrs({ label: value });
@@ -147,7 +190,12 @@ function buttonBlock(options: ButtonOptions) {
           )}
         </div>
         {editable && options.linkField !== false && (
-          <ButtonLinkPopover href={attrs.href ?? ''} onHrefChange={(href) => updateAttrs({ href })} />
+          <ButtonLinkPopover
+            href={attrs.href ?? ''}
+            onHrefChange={(href) => updateAttrs({ href })}
+            editor={editor ?? null}
+            getPos={getPos}
+          />
         )}
       </ButtonFrame>
     );

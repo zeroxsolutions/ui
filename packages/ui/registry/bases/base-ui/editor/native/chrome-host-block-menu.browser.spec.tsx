@@ -2,12 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import type { IEditor, NodeJSON } from '@zeroxsolutions/editor-core/document/core/index';
+import { emailProfile } from '@zeroxsolutions/editor-core/profiles/index';
 import '../../../../../test/nova-style.css';
 import '../styles.css';
 import { mountDocument, mountEmail } from '../../../../../test/chrome-host.testing';
 import { standardKit } from '../document/features/standard/index';
 import { table } from '../document/features/table/index';
 import { DocumentEditor } from '../document/react/document-editor';
+import { EmailEditor } from '../profiles/email/email-editor';
 import type { ChromeSource } from './chrome-source';
 import { createContentBridge, type ContentBridge, type ContentSnapshot } from './content-bridge';
 import type { ChromeRequest } from './protocol';
@@ -196,5 +198,51 @@ describe('an editor whose chrome a host draws', () => {
     expect(bridged.bridge.run({ name: 'runBlockMenuItem', args })).toBe(false);
 
     expect(bridged.texts()).toEqual(['first', 'second']);
+  });
+
+  it('locked structure refuses the slash menu and the block menu', async () => {
+    let ready: IEditor | null = null;
+    let handed: ChromeSource | null = null;
+    const requests: ChromeRequest[] = [];
+    await render(
+      <div className="style-nova" style={{ padding: '0 80px' }}>
+        <EmailEditor
+          chrome="host"
+          structure="locked"
+          profile={emailProfile({ variables: [] })}
+          value={[
+            { id: 'p1', key: 'p1', type: 'paragraph', attributes: {}, content: { text: 'first' } },
+            { id: 'p2', key: 'p2', type: 'paragraph', attributes: {}, content: { text: 'second' } },
+          ]}
+          label="Body"
+          onReady={(editor) => (ready = editor)}
+          onChromeSource={(given) => (handed = given)}
+          onChromeRequest={(request) => requests.push(request)}
+        />
+      </div>,
+    );
+    const [editor, source] = await vi.waitFor(() => {
+      if (!ready || !handed) throw new Error('the editor is not ready');
+      return [ready, handed] as const;
+    });
+    const held: (() => void)[] = [];
+    const emitted: ContentSnapshot[] = [];
+    createContentBridge(editor, {
+      source,
+      emit: (snapshot) => emitted.push(snapshot),
+      frame: (callback) => held.push(callback),
+    });
+
+    await userEvent.click(page.getByRole('textbox').getByText('first'));
+    await userEvent.keyboard('{End}/');
+    await expect.element(page.getByRole('textbox').getByText('first/')).toBeVisible();
+    await userEvent.hover(page.getByRole('textbox').getByText('first/'));
+    // A locked email may draw no grip at all; where it draws one, a tap of it is what a person would try.
+    const grip = document.querySelector<HTMLElement>('[aria-label="Block handle"]');
+    if (grip !== null && grip.getBoundingClientRect().width > 0) await userEvent.click(grip);
+    for (const callback of held.splice(0)) callback();
+
+    expect(requests.filter(({ type }) => type === 'slash' || type === 'block-menu')).toEqual([]);
+    expect(emitted.at(-1)?.blockMenu.filter(({ can }) => can)).toEqual([]);
   });
 });

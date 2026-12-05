@@ -12,12 +12,13 @@ import { runBridgeCommand } from './bridge-commands';
 import { CHROME_COMMANDS } from './chrome-commands';
 import type { ChromeSource } from './chrome-source';
 import type { ChromeCommand, ContentRect } from './protocol';
+import { addressOf, onHostAddressChange, type AddressAtPanel } from './host-addresses';
 import { engineOf } from './request-rect';
 import { blockMenuOf, onBlockMenuRequestChange } from './snapshot/block-menu';
 import { emailBlocksOf } from './snapshot/email-blocks';
 import { layoutOf } from './snapshot/layout';
 import { offersPresets, presetsOf } from './snapshot/presets';
-import { problemsOf } from './snapshot/problems';
+import { onProblemsChange, problemsOf } from './snapshot/problems';
 import { slashItemsOf } from './snapshot/slash-items';
 import { smsBodyOf } from './snapshot/sms-body';
 import type { SnapshotContext } from './snapshot/snapshot-context';
@@ -201,6 +202,8 @@ export interface ContentSnapshot {
   blocks: EditorEmailBlock[] | null;
   /** The profile's problems as last read; none in the Document Editor. */
   problems: readonly ProfileProblem[];
+  /** The address field the host's address panel is open on, checked as the web's popover checks it; null with none. */
+  address: AddressAtPanel | null;
 }
 
 /** A content bridge's hold on its editor. */
@@ -281,6 +284,7 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       variables: variablesOf(context),
       blocks: emailBlocksOf(context),
       problems: problemsOf(context),
+      address: addressOf(context),
     });
   };
 
@@ -301,6 +305,9 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
   const offVariableQuery = onVariableQueryChange(editor, ask);
   // The block menu's items enter the snapshot as the content asks for the menu, and leave it as the host closes it.
   const offBlockMenu = onBlockMenuRequestChange(editor, ask);
+  // An email reads its problems a while after an edit, and asks for an address panel, with no transaction.
+  const offProblems = onProblemsChange(editor, ask);
+  const offAddress = onHostAddressChange(editor, ask);
   ask();
 
   return {
@@ -323,6 +330,8 @@ export function createContentBridge(editor: IEditor, options: ContentBridgeOptio
       offSlashQuery();
       offVariableQuery();
       offBlockMenu();
+      offProblems();
+      offAddress();
     },
   };
 }

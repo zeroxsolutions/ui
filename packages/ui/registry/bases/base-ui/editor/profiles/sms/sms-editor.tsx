@@ -37,6 +37,7 @@ import { DocumentEditor } from '../../document/react/document-editor';
 import { EditorToolbar, type EditorToolbarProps } from '../../document/ui/editor-toolbar';
 import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import { ChromeHostProvider } from '../../native/chrome-host';
+import { announceProblems } from '../../native/snapshot/problems';
 import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
@@ -258,6 +259,7 @@ function SmsEditor({
       if (validated.current !== null && sameBlockContent(validated.current, problems)) return;
       validated.current = problems;
       live.current.onValidate?.(problems);
+      announceProblems(from);
     },
     [idBase, setup],
   );

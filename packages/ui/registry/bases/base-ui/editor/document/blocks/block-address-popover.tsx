@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { Button } from '@/registry/bases/base-ui/ui/button';
 import { Field, FieldDescription, FieldError } from '@/registry/bases/base-ui/ui/field';
 import { Input } from '@/registry/bases/base-ui/ui/input';
@@ -16,7 +16,9 @@ import { EditorTooltip, EditorTooltipContent } from '../ui/editor-tooltip';
 import { TrashIcon } from '@/registry/bases/base-ui/icons/lucide/trash-icon';
 import { DEFAULT_UPLOAD_MESSAGES } from '../uploads/upload';
 import { UploadTabs } from '../uploads/upload-tabs';
-import type { BlockUploadControl } from '../uploads/use-block-upload';
+import type { BlockPlace, BlockUploadControl } from '../uploads/use-block-upload';
+import { useChromeHost } from '../../native/chrome-host';
+import { requestHostAddress } from '../../native/host-addresses';
 
 /** What a popover's address field is drawn from, when the host draws its own field in place of the input. */
 interface BlockAddressPopoverFieldProps {
@@ -64,6 +66,11 @@ interface BlockAddressPopoverProps {
   upload?: BlockUploadControl | null;
   /** The popup's public name, for a family that draws this one as its part. */
   'data-slot'?: string;
+  /**
+   * The block the address is in and which of its addresses it is, which a native host that draws the editor's chrome
+   * is asked to edit in place of the popover; without it, a host is asked for nothing.
+   */
+  hostField?: { place: BlockPlace | null; slot: string };
 }
 
 /**
@@ -88,7 +95,9 @@ function BlockAddressPopover({
   keepOpenWithin,
   upload = null,
   'data-slot': slot = 'block-address-popover',
+  hostField,
 }: BlockAddressPopoverProps): ReactNode {
+  const host = useChromeHost();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const titleId = useId();
@@ -106,6 +115,35 @@ function BlockAddressPopover({
     onApply(next);
     setOpen(false);
   };
+
+  // A host draws its own address panel, so the trigger asks it to, and the popover and its tooltip are not drawn.
+  if (host.chrome === 'host') {
+    const ask = (event: MouseEvent<Element>) => {
+      const place = hostField?.place;
+      if (!place) return;
+      const live = upload?.upload;
+      requestHostAddress(host, event.currentTarget, {
+        editor: place.editor,
+        slot: hostField.slot,
+        value,
+        position: () => {
+          try {
+            return place.getPos();
+          } catch {
+            return undefined;
+          }
+        },
+        problems,
+        apply: (address) => {
+          live?.cancel();
+          onApply(address);
+        },
+        disabledReason,
+        ...(live ? { upload: { accept: live.accept, slot: live.slot, start: (file) => live.start(file) } } : {}),
+      });
+    };
+    return cloneElement(trigger as ReactElement<{ onClick?(event: MouseEvent<Element>): void }>, { onClick: ask });
+  }
 
   const opener = tooltip ? (
     <EditorTooltip>

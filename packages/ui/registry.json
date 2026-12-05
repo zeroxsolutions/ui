@@ -1712,6 +1712,11 @@
           "target": "@components/editor/native/content-bridge.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/host-addresses.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/host-addresses.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/native/host-uploads.ts",
           "type": "registry:component",
           "target": "@components/editor/native/host-uploads.ts"

@@ -252,6 +252,7 @@ function EmailBlockImage({
       <EmailAddressPopover
         editor={editor}
         kind="image"
+        hostField={{ place, slot: field.name }}
         label={label}
         value={value}
         tooltip={label}
@@ -376,6 +377,7 @@ function EmailBlockContent({
                 key={field.name}
                 editor={editor}
                 kind="link"
+                hostField={{ place, slot: field.name }}
                 label={label}
                 value={value}
                 tooltip={label}

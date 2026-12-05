@@ -102,6 +102,12 @@ export type BridgeCommandArgs = {
    * The host's upload panel chose `file` for the upload the content last asked for, which the content uploads into
    * that block's slot through the host. `uploading` is the progress's name for it, in the host's words.
    */
+  /** The host's address panel holds `value`, which the snapshot's `address` checks as the web's popover does. */
+  setAddressDraft: { value: string };
+  /** The host's address panel writes `value` into the address field the content last asked it to edit. */
+  applyAddress: { value: string };
+  /** The host's address panel asks for its upload panel on the same address, as the web popover's Upload tab. */
+  uploadAddress: null;
   startUpload: {
     file: { name: string; type: string; size: number; preview: string; uri: string };
     uploading: string;
@@ -125,6 +131,27 @@ export interface PastedFile {
   /** In bytes. */
   size: number;
   base64: string;
+}
+
+/**
+ * A host's words for the upload status the content draws, which cross as JSON: each of `UploadMessages`' strings,
+ * `uploading` with `{name}` standing for the file's name, and `tooLarge` already naming the host's cap, or null
+ * where the host sets none.
+ */
+export interface HostUploadWords {
+  upload: string;
+  link: string;
+  chooseFile: string;
+  dropHint: string;
+  takePhoto: string;
+  choosePhoto: string;
+  uploading: string;
+  cancel: string;
+  retry: string;
+  failed: string;
+  tooLarge: string | null;
+  notAccepted: string;
+  addressRefused: string;
 }
 
 /** What an upload settles as, which the host answers the content with: the address it stored the file at, or why not. */

@@ -1047,13 +1047,13 @@ export function emailKit(
         changeable,
         // The email draws an image that sets no width across the width it sits in.
         fit: false,
+        // The image block loads over https only; an upload's answer, and a host's typed address, are checked so.
+        problems: (url: string) => emailAddressProblems(url, 'image', true, declarations(), messages()),
         ...(options.uploads
           ? {
               upload: options.uploads.upload,
               ...options.uploads.limits,
               messages: () => messages().uploads,
-              // The image block loads over https only; an answer is checked as a typed address is.
-              problems: (url: string) => emailAddressProblems(url, 'image', true, declarations(), messages()),
             }
           : {}),
       }),

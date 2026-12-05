@@ -38,6 +38,8 @@ import { blockLayoutAttrs } from '../../blocks/block-layout-attrs';
 import { BlockLayoutFrame, type BlockLayoutPlace } from '../../blocks/block-layout-frame';
 import { layoutWordsOf, type LayoutWords } from '../../layout/layout-words';
 import { DEFAULT_IMAGE_WORDS, type ImageWords } from './image-words';
+import { useChromeHost } from '../../../native/chrome-host';
+import { requestHostAddress } from '../../../native/host-addresses';
 
 /**
  * A block image — a pure custom node (no engine extension): declarative
@@ -208,6 +210,8 @@ interface ImageUploads {
   readonly changeable?: (editor: IEditor, pos: number) => boolean;
   /** At no width, the image is drawn at its own size; false draws it across its line. */
   readonly fit?: boolean;
+  /** What is wrong with an address, which a native host's address panel refuses; any is taken when absent. */
+  readonly problems?: (url: string) => readonly string[];
 }
 
 const NO_UPLOADS: ImageUploads = {
@@ -237,6 +241,30 @@ function ImageBlock({
   const { words } = uploads;
   const pos = getPos();
   const changeable = editable && !!editor && pos !== undefined && (uploads.changeable?.(editor, pos) ?? true);
+  const host = useChromeHost();
+  // A host edits the address in its own panel, so the Edit button asks it to and the popover is not drawn.
+  const askHost = (button: Element): void => {
+    if (!editor) return;
+    requestHostAddress(host, button, {
+      editor,
+      slot: IMAGE_SLOT,
+      value: attrs.src,
+      position: () => {
+        try {
+          return getPos();
+        } catch {
+          return undefined;
+        }
+      },
+      problems: (url) => uploads.problems?.(url) ?? [],
+      apply: (src) => {
+        upload?.cancel();
+        updateAttrs({ src });
+      },
+      disabledReason: null,
+      ...(upload ? { upload: { accept: upload.accept, slot: upload.slot, start: (file) => upload.start(file) } } : {}),
+    });
+  };
   return (
     <ImageFigure
       empty={words.empty}
@@ -284,65 +312,71 @@ function ImageBlock({
           // once it is selected, so a press on a picture narrower than the button selects it rather than editing.
           className="absolute top-2 right-2 z-20 hidden group-data-empty/image:block group-data-selected/image:block"
         >
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger
-              render={
-                <Button type="button" variant="secondary" size="sm">
-                  {words.edit}
-                </Button>
-              }
-            />
-            <PopoverContent align="end" className="w-72">
-              <UploadTabs
-                upload={upload}
-                messages={uploads.messages}
-                defaultTab={attrs.src === '' ? 'upload' : 'link'}
-                onStart={() => setOpen(false)}
-              >
+          {host.chrome === 'host' ? (
+            <Button type="button" variant="secondary" size="sm" onClick={(event) => askHost(event.currentTarget)}>
+              {words.edit}
+            </Button>
+          ) : (
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger
+                render={
+                  <Button type="button" variant="secondary" size="sm">
+                    {words.edit}
+                  </Button>
+                }
+              />
+              <PopoverContent align="end" className="w-72">
+                <UploadTabs
+                  upload={upload}
+                  messages={uploads.messages}
+                  defaultTab={attrs.src === '' ? 'upload' : 'link'}
+                  onStart={() => setOpen(false)}
+                >
+                  <Field>
+                    <FieldLabel htmlFor={srcId}>{words.address}</FieldLabel>
+                    <Input
+                      id={srcId}
+                      placeholder="https://"
+                      defaultValue={attrs.src}
+                      onBlur={(event) => {
+                        const src = event.target.value.trim();
+                        if (src === attrs.src) return;
+                        // The author's address wins over a file still uploading into it.
+                        upload?.cancel();
+                        updateAttrs({ src });
+                      }}
+                    />
+                  </Field>
+                </UploadTabs>
                 <Field>
-                  <FieldLabel htmlFor={srcId}>{words.address}</FieldLabel>
+                  <FieldLabel htmlFor={altId}>{words.alt}</FieldLabel>
                   <Input
-                    id={srcId}
-                    placeholder="https://"
-                    defaultValue={attrs.src}
-                    onBlur={(event) => {
-                      const src = event.target.value.trim();
-                      if (src === attrs.src) return;
-                      // The author's address wins over a file still uploading into it.
-                      upload?.cancel();
-                      updateAttrs({ src });
-                    }}
+                    id={altId}
+                    placeholder={words.altPlaceholder}
+                    defaultValue={attrs.alt}
+                    onBlur={(event) => updateAttrs({ alt: event.target.value })}
                   />
                 </Field>
-              </UploadTabs>
-              <Field>
-                <FieldLabel htmlFor={altId}>{words.alt}</FieldLabel>
-                <Input
-                  id={altId}
-                  placeholder={words.altPlaceholder}
-                  defaultValue={attrs.alt}
-                  onBlur={(event) => updateAttrs({ alt: event.target.value })}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor={captionId}>{words.caption}</FieldLabel>
-                <Input
-                  id={captionId}
-                  defaultValue={attrs.caption}
-                  onBlur={(event) => updateAttrs({ caption: event.target.value })}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor={hrefId}>{words.link}</FieldLabel>
-                <Input
-                  id={hrefId}
-                  placeholder="https://"
-                  defaultValue={attrs.href}
-                  onBlur={(event) => updateAttrs({ href: event.target.value.trim() })}
-                />
-              </Field>
-            </PopoverContent>
-          </Popover>
+                <Field>
+                  <FieldLabel htmlFor={captionId}>{words.caption}</FieldLabel>
+                  <Input
+                    id={captionId}
+                    defaultValue={attrs.caption}
+                    onBlur={(event) => updateAttrs({ caption: event.target.value })}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor={hrefId}>{words.link}</FieldLabel>
+                  <Input
+                    id={hrefId}
+                    placeholder="https://"
+                    defaultValue={attrs.href}
+                    onBlur={(event) => updateAttrs({ href: event.target.value.trim() })}
+                  />
+                </Field>
+              </PopoverContent>
+            </Popover>
+          )}
         </span>
       )}
     </ImageFigure>
@@ -464,6 +498,7 @@ function image(options: ImageOptions = {}): EditorFeature {
         layoutWords: layoutWords(),
         changeable: options.changeable,
         fit: options.fit,
+        problems: options.problems,
       }}
     />
   );

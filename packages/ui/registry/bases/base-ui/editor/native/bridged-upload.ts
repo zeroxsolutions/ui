@@ -6,7 +6,7 @@ import {
   type UploadSource,
 } from '../document/uploads/upload';
 import { hostUploadingWords } from './host-uploads';
-import type { NativeFile, PastedFile } from './protocol';
+import type { HostUploadWords, NativeFile, PastedFile } from './protocol';
 
 /** What a bridged upload tells the native host, by the id the editor's upload store gave the upload. */
 export interface UploadBridgePort {
@@ -110,15 +110,32 @@ export async function uploadFileOf(source: UploadSource): Promise<NativeFile | P
   return { name: source.name, mimeType: source.type, size: source.size, base64: base64Of(bytes) };
 }
 
+/** The mark `HostUploadWords.uploading` holds where the file's name goes. */
+export const HOST_UPLOAD_FILE_NAME = '{name}';
+
 /**
- * The upload words of `editor`'s content, the English with each upload in flight named as the host named it when its
- * picker chose the file; a file the host named nothing, as a pasted one, keeps the English.
+ * The upload words of `editor`'s content: the host's `words`, or else the English, with each upload in flight named
+ * as the host named it when its picker chose the file. `editor` is read at each call, so a getter may be handed
+ * before the editor is ready.
  */
-export function hostUploadMessages(editor: IEditor | null): UploadMessages {
+export function hostUploadMessages(
+  editor: IEditor | null | (() => IEditor | null),
+  words?: HostUploadWords,
+): UploadMessages {
+  const base: UploadMessages =
+    words === undefined
+      ? DEFAULT_UPLOAD_MESSAGES
+      : {
+          ...words,
+          uploading: (fileName) => words.uploading.split(HOST_UPLOAD_FILE_NAME).join(fileName),
+          // The host names its own cap; a file over another one, which only a host's cap refuses, keeps the English.
+          tooLarge: (maxBytes) => words.tooLarge ?? DEFAULT_UPLOAD_MESSAGES.tooLarge(maxBytes),
+        };
   return {
-    ...DEFAULT_UPLOAD_MESSAGES,
-    uploading: (fileName) =>
-      (editor === null ? undefined : hostUploadingWords(editor, fileName)) ??
-      DEFAULT_UPLOAD_MESSAGES.uploading(fileName),
+    ...base,
+    uploading: (fileName) => {
+      const current = typeof editor === 'function' ? editor() : editor;
+      return (current === null ? undefined : hostUploadingWords(current, fileName)) ?? base.uploading(fileName);
+    },
   };
 }

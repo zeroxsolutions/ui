@@ -55,7 +55,9 @@ import {
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
 import { presetsFeature } from '../../document/features/presets/presets-feature';
 import { DocumentEditor } from '../../document/react/document-editor';
-import { ChromeHostProvider } from '../../native/chrome-host';
+import { ChromeHostProvider, useChromeHost } from '../../native/chrome-host';
+import { dismissBlockMenuRequest } from '../../native/snapshot/block-menu';
+import { announceProblems } from '../../native/snapshot/problems';
 import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome, JSONValue } from '../../native/protocol';
 import { useSlashRequests } from '../../native/use-slash-requests';
@@ -521,6 +523,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       const engine = contextOf(from)?.engine;
       engine?.view.dispatch(engine.state.tr.setMeta(overlayKey, true));
       live.current.onValidate?.(problems);
+      announceProblems(from);
     },
     [exportBlocks, idBase],
   );
@@ -688,6 +691,19 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     });
   }, [editor, chrome, setup]);
 
+  // Locked structure moves, inserts and removes nothing, so a host is never asked for the block menu, whose every
+  // item would be refused.
+  const hostRequest = useCallback(
+    (request: ChromeRequest) => {
+      if (request.type === 'block-menu' && live.current.structure === 'locked') {
+        if (editor) dismissBlockMenuRequest(editor);
+        return;
+      }
+      live.current.onChromeRequest?.(request);
+    },
+    [editor],
+  );
+
   const locked = structure === 'locked';
   const editing = editor !== null && !readOnly;
   const menus = editing && chrome === 'web';
@@ -768,7 +784,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       {...focus}
       onKeyDownCapture={keyDown}
     >
-      <ChromeHostProvider chrome={chrome} request={onChromeRequest}>
+      <ChromeHostProvider chrome={chrome} request={onChromeRequest && hostRequest}>
         <EmailEditorProvider value={state}>
           {children !== undefined ? (
             tabbed(children)
@@ -948,11 +964,12 @@ function EmailEditorPreview(props: EmailEditorPanelProps): ReactNode {
 
 /**
  * The problems no block holds and the renderer's, listed wherever the host places them, from the text's left
- * edge. It draws nothing while there are none.
+ * edge. It draws nothing while there are none, or while a host draws the chrome, which lists them itself.
  */
 function EmailEditorFooter({ className, ...props }: Omit<ComponentProps<'div'>, 'children'>): ReactNode {
   const { readOnly, problems } = useEmailEditor('EmailEditorFooter');
-  if (problems.unplaced.length === 0 && problems.rendered.length === 0) return null;
+  const { chrome } = useChromeHost();
+  if (chrome === 'host' || (problems.unplaced.length === 0 && problems.rendered.length === 0)) return null;
   return (
     <div
       data-slot="email-editor-footer"

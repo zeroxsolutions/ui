@@ -7,7 +7,7 @@ import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/i
 import { hrefProblems, leadingToken, type VariableType } from '@zeroxsolutions/editor-core/template/index';
 import { BUTTON_HREF_MAX_LENGTH } from '@zeroxsolutions/editor-core/template/email/index';
 import { BlockAddressPopover } from '../../document/blocks/block-address-popover';
-import type { BlockUploadControl } from '../../document/uploads/use-block-upload';
+import type { BlockPlace, BlockUploadControl } from '../../document/uploads/use-block-upload';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 import { variableIcon, variableLabel } from '../variables/variable';
 import { VariableTextField } from '../variables/variable-text-field';
@@ -87,6 +87,8 @@ interface EmailAddressPopoverProps {
   upload?: BlockUploadControl | null;
   /** The popup's public name, for a family that draws this one as its part. */
   'data-slot'?: string;
+  /** The block and the address it edits, which a native host is asked to edit in place of the popover. */
+  hostField?: { place: BlockPlace | null; slot: string };
 }
 
 /**
@@ -108,6 +110,7 @@ function EmailAddressPopover({
   children,
   upload = null,
   'data-slot': slot = 'email-address-popover',
+  hostField,
 }: EmailAddressPopoverProps): ReactNode {
   const variablesId = useId();
   const context = contextOf(editor)?.context;
@@ -117,6 +120,7 @@ function EmailAddressPopover({
   return (
     <BlockAddressPopover
       data-slot={slot}
+      hostField={hostField}
       label={label}
       value={value}
       placeholder={kind === 'link' ? messages.linkPlaceholder : messages.imageAddressPlaceholder}
