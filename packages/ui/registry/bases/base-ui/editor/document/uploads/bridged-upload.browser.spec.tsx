@@ -122,6 +122,16 @@ describe('an upload the native host runs', () => {
     expect(JSON.stringify(bridged.editor.getJSON())).not.toMatch(/blob:/);
   });
 
+  it('fails an upload the native side refuses with no Retry, which would be refused again', async () => {
+    const bridged = await mountBridged(fileFeatures, [line('Notes'), { type: 'file' }]);
+    const id = await pickInHost(bridged);
+
+    expect(bridged.upload.settled(id, { refused: 'The file was not chosen on this device' })).toBe(true);
+
+    await expect.element(page.getByRole('alert')).toHaveTextContent(DEFAULT_UPLOAD_MESSAGES.failed);
+    expect(page.getByRole('button', { name: 'Retry' }).query()).toBeNull();
+  });
+
   it('retry begins the same source again', async () => {
     const bridged = await mountBridged(fileFeatures, [line('Notes'), { type: 'file' }]);
     const id = await pickInHost(bridged);

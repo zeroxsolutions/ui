@@ -169,8 +169,11 @@ export interface HostProfileWords {
   uploads?: HostUploadWords;
 }
 
-/** What an upload settles as, which the host answers the content with: the address it stored the file at, or why not. */
-export type UploadSettlement = { url: string } | { error: string };
+/**
+ * What an upload settles as, which the host answers the content with: the address it stored the file at, why not, or
+ * why it never will, which offers no retry.
+ */
+export type UploadSettlement = { url: string } | { error: string } | { refused: string };
 
 /** A value a WebView bridge carries, as `expo/dom` declares it. */
 export type JSONValue = boolean | number | string | null | JSONValue[] | JSONObject;

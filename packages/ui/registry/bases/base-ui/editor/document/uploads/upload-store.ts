@@ -16,6 +16,7 @@ import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
   acceptScore,
   storedUploadOf,
+  UploadRefusedError,
   uploadMessagesOf,
   uploadRefusal,
   type BlockUploadOptions,
@@ -282,8 +283,8 @@ function createUploadStore(engine: Editor): UploadStoreInternals {
         if (problems.length > 0) return fail(record, problems[0], false);
         land(record, url);
       },
-      () => {
-        if (current()) fail(record, messages.failed, true);
+      (reason: unknown) => {
+        if (current()) fail(record, messages.failed, !(reason instanceof UploadRefusedError));
       },
     );
   };

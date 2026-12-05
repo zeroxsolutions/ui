@@ -1,5 +1,11 @@
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { DEFAULT_UPLOAD_MESSAGES, type EditorUploadOptions, type UploadMessages, type UploadSource } from './upload';
+import {
+  DEFAULT_UPLOAD_MESSAGES,
+  UploadRefusedError,
+  type EditorUploadOptions,
+  type UploadMessages,
+  type UploadSource,
+} from './upload';
 import { hostUploadingWords } from '../../native/host-uploads';
 import type { HostUploadWords, NativeFile, PastedFile } from '../../native/protocol';
 
@@ -20,7 +26,7 @@ export interface BridgedUpload {
   (file: UploadSource, options: EditorUploadOptions): Promise<{ readonly url: string }>;
   /** Reports how much of the upload `id` is sent, a finite number the store clamps to 0..1. */
   progress(id: unknown, fraction: unknown): boolean;
-  /** Settles the upload `id` with exactly `{ url }` or `{ error }`. */
+  /** Settles the upload `id` with exactly `{ url }`, `{ error }`, or `{ refused }`, which offers no retry. */
   settled(id: unknown, result: unknown): boolean;
 }
 
@@ -76,6 +82,7 @@ export function bridgedUpload(port: UploadBridgePort): BridgedUpload {
       if (call === undefined) return false;
       if (isOnly(result, 'url')) call.resolve({ url: result.url });
       else if (isOnly(result, 'error')) call.reject(new Error(result.error));
+      else if (isOnly(result, 'refused')) call.reject(new UploadRefusedError(result.refused));
       else return false;
       calls.delete(id as number);
       return true;
