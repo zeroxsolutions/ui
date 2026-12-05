@@ -22,6 +22,8 @@ import { iconSearch, type IconSearch } from '../../lib/icon-search';
 import { filterIconSets, iconExportName, type IconSet } from '../../lib/icon-sets';
 import { installLine } from '../../lib/install-line';
 import { Input } from '../../../../registry/bases/base-ui/ui/input';
+import { NATIVE_ENGINES } from '../../constants/native-engines';
+import { EngineTabs, EngineTabsContent } from '../navigation/engine-tabs';
 import { PlatformTabs, PlatformTabsContent } from '../navigation/platform-tabs';
 import { NativeAddCommand } from './native-add-command';
 import {
@@ -125,7 +127,8 @@ function IconGalleryCode({ code, language, copyLabel }: IconGalleryCodeProps): R
 
 /**
  * The install line and the usage of the picked icon, under its glyph's name; where the gallery has a `nativeOrigin`,
- * the install line in a React tab beside the native install, and the usage, which is the web's, under React only.
+ * the install line in a React tab beside the native install, one tab per engine, and the usage, which is the web's,
+ * under React only.
  * Before a pick, how to make one. Each pick moves focus to that name and brings the panel into view, so a keyboard,
  * a screen reader and a phone all land on what the pick showed, which follows the whole grid.
  */
@@ -174,7 +177,13 @@ function IconGalleryInstall({ className, ...props }: ComponentProps<'section'>):
           <PlatformTabs>
             <PlatformTabsContent platform="react">{install}</PlatformTabsContent>
             <PlatformTabsContent platform="react-native">
-              <NativeAddCommand name={icon.name} origin={nativeOrigin} />
+              <EngineTabs>
+                {NATIVE_ENGINES.map((engine) => (
+                  <EngineTabsContent key={engine} engine={engine}>
+                    <NativeAddCommand name={icon.name} engine={engine} origin={nativeOrigin} />
+                  </EngineTabsContent>
+                ))}
+              </EngineTabs>
             </PlatformTabsContent>
           </PlatformTabs>
         )}

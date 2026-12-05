@@ -175,4 +175,22 @@ describe('IconGallery', () => {
       )
       .toBeVisible();
   });
+
+  it("installs the picked icon's native twin from the registry of the engine the reader picks", async () => {
+    await render(gallery({ nativeOrigin: ORIGIN }));
+    await userEvent.click(page.getByRole('button', { name: 'arrow-up', exact: true }));
+    const panel = page.getByRole('region', { name: 'arrow-up' });
+    await userEvent.click(panel.getByRole('tab', { name: 'React Native', exact: true }));
+
+    await expect.element(panel.getByRole('tab', { name: 'Uniwind', exact: true })).toBeVisible();
+    await userEvent.click(panel.getByRole('tab', { name: 'Uniwind', exact: true }));
+    const uniwind = panel.getByRole('tabpanel', { name: 'Uniwind', exact: true });
+    await userEvent.click(uniwind.getByRole('tab', { name: 'URL', exact: true }));
+
+    await expect
+      .element(
+        uniwind.getByText(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/uniwind-nova/lucide-arrow-up-icon.json`),
+      )
+      .toBeVisible();
+  });
 });
