@@ -41,7 +41,7 @@ const tabsListVariants = cva('items-center justify-center cn-tabs-list', {
   },
 });
 
-const tabsTriggerVariants = cva('flex-row items-center justify-center disabled:opacity-50 cn-tabs-trigger', {
+const tabsTriggerVariants = cva('flex-row items-center justify-center cn-tabs-trigger', {
   variants: {
     variant: {
       default: '',
@@ -53,6 +53,11 @@ const tabsTriggerVariants = cva('flex-row items-center justify-center disabled:o
     },
     selected: {
       true: '',
+      false: '',
+    },
+    // NativeWind's web stylesheet puts `disabled:` behind `:disabled`, which a Pressable's div never matches.
+    disabled: {
+      true: 'opacity-50',
       false: '',
     },
   },
@@ -140,7 +145,10 @@ function TabsTrigger({ className, value, children, ...props }: TabsTriggerProps)
     >
       <IconClassContext.Provider value="cn-tabs-trigger/icon">
         <TabsPrimitive.Trigger
-          className={cn(tabsTriggerVariants({ variant, orientation, selected }), className)}
+          className={cn(
+            tabsTriggerVariants({ variant, orientation, selected, disabled: props.disabled === true }),
+            className,
+          )}
           value={value}
           {...props}
         >

@@ -131,10 +131,8 @@ function ToggleGroupItem({ className, value, variant, size, ...props }: ToggleGr
       <IconClassContext.Provider value="cn-toggle/icon">
         <ToggleGroupPrimitive.Item
           className={cn(
-            toggleVariants({ variant: itemVariant, size: group.size ?? size, pressed }),
+            toggleVariants({ variant: itemVariant, size: group.size ?? size, pressed, disabled }),
             'shrink-0 cn-toggle-group-item',
-            // NativeWind's web stylesheet puts `disabled:` behind `:disabled`, which the item's div never matches.
-            disabled && 'opacity-50',
             pressed && 'cn-toggle-group-item@pressed',
             joined && 'cn-toggle-group-item@spacing=0',
             joined && first && horizontal && 'cn-toggle-group-item@orientation=horizontal+position=first+spacing=0',
