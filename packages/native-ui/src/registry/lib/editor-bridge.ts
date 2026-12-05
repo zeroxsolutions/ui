@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type Ref, type RefObject } from 'react';
 import type { DOMImperativeFactory, DOMProps } from 'expo/dom';
+import type { BlockPreset } from '@zeroxsolutions/editor-core/blocks/index';
 import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
 import type { EditorEmailBlock, EditorProfile } from '@zeroxsolutions/editor-core/profiles/index';
 import { CONTENT_STYLE } from '@/components/editor/web/content-style';
@@ -13,7 +14,7 @@ import type { UploadLimits } from '@/components/editor/web/editor/document/uploa
 import type {
   BridgeCommandArgs,
   ChromeRequest,
-  HostUploadWords,
+  HostProfileWords,
   JSONValue,
   NativeFile,
   PastedFile,
@@ -73,12 +74,17 @@ interface ContentConfig {
    * pasted or dropped file becomes the block that uploads it; absent, they take an address only. Read once.
    */
   uploads?: UploadLimits;
-  /** The host's words for the upload status the content draws, a pasted file's included; English when absent. Read once. */
-  uploadWords?: HostUploadWords;
+  /**
+   * The host's words the content draws itself, from `hostProfileWordsOf`: an email's problems, image block and other
+   * strings, and any editor's upload status, a pasted file's included. English where absent. Read once.
+   */
+  messages?: HostProfileWords;
   /** An email's blocks the author may not remove, by id. */
   required?: string[];
   /** An email's structure: `locked` lets the author edit text and variables only. Default: `free`. */
   structure?: 'free' | 'locked';
+  /** An email's presets, each with no icon, offered in its slash menu and the presets panel. Default: none. */
+  presets?: BlockPreset[];
 }
 
 /** What the email preview's DOM frame is given: the rendered email, its name, and the style and theme it is drawn in. */

@@ -154,6 +154,21 @@ export interface HostUploadWords {
   addressRefused: string;
 }
 
+/**
+ * A host's `ProfileEditorMessages` as they cross to the content as JSON, which `hostProfileWordsOf` builds and the
+ * content's `profileMessagesOfHost` reads back.
+ */
+export interface HostProfileWords {
+  /** Each word that is a string, or a record of strings, by its name in `ProfileEditorMessages`. */
+  strings: JSONObject;
+  /** What each problem says, by its kind: `plain` with no variable, `named` with `{name}` where its name goes. */
+  problems: Readonly<Record<string, { plain: string; named: string }>>;
+  /** What an image address the email cannot load is told, where the block loads `https:` images only and where not. */
+  imageInvalid: { secure: string; open: string };
+  /** The upload status's words; absent where the host takes no uploads. */
+  uploads?: HostUploadWords;
+}
+
 /** What an upload settles as, which the host answers the content with: the address it stored the file at, or why not. */
 export type UploadSettlement = { url: string } | { error: string };
 

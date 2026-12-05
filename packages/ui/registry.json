@@ -1717,6 +1717,11 @@
           "target": "@components/editor/native/host-addresses.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/host-words.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/host-words.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/native/host-uploads.ts",
           "type": "registry:component",
           "target": "@components/editor/native/host-uploads.ts"

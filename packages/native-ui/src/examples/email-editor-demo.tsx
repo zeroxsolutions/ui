@@ -1,9 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { emailProfile, type EditorEmailBlock } from '@zeroxsolutions/editor-core/profiles/index';
+import {
+  emailPreset,
+  emailProfile,
+  type EditorEmailBlock,
+  type ProblemKind,
+} from '@zeroxsolutions/editor-core/profiles/index';
 import { createEmailRenderer } from '@zeroxsolutions/editor-core/template/email/index';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { DEFAULT_UPLOAD_MESSAGES } from '@/components/editor/web/editor/document/uploads/upload';
+import { DEFAULT_IMAGE_WORDS } from '@/components/editor/web/editor/document/features/image/image-words';
 
 import { EmailEditor, type EmailEditorPreviewInput, type EmailEditorRenderer } from '@/components/editor/email-editor';
 import type { NativeUpload } from '@/lib/native-uploads';
@@ -71,6 +77,26 @@ const INITIAL: EditorEmailBlock[] = [
   },
 ];
 
+/** A closing line the author inserts from the presets. */
+const PRESETS = [
+  emailPreset(EMAIL_PROFILE, {
+    id: 'sign-off',
+    label: 'Sign-off',
+    description: 'Thanks, and who it is from',
+    blocks: [
+      { id: null, key: '', type: 'paragraph', attributes: {}, content: { text: 'Thanks for shopping with us,' } },
+      { id: null, key: '', type: 'paragraph', attributes: {}, content: { text: 'The ZUI team' } },
+    ],
+  }),
+];
+
+/** What each problem the French host words says. */
+const FRENCH_PROBLEMS: Partial<Record<ProblemKind, string>> = {
+  'required-variable-not-printed': "Une variable obligatoire n'est pas utilisée",
+  'text-empty': 'Ce bloc est vide',
+  'link-invalid': 'Ce lien doit commencer par https://, http://, mailto: ou une variable de lien',
+};
+
 /** The words a French host hands the editor. */
 const FRENCH: Partial<ProfileEditorMessages> = {
   formatting: 'Mise en forme',
@@ -89,6 +115,16 @@ const FRENCH: Partial<ProfileEditorMessages> = {
   linkPlaceholder: 'Collez un lien',
   imageAddressPlaceholder: "Collez l'adresse d'une image",
   noVariables: 'Aucune variable',
+  presets: 'Modèles',
+  problem: (problem) => {
+    const message = FRENCH_PROBLEMS[problem.kind] ?? DEFAULT_PROFILE_MESSAGES.problem({ ...problem, name: undefined });
+    return problem.name === undefined ? message : `${message} : {{${problem.name}}}`;
+  },
+  imageInvalid: (secure) =>
+    secure
+      ? "L'image doit se charger en https:// ou par une variable de lien"
+      : "L'image doit se charger en https://, http:// ou par une variable de lien",
+  imageBlock: { ...DEFAULT_IMAGE_WORDS, edit: 'Modifier', empty: 'Image vide' },
   uploads: {
     ...DEFAULT_UPLOAD_MESSAGES,
     upload: 'Téléverser',
@@ -155,6 +191,7 @@ function EmailEditorDemo(): ReactNode {
         sender="ZUI"
         renderer={EMAIL_RENDERER}
         previewInput={PREVIEW_INPUT}
+        presets={PRESETS}
         upload={SIMULATED_UPLOAD}
         uploadLimits={{ maxBytes: 1_000_000 }}
         onChange={setBlocks}

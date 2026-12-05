@@ -55,7 +55,7 @@ test('editing an address field opens a native sheet', async ({ page }) => {
   await expect(field).toHaveValue(PARCEL);
 });
 
-test('a French host sees French in the toolbar, the sheets and an upload', async ({ page }) => {
+test("a French host sees French in the toolbar, the sheets, the email's problems and an upload", async ({ page }) => {
   await openEmailEditor(page);
   await page.getByRole('radio', { name: 'Français' }).click();
   const textbox = page.getByRole('textbox', { name: "Corps de l'e-mail" });
@@ -63,9 +63,13 @@ test('a French host sees French in the toolbar, the sheets and an upload', async
 
   await expect(page.getByRole('group', { name: 'Mise en forme' }).getByRole('button', { name: 'Gras' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Aperçu' })).toBeVisible();
+  await expect(page.getByText("Une variable obligatoire n'est pas utilisée : {{unsubscribe_url}}")).toBeVisible();
   await textbox.getByRole('button', { name: 'Image' }).click();
   const sheet = page.getByRole('dialog', { name: 'Lien' });
   await expect(sheet.getByRole('button', { name: 'Appliquer' })).toBeVisible();
+  // The content checks the address and words its refusal in the host's words.
+  await sheet.getByRole('textbox', { name: 'Lien' }).fill('http://cdn.example.test/colis.png');
+  await expect(sheet.getByText("L'image doit se charger en https:// ou par une variable de lien")).toBeVisible();
   await sheet.getByRole('button', { name: 'Téléverser' }).click();
   const upload = page.getByRole('dialog', { name: 'Téléverser' });
   const chooser = page.waitForEvent('filechooser');

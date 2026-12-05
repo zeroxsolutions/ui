@@ -17,6 +17,7 @@ import {
 } from '@/components/editor/web/editor/native/bridged-upload';
 import { createContentBridge, type ContentBridge } from '@/components/editor/web/editor/native/content-bridge';
 import type { ChromeSource } from '@/components/editor/web/editor/native/chrome-source';
+import { profileMessagesOfHost } from '@/components/editor/web/editor/native/host-words';
 import type { JSONValue } from '@/components/editor/web/editor/native/protocol';
 import { DocumentEditor, DocumentEditorContent } from '@/components/editor/web/editor/document/react/document-editor';
 import { DocumentViewer } from '@/components/editor/web/editor/document/react/document-viewer';
@@ -159,13 +160,14 @@ function EditorContent({
         : {
             ...config.uploads,
             upload,
-            messages: () => hostUploadMessages(editorRef.current, config.uploadWords),
+            messages: () => hostUploadMessages(editorRef.current, config.messages?.uploads),
           },
     ),
   );
-  // The host's upload words, a pasted file's included; an email reads them from its messages.
+  // The host's words, its upload status a pasted file's included, which an email reads from its messages.
   const [emailMessages] = useState(() => ({
-    uploads: hostUploadMessages(() => editorRef.current, config.uploadWords),
+    ...profileMessagesOfHost(config.messages),
+    uploads: hostUploadMessages(() => editorRef.current, config.messages?.uploads),
   }));
   const [profile] = useState(() =>
     kind === 'sms' ? (config.profile ?? smsProfile()) : withContentBlocks(config.profile ?? emailProfile()),
@@ -238,6 +240,7 @@ function EditorContent({
             readOnly={config.readOnly}
             required={config.required}
             structure={config.structure}
+            presets={config.presets}
             messages={emailMessages}
             {...(upload === null ? {} : { upload, uploadLimits: config.uploads })}
           >

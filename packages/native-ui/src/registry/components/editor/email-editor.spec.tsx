@@ -2,6 +2,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { AccessibilityInfo, View } from 'react-native';
 import {
+  emailPreset,
   emailProfile,
   validate,
   type EditorEmailBlock,
@@ -11,7 +12,9 @@ import {
 } from '@zeroxsolutions/editor-core/profiles/index';
 import type { RenderedEmail } from '@zeroxsolutions/editor-core/template/email/index';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import { profileMessagesOfHost } from '@/components/editor/web/editor/native/host-words';
 import type { ChromeRequest, ContentRect } from '@/components/editor/web/editor/native/protocol';
+import { DEFAULT_IMAGE_WORDS } from '@/components/editor/web/editor/document/features/image/image-words';
 import type { EditorContentHandle, EditorContentProps } from '../../lib/editor-bridge';
 import { EMPTY_SNAPSHOT_FIELDS } from '../../lib/editor-bridge.testing';
 import { AppScreen, windowOf } from '../../ui/overlay.testing';
@@ -218,6 +221,60 @@ describe('EmailEditor', () => {
 
     expect(problems.length).toBeGreaterThan(0);
     expect(validate(fixed, crossed)).toEqual(problems);
+  });
+
+  it("the content draws its own problems and the image block in the host's words", async () => {
+    await renderEditor({
+      messages: {
+        problem: (problem) =>
+          problem.name === undefined ? `Problème ${problem.kind}` : `Variable {{${problem.name}}} : ${problem.kind}`,
+        imageInvalid: (secure) => (secure ? 'Image en https:// seulement' : 'Image en http(s)://'),
+        imageBlock: { ...DEFAULT_IMAGE_WORDS, edit: 'Modifier' },
+      },
+    });
+
+    // The words cross the WebView as JSON, and the content reads them back.
+    const crossed = JSON.parse(JSON.stringify(mockContent.props?.config.messages));
+    const content = profileMessagesOfHost(crossed);
+
+    expect(content.problem({ kind: 'text-empty', block: 'p1' })).toBe('Problème text-empty');
+    expect(content.problem({ kind: 'required-variable-not-printed', block: null, name: 'unsubscribe_url' })).toBe(
+      'Variable {{unsubscribe_url}} : required-variable-not-printed',
+    );
+    expect(content.imageInvalid(true)).toBe('Image en https:// seulement');
+    expect(content.imageBlock.edit).toBe('Modifier');
+  });
+
+  it("offers the host's presets in the toolbar and its panel", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const profile = emailProfile({ variables: DECLARATIONS });
+    const signOff = emailPreset(profile, {
+      id: 'sign-off',
+      label: 'Sign-off',
+      icon: () => null,
+      blocks: [{ id: null, key: '', type: 'paragraph', attributes: {}, content: { text: 'Thanks' } }],
+    });
+    await renderEditor({ profile, presets: [signOff] });
+    await load(
+      snapshotOf(emailOf('Hi'), 1, {
+        toolbarItems: [{ id: 'presets', label: 'Presets', keywords: [], can: true }],
+      }),
+    );
+
+    expect(mockContent.props?.config.presets).toEqual([{ ...signOff, icon: null }]);
+    await user.press(screen.getByRole('button', { name: 'Presets' }));
+    await act(async () =>
+      mockContent.props?.onSnapshot(
+        snapshotOf(emailOf('Hi'), 2, {
+          toolbarItems: [{ id: 'presets', label: 'Presets', keywords: [], can: true }],
+          presets: [{ id: 'sign-off', label: 'Sign-off', description: '', keywords: [], can: true }],
+        }),
+      ),
+    );
+    await act(() => jest.advanceTimersByTimeAsync(600));
+    await user.press(screen.getByRole('button', { name: 'Sign-off', ...FADING_IN }));
+
+    expect(mockContent.runs).toContainEqual(['insertPreset', { id: 'sign-off', level: 'top' }]);
   });
 
   it('read only shows no toolbar and no panel opens', async () => {

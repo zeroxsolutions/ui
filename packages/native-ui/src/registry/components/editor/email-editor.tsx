@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { View, type ViewProps } from 'react-native';
 import type { DOMProps } from 'expo/dom';
+import type { BlockPreset } from '@zeroxsolutions/editor-core/blocks/index';
 import type { EditorEmailBlock, EditorProfile, ProfileProblem } from '@zeroxsolutions/editor-core/profiles/index';
 import type {
   DefaultLayoutProps,
@@ -9,6 +10,7 @@ import type {
 } from '@zeroxsolutions/editor-core/template/email/index';
 import type { UploadLimits } from '@/components/editor/web/editor/document/uploads/upload';
 import type { ContentSnapshot } from '@/components/editor/web/editor/native/content-bridge';
+import { hostProfileWordsOf } from '@/components/editor/web/editor/native/host-words';
 import type { ContentRect } from '@/components/editor/web/editor/native/protocol';
 import type { ProfileEditorMessages } from '@/components/editor/web/editor/profiles/messages';
 import { BracesIcon } from '../../icons/lucide/braces-icon';
@@ -52,7 +54,7 @@ const EMAIL_EDITOR_SETTLE_MS = 300;
 
 /**
  * The toolbar's items an email offers, of those the content reports, each named in the host's words: its marks, its
- * link, the settings of the block the selection is in, undo and redo, and the slash menu. Its link opens on the
+ * link, the settings of the block the selection is in, undo and redo, the slash menu and the presets. Its link opens on the
  * selection through the content, which asks for the link panel.
  */
 const EMAIL_EDITOR_TOOLBAR: Readonly<
@@ -67,6 +69,7 @@ const EMAIL_EDITOR_TOOLBAR: Readonly<
   undo: { control: EDITOR_TOOLBAR_CONTROLS.undo, label: (words) => words.undo },
   redo: { control: EDITOR_TOOLBAR_CONTROLS.redo, label: (words) => words.redo },
   slash: { control: EDITOR_TOOLBAR_CONTROLS.slash, label: (words) => words.slash },
+  presets: { control: EDITOR_TOOLBAR_CONTROLS.presets, label: (words) => words.presets },
 };
 
 /** Which of the Edit and Preview tabs is open. */
@@ -150,7 +153,10 @@ interface EmailEditorProps<LayoutProps = DefaultLayoutProps> extends Omit<ViewPr
   value: EditorEmailBlock[];
   /** The editable surface's accessible name. */
   label: string;
-  /** The host's words for any string the native chrome draws and the content's upload status; the rest stay English. */
+  /**
+   * The host's words, the rest staying English: the native chrome reads them as given, and the content reads its own
+   * strings, its problems and its upload status once, so new words need a new editor, as by a `key`.
+   */
   messages?: Partial<ProfileEditorMessages>;
   /** The sender's name the preview's inbox line shows above the subject. */
   sender?: string;
@@ -160,6 +166,12 @@ interface EmailEditorProps<LayoutProps = DefaultLayoutProps> extends Omit<ViewPr
   required?: readonly string[];
   /** `locked` lets the author edit text and variables only; nothing is inserted, removed or restyled. */
   structure?: 'free' | 'locked';
+  /**
+   * Ready-made groups of blocks, from `emailPreset`, offered in the slash menu and the presets panel where the profile
+   * allows every kind one holds; never in locked structure. A preset's icon stays behind: the panel draws the
+   * library's by its id, and one icon for every other. Read once.
+   */
+  presets?: readonly BlockPreset[];
   /**
    * Stores a file the author chose or pasted and answers the web address it is read from: the native stand-in for
    * the web's `upload`. The file is the app's: a picked one at the picker's `uri`, a pasted one written to the app's
@@ -196,7 +208,7 @@ interface EmailEditorProps<LayoutProps = DefaultLayoutProps> extends Omit<ViewPr
  * hands back what `onChange` gave it without moving the caret.
  *
  * Ruling (C1 I1 narrowing): of the web's props it omits `blocks` and `features`, which are the app's own, from
- * `content-features.ts`; `presets`, whose icons and blocks do not cross the WebView; `renderBlockAdornment`, whose
+ * `content-features.ts`; `renderBlockAdornment`, whose
  * nodes would be drawn inside it; `onReady`, whose `IEditor` does not cross; and `chrome`, `onChromeRequest` and
  * `onChromeSource`, which this root answers itself. `upload` takes the app's file. `className` is the root view's.
  */
@@ -209,6 +221,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
   readOnly = false,
   required,
   structure,
+  presets,
   upload,
   uploadLimits,
   renderer,
@@ -228,7 +241,12 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     return {
       profile,
       uploads,
-      uploadWords: uploads === undefined ? undefined : hostUploadWordsOf(words.uploads, uploads),
+      // A preset's icon is a component, which does not cross; the presets panel draws the library's by id.
+      presets: presets?.map((preset) => ({ ...preset, icon: null })),
+      messages: hostProfileWordsOf(
+        words,
+        uploads === undefined ? undefined : hostUploadWordsOf(words.uploads, uploads),
+      ),
     };
   });
   const config: ContentConfig = {
@@ -237,8 +255,9 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
     readOnly,
     required: required === undefined ? undefined : [...required],
     structure,
+    presets: built.presets,
     uploads: built.uploads,
-    uploadWords: built.uploadWords,
+    messages: built.messages,
   };
   const uploadProps = useNativeUploads(bridge, upload);
   const contentView = useRef<View>(null);
