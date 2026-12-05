@@ -1,9 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { DRAWN, openDemo } from './test/preview';
+import { CHROMIUM_ONLY, DRAWN, boxOf, openDemo } from './test/preview';
 
 /** A phone's window, where the editor's panels open as sheets. */
 const PHONE = { width: 375, height: 812 };
+
+/** A phone's window shorter than the demo, so its page scrolls. */
+const SHORT_PHONE = { width: 375, height: 300 };
 
 /** What a spec reads of an element's page, which this project types without the DOM's own library. */
 interface InPage {
@@ -182,5 +185,82 @@ test('an image chosen through the library picker uploads and lands', async ({ pa
   expect(saved?.content.find(({ type }) => type === 'file')?.attrs).toMatchObject({
     href: 'https://ui.zeroxsolutions.com/og/docs/editor/document-editor/image.png',
     name: 'pixel.png',
+  });
+});
+
+/** One finger on the page, through Chromium's touch input; its moves and its lift reach the touch it started. */
+interface Finger {
+  down(x: number, y: number): Promise<void>;
+  /** Moves the finger to `x, y` in small moves, as a hand travels. */
+  slide(x: number, y: number): Promise<void>;
+  up(): Promise<void>;
+}
+
+/** A finger on `page`. Chromium keeps a touch per session, so every touch of one gesture goes through one session. */
+async function fingerOn(page: Page): Promise<Finger> {
+  const cdp = await page.context().newCDPSession(page);
+  let at = { x: 0, y: 0 };
+  return {
+    down: async (x, y) => {
+      at = { x, y };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    },
+    slide: async (x, y) => {
+      const from = at;
+      for (let step = 1; step <= 8; step += 1) {
+        at = { x: from.x + ((x - from.x) * step) / 8, y: from.y + ((y - from.y) * step) / 8 };
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at] });
+      }
+    },
+    up: async () => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+  };
+}
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, testIdAttribute: 'data-slot' });
+
+  test('a long-press on the grip moves the block', { tag: CHROMIUM_ONLY }, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    const textbox = await openEmptied(page);
+    await page.keyboard.type('one');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('two');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('three');
+    const one = await boxOf(textbox.getByText('one', { exact: true }));
+    await page.touchscreen.tap(one.x + one.width / 2, one.y + one.height / 2);
+    const grip = page.getByRole('button', { name: 'Block handle' });
+    await expect(grip).toBeVisible();
+    const box = await boxOf(grip);
+    const finger = await fingerOn(page);
+
+    await finger.down(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByTestId('document-editor-content')).toHaveAttribute('data-dragging');
+    const two = await boxOf(textbox.getByText('two', { exact: true }));
+    await finger.slide(box.x + box.width / 2, two.y + two.height - 2);
+    await finger.up();
+
+    await expect(textbox.getByRole('paragraph')).toHaveText(['two', 'one', 'three']);
+  });
+
+  test('a vertical swipe on the content still scrolls', { tag: CHROMIUM_ONLY }, async ({ page }) => {
+    await page.setViewportSize(SHORT_PHONE);
+    await openDemo(page, 'document-editor-demo');
+    const textbox = page.getByRole('textbox');
+    await expect(textbox).toBeVisible(DRAWN);
+    const heading = textbox.getByRole('heading', { name: 'Weekend in Hoi An' });
+    const before = await boxOf(heading);
+    const box = await boxOf(textbox);
+    const x = box.x + box.width / 2;
+    const from = Math.min(box.y + box.height, SHORT_PHONE.height) - 20;
+    const finger = await fingerOn(page);
+
+    await finger.down(x, from);
+    await finger.slide(x, from - 200);
+    await finger.up();
+
+    await expect.poll(async () => (await boxOf(heading)).y).toBeLessThan(before.y - 50);
   });
 });

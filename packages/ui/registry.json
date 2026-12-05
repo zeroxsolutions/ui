@@ -1787,6 +1787,11 @@
           "target": "@components/editor/native/request-rect.ts"
         },
         {
+          "path": "registry/bases/base-ui/editor/native/touch-drag.ts",
+          "type": "registry:component",
+          "target": "@components/editor/native/touch-drag.ts"
+        },
+        {
           "path": "registry/bases/base-ui/editor/document/features/section/section-defaults.ts",
           "type": "registry:component",
           "target": "@components/editor/document/features/section/section-defaults.ts"
@@ -2121,10 +2126,10 @@
             "background-color": "color-mix(in oklab, var(--primary) 6%, transparent)",
             "outline": "var(--editor-selection-width) solid var(--editor-selection-color)"
           },
-          ".document-editor.is-dragging .ProseMirror": {
+          ".document-editor[data-dragging] .ProseMirror": {
             "cursor": "grabbing"
           },
-          ".document-editor.is-dragging .ProseMirror-selectednode": {
+          ".document-editor[data-dragging] .ProseMirror-selectednode": {
             "filter": "grayscale(1)",
             "opacity": "0.45"
           },
@@ -2154,7 +2159,15 @@
           },
           "@media (pointer: coarse)": {
             ".drag-handle": {
-              "display": "none !important"
+              "touch-action": "none",
+              "-webkit-touch-callout": "none",
+              "user-select": "none"
+            },
+            ".drag-handle::after": {
+              "content": "''",
+              "position": "absolute",
+              "inset-block": "-0.625rem",
+              "inset-inline": "-1.5rem 0"
             }
           }
         }

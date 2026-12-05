@@ -38,6 +38,7 @@ import type {
 import { collectUiContributions, type UiContributions } from '@zeroxsolutions/editor-core/document/ui/index';
 import { ChromeHostProvider, useChromeHost } from '../../native/chrome-host';
 import { pickedBlockOf } from '../../native/request-rect';
+import { attachTouchDrag } from '../../native/touch-drag';
 import { openBlockMenuRequest } from '../../native/snapshot/block-menu';
 import type { ChromeSource } from '../../native/chrome-source';
 import type { ChromeRequest, EditorChrome } from '../../native/protocol';
@@ -217,6 +218,15 @@ function DocumentEditor({
 
 /** A press on the grip that moves less than this is a click that opens the block menu; more is a drag. */
 const GRIP_CLICK_SLOP_PX = 4;
+
+/** How far right of the pointer, before its own width, the drag extension looks for the block to put the grip beside:
+ *  a literal in the extension, which editor-core's `DRAG_HANDLE_OFFSET_PX` also holds. */
+const GRIP_LOOK_AHEAD_PX = 50;
+
+/** The engine's extensions, read for the drag extension's configured width. */
+interface EngineExtensions {
+  extensions: { name: string; options?: { dragHandleWidth?: unknown } }[];
+}
 
 /**
  * The editable text, with the grip the drag extension draws beside the block under the pointer, and, while the
@@ -424,8 +434,57 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
     return () => rootEl.removeEventListener('mousemove', overHandle);
   }, [rootEl, handleEl]);
 
+  // The extension places the grip from `mousemove` alone, looking `GRIP_LOOK_AHEAD_PX` plus its width right of the
+  // pointer. A tap's own `mousemove`, which not every browser raises, would look past the block under the finger and
+  // hide the grip, as its `mouseout` from wherever a mouse last rested would, so both are kept from the extension, and
+  // the tap places the grip beside that block instead.
+  useEffect(() => {
+    const built = engine as { view?: { dom?: HTMLElement }; extensionManager?: EngineExtensions } | null;
+    const text = built?.view?.dom;
+    if (!text || !rootEl || !handleEl) return;
+    // The extension's options always carry a width, its default when a feature configures none.
+    const width = built?.extensionManager?.extensions.find(({ name }) => name === 'globalDragHandle')?.options
+      ?.dragHandleWidth;
+    const reach = GRIP_LOOK_AHEAD_PX + Number(width ?? 0);
+    let touching = false;
+    let placing = false;
+    const onPointer = (event: PointerEvent) => {
+      touching = event.pointerType === 'touch';
+    };
+    const keepTapMouse = (event: MouseEvent) => {
+      if (touching && !placing) event.stopPropagation();
+    };
+    const onTap = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return;
+      placing = true;
+      text.dispatchEvent(
+        new MouseEvent('mousemove', { bubbles: true, clientX: event.clientX - reach, clientY: event.clientY }),
+      );
+      placing = false;
+    };
+    rootEl.addEventListener('pointerdown', onPointer, true);
+    rootEl.addEventListener('pointermove', onPointer, true);
+    rootEl.addEventListener('mousemove', keepTapMouse, true);
+    rootEl.addEventListener('mouseout', keepTapMouse, true);
+    text.addEventListener('pointerup', onTap);
+    return () => {
+      rootEl.removeEventListener('pointerdown', onPointer, true);
+      rootEl.removeEventListener('pointermove', onPointer, true);
+      rootEl.removeEventListener('mousemove', keepTapMouse, true);
+      rootEl.removeEventListener('mouseout', keepTapMouse, true);
+      text.removeEventListener('pointerup', onTap);
+    };
+  }, [engine, rootEl, handleEl]);
+
+  // Touch raises no HTML5 drag, so a long press of the grip moves its block.
+  useEffect(() => {
+    const text = (engine as { view?: { dom?: HTMLElement } } | null)?.view?.dom;
+    if (!text || !rootEl || !handleEl || !editor) return;
+    return attachTouchDrag({ grip: handleEl, content: rootEl, text, editor });
+  }, [engine, rootEl, handleEl, editor]);
+
   // The handle is a sibling of `.ProseMirror`, so its drag never bubbles through it and the extension's own
-  // `.dragging` class is never set; the class the stylesheet greys the document out by is set here instead.
+  // `.dragging` class is never set; the attribute the stylesheet greys the document out by is set here instead.
   useEffect(() => {
     if (!rootEl) return;
     // Only a drag off this editor's own handle starts it: a text drag or a node view's own drag has no matching
@@ -433,9 +492,9 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
     // when the handle moved during the drag.
     const start = (event: DragEvent) => {
       const handle = (event.target as HTMLElement | null)?.closest?.('.drag-handle');
-      if (handle && rootEl.contains(handle)) rootEl.classList.add('is-dragging');
+      if (handle && rootEl.contains(handle)) rootEl.setAttribute('data-dragging', '');
     };
-    const end = () => rootEl.classList.remove('is-dragging');
+    const end = () => rootEl.removeAttribute('data-dragging');
     document.addEventListener('dragstart', start);
     document.addEventListener('dragend', end);
     document.addEventListener('drop', end);
@@ -443,7 +502,7 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
       document.removeEventListener('dragstart', start);
       document.removeEventListener('dragend', end);
       document.removeEventListener('drop', end);
-      rootEl.classList.remove('is-dragging');
+      rootEl.removeAttribute('data-dragging');
     };
   }, [rootEl]);
 
@@ -498,8 +557,9 @@ function DocumentEditorContent({ className, ref, ...props }: Omit<ComponentProps
               }
             }}
             // The gutter beside the grip is laid out for this size, whatever size the style draws. It sits on
-            // the text surface, whose cursor is the I-beam, so it names its own cursor as the grip names grab.
-            className="cn-editor-control-muted fixed z-40 size-6 cursor-pointer opacity-55 hover:opacity-100"
+            // the text surface, whose cursor is the I-beam, so it names its own cursor as the grip names grab. A
+            // finger gets no "+": its 24px is under the 44pt touch target the content keeps.
+            className="cn-editor-control-muted fixed z-40 size-6 cursor-pointer opacity-55 hover:opacity-100 pointer-coarse:hidden"
             style={{ top: plus.top, left: plus.left - 22 }}
           >
             <PlusIcon ref={plusRef} size={16} aria-hidden />
