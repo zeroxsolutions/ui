@@ -17,13 +17,12 @@ test('/llms.txt indexes the pages and /docs/<slug>.md answers with one page as M
   expect(list).not.toContain('<ComponentsList');
 });
 
-test("/llms.txt links the native and editor zones' indexes, and neither file holds one of their pages", async ({
+test("/llms.txt links the editor zone's index and no native docs, and neither file holds an editor page", async ({
   request,
 }) => {
   const index = await (await request.get('/llms.txt')).text();
-  expect(index).toContain('(/native/llms.txt)');
-  expect(index).not.toContain('/native/docs');
-  expect(index).not.toContain('/native/components');
+  expect(index).not.toContain('(/native');
+  expect(index).not.toContain('Native docs');
   expect(index).toContain('# Editor docs');
   expect(index).toContain('(/docs/editor/llms.txt)');
   expect(index).not.toContain('(/docs/editor/document-editor)');

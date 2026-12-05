@@ -43,9 +43,3 @@ export const nativeIconsRoute = createDynamicRoute<{ engine: NativeEngine }>(
   '/native/icons/:engine',
   ({ engine }) => `/native/icons/${engine}`,
 );
-
-/** The native zone's sitemap, which this app's sitemap index names. */
-export const nativeSitemapRoute = createStaticRoute('/native/sitemap.xml', () => '/native/sitemap.xml');
-
-/** The native pages' index for a language model, which this app's `llms.txt` links. */
-export const nativeLlmsRoute = createStaticRoute('/native/llms.txt', () => '/native/llms.txt');

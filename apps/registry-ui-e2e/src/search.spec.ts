@@ -78,17 +78,16 @@ test.describe('on a phone-width header', () => {
   });
 });
 
-test.describe('the index is split by platform', () => {
-  test("a web page's search leaves the native pages' text out", async ({ page }) => {
-    await page.goto('/docs');
+test('a search for a native-only symbol finds its page', async ({ page }) => {
+  await page.goto('/docs');
 
-    await openSearch(page);
-    // A hit first, so the index has loaded before the absence below is read.
-    await page.getByRole('combobox').fill('status');
-    const results = page.getByRole('group', { name: 'Search results' });
-    await expect(results).toBeVisible();
-    await page.getByRole('combobox').fill('nativeID');
+  await openSearch(page);
+  await page.getByRole('combobox').fill('TextClassContext');
+  await page
+    .getByRole('group', { name: 'Search results' })
+    .getByRole('option', { name: /TextClassContext/ })
+    .first()
+    .click();
 
-    await expect(results).toHaveCount(0);
-  });
+  await expect(page).toHaveURL(/\/docs\/components\/base\/text(#.*)?$/);
 });

@@ -4,8 +4,8 @@ import { staticClient } from 'fumadocs-core/search/client/orama-static';
 interface SearchIndexOptions {
   /** Where the app exports the index. */
   from: string;
-  /** The platform whose pages are searched. */
-  tag: string;
+  /** The tag whose pages alone are searched; omitted, every page the index holds is. */
+  tag?: string;
 }
 
 /** Searches the index at `from`, fetched at the first query and again at the one after a fetch that failed. */

@@ -15,14 +15,10 @@ async function pageIndex(page: IndexedPage): Promise<AdvancedIndex> {
     title: page.data.title ?? page.url,
     description: page.data.description,
     structuredData: await page.data.structuredData(),
-    tag: 'web',
   };
 }
 
-/**
- * Every web page search finds, tagged with its platform as the site's search asks; the native pages are
- * the native zone's `/native/api/search`.
- */
+/** Every page of this app that search finds, each with the text of both its React and React Native tabs. */
 export async function searchIndexes(): Promise<AdvancedIndex[]> {
   return Promise.all(source.getPages().map(pageIndex));
 }
