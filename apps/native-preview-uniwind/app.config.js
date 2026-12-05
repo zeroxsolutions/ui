@@ -1,10 +1,9 @@
 const { previewStyle } = require('./preview-style');
 
 /**
- * Serves the web export under the site's `/native-preview-uniwind/`, where its assets load from, and names the style a
- * native update draws: eas-cli writes this config into each update's manifest when it publishes, so one
- * export serves every style's update, each published with its own PREVIEW_STYLE. A value no style has
- * fails the publish here rather than in Expo Go.
+ * Serves the web export under `/native-preview-uniwind/`, where its assets load from and where `serve-static` serves
+ * it for the e2e suite, and names the style a native run draws, from PREVIEW_STYLE. A value no style has
+ * fails here rather than on the device.
  */
 module.exports = ({ config }) => ({
   ...config,
