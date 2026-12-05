@@ -17,6 +17,16 @@ export interface ContentCssParts {
   globalAtRules: { text: string; global: boolean }[];
   /** Each `url()` of an `@font-face` source. */
   fontSources: string[];
+  /** Each rule outside every `@layer` and `@keyframes`, as its declarations read. */
+  unlayeredRules: string[];
+}
+
+/** Whether `node` sits inside a `@layer`. */
+function isInLayer(node: { parent: Container | Document | undefined }): boolean {
+  for (let parent: Container | Document | undefined = node.parent; parent !== undefined; parent = parent.parent) {
+    if (parent.type === 'atrule' && (parent as AtRule).name === 'layer') return true;
+  }
+  return false;
 }
 
 /** Whether `node` sits inside a `@keyframes`. */
@@ -30,9 +40,14 @@ function isInKeyframes(node: { parent: Container | Document | undefined }): bool
 /** {@link compileContentCss}'s sheet for `style`, taken apart. */
 export async function contentCssParts(style: Style, closureRoot: string): Promise<ContentCssParts> {
   const css = postcss.parse(await compileContentCss(style, closureRoot));
-  const parts: ContentCssParts = { selectors: [], globalAtRules: [], fontSources: [] };
+  const parts: ContentCssParts = { selectors: [], globalAtRules: [], fontSources: [], unlayeredRules: [] };
   css.walkRules((rule) => {
-    if (!isInKeyframes(rule)) parts.selectors.push(...rule.selectors);
+    if (isInKeyframes(rule)) return;
+    parts.selectors.push(...rule.selectors);
+    if (!isInLayer(rule))
+      parts.unlayeredRules.push(
+        rule.nodes.map((node) => (node.type === 'decl' ? `${node.prop}: ${node.value}` : node.toString())).join('; '),
+      );
   });
   css.walkAtRules((atRule) => {
     if (!GLOBAL_AT_RULES.has(atRule.name.replace(/^-\w+-/, ''))) return;

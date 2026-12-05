@@ -144,6 +144,16 @@ describe('compileContentCss', () => {
   );
 
   it(
+    "turns what a page's own sheet gives the content back to the content's rules, which all sit in layers",
+    async () => {
+      const { unlayeredRules } = await compiled('vega');
+
+      expect(unlayeredRules).toEqual(['all: revert-layer']);
+    },
+    COMPILE_DEADLINE,
+  );
+
+  it(
     'carries its fonts in the sheet as woff2',
     async () => {
       const { fontSources } = await compiled('vega');
