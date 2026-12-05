@@ -31,7 +31,8 @@ The owner's reasons:
    install command and code, built from the native registry.
 4. Everything the native pages say today is on a web page after the change: install notes, usage, API reference,
    the native editors' setup, and every "Differences from upstream" and "Differences from the web" section.
-5. Every public `/native/...` URL answers 301 to the matching web page with the React Native tab selected.
+5. The `/native/...` pages are removed with no redirects. No app or reader depends on them yet (owner,
+   2026-12-05), so they answer 404 after the cutover.
 6. `pnpm dlx shadcn@latest add` keeps working for every native item at the URLs it uses today,
    `/r/styles/nativewind-<style>/<name>.json` and `/r/styles/uniwind-<style>/<name>.json`, and through the
    `@zui` entry of a native app's `components.json`.
@@ -52,8 +53,6 @@ The change fails, even with every check green, if any of these is true after it 
 - A sentence of native docs content is gone. The native `.mdx` files hold API tables, setup steps and
   "Differences" sections that exist nowhere else. Each one has a home on a web page before
   `packages/native-ui-docs-web` is deleted.
-- A `/native/...` URL that production listed in `/native/sitemap.xml` on 2026-12-05 answers 404, or lands on a page
-  with the React tab selected.
 - `shadcn add` of any native item, in any engine and style, answers anything but the JSON it answers today.
 - A native item's behaviour loses end-to-end coverage. The native zone's e2e project drives demos through the docs
   pages' frames; each of those cases is driven against the preview export instead before the project goes.
@@ -246,7 +245,7 @@ they stay in the React tab's manual install, since they are web files.
   Usage cover the web's brand marks today, with its "Differences from the web".
 - `/native/icons/<engine>`: `/icons/base` gains the React Native install of the animated icons. Every web
   animated icon has a native twin at the same `<set>/<file>`, which `web-twins.spec.ts` checks.
-- `/native/blocks/<engine>`: neither registry publishes a block, so it redirects to `/blocks/base`.
+- `/native/blocks/<engine>`: neither registry publishes a block, so the page goes with no replacement.
 
 ### Search and llms
 
@@ -260,37 +259,11 @@ they stay in the React tab's manual install, since they are web files.
   `/docs-sitemap.xml`.
 - **Share images.** The 68 new pages get their share image from registry-ui's `/og/docs/...` like any web page.
 
-### Redirects
+### No redirects
 
-All are 301s in `apps/registry-ui/next.config.mjs`, beside the existing ones, and keep the request's `?style=`.
-registry-ui answers every `/native` path once the native worker's routes are gone.
-
-| From                                                                       | To                                                                 |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `/native`                                                                  | `/docs?platform=react-native`                                      |
-| `/native/docs`                                                             | `/docs?platform=react-native`                                      |
-| `/native/docs/installation`                                                | `/docs/installation?platform=react-native`                         |
-| `/native/docs/brand-marks`                                                 | `/docs/packages/icons?platform=react-native`                       |
-| `/native/components/:engine`                                               | `/docs/components/base?platform=react-native&engine=:engine`       |
-| `/native/components/:engine/:old`, for a renamed item                      | `/docs/components/base/:new?platform=react-native&engine=:engine`  |
-| `/native/components/:engine/document-editor`, `email-editor`, `sms-editor` | `/docs/editor/:name?platform=react-native&engine=:engine`          |
-| `/native/components/:engine/:name`                                         | `/docs/components/base/:name?platform=react-native&engine=:engine` |
-| `/native/icons/:engine`                                                    | `/icons/base?platform=react-native&engine=:engine`                 |
-| `/native/blocks/:engine`                                                   | `/blocks/base`                                                     |
-| `/native/llms.txt`, `/native/llms-full.txt`                                | `/llms.txt`, `/llms-full.txt`                                      |
-| `/native/sitemap.xml`                                                      | `/sitemap.xml`                                                     |
-| any of the above with `.md`                                                | the target's `.md`                                                 |
-| `/docs/native`, `/docs/native/installation`, `/docs/native/:name`          | the final target, in one hop                                       |
-
-`:engine` matches `nativewind` and `uniwind` only. A redirect writes `engine` even at its default; the page
-drops it on its next write. The renamed items are the ones production still lists under
-their old names on 2026-12-05: `ai-provider-card` to `pressable-card`, `ai-provider-picker` to `responsive-grid`,
-`code-input` to `one-time-code-input`, `editor-tab` to `closable-tab`, `frontmatter-form` to
-`record-field-group`, `model-info-card` to `detail-card`, `model-list` to `scrollable-list`, `password-strength`
-to `password-strength-card`, and `resize-handle` to `width-handle`. The builder confirms each pair from the
-rename commits, such as e02fcf8b and 7b48d615, before writing it.
-
-`/native-preview*`, `/native-static*` and `/og/native/*` were never linked from outside a page, and answer 404.
+The owner ruled on 2026-12-05 that the `/native/...` pages go without redirects: no app or reader depends on them
+yet. registry-ui answers 404 for them once the native worker is deleted. The existing `/docs/native` redirects in
+`apps/registry-ui/next.config.mjs` are deleted too.
 
 ### What gets deleted
 
@@ -312,7 +285,7 @@ Elsewhere:
   `preview-platforms.ts` with its type, once nothing reads them.
 - The search's merge of the native index in `site-search.tsx`.
 - In registry-ui: the "Native docs" link in `llms.txt`, the native sitemap in the sitemap index, and the
-  `/docs/native` redirects, which the new table replaces.
+  `/docs/native` redirects.
 - `packages/native-ui/src/preview/frame-height.ts` and its spec, and the call in `preview.tsx`: it posts the
   demo's height to the docs page that framed it, and nothing frames it now. The comment in
   `examples/icon-gallery-channel.ts` that names the deleted docs module goes with it.
@@ -354,14 +327,13 @@ Cloudflare gives a request to a worker route before the custom domain, so the na
 `/native*` and `/r/styles/nativewind-*` until it is deleted, even after the zone leaves the repo and CD stops
 deploying it. The order is:
 
-1. Deploy registry-ui with the native JSON in its assets and the redirects, and the editor zone with its merged
+1. Deploy registry-ui with the native JSON in its assets, and the editor zone with its merged
    pages. Nothing changes for a reader yet, since the native worker's routes still win.
 2. Check what registry-ui will answer before it answers it: the e2e suite against a local `wrangler:dev`, and a
    `shadcn add` of one item per engine against the review server.
 3. Delete the worker with `wrangler delete --name ui-sdk-registry-native-ui-docs-zone`, run by the owner, since CD
    creates and removes nothing. Its routes go with it, and registry-ui answers.
-4. Fetch every URL of the saved 2026-12-05 `/native/sitemap.xml`, and one JSON per engine and style, and expect a
-   301 to the table's target and a 200 respectively.
+4. Fetch one native registry JSON per engine and style, and expect a 200 with the item's JSON.
 
 ### The review server
 
@@ -385,15 +357,12 @@ In `apps/registry-ui-e2e`:
   `&engine=uniwind` and changes the URL form to `uniwind-<style>`. A reload keeps both. Opening another page keeps
   them from storage. Changing the style changes both tabs' URLs. A page with no twin has no tabs. A native-only
   page has the React Native tab alone and a Preview that draws.
-- **Redirects.** Each row of the table, the renamed names and both `/docs/native` forms, by status and
-  `Location`, with `?style=` carried through.
 - **Registry.** One native item per engine and style answers 200 with JSON whose `name` is the item's, which is
   what the native zone's `registry.spec.ts` checks today.
 - **Search and llms.** A search for a native-only symbol finds its page; `llms.txt` has no `/native` link; a
   page's `.md` holds both headings.
 
-In `apps/registry-editor-docs-zone-e2e`: each editor page's React Native tab, and the redirect of its old native
-URL.
+In `apps/registry-editor-docs-zone-e2e`: each editor page's React Native tab.
 
 In `apps/native-preview-e2e`: each case of the native zone's `native-component-demos.spec.ts`, which drives a
 demo through the docs page's frame, rewritten to open the export with `?demo=<name>-demo` on both engines. The
@@ -425,9 +394,7 @@ zone's other suites (`hydration`, `phone-width`, `style-picker`, `not-found`, `c
 3. **The editor zone's handler size (writer's call).** If merging the three native editor pages takes the editor
    zone's handler past the 56 MiB check, their heavy parts load lazily as 59cb50c0 did for the web editor pages.
    The pages are not split out and do not move to registry-ui.
-4. **A `/native` path the table does not name (writer's call).** After the table's rules, a catch-all 301 sends any
-   other `/native/components/:engine/:name` or `/native/:rest*` to `/docs/components/base?platform=react-native`,
-   keeping `engine` where the path had one, so no public native link answers 404.
+4. **No redirects for `/native` (owner, 2026-12-05).** The pages are removed outright; see "No redirects".
 5. **"Differences from the web" on native-only pages (writer's call).** Kept, retitled "Differences from upstream",
    since those pages compare the native item with shadcn's web primitive. No sentence is dropped.
 6. **Rollback after the cutover (writer's call).** Redeploying the deleted native worker from the last commit that
