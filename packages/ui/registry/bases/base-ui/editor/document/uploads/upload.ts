@@ -31,10 +31,25 @@ export interface EditorUploadOptions {
 /**
  * The host's upload: stores `file` where the host keeps files and answers the web address it is read from. The
  * editor stores that address and nothing else; a rejection shows the block's failure, with retry. On the web `file`
- * is always a `File`; a `HostFile` comes only from a native app's picker, to the upload the app's content is built
- * with.
+ * is always a `File`. A native app's content is built with an `EditorUpload<UploadSource>`, the one upload a
+ * `HostFile` from the app's picker is handed to.
  */
-export type EditorUpload = (file: UploadSource, options: EditorUploadOptions) => Promise<{ readonly url: string }>;
+export type EditorUpload<Source extends UploadSource = File> = (
+  file: Source,
+  options: EditorUploadOptions,
+) => Promise<{ readonly url: string }>;
+
+/** What a host gives a feature or an editor to upload with: a web page's, or a native app's content's. */
+export type HostEditorUpload = EditorUpload | EditorUpload<UploadSource>;
+
+/**
+ * `upload` as the upload store runs it, handed any source. A `HostFile` reaches the store only through a native
+ * host's `startUpload`, and such a host builds its content with an `EditorUpload<UploadSource>`, so a web page's
+ * upload is only ever handed a `File`.
+ */
+export function storedUploadOf(upload: HostEditorUpload): EditorUpload<UploadSource> {
+  return upload as EditorUpload<UploadSource>;
+}
 
 /** What a host narrows a block's uploads to. */
 export interface UploadLimits {
@@ -135,7 +150,7 @@ export function uploadRefusal(
 /** What a feature whose blocks take an image or a file is given to upload with. */
 export interface BlockUploadOptions extends UploadLimits {
   /** The host's upload; without it a block takes an address only, as before. */
-  readonly upload?: EditorUpload;
+  readonly upload?: HostEditorUpload;
   /** The words the upload controls draw, over the English; a getter is read each time they are drawn. */
   readonly messages?: Partial<UploadMessages> | (() => UploadMessages);
 }

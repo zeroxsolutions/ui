@@ -151,12 +151,22 @@ the error a typed one gets.
 fills the progress over `duration` and answers `address(file)`, which must already serve a file, since nothing
 stores it. The demo above answers pictures and sample media the site already serves.
 
+## Upgrading
+
+The options your `upload` is handed now carry `id`, the upload's id in the editor, the same for every try of one
+file. Code that calls an upload itself, as a test does, passes an `id` with the `signal` and `onProgress`.
+
+`EditorUpload` still takes a `File`. A native app's content is built with `EditorUpload<UploadSource>`, whose file
+may also be a `HostFile` from the app's picker, and every feature and the email editor take either.
+
 ## In a native app
 
 The native Document Editor takes `upload` and `uploadLimits`, `{ accept, maxBytes }`, as props. Its `upload` is
 handed `{ uri, name, mimeType, size }`: a photo the author took with the camera or chose from the library, a file
 chosen from the device's files, or a pasted file, which the editor writes to the app's cache first. A pasted file over
-`maxBytes` is refused in the content before its bytes cross to the app.
+`maxBytes` is refused in the content before its bytes cross to the app, and again by the app before it is written.
+A picked file whose size neither the picker nor the device reports is refused where `maxBytes` is set. The app
+uploads only a file its own picker handed the content; any other address the content names fails the upload.
 
 A standalone app needs the camera's usage string in its `app.json`, given through the image picker's config plugin;
 without it iOS ends the app as the camera opens. Expo Go carries its own.

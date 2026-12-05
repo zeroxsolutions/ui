@@ -81,7 +81,7 @@ import { UNLINK_ITEM_ID } from './marks';
 import { carriesKey, contextOf, onEmailLinkRequest } from './kit-context';
 import { EmailLinkPopover, emailLinkTargetRect } from './email-link-popover';
 import { EmailPreview } from './email-preview';
-import type { EditorUpload, UploadLimits } from '../../document/uploads/upload';
+import { storedUploadOf, type HostEditorUpload, type UploadLimits } from '../../document/uploads/upload';
 import { problemDecorations, problemMarks, type ProblemMark } from './problem-decorations';
 
 /** How long after an edit the problems are read again, at most, and how long after the last edit the preview is. */
@@ -161,7 +161,7 @@ interface EmailEditorBaseProps {
    * typed one is, so an image block or a library block refuses an `http:` one. Whether it is given, and
    * `uploadLimits`, are read once: a change needs a remount; the latest callback is the one called.
    */
-  upload?: EditorUpload;
+  upload?: HostEditorUpload;
   /** The image types an upload takes, within `image/*`, and the largest file, in bytes. */
   uploadLimits?: UploadLimits;
   className?: string;
@@ -453,7 +453,7 @@ function EmailEditor<LayoutProps = DefaultLayoutProps>({
       messages: () => live.current.text,
       uploads: upload
         ? {
-            upload: (file, options) => (live.current.upload ?? upload)(file, options),
+            upload: (file, options) => storedUploadOf(live.current.upload ?? upload)(file, options),
             limits: uploadLimits ?? {},
           }
         : undefined,

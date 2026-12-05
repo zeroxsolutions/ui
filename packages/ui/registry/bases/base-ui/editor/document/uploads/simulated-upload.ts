@@ -17,7 +17,7 @@ export function simulatedUpload({
   address,
   fails = () => false,
   duration = 2000,
-}: SimulatedUploadOptions): EditorUpload {
+}: SimulatedUploadOptions): EditorUpload<UploadSource> {
   const STEPS = 10;
   return (file, { signal, onProgress }) =>
     new Promise((resolve, reject) => {

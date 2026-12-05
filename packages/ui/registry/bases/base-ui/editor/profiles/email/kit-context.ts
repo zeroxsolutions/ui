@@ -8,11 +8,11 @@ import type { BlockMenuItem, IEditor } from '@zeroxsolutions/editor-core/documen
 import type { VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
 import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '../messages';
 import type { VariableFeature } from '../variables/variable';
-import type { EditorUpload, UploadLimits } from '../../document/uploads/upload';
+import type { EditorUpload, UploadLimits, UploadSource } from '../../document/uploads/upload';
 
 /** The host's upload and what it narrows it to, which every image field of the email uploads with. */
 export interface KitUploads {
-  readonly upload: EditorUpload;
+  readonly upload: EditorUpload<UploadSource>;
   readonly limits: UploadLimits;
 }
 

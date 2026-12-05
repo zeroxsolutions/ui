@@ -6,7 +6,7 @@ import { defineFeature, type DocJSON, type IEditor } from '@zeroxsolutions/edito
 import { findElement, mountDocumentEditor } from '../../../../../../src/test/document-editor';
 import { standardKit } from '../features/standard/index';
 import { heldUpload } from '../../../../../../test/uploads';
-import { DEFAULT_UPLOAD_MESSAGES, type EditorUpload } from './upload';
+import { DEFAULT_UPLOAD_MESSAGES, type EditorUpload, type UploadSource } from './upload';
 import { uploadsExtension, uploadStoreOf, type UploadRequest, type UploadStore } from './upload-store';
 
 // The engine behind the editor a spec mounted, so a spec can make the change a drag or a paste makes.
@@ -53,7 +53,7 @@ const doc: DocJSON = {
 };
 const PICTURE_AT = 8;
 
-function requestOf(upload: EditorUpload, extra: Partial<UploadRequest> = {}): UploadRequest {
+function requestOf(upload: EditorUpload<UploadSource>, extra: Partial<UploadRequest> = {}): UploadRequest {
   return {
     upload,
     accept: 'image/*',

@@ -15,6 +15,7 @@ import {
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import {
   acceptScore,
+  storedUploadOf,
   uploadMessagesOf,
   uploadRefusal,
   type BlockUploadOptions,
@@ -53,7 +54,7 @@ export type UploadEntry =
 
 /** What one block's upload is run with. */
 export interface UploadRequest {
-  readonly upload: EditorUpload;
+  readonly upload: EditorUpload<UploadSource>;
   /** The types the block takes, as an `<input accept>` lists them; `''` for any. */
   readonly accept: string;
   readonly limits: UploadLimits;
@@ -92,7 +93,7 @@ export function blockUploadRequest(
   if (!upload) return null;
   return {
     ...block,
-    upload,
+    upload: storedUploadOf(upload),
     limits: { accept, maxBytes },
     messages: uploadMessagesOf(options.messages),
   };

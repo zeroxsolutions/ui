@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { acceptScore, acceptsFile, DEFAULT_UPLOAD_MESSAGES, uploadRefusal } from './upload';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { EmailEditorProps } from '../../profiles/email/email-editor';
+import {
+  acceptScore,
+  acceptsFile,
+  DEFAULT_UPLOAD_MESSAGES,
+  uploadRefusal,
+  type BlockUploadOptions,
+  type EditorUploadOptions,
+} from './upload';
 
 const file = (name: string, type: string, bytes = 1): File => new File([new Uint8Array(bytes)], name, { type });
 
@@ -34,5 +42,16 @@ describe('uploadRefusal', () => {
     expect(uploadRefusal(png, 'image/*', { maxBytes: 1024 }, DEFAULT_UPLOAD_MESSAGES)).toBe(
       'The file is larger than 1 KB',
     );
+  });
+});
+
+describe("a web host's upload", () => {
+  it('is a function of a File, which the features and the email editor take as they did before native hosts', () => {
+    const upload = async (file: File, options: EditorUploadOptions) => ({
+      url: `https://cdn.test/${file.name}#${options.id}`,
+    });
+
+    expectTypeOf(upload).toExtend<NonNullable<BlockUploadOptions['upload']>>();
+    expectTypeOf(upload).toExtend<NonNullable<EmailEditorProps['upload']>>();
   });
 });

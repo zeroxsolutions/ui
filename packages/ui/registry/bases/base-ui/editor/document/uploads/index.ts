@@ -6,6 +6,7 @@ export {
   type BlockUploadOptions,
   type EditorUpload,
   type EditorUploadOptions,
+  type HostEditorUpload,
   type UploadLimits,
   type UploadMessages,
 } from './upload';

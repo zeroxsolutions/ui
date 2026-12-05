@@ -12,9 +12,9 @@ export interface HeldUploadCall {
 }
 
 /** An upload that sends nothing: each call waits until the spec answers it or fails it. */
-export function heldUpload(): { upload: EditorUpload; calls: HeldUploadCall[] } {
+export function heldUpload(): { upload: EditorUpload<UploadSource>; calls: HeldUploadCall[] } {
   const calls: HeldUploadCall[] = [];
-  const upload: EditorUpload = (file, { signal, onProgress }) =>
+  const upload: EditorUpload<UploadSource> = (file, { signal, onProgress }) =>
     new Promise((resolve, reject) => {
       calls.push({
         file,
