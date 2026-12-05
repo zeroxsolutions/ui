@@ -17,13 +17,12 @@ import { EditorNavProvider } from '@/providers/editor-nav-provider';
 
 export default function EditorDocsLayout({ children }: { children: ReactNode }): ReactNode {
   const groups = docsPageGroups(sidebarTree());
-  const docs = { web: groups };
   return (
     <EditorNavProvider>
       <SiteLayout>
         <SiteLayoutHeader>
-          <ZuiHeader docs={docs}>
-            <EditorSearch docs={docs} />
+          <ZuiHeader docs={groups}>
+            <EditorSearch docs={groups} />
           </ZuiHeader>
         </SiteLayoutHeader>
         <SiteLayoutMain>
