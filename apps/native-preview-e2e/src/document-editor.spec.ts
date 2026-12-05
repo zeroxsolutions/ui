@@ -90,7 +90,8 @@ test("a toolbar key's panel hangs from the key on a tablet, where the toolbar st
       return at === null || from === null ? null : Math.abs(at.x - from.x);
     })
     .toBeLessThan(24);
-  await expect(panel).toBeInViewport();
+  // Below the key there is no room for the whole panel, nor above it: it stays inside the window and scrolls.
+  await expect(panel).toBeInViewport({ ratio: 1 });
 });
 
 test("typing in the content reaches the host's onChange", async ({ page }) => {

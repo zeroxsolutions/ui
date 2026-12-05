@@ -26,4 +26,33 @@ function rehung<Open extends { name: string; anchor: ContentRect | null }>(
   return { ...open, anchor };
 }
 
-export { anchorOf, rehung };
+/** How far a popover hangs off its anchor, as `PopoverContent` places it. */
+const POPOVER_GAP = 4;
+
+/** How far a popover keeps from the window's edges. */
+const POPOVER_WINDOW_INSET = 8;
+
+/** Where a popover opens off its anchor, and the tallest it may be drawn there. */
+interface PopoverPlacement {
+  side: 'top' | 'bottom';
+  maxHeight: number;
+}
+
+/**
+ * Where a popover `height` tall opens off `anchor` in `window`: below where it fits, else above where it fits, else
+ * on the side with more room. Its height is capped to the room on that side, keeping the window's inset, so it
+ * stays inside the window. A popover not yet measured, `height` null, opens below.
+ */
+function popoverPlacement(
+  anchor: ContentRect,
+  window: { width: number; height: number },
+  height: number | null,
+): PopoverPlacement {
+  const below = Math.max(window.height - POPOVER_WINDOW_INSET - (anchor.y + anchor.height + POPOVER_GAP), 0);
+  const above = Math.max(anchor.y - POPOVER_GAP - POPOVER_WINDOW_INSET, 0);
+  const side = height === null || height <= below || (height > above && below >= above) ? 'bottom' : 'top';
+  return { side, maxHeight: side === 'bottom' ? below : above };
+}
+
+export { anchorOf, popoverPlacement, rehung };
+export type { PopoverPlacement };

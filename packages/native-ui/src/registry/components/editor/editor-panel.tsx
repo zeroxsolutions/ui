@@ -1,4 +1,5 @@
 import {
+  Children,
   createContext,
   useCallback,
   useContext,
@@ -7,12 +8,13 @@ import {
   type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { ScrollView, useWindowDimensions, View, type ViewProps } from 'react-native';
 import { Portal } from '@rn-primitives/portal';
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from 'react-native-reanimated';
 import type { ContentRect } from '@/components/editor/web/editor/native/protocol';
 import { useEditorLayout } from '../../hooks/use-editor-layout';
 import { KEEPS_CONTENT_FOCUS } from '../../lib/content-focus';
+import { popoverPlacement } from '../../lib/editor-anchor';
 import { createFamilyContext } from '../../lib/family-context';
 import { cn } from '../../lib/utils';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '../../ui/drawer';
@@ -63,7 +65,7 @@ interface EditorPanelProps {
   holdsFocus?: boolean;
   /** The `name` of the PortalHost to draw in, when it is not the app's own. */
   portalHost?: string;
-  /** The panel's header and content. */
+  /** The panel's EditorPanelHeader, first, then what it holds, which scrolls in a popover the window cuts short. */
   children?: ReactNode;
 }
 
@@ -94,11 +96,12 @@ function EditorPanel({
 
   const onTablet = size === 'tablet' && anchor !== null;
   const mode: EditorPanelMode = !holdsFocus ? 'beside' : onTablet ? 'popover' : 'sheet';
-  const content = (
+  const provide = (node: ReactNode) => (
     <EditorPanelProvider value={{ mode, titleId }}>
-      <EditorPanelKeptContext.Provider value={{ values, keep }}>{children}</EditorPanelKeptContext.Provider>
+      <EditorPanelKeptContext.Provider value={{ values, keep }}>{node}</EditorPanelKeptContext.Provider>
     </EditorPanelProvider>
   );
+  const content = provide(children);
 
   if (mode === 'sheet') {
     return (
@@ -111,9 +114,16 @@ function EditorPanel({
     );
   }
   if (mode === 'popover' && anchor !== null) {
+    const [header, ...body] = Children.toArray(children);
     return (
-      <EditorPanelPopover open={open} onOpenChange={onOpenChange} anchor={anchor} portalHost={portalHost}>
-        {content}
+      <EditorPanelPopover
+        open={open}
+        onOpenChange={onOpenChange}
+        anchor={anchor}
+        portalHost={portalHost}
+        header={provide(header)}
+      >
+        {provide(body)}
       </EditorPanelPopover>
     );
   }
@@ -139,16 +149,42 @@ function EditorPanelKeyboardRoom(): ReactNode {
 interface EditorPanelPopoverProps extends Required<Pick<EditorPanelProps, 'open' | 'onOpenChange'>> {
   anchor: ContentRect;
   portalHost?: string;
+  /** The EditorPanelHeader, which stays put above what scrolls. */
+  header: ReactNode;
+  /** What the panel holds below its header, which scrolls in the room the window leaves. */
   children: ReactNode;
 }
 
 /**
+ * The most any style's popover box adds around what it holds: its padding and a 1px edge, top and bottom, and the
+ * gap under its header. A box that pads less is capped a little short, never past the window's inset.
+ */
+const EDITOR_PANEL_POPOVER_CHROME = 2 * (16 + 1) + 16;
+
+/**
  * The panel as a popover at `anchor`. The Popover opens beside a trigger it measures, so an empty trigger that takes
  * no touch is laid at the anchor in the PortalHost, which fills the screen. A moved anchor draws a new popover, which
- * closes the one at the old anchor and opens at the new one.
+ * closes the one at the old anchor and opens at the new one. It opens on the side `popoverPlacement` picks once its
+ * height is measured, and stays inside the window: its header stays put, and what it holds scrolls in the room
+ * left.
  */
-function EditorPanelPopover({ open, onOpenChange, anchor, portalHost, children }: EditorPanelPopoverProps): ReactNode {
+function EditorPanelPopover({
+  open,
+  onOpenChange,
+  anchor,
+  portalHost,
+  header,
+  children,
+}: EditorPanelPopoverProps): ReactNode {
   const name = useId();
+  const window = useWindowDimensions();
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [body, setBody] = useState<number | null>(null);
+  const placement = popoverPlacement(
+    anchor,
+    window,
+    body === null ? null : EDITOR_PANEL_POPOVER_CHROME + headerHeight + body,
+  );
   const at = `${anchor.x},${anchor.y},${anchor.width},${anchor.height}`;
   return (
     <Portal name={`editor-panel-${name}`} hostName={portalHost}>
@@ -167,8 +203,14 @@ function EditorPanelPopover({ open, onOpenChange, anchor, portalHost, children }
               pointerEvents: 'none',
             }}
           />
-          <PopoverContent portalHost={portalHost} align="start">
-            {children}
+          <PopoverContent portalHost={portalHost} align="start" side={placement.side}>
+            <View onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>{header}</View>
+            <ScrollView
+              style={{ maxHeight: Math.max(placement.maxHeight - EDITOR_PANEL_POPOVER_CHROME - headerHeight, 0) }}
+              onContentSizeChange={(_, height) => setBody(height)}
+            >
+              {children}
+            </ScrollView>
           </PopoverContent>
         </Popover>
       </View>
