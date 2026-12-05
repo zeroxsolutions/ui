@@ -156,6 +156,18 @@ describe('a variable', () => {
     await vi.waitFor(() => expect(inline(editor)).toEqual([text('Open '), variable('supportEmail'), text(' now')]));
   });
 
+  it.each([
+    ['a name that is no string', { name: 3 }],
+    ['a name that is no word', { name: 'first name' }],
+  ])('refuses to insert a variable given %s, which a host across the native bridge can send', async (_, args) => {
+    const editor = await mount(paragraph({ type: 'text', text: 'Hello' }));
+
+    expect(editor.can('insertVariable', args)).toBe(false);
+    expect(() => editor.run('insertVariable', args)).toThrow('Invalid arguments for command "insertVariable"');
+
+    expect(inline(editor)).toEqual([{ type: 'text', text: 'Hello' }]);
+  });
+
   it('reads each pasted {{name}} as a chip and marks the one no declaration names', async () => {
     const editor = await mount();
     await copyText('Hi {{name}} {{ghost}}');

@@ -120,12 +120,27 @@ describe('an editor whose chrome a host draws', () => {
     expect(toSmsText(editor.getJSON())).toBe('Hello {{code}}');
   });
 
+  it("undoes the host's variable and its typed query together, in one step", async () => {
+    const { editor, bridge } = await mountBridgedSms();
+    await caretAfter('Hello');
+    await userEvent.keyboard(' {{{{co');
+    await vi.waitFor(() => expect(toSmsText(editor.getJSON())).toBe('Hello {{co'));
+    // The pause between the typing and the pick, after which the history starts a new step.
+    vi.setSystemTime(Date.now() + 60_000);
+    try {
+      bridge.run({ name: 'insertVariable', args: { name: 'code' } });
+      expect(editor.run('undo')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(toSmsText(editor.getJSON())).toBe('Hello {{co');
+  });
+
+  // A name of another type, or none, the variable's own command refuses as well; its spec holds those.
   it.each([
     ['a name the profile does not declare', { name: 'coupon' }],
-    ['a name that is no string', { name: 3 }],
     ['arguments of its own beside the name', { name: 'code', at: 1 }],
-    ['a bare name', 'code'],
-    ['no arguments', undefined],
   ])('refuses to insert a variable given %s', async (_, args) => {
     const { editor, bridge } = await mountBridgedSms();
     await caretAfter('Hello');
@@ -135,12 +150,15 @@ describe('an editor whose chrome a host draws', () => {
     expect(toSmsText(editor.getJSON())).toBe('Hello');
   });
 
-  it('refuses to open the variable menu given arguments other than whether it is open', async () => {
+  it.each([
+    ['whether it is open as no boolean', { open: 'no' }],
+    ['arguments of its own beside whether it is open', { open: false, query: '' }],
+  ])('leaves the open variable menu open given %s', async (_, args) => {
     const { bridge, frame } = await mountBridgedSms();
+    expect(bridge.run({ name: 'setVariablePanel', args: { open: true } })).toBe(true);
 
-    expect(bridge.run({ name: 'setVariablePanel', args: { open: 'yes' } })).toBe(false);
-    expect(bridge.run({ name: 'setVariablePanel', args: { open: true, query: '' } })).toBe(false);
+    expect(bridge.run({ name: 'setVariablePanel', args })).toBe(false);
 
-    expect(namesOf(frame())).toEqual([]);
+    expect(namesOf(frame())).toEqual(['first_name', 'code', 'link']);
   });
 });

@@ -139,7 +139,7 @@ describe('an upload the native host runs', () => {
     await vi.waitFor(() => expect(fileAttrs(bridged.editor)).toMatchObject({ href: 'https://cdn.test/plan.pdf' }));
   });
 
-  it('refuses a pasted file over maxBytes before it crosses', async () => {
+  it('never crosses a pasted file over maxBytes, which the upload store refuses', async () => {
     const bridged = await mountBridged((upload) => [standardKit(), image({ upload, maxBytes: 16 })], [line('Notes')]);
     await userEvent.click(page.getByText('Notes'));
 
