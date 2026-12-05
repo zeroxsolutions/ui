@@ -27,7 +27,7 @@ function tabsOf<Props extends object>(children: ReactNode, key: keyof Props): Pr
 
 /**
  * The Markdown form of the MDX components a page's React Native content uses, for its `.md`, Copy page and
- * `llms.txt`, handed to `pageMarkdown`: every platform's tab under its heading and every engine's under its label,
+ * `llms.txt`, handed to `pageMarkdown`: every platform's tab and every engine's under a bold label, so the headings inside a tab keep the web page's outline,
  * since a Markdown reader has no tabs to press, with the install in the default style. Each one calls `asMarkdown()`,
  * without which `renderToMarkdown` prints the component back as its JSX.
  */
@@ -38,7 +38,7 @@ export function platformMarkdownComponents({ origin }: { origin: string }) {
     PlatformTabs: ({ children }: { children?: ReactNode }): ReactNode => {
       asMarkdown();
       return tabsOf<PlatformTabProps>(children, 'platform').map((tab) => [
-        `\n### ${DOCS_PLATFORM_LABELS[tab.platform]}\n\n`,
+        `\n**${DOCS_PLATFORM_LABELS[tab.platform]}**\n\n`,
         tab.children,
         '\n\n',
       ]);

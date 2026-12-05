@@ -2,9 +2,11 @@ import { useSyncExternalStore } from 'react';
 
 import { DEFAULT_DOCS_PLATFORM, DOCS_PLATFORMS } from '../constants/docs-platforms';
 import { DEFAULT_NATIVE_ENGINE, NATIVE_ENGINES } from '../constants/native-engines';
+import { DEFAULT_NATIVE_INSTALL_FORM, NATIVE_INSTALL_FORMS } from '../constants/native-install-forms';
 import { DEFAULT_PREVIEW_PLATFORM, PREVIEW_PLATFORMS } from '../constants/preview-platforms';
 import type { DocsPlatform } from '../types/docs-platform';
 import type { NativeEngine } from '../types/native-engine';
+import type { NativeInstallForm } from '../types/native-install-form';
 import type { Platform, PlatformStyle } from '../types/platform';
 import type { PreviewPlatform } from '../types/preview-platform';
 
@@ -14,6 +16,8 @@ const CHANGED = 'zui:remembered-choice';
 const DOCS_PLATFORM_KEY = 'zui:platform';
 
 const ENGINE_KEY = 'zui:native-engine';
+
+const INSTALL_FORM_KEY = 'zui:native-install-form';
 
 const PREVIEW_PLATFORM_KEY = 'zui:native-preview-platform';
 
@@ -88,6 +92,17 @@ export function useRememberedEngine(): NativeEngine {
 /** Remembers `engine` as the one the reader is reading native pages under. */
 export function rememberEngine(engine: NativeEngine): void {
   write(ENGINE_KEY, engine);
+}
+
+/** The add command form the reader last chose, or the default; the default too while the page hydrates. */
+export function useRememberedInstallForm(): NativeInstallForm {
+  const stored = useStored(INSTALL_FORM_KEY);
+  return NATIVE_INSTALL_FORMS.find((form) => form === stored) ?? DEFAULT_NATIVE_INSTALL_FORM;
+}
+
+/** Remembers `form` as the one every native add command on every page opens on. */
+export function rememberInstallForm(form: NativeInstallForm): void {
+  write(INSTALL_FORM_KEY, form);
 }
 
 /**

@@ -54,4 +54,26 @@ describe('NativeAddCommand', () => {
       .element(command)
       .toHaveTextContent(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/nativewind-nova/status-indicator.json`);
   });
+
+  it('moves every install block on the page to the form a press chooses, and remembers it', async () => {
+    const { unmount } = await render(
+      <HostProvider host={createMemoryHost({ href: '/docs/components/status-indicator' })}>
+        <NativeAddCommand name="status-indicator" origin={ORIGIN} />
+        <NativeAddCommand name="status-indicator" origin={ORIGIN} />
+      </HostProvider>,
+    );
+
+    await userEvent.click(page.getByRole('tab', { name: 'URL', exact: true }).first());
+
+    const selected = page.getByRole('tab', { name: 'URL', exact: true, selected: true });
+    await expect.poll(() => selected.elements().length).toBe(2);
+
+    unmount();
+    render(
+      <HostProvider host={createMemoryHost({ href: '/docs/components/chat-message' })}>
+        <NativeAddCommand name="chat-message" origin={ORIGIN} />
+      </HostProvider>,
+    );
+    await expect.element(page.getByRole('tab', { name: 'URL', exact: true, selected: true })).toBeVisible();
+  });
 });

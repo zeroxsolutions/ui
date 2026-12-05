@@ -146,13 +146,13 @@ test('every id on a twin page is unique', async ({ page }) => {
   expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
 });
 
-test("a page's .md prints both tabs under ### React and ### React Native, each engine's install and the demo", async ({
+test("a page's .md prints both tabs under bold React and React Native labels, each engine's install and the demo", async ({
   request,
 }) => {
   const text = await (await request.get(`${TWIN}.md`)).text();
 
-  expect(text).toMatch(/^### React$/m);
-  expect(text).toMatch(/^### React Native$/m);
+  expect(text).toMatch(/^\*\*React\*\*$/m);
+  expect(text).toMatch(/^\*\*React Native\*\*$/m);
   expect(text).not.toContain('PlatformTab');
   expect(text).toMatch(/^\*\*NativeWind\*\*$/m);
   expect(text).toMatch(/^\*\*Uniwind\*\*$/m);
