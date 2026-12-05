@@ -178,6 +178,17 @@ describe('SmsEditor', () => {
     expect(onChange.mock.calls).toEqual([['Hi there'], ['Bye now']]);
   });
 
+  it("hands the content a host's echo of a typed body as that body's revision, so typing ahead is kept", async () => {
+    const redraw = await renderEditor();
+    await load(snapshotOf('Hi'));
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('Hi t', 2)));
+    await act(async () => mockContent.props?.onSnapshot(snapshotOf('Hi th', 3)));
+
+    await redraw({ value: 'Hi t' });
+
+    expect(mockContent.props).toMatchObject({ value: 'Hi t', echoOf: 2 });
+  });
+
   it("the content draws its own problems and empty variables in the host's words", async () => {
     await renderEditor({
       messages: {
