@@ -96,6 +96,8 @@ type DocumentEditorProps = Omit<ComponentProps<'div'>, 'content' | 'onChange'> &
   blockMenuLabel?: string;
   /** The accessible name of the grip beside a block, which drags it and opens its menu. Default: `Block handle`. */
   gripLabel?: string;
+  /** The editable surface's accessible name, as a field's label names it. Unnamed when absent. */
+  label?: string;
   /**
    * Who draws the chrome: the editor (`'web'`, the default), or a host (`'host'`), which `onChromeRequest` asks
    * instead, and where every chrome part and the "+" beside a block draw nothing. Read once: a change needs a remount.
@@ -126,6 +128,7 @@ function DocumentEditor({
   onChange,
   blockMenuLabel = 'Block actions',
   gripLabel = 'Block handle',
+  label,
   chrome = 'web',
   onChromeRequest,
   onChromeSource,
@@ -167,6 +170,13 @@ function DocumentEditor({
   useEffect(() => {
     editor?.setEditable(editable);
   }, [editor, editable]);
+
+  useEffect(() => {
+    const text = (engine as { view?: { dom?: HTMLElement } } | null)?.view?.dom;
+    if (!text || label === undefined) return;
+    text.setAttribute('aria-label', label);
+    return () => text.removeAttribute('aria-label');
+  }, [engine, label]);
 
   // A profile editor passes `chrome` with no `onChromeRequest` and asks in its own words, so only one of them asks.
   useSlashRequests(chrome === 'host' && onChromeRequest ? editor : null, onChromeRequest, 'Type to search');

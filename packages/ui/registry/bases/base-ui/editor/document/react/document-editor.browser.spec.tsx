@@ -77,4 +77,12 @@ describe('DocumentEditor', () => {
 
     await expect.element(page.getByTestId('document-editor-content')).toHaveTextContent(/^Hello$/);
   });
+
+  it('names its editable surface by label, and by a new label as the host changes it', async () => {
+    const view = await render(<DocumentEditor features={features} content={content} label="Trip notes" />);
+
+    await expect.element(page.getByRole('textbox', { name: 'Trip notes' })).toBeVisible();
+    await view.rerender(<DocumentEditor features={features} content={content} label="Notes du voyage" />);
+    await expect.element(page.getByRole('textbox', { name: 'Notes du voyage' })).toBeVisible();
+  });
 });
