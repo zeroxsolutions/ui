@@ -9707,6 +9707,7 @@
       "type": "registry:lib",
       "title": "Editor content",
       "description": "The web editor's content in a DOM component a native editor mounts, with the web modules it runs, their CSS in the chosen style, the app's own features and blocks, and the bridge between the content and the native chrome.",
+      "devDependencies": ["@types/react-dom"],
       "dependencies": [
         "@base-ui/react",
         "@codemirror/autocomplete",

@@ -142,6 +142,16 @@ function emitFile(path: string, engine: Engine, style: StyleSlots, radius: strin
 }
 
 /**
+ * `@types/<name>` at the minor of the `<name>` an item pins, as `@types/react-dom@~19.2.0` beside `react-dom@19.2.3`,
+ * so a host's types describe the runtime it installs; any other development dependency as it is named.
+ */
+function typesWithRuntime(name: string, pins: Readonly<Record<string, string>>): string {
+  const runtime = name.startsWith('@types/') ? name.slice('@types/'.length) : undefined;
+  const minor = runtime === undefined ? undefined : /^\D*(\d+)\.(\d+)/.exec(pins[runtime] ?? '');
+  return minor ? `${name}@~${minor[1]}.${minor[2]}.0` : name;
+}
+
+/**
  * @param enginePackage - the dependency an item whose emitted source imports `engine` declares, from
  * {@link engineRange}
  * @param radius - the theme's `--radius` for `engine`, which a slot's radius less a length is computed from
@@ -170,7 +180,13 @@ function emitItem(
 
   const dependencies = (item.dependencies ?? []).map((name) => (pins[name] ? `${name}@${pins[name]}` : name));
   if (importsEngine) dependencies.push(enginePackage);
-  return { ...item, ...(dependencies.length > 0 ? { dependencies } : {}), files };
+  const devDependencies = (item.devDependencies ?? []).map((name) => typesWithRuntime(name, pins));
+  return {
+    ...item,
+    ...(dependencies.length > 0 ? { dependencies } : {}),
+    ...(devDependencies.length > 0 ? { devDependencies } : {}),
+    files,
+  };
 }
 
 /**

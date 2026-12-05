@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Registry, RegistryItem } from 'shadcn/schema';
 import { appPath } from './sources';
@@ -22,6 +22,21 @@ function packageName(dependency: string): string {
   return at > 0 ? dependency.slice(0, at) : dependency;
 }
 
+/** `@types/react-dom` for `react-dom`, and `@types/scope__name` for `@scope/name`, as DefinitelyTyped names them. */
+function typesPackageOf(name: string): string {
+  return `@types/${name.startsWith('@') ? name.slice(1).replace('/', '__') : name}`;
+}
+
+/** Whether `name`, as `@zeroxsolutions/ui` resolves it, carries its own declarations, so a host needs no `@types`. */
+function shipsTypes(name: string): boolean {
+  const root = join(UI_ROOT, 'node_modules', name);
+  const manifest = readFileSync(join(root, 'package.json'), 'utf8');
+  const { types, typings } = JSON.parse(manifest) as { types?: string; typings?: string };
+  return (
+    types !== undefined || typings !== undefined || manifest.includes('"types"') || existsSync(join(root, 'index.d.ts'))
+  );
+}
+
 /** Where each file of `item` lands in an app, the closure among them for the item that carries it. */
 function writtenPaths(item: RegistryItem): string[] {
   const listed = (item.files ?? []).map((file) => appPath({ ...file, path: file.path.slice('src/'.length) }));
@@ -35,6 +50,15 @@ describe('the native editor items', () => {
 
     expect(closure.packages.length).toBeGreaterThan(0);
     expect(closure.packages.filter((name) => !HOST_PACKAGES.has(name) && !declared.has(name))).toEqual([]);
+  });
+
+  it('declares the types of each package the closure imports that ships none, for a host that type checks', () => {
+    const item = items.find((candidate) => candidate.name === EDITOR_CONTENT);
+    const declared = new Set((item?.devDependencies ?? []).map(packageName));
+    const untyped = closure.packages.filter((name) => !HOST_PACKAGES.has(name) && !shipsTypes(name));
+
+    expect(untyped).toContain('react-dom');
+    expect(untyped.map(typesPackageOf).filter((types) => !declared.has(types))).toEqual([]);
   });
 
   it('no editor item writes a file the native ui items write', () => {

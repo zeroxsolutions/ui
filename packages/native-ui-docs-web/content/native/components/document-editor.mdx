@@ -19,6 +19,35 @@ Editor chrome adds `expo-image-picker`, `expo-document-picker`, `expo-file-syste
 `react-native-reanimated` and `react-native-safe-area-context`. The toolbar rides on the keyboard in the app's
 `PortalHost`; see [Add a portal host](/native/docs/installation#add-a-portal-host). Without one it draws nothing.
 
+Keep Tailwind from scanning `components/editor/web/`. Its classes are Tailwind 4's, which the content's own CSS
+draws.
+
+<EngineTabs>
+
+<EngineTab engine="nativewind">
+
+Add the exclusion to `content` in `tailwind.config.js`. An app that scans the folder fails its iOS and Android
+bundles with `Unexpected token Function("--spacing")`.
+
+```js title="tailwind.config.js"
+content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', '!./components/editor/web/**'],
+```
+
+</EngineTab>
+
+<EngineTab engine="uniwind">
+
+Add the exclusion to `global.css`, after `@import 'uniwind';`. Without it, every web utility the folder names is
+generated into the app's CSS.
+
+```css title="global.css"
+@source not './components/editor/web';
+```
+
+</EngineTab>
+
+</EngineTabs>
+
 `content-features.ts` is yours from the first install, since a feature holds functions and cannot cross into the
 content as a prop. A later `add` of any editor offers to overwrite it. Answer no, or your own features and presets are
 replaced by the empty file.

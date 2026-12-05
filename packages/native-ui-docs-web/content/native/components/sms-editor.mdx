@@ -16,6 +16,35 @@ and adds `@zeroxsolutions/editor-core`. Editor chrome adds `expo-image-picker`, 
 SMS takes no upload. The toolbar rides on the keyboard in the app's `PortalHost`; see
 [Add a portal host](/native/docs/installation#add-a-portal-host). Without one it draws nothing.
 
+Keep Tailwind from scanning `components/editor/web/`. Its classes are Tailwind 4's, which the content's own CSS
+draws.
+
+<EngineTabs>
+
+<EngineTab engine="nativewind">
+
+Add the exclusion to `content` in `tailwind.config.js`. An app that scans the folder fails its iOS and Android
+bundles with `Unexpected token Function("--spacing")`.
+
+```js title="tailwind.config.js"
+content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', '!./components/editor/web/**'],
+```
+
+</EngineTab>
+
+<EngineTab engine="uniwind">
+
+Add the exclusion to `global.css`, after `@import 'uniwind';`. Without it, every web utility the folder names is
+generated into the app's CSS.
+
+```css title="global.css"
+@source not './components/editor/web';
+```
+
+</EngineTab>
+
+</EngineTabs>
+
 Editor content also writes `components/editor/content-features.ts`, which is yours from the first install. A later
 `add` of any editor offers to overwrite it. Answer no, or what you put in it is replaced by the empty file. An SMS
 takes nothing from it, but a document or an email in the same app does.

@@ -19,6 +19,35 @@ editors share, with [Field](/native/components/nativewind/field), [Item](/native
 keyboard in the app's `PortalHost`; see [Add a portal host](/native/docs/installation#add-a-portal-host). Without one
 it draws nothing.
 
+Keep Tailwind from scanning `components/editor/web/`. Its classes are Tailwind 4's, which the content's own CSS
+draws.
+
+<EngineTabs>
+
+<EngineTab engine="nativewind">
+
+Add the exclusion to `content` in `tailwind.config.js`. An app that scans the folder fails its iOS and Android
+bundles with `Unexpected token Function("--spacing")`.
+
+```js title="tailwind.config.js"
+content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', '!./components/editor/web/**'],
+```
+
+</EngineTab>
+
+<EngineTab engine="uniwind">
+
+Add the exclusion to `global.css`, after `@import 'uniwind';`. Without it, every web utility the folder names is
+generated into the app's CSS.
+
+```css title="global.css"
+@source not './components/editor/web';
+```
+
+</EngineTab>
+
+</EngineTabs>
+
 Editor content also writes `components/editor/content-features.ts`, which is yours from the first install. Put the
 email blocks of your own in `contentBlocks`, from `defineEmailBlock` or `defineBlock` with an email side, and the
 content adds each to the profile. A feature holds functions, so it cannot cross into the content as a prop. A later
