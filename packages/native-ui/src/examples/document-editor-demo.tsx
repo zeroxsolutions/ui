@@ -57,7 +57,7 @@ const simulatedNativeUpload: NativeUpload = (_file, { signal, onProgress }) =>
   });
 
 /**
- * A Document Editor opened on the web demo's document, whose host counts the words on each change, and shows the document it saves as JSON and in a `DocumentViewer`. It offers the
+ * A Document Editor opened on the web demo's document, whose host counts the words it opens with and on each change, and shows the document it saves as JSON and in a `DocumentViewer`. It offers the
  * library's presets whose blocks its features hold: two columns, an FAQ, and a callout with a button. Its images and
  * files upload from the device's camera, photos and files through a simulated upload.
  */
@@ -81,6 +81,8 @@ function DocumentEditorDemo(): ReactNode {
         upload={simulatedNativeUpload}
         onReady={(ready) => {
           editor.current = ready;
+          // The document it opens with, before any change.
+          count();
         }}
         onChange={count}
       />
