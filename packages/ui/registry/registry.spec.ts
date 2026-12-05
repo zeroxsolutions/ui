@@ -11,6 +11,11 @@ const APP = resolve(import.meta.dirname, '..');
 
 const REGISTRY = JSON.parse(readFileSync(join(APP, 'registry.json'), 'utf8')) as { items: RegistryItem[] };
 
+// Read from the file, not imported: native-ui depends on this package, so this package cannot depend on it.
+const NATIVE_ITEMS = (
+  JSON.parse(readFileSync(join(APP, '../native-ui/registry.json'), 'utf8')) as { items: { name: string }[] }
+).items.map((item) => item.name);
+
 const {
   ownersOf,
   declarationProblems,
@@ -105,8 +110,17 @@ describe('registry.json', () => {
     expect(familyProblems(REGISTRY.items, familyFiles())).toEqual([]);
   });
 
-  it('publishes one demo per item and no other example', () => {
-    expect(demoProblems(REGISTRY.items)).toEqual([]);
+  it('publishes one demo per item and per native-only page, and no other example', () => {
+    expect(demoProblems(REGISTRY.items, NATIVE_ITEMS)).toEqual([]);
+  });
+
+  it("publishes each demo under examples/ as an item, but the icons package's, which pnpm installs", () => {
+    const items = new Set(REGISTRY.items.map((item) => item.name));
+    const demos = readdirSync(join(APP, BASE, 'examples'))
+      .filter((file) => file.endsWith('.tsx') && !file.startsWith('__') && !file.includes('.spec.'))
+      .map((file) => file.slice(0, -'.tsx'.length));
+    expect(demos.length).toBeGreaterThan(0);
+    expect(demos.filter((demo) => !items.has(demo))).toEqual(['icons-demo']);
   });
 
   it("lands every file through the consumer's aliases, in its own folder", () => {

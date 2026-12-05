@@ -508,24 +508,29 @@ export function registryChecks(root: string) {
   }
 
   /**
-   * Whether some published item owns the example: its `<name>-demo`, or a further `<name>-<state>`
-   * example for a state the demo itself never reaches. An upstream primitive's `<name>-demo`, which names
-   * `@shadcn/<name>` among its registry dependencies, is the web demo of the native-only page of `<name>`.
+   * Whether the example is owned: by a published item, as its `<name>-demo` or a further `<name>-<state>` example for
+   * a state the demo itself never reaches; or by the page of a native-only item, one of `nativeItems` the web registry
+   * lacks, as its `<name>-demo`, which names `@shadcn/<name>` where the web has that primitive.
    */
-  function hasOwner(example: RegistryItem, names: string[]): boolean {
-    const primitive = /^(.+)-demo$/.exec(example.name)?.[1];
+  function hasOwner(example: RegistryItem, names: string[], nativeOnly: ReadonlySet<string>): boolean {
+    if (names.some((name) => example.name === `${name}-demo` || example.name.startsWith(`${name}-`))) return true;
+    const item = /^(.+)-demo$/.exec(example.name)?.[1];
+    if (item === undefined || !nativeOnly.has(item)) return false;
     return (
-      names.some((name) => example.name === `${name}-demo` || example.name.startsWith(`${name}-`)) ||
-      (primitive !== undefined && (example.registryDependencies ?? []).includes(`@shadcn/${primitive}`))
+      !existsSync(join(root, BASE, 'ui', `${item}.tsx`)) ||
+      (example.registryDependencies ?? []).includes(`@shadcn/${item}`)
     );
   }
 
   /**
    * Each component or block item has exactly one `<name>-demo` example; every example is that demo or a
-   * further `<name>-<state>` example of the same item, for a state the demo never reaches.
+   * further `<name>-<state>` example of the same item, for a state the demo never reaches, or the demo of the page
+   * of an item in `nativeItems`, the native registry's item names, that the web registry lacks.
    */
-  function demoProblems(items: RegistryItem[]): string[] {
+  function demoProblems(items: RegistryItem[], nativeItems: readonly string[]): string[] {
     const names = items.filter((item) => PUBLISHED.includes(item.type)).map((item) => item.name);
+    const web = new Set(items.map((item) => item.name));
+    const nativeOnly = new Set(nativeItems.filter((name) => !web.has(name)));
     const examples = items.filter((item) => item.type === 'registry:example');
     return [
       ...names.flatMap((name) => {
@@ -534,7 +539,7 @@ export function registryChecks(root: string) {
         return count === 1 ? [] : [`${name}: has ${count} ${name}-demo examples`];
       }),
       ...examples
-        .filter((example) => !hasOwner(example, names))
+        .filter((example) => !hasOwner(example, names, nativeOnly))
         .map((example) => `${example.name}: is the demo of no item`),
       ...examples.flatMap((example) => {
         const expected = { path: `${BASE}/examples/${example.name}.tsx`, type: 'registry:example' };

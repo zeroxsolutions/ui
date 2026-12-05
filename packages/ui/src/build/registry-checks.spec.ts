@@ -539,46 +539,57 @@ describe('familyProblems', () => {
 });
 
 describe('demoProblems', () => {
+  /** The native registry's items: the composed ones the web has too, and the primitives and foundations it lacks. */
+  const NATIVE = ['tree-item', 'responsive-grid', 'button', 'text'];
+  const items = [...familyItems, treeItemDemo, responsiveGridDemo];
+
   it('reports nothing when each item has one demo and each example is a demo', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo])).toEqual([]);
+    expect(demoProblems(items, NATIVE)).toEqual([]);
   });
 
   it('accepts a further <name>-<state> example for a state the demo never reaches', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, example('tree-item-expanded')])).toEqual([]);
+    expect(demoProblems([...items, example('tree-item-expanded')], NATIVE)).toEqual([]);
   });
 
   it('reports an item with no demo', () => {
-    expect(demoProblems([...familyItems, treeItemDemo])).toEqual([
+    expect(demoProblems([...familyItems, treeItemDemo], NATIVE)).toEqual([
       'responsive-grid: has no responsive-grid-demo example',
     ]);
   });
 
   it('reports an item with two demos', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, treeItemDemo, responsiveGridDemo])).toEqual([
-      'tree-item: has 2 tree-item-demo examples',
-    ]);
+    expect(demoProblems([...items, treeItemDemo], NATIVE)).toEqual(['tree-item: has 2 tree-item-demo examples']);
   });
 
   it('reports an example that is the demo of no item', () => {
-    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, example('button-demo')])).toEqual([
-      'button-demo: is the demo of no item',
-    ]);
+    expect(demoProblems([...items, example('button-demo')], NATIVE)).toEqual(['button-demo: is the demo of no item']);
   });
 
-  it('accepts the demo of an upstream primitive, which names that primitive among its registry dependencies', () => {
+  it("accepts the demo of a native-only item's page, which names the web primitive of that name", () => {
     const buttonDemo = { ...example('button-demo'), registryDependencies: ['@shadcn/button'] };
-    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, buttonDemo])).toEqual([]);
+    expect(demoProblems([...items, buttonDemo], NATIVE)).toEqual([]);
   });
 
-  it('reports a demo of an upstream primitive that does not name it', () => {
-    const buttonDemo = { ...example('button-demo'), registryDependencies: ['@shadcn/toggle'] };
-    expect(demoProblems([...familyItems, treeItemDemo, responsiveGridDemo, buttonDemo])).toEqual([
+  it('accepts the demo of a native-only item the web has no primitive for, which names none', () => {
+    expect(demoProblems([...items, example('text-demo')], NATIVE)).toEqual([]);
+  });
+
+  it('reports the demo of a web primitive that no native-only item has a page for', () => {
+    const buttonDemo = { ...example('button-demo'), registryDependencies: ['@shadcn/button'] };
+    expect(demoProblems([...items, buttonDemo], ['tree-item', 'responsive-grid'])).toEqual([
       'button-demo: is the demo of no item',
     ]);
+  });
+
+  it('reports the demo of a native-only item that does not name its web primitive', () => {
+    const buttonDemo = { ...example('button-demo'), registryDependencies: ['@shadcn/toggle'] };
+    expect(demoProblems([...items, buttonDemo], NATIVE)).toEqual(['button-demo: is the demo of no item']);
   });
 
   it('reports a demo whose files[0] names another file', () => {
-    expect(demoProblems([...familyItems, example('tree-item-demo', 'button-demo'), responsiveGridDemo])).toEqual([
+    expect(
+      demoProblems([...familyItems, example('tree-item-demo', 'button-demo'), responsiveGridDemo], NATIVE),
+    ).toEqual([
       `tree-item-demo: files[0] should be ${JSON.stringify({
         path: `${BASE}/examples/tree-item-demo.tsx`,
         type: 'registry:example',

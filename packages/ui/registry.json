@@ -6780,6 +6780,80 @@
       ]
     },
     {
+      "name": "form-demo",
+      "type": "registry:example",
+      "title": "Form Demo",
+      "description": "A bug report form bound with react-hook-form, which shows each field's error and the values it submitted.",
+      "categories": ["examples"],
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["@shadcn/button", "@shadcn/field", "@shadcn/input", "@shadcn/textarea"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/form-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/form-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "text-demo",
+      "type": "registry:example",
+      "title": "Text Demo",
+      "description": "Four lines in the style's font: a plain one, then a medium, a muted semibold and a large bold one.",
+      "categories": ["examples"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/text-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/text-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-demo",
+      "type": "registry:example",
+      "title": "Icon Demo",
+      "description": "Three lucide icons, each at its own size and in its own colour.",
+      "categories": ["examples"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/icon-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/icon-demo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "theme-demo",
+      "type": "registry:example",
+      "title": "Theme Demo",
+      "description": "The theme's colours as swatches, each over its token's name, then the font at each of its four weights.",
+      "categories": ["examples"],
+      "registryDependencies": ["@shadcn/item"],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.627 0.19 149)",
+          "warning": "oklch(0.681 0.162 75.834)"
+        },
+        "dark": {
+          "success": "oklch(0.723 0.19 149)",
+          "warning": "oklch(0.79 0.155 80)"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/bases/base-ui/examples/theme-demo.tsx",
+          "type": "registry:example",
+          "target": "@components/theme-demo.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-a-arrow-down-icon",
       "type": "registry:ui",
       "title": "A Arrow Down Icon",
