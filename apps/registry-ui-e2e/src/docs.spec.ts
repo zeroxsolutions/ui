@@ -44,3 +44,48 @@ test.describe('on a phone-width header', () => {
     expect(editorTargets.filter((target) => target === '_blank')).toEqual([]);
   });
 });
+
+test('a link into the React Native installation opens the tab at its heading', async ({ page }) => {
+  await page.goto('/docs/installation?platform=react-native#add-a-portal-host');
+
+  await expect(page.getByRole('heading', { name: 'Add a portal host' })).toBeInViewport();
+});
+
+test("the installation's Uniwind tab says how to write Uniwind's types before a typecheck", async ({ page }) => {
+  await page.goto('/docs/installation');
+  await waitForHydration(page);
+
+  await page.getByRole('tab', { name: 'React Native', exact: true }).click();
+  await expect(page).toHaveURL(/[?&]platform=react-native\b/);
+  await page.getByRole('tab', { name: 'Uniwind', exact: true }).first().click();
+
+  await expect(page.getByText('npx uniwind generate-artifacts --css ./global.css')).toBeVisible();
+});
+
+test.describe('beside the table of contents', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('a table of contents entry for a heading in the hidden tab opens that tab and scrolls to it', async ({
+    page,
+  }) => {
+    await page.goto('/docs/components/base/status-indicator');
+    await waitForHydration(page);
+    const react = page.getByRole('tab', { name: 'React', exact: true }).last();
+    await expect(react).toHaveAttribute('aria-selected', 'true');
+
+    // The API reference's React table comes first, so the second entry is the React Native one.
+    await page
+      .getByRole('navigation', { name: 'On this page' })
+      .getByRole('link', { name: 'StatusIndicator', exact: true })
+      .nth(1)
+      .click();
+
+    await expect(page.getByRole('tab', { name: 'React Native', exact: true }).last()).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(
+      page.getByRole('tabpanel', { name: 'React Native' }).last().getByRole('heading', { name: 'StatusIndicator' }),
+    ).toBeInViewport();
+  });
+});

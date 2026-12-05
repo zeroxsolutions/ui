@@ -40,18 +40,22 @@ const here = (): string => `${window.location.pathname}${window.location.search}
 
 const start = here();
 
+const ORIGIN = 'https://ui.zeroxsolutions.com';
+
 function gallery({
   search = '',
   sets = SETS,
   usage,
+  nativeOrigin,
 }: {
   search?: string;
   sets?: IconSet[];
   usage?: (set: string, glyph: string) => string;
+  nativeOrigin?: string;
 } = {}): ReactNode {
   return (
     <TestHost pathname="/icons/base" search={search}>
-      <IconGallery sets={sets} usage={usage}>
+      <IconGallery sets={sets} usage={usage} nativeOrigin={nativeOrigin}>
         <IconGallerySearch />
         <Grid />
         <IconGalleryInstall />
@@ -65,6 +69,7 @@ const status = () => page.getByRole('status');
 
 afterEach(() => {
   window.history.replaceState(null, '', start);
+  localStorage.clear();
 });
 
 describe('IconGallery', () => {
@@ -154,5 +159,20 @@ describe('IconGallery', () => {
     await userEvent.click(page.getByRole('button', { name: 'arrow-up', exact: true }));
 
     await expect.element(page.getByRole('region', { name: 'arrow-up' })).toHaveTextContent('usage of lucide/arrow-up');
+  });
+
+  it("installs the picked icon's native twin in the React Native tab", async () => {
+    await render(gallery({ nativeOrigin: ORIGIN }));
+    await userEvent.click(page.getByRole('button', { name: 'arrow-up', exact: true }));
+    const panel = page.getByRole('region', { name: 'arrow-up' });
+
+    await userEvent.click(panel.getByRole('tab', { name: 'React Native', exact: true }));
+    await userEvent.click(panel.getByRole('tab', { name: 'URL', exact: true }));
+
+    await expect
+      .element(
+        panel.getByText(`pnpm dlx shadcn@latest add ${ORIGIN}/r/styles/nativewind-nova/lucide-arrow-up-icon.json`),
+      )
+      .toBeVisible();
   });
 });

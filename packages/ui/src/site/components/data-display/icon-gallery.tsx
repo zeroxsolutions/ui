@@ -17,10 +17,13 @@ import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrat
 import { createFamilyContext } from '../../../../registry/bases/base-ui/lib/family-context';
 import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { cn } from '../../../../registry/bases/base-ui/lib/utils';
+import { usePlatformChoice } from '../../hooks/use-platform-choice';
 import { iconSearch, type IconSearch } from '../../lib/icon-search';
 import { filterIconSets, iconExportName, type IconSet } from '../../lib/icon-sets';
 import { installLine } from '../../lib/install-line';
 import { Input } from '../../../../registry/bases/base-ui/ui/input';
+import { PlatformTabs, PlatformTabsContent } from '../navigation/platform-tabs';
+import { NativeAddCommand } from './native-add-command';
 import {
   SourceCodeCard,
   SourceCodeCardActions,
@@ -49,6 +52,7 @@ interface IconGalleryContextValue {
   usage: (set: string, glyph: string) => string;
   /** Goes up by one with each pick, so the panel moves focus for a second pick of the same icon too. */
   pickCount: number;
+  nativeOrigin: string | undefined;
 }
 
 const [IconGalleryProvider, useIconGalleryFamily] = createFamilyContext<IconGalleryContextValue>('IconGallery');
@@ -69,6 +73,11 @@ interface IconGalleryProps extends ComponentProps<'div'> {
    * when left out.
    */
   usage?: (set: string, glyph: string) => string;
+  /**
+   * The origin the React Native registry is served from. Given, the install panel adds a React Native tab, which
+   * installs the native item of the picked icon's name; left out, the panel holds the web's install alone.
+   */
+  nativeOrigin?: string;
 }
 
 /** How long typing pauses before the URL takes what the box holds. */
@@ -115,12 +124,14 @@ function IconGalleryCode({ code, language, copyLabel }: IconGalleryCodeProps): R
 }
 
 /**
- * The install line and the usage of the picked icon, under its glyph's name; before a pick, how to make one. Each
- * pick moves focus to that name and brings the panel into view, so a keyboard, a screen reader and a phone all land
- * on what the pick showed, which follows the whole grid.
+ * The install line and the usage of the picked icon, under its glyph's name; where the gallery has a `nativeOrigin`,
+ * the install line in a React tab beside the native install, and the usage, which is the web's, under React only.
+ * Before a pick, how to make one. Each pick moves focus to that name and brings the panel into view, so a keyboard,
+ * a screen reader and a phone all land on what the pick showed, which follows the whole grid.
  */
 function IconGalleryInstall({ className, ...props }: ComponentProps<'section'>): ReactNode {
-  const { sets, picked, pickCount, usage } = useIconGalleryFamily('IconGalleryInstall');
+  const { sets, picked, pickCount, usage, nativeOrigin } = useIconGalleryFamily('IconGalleryInstall');
+  const { platform } = usePlatformChoice();
   const headingId = useId();
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -142,6 +153,8 @@ function IconGalleryInstall({ className, ...props }: ComponentProps<'section'>):
     );
   }
 
+  const install = <IconGalleryCode code={installLine(icon.name)} language="bash" copyLabel="Copy the install line" />;
+
   return (
     <section
       data-slot="icon-gallery-install"
@@ -155,12 +168,23 @@ function IconGalleryInstall({ className, ...props }: ComponentProps<'section'>):
       </h2>
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">Install</h3>
-        <IconGalleryCode code={installLine(icon.name)} language="bash" copyLabel="Copy the install line" />
+        {nativeOrigin === undefined ? (
+          install
+        ) : (
+          <PlatformTabs>
+            <PlatformTabsContent platform="react">{install}</PlatformTabsContent>
+            <PlatformTabsContent platform="react-native">
+              <NativeAddCommand name={icon.name} origin={nativeOrigin} />
+            </PlatformTabsContent>
+          </PlatformTabs>
+        )}
       </div>
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">Usage</h3>
-        <IconGalleryCode code={usage(icon.set, icon.glyph)} language="tsx" copyLabel="Copy the usage" />
-      </div>
+      {nativeOrigin === undefined || platform === 'react' ? (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">Usage</h3>
+          <IconGalleryCode code={usage(icon.set, icon.glyph)} language="tsx" copyLabel="Copy the usage" />
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -239,6 +263,7 @@ interface IconGalleryViewProps extends IconGalleryProps {
 function IconGalleryView({
   sets,
   usage = iconGalleryUsage,
+  nativeOrigin,
   search,
   state,
   className,
@@ -318,6 +343,7 @@ function IconGalleryView({
         sets,
         usage,
         pickCount,
+        nativeOrigin,
       }}
     >
       <div data-slot="icon-gallery" className={cn('flex flex-col gap-6', className)} {...props} />

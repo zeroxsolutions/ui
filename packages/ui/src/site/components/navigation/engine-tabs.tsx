@@ -59,9 +59,12 @@ interface EngineTabsContentProps extends Omit<ComponentProps<typeof TabsContent>
   engine: NativeEngine;
 }
 
-/** What the page says for `engine`; it stays in the HTML while another tab is selected. */
+/**
+ * What the page says for `engine`; it stays in the HTML while another tab is selected, and a link to a heading in it
+ * opens it.
+ */
 function EngineTabsContent({ engine, ...props }: EngineTabsContentProps): ReactNode {
-  return <TabsContent data-slot="engine-tabs-content" {...props} value={engine} keepMounted />;
+  return <TabsContent data-slot="engine-tabs-content" data-engine={engine} {...props} value={engine} keepMounted />;
 }
 
 export { EngineTabs, EngineTabsContent, EngineTabsList, EngineTabsTrigger };

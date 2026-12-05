@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { WebIconGallery } from '../components/data-display/web-icon-gallery';
-import { publishedIconSets } from '../lib/published-items';
+import { publishedIconSets, registryHomepage } from '../lib/published-items';
 
 /** Every animated icon the registry publishes, by set, each played as the reader points at it or focuses it. */
 function IconsPage(): ReactNode {
@@ -16,7 +16,7 @@ function IconsPage(): ReactNode {
             reader who asked for reduced motion.
           </p>
         </header>
-        <WebIconGallery sets={publishedIconSets} />
+        <WebIconGallery sets={publishedIconSets} registryHomepage={registryHomepage} />
       </div>
     </div>
   );

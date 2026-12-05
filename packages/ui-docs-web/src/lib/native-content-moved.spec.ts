@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -133,10 +133,25 @@ const MOVED: Record<string, string> = {
   'components/document-editor.mdx': 'packages/editor-docs-web/content/docs/editor/document-editor.mdx',
   'components/email-editor.mdx': 'packages/editor-docs-web/content/docs/editor/email-editor.mdx',
   'components/sms-editor.mdx': 'packages/editor-docs-web/content/docs/editor/sms-editor.mdx',
+  'docs/index.mdx': 'packages/ui-docs-web/content/docs/index.mdx',
+  'docs/installation.mdx': 'packages/ui-docs-web/content/docs/installation.mdx',
+  'docs/brand-marks.mdx': 'packages/ui-docs-web/content/docs/packages/icons.mdx',
+  'components/index.mdx': 'packages/ui-docs-web/content/docs/components/base/index.mdx',
 };
 
 /** The sentences of a moved native page that no web page keeps, by the page's path, with the reason. */
-const DROPPED: Record<string, { reason: string; sentences: readonly string[] }> = {};
+const DROPPED: Record<string, { reason: string; sentences: readonly string[] }> = {
+  'docs/index.mdx': {
+    reason: "the zone's engine switch and live preview, which the change removes",
+    sentences: [
+      'The previews have no QR code for a phone.',
+      'A component page is read under one engine, and the NativeWind / Uniwind switch in the header, or in its Menu on a narrow screen, moves it to the other.',
+      "Each component page opens on a live preview: the item's demo drawn by React Native for Web, in the style the header's picker shows and the site's light or dark mode.",
+      "Its Code tab holds the demo's source.",
+      'A web build can differ from a device in fonts, shadows and gestures, so check an item on iOS and Android before relying on a detail the preview shows.',
+    ],
+  },
+};
 
 /** The web page of an item the web registry lacks, whose page the native page alone fills. */
 const webItems = new Set(
@@ -147,10 +162,21 @@ const webItems = new Set(
 
 function isNativeOnly(target: string): boolean {
   const name = /\/components\/base\/([^/]+)\.mdx$/.exec(target)?.[1];
-  return name !== undefined && !webItems.has(name);
+  return name !== undefined && name !== 'index' && !webItems.has(name);
+}
+
+/** Every `.mdx` under `dir`, by its path from `dir`. */
+function mdxUnder(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((path) => path.endsWith('.mdx'))
+    .map((path) => path.split(sep).join('/'));
 }
 
 describe('the moved native content', () => {
+  it('moves every native page', () => {
+    expect(mdxUnder(NATIVE_CONTENT).filter((path) => !(path in MOVED))).toEqual([]);
+  });
+
   it('keeps every sentence of each moved native page', () => {
     const missing = Object.entries(MOVED).flatMap(([path, target]) => {
       const units = nativeUnits(readFileSync(resolve(NATIVE_CONTENT, path), 'utf8'), isNativeOnly(target));

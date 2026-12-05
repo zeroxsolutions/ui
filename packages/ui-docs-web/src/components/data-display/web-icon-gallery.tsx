@@ -15,10 +15,15 @@ interface WebIconGalleryProps {
   sets: IconSet[];
 }
 
-/** The gallery of the web icons, each drawn in a tile that plays it. */
-function WebIconGallery({ sets }: WebIconGalleryProps): ReactNode {
+interface WebIconGalleryRootProps extends WebIconGalleryProps {
+  /** The origin the registry is served from, whose React Native item of the picked icon's name the panel installs. */
+  registryHomepage: string;
+}
+
+/** The gallery of the web icons, each drawn in a tile that plays it, and each installed for React or React Native. */
+function WebIconGallery({ sets, registryHomepage }: WebIconGalleryRootProps): ReactNode {
   return (
-    <IconGallery data-slot="web-icon-gallery" sets={sets}>
+    <IconGallery data-slot="web-icon-gallery" sets={sets} nativeOrigin={registryHomepage}>
       <IconGallerySearch />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">

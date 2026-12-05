@@ -59,9 +59,14 @@ interface PlatformTabsContentProps extends Omit<ComponentProps<typeof TabsConten
   platform: DocsPlatform;
 }
 
-/** What the page says for `platform`; it stays in the HTML while another tab is selected. */
+/**
+ * What the page says for `platform`; it stays in the HTML while another tab is selected, and a link to a heading in
+ * it opens it.
+ */
 function PlatformTabsContent({ platform, ...props }: PlatformTabsContentProps): ReactNode {
-  return <TabsContent data-slot="platform-tabs-content" {...props} value={platform} keepMounted />;
+  return (
+    <TabsContent data-slot="platform-tabs-content" data-platform={platform} {...props} value={platform} keepMounted />
+  );
 }
 
 export { PlatformTabs, PlatformTabsContent, PlatformTabsList, PlatformTabsTrigger };

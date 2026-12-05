@@ -34,6 +34,9 @@ export const publishedItems: PublishedItem[] = registry.items.flatMap((item) =>
 /** The blocks the registry publishes, each of which `/view/<name>` renders alone. */
 export const publishedBlocks = publishedItems.filter((item) => item.type === 'registry:block');
 
+/** The origin the registry is served from, the web items' and the React Native items' alike. */
+export const registryHomepage = registry.homepage;
+
 /** The animated icons the registry publishes, by set, which the icons page shows. */
 export const publishedIconSets = iconSets(registry.items);
 
