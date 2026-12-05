@@ -48,10 +48,10 @@ function NativeAddCommand({ name, engine, origin, className }: NativeAddCommandP
           <NativeAddCommandTrigger value="url">URL</NativeAddCommandTrigger>
         </NativeAddCommandList>
         <NativeAddCommandContent value="registry">
-          <ShadcnCliTabs command="add" packages={[items.registry]} className="mt-6" />
+          <ShadcnCliTabs command="add" packages={[items.registry]} />
         </NativeAddCommandContent>
         <NativeAddCommandContent value="url">
-          <ShadcnCliTabs command="add" packages={[items.url]} className="mt-6" />
+          <ShadcnCliTabs command="add" packages={[items.url]} />
         </NativeAddCommandContent>
       </Tabs>
     </>
