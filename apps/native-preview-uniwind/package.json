@@ -114,7 +114,7 @@
           "^build-registry"
         ],
         "outputs": [
-          "{workspaceRoot}/apps/registry-native-ui-docs-zone/public/native-preview-uniwind"
+          "{projectRoot}/dist/web"
         ],
         "options": {
           "args": [
@@ -122,7 +122,7 @@
             "--platform",
             "web",
             "--output-dir",
-            "../registry-native-ui-docs-zone/public/native-preview-uniwind"
+            "dist/web"
           ]
         }
       },
@@ -131,31 +131,6 @@
           "^build",
           "^build-registry"
         ]
-      },
-      "eas:update": {
-        "executor": "nx:run-commands",
-        "dependsOn": [
-          "^build",
-          "^build-registry"
-        ],
-        "options": {
-          "cwd": "{projectRoot}",
-          "parallel": false
-        },
-        "configurations": {
-          "production": {
-            "commands": [
-              "EXPO_NO_BUNDLE_SPLITTING=1 PREVIEW_STYLE=vega eas update --channel vega --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --non-interactive",
-              "PREVIEW_STYLE=luma eas update --channel luma --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=lyra eas update --channel lyra --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=maia eas update --channel maia --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=mira eas update --channel mira --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=nova eas update --channel nova --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=rhea eas update --channel rhea --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=sera eas update --channel sera --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive"
-            ]
-          }
-        }
       }
     },
     "tags": [

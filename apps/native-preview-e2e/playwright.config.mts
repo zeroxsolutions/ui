@@ -14,7 +14,7 @@ export const ENGINES = ['nativewind', 'uniwind'];
 /** Serves both preview exports, which the e2e specs open. */
 export const PREVIEW_SERVER = {
   command: 'pnpm exec nx run @zeroxsolutions/native-preview:serve-static',
-  // Both exports sit in the one public folder, under `/native-preview/` and `/native-preview-uniwind/`; `/` answers 404.
+  // The server copies both exports into one folder, under `/native-preview/` and `/native-preview-uniwind/`; `/` answers 404.
   url: 'http://localhost:8790/native-preview/',
   // A server left on 8790 by an earlier run serves an older export than the one just made, and the suite
   // passes against it. A held port fails the run instead.

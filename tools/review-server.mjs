@@ -14,10 +14,12 @@ const require = createRequire(import.meta.url);
 // typescript's JSON parser reads comments and trailing commas, which wrangler.jsonc carries.
 const ts = require('typescript');
 
-/** The port this server answers on; the zones hold 8787 to 8789 and their inspectors 9229 to 9231. */
+/**
+ * The port this server answers on; the zones hold 8787 to 8789, their inspectors 9229 to 9231, and
+ * `@zeroxsolutions/native-preview:serve-static` 8790.
+ */
 const PORT = 8780;
 const INDEX_PATH = '/__review';
-const THEME_PATH = '/__review/theme';
 
 const PRODUCTION = JSON.parse(readFileSync(join(root, 'packages/ui/registry.json'), 'utf8')).homepage;
 const { PREVIEW_STYLES: STYLES } = require(join(root, 'apps/native-preview/preview-style.js'));
@@ -32,8 +34,11 @@ const NATIVE_EDITOR_DEMOS = [
   'email-editor-read-only-demo',
   'sms-editor-demo',
 ];
-/** The folder each engine's web export is served from, under the native zone. */
-const PREVIEW_EXPORTS = { nativewind: '/native-preview', uniwind: '/native-preview-uniwind' };
+/** Where each engine's web export is served, by `@zeroxsolutions/native-preview:serve-static`. */
+const PREVIEW_EXPORTS = {
+  nativewind: 'http://localhost:8790/native-preview/',
+  uniwind: 'http://localhost:8790/native-preview-uniwind/',
+};
 
 function readWrangler(app) {
   const file = join(root, 'apps', app, 'wrangler.jsonc');
@@ -98,14 +103,6 @@ function pair(label, path, productionPath = path) {
   return `<a href="${escape(path)}">${escape(label)}</a> <a class="prod" href="${escape(PRODUCTION + productionPath)}">prod</a>`;
 }
 
-/**
- * A link that opens `path` in `theme` on a page that takes no `?theme=`: next-themes reads the reader's
- * stored theme, so the helper stores it, as the header's toggle does, and then opens the page.
- */
-function themed(path, theme) {
-  return `${THEME_PATH}${query({ set: theme, to: path })}`;
-}
-
 /** One row per style, one column per theme; `href(style, theme)` gives the local path and its production twin. */
 function matrix(title, href) {
   const rows = STYLES.map((style) => {
@@ -118,31 +115,21 @@ function matrix(title, href) {
   return `<details><summary>${escape(title)}</summary><table>${rows.join('')}</table></details>`;
 }
 
-/** Pages of the web and editor zones take `?style=` and `?theme=` alike, so the production link is the same path. */
-const webPage = (path) => (style, theme) => {
-  const local = path + query({ style, theme });
-  return { local, production: local };
-};
-
-/** A native zone page takes `?style=` alone; its theme is the stored one, so production gets the style only. */
-const nativePage = (path) => (style, theme) => {
-  const production = path + query({ style });
-  return { local: themed(production, theme), production };
-};
-
-const previewExport = (folder, demo) => (style, theme) => {
-  const local = `${folder}/${query({ style, theme, demo })}`;
-  return { local, production: local };
-};
+/**
+ * Pages of the web and editor zones take `?style=` and `?theme=` alike, so the production link is the same path.
+ * `params` are the page's own query, written before the style and the theme.
+ */
+const webPage =
+  (path, params = {}) =>
+  (style, theme) => {
+    const local = path + query({ ...params, style, theme });
+    return { local, production: local };
+  };
 
 function indexPage() {
   const zoneRows = [
     ['registry-ui', ['/', '/docs', '/docs/components/base', '/blocks/base']],
     ['registry-editor-docs-zone', ['/docs/editor', ...WEB_EDITORS.map((name) => `/docs/editor/${name}`)]],
-    [
-      'registry-native-ui-docs-zone',
-      ['/native', '/native/docs', ...NATIVE_ENGINES.map((engine) => `/native/components/${engine}`)],
-    ],
   ]
     .map(([app, paths]) => `<tr><th>${app}</th><td>${paths.map((path) => pair(path, path)).join('<br>')}</td></tr>`)
     .join('');
@@ -151,22 +138,23 @@ function indexPage() {
     matrix('/docs (registry-ui)', webPage('/docs')),
     ...WEB_EDITORS.flatMap((name) => [
       matrix(`/docs/editor/${name} (docs page)`, webPage(`/docs/editor/${name}`)),
+      ...NATIVE_ENGINES.map((engine) => {
+        const params = { platform: 'react-native', engine };
+        return matrix(
+          `/docs/editor/${name}${query(params)} (React Native, ${engine})`,
+          webPage(`/docs/editor/${name}`, params),
+        );
+      }),
       matrix(`/docs/editor/view/${name}-demo (demo alone)`, webPage(`/docs/editor/view/${name}-demo`)),
     ]),
   ];
-  const native = [
-    matrix('/native/docs', nativePage('/native/docs')),
-    ...NATIVE_ENGINES.flatMap((engine) =>
-      WEB_EDITORS.map((name) =>
-        matrix(`/native/components/${engine}/${name}`, nativePage(`/native/components/${engine}/${name}`)),
-      ),
-    ),
-  ];
-  const exports = NATIVE_ENGINES.flatMap((engine) =>
-    NATIVE_EDITOR_DEMOS.map((demo) =>
-      matrix(`${PREVIEW_EXPORTS[engine]} ${demo} (${engine} export)`, previewExport(PREVIEW_EXPORTS[engine], demo)),
-    ),
-  );
+  const exports = NATIVE_EDITOR_DEMOS.map((demo) => {
+    const cells = NATIVE_ENGINES.map((engine) => {
+      const href = PREVIEW_EXPORTS[engine] + query({ demo });
+      return `<td><a href="${escape(href)}">${escape(href)}</a></td>`;
+    });
+    return `<tr><th>${demo}</th>${cells.join('')}</tr>`;
+  }).join('');
 
   const registry = (prefix, names) =>
     STYLES.map(
@@ -181,30 +169,20 @@ table{border-collapse:collapse;margin:.5rem 0 1rem}th,td{border:1px solid #ddd;p
 a.prod{font-size:11px;color:#777}summary{cursor:pointer;margin:.25rem 0}h2{margin-top:2rem}code{background:#f3f3f3;padding:0 .25rem}
 </style></head><body>
 <h1>Registry review</h1>
-<p>One origin for the three zones, routed by path as <a href="${PRODUCTION}">${PRODUCTION}</a> routes them. Each link is
+<p>One origin for the zones, routed by path as <a href="${PRODUCTION}">${PRODUCTION}</a> routes them. Each link is
 followed by <span class="prod" style="color:#777">prod</span>, the same page on production.</p>
-<p>Switching: pages of <code>registry-ui</code> and <code>registry-editor-docs-zone</code> take <code>?style=</code> and
-<code>?theme=light|dark</code> in the address. Pages of <code>registry-native-ui-docs-zone</code> take <code>?style=</code> only;
-their theme is the one stored by the header's theme toggle, so the links here go through <code>${THEME_PATH}</code>, which
-stores it first. The native previews' exports take <code>?style=</code>, <code>?theme=</code> and <code>?demo=</code>.
-Every page also keeps its own style picker and theme toggle in the header.</p>
+<p>Switching: pages take <code>?style=</code> and <code>?theme=light|dark</code> in the address, and keep their own style
+picker and theme toggle in the header. The native previews' exports take <code>?style=</code>, <code>?theme=</code> and
+<code>?demo=</code>.</p>
 <h2>Zones</h2><table>${zoneRows}</table>
-<h2>Web: every style, light and dark</h2>${web.join('')}
-<h2>Native docs: every style, light and dark</h2>${native.join('')}
-<h2>Native editor demos: web exports, both engines</h2>${exports.join('')}
+<h2>Web and React Native: every style, light and dark</h2>${web.join('')}
+<h2>Preview exports</h2>
+<table><tr><th>demo</th>${NATIVE_ENGINES.map((engine) => `<th>${engine}</th>`).join('')}</tr>${exports}</table>
 <h2>Registry JSON</h2>
 <h3>Web (registry-ui)</h3><table>${registry('base-', ['registry', ...WEB_EDITORS])}</table>
-<h3>NativeWind (registry-native-ui-docs-zone)</h3><table>${registry('nativewind-', ['registry', ...WEB_EDITORS])}</table>
-<h3>Uniwind (registry-native-ui-docs-zone)</h3><table>${registry('uniwind-', ['registry', ...WEB_EDITORS])}</table>
+<h3>NativeWind (registry-ui)</h3><table>${registry('nativewind-', ['registry', ...WEB_EDITORS])}</table>
+<h3>Uniwind (registry-ui)</h3><table>${registry('uniwind-', ['registry', ...WEB_EDITORS])}</table>
 </body></html>`;
-}
-
-/** Stores `set` as next-themes' theme and opens `to`, a path on this origin. */
-function themePage(url) {
-  const theme = url.searchParams.get('set');
-  const to = url.searchParams.get('to') ?? '/';
-  if (!THEMES.includes(theme) || !to.startsWith('/') || to.startsWith('//')) return null;
-  return `<!doctype html><meta charset="utf-8"><script>localStorage.setItem('theme',${JSON.stringify(theme)});location.replace(${JSON.stringify(to)})</script>`;
 }
 
 const server = createServer((req, res) => {
@@ -212,12 +190,6 @@ const server = createServer((req, res) => {
   if (url.pathname === INDEX_PATH || url.pathname === `${INDEX_PATH}/`) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(indexPage());
-    return;
-  }
-  if (url.pathname === THEME_PATH) {
-    const page = themePage(url);
-    res.writeHead(page ? 200 : 400, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(page ?? 'set must be light or dark, and to a path on this origin\n');
     return;
   }
   forward(req, res);

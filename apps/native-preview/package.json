@@ -115,7 +115,7 @@
           "^build-registry"
         ],
         "outputs": [
-          "{workspaceRoot}/apps/registry-native-ui-docs-zone/public/native-preview"
+          "{projectRoot}/dist/web"
         ],
         "options": {
           "args": [
@@ -123,16 +123,23 @@
             "--platform",
             "web",
             "--output-dir",
-            "../registry-native-ui-docs-zone/public/native-preview"
+            "dist/web"
           ]
         }
       },
       "serve-static": {
         "executor": "nx:run-commands",
         "continuous": true,
+        "dependsOn": [
+          "export",
+          {
+            "projects": "@zeroxsolutions/native-preview-uniwind",
+            "target": "export"
+          }
+        ],
         "options": {
           "cwd": "{projectRoot}",
-          "command": "expo serve ../registry-native-ui-docs-zone/public --port 8790"
+          "command": "rm -rf dist/serve && mkdir -p dist/serve && cp -R dist/web dist/serve/native-preview && cp -R ../native-preview-uniwind/dist/web dist/serve/native-preview-uniwind && expo serve dist/serve --port 8790"
         }
       },
       "test": {
@@ -140,31 +147,6 @@
           "^build",
           "^build-registry"
         ]
-      },
-      "eas:update": {
-        "executor": "nx:run-commands",
-        "dependsOn": [
-          "^build",
-          "^build-registry"
-        ],
-        "options": {
-          "cwd": "{projectRoot}",
-          "parallel": false
-        },
-        "configurations": {
-          "production": {
-            "commands": [
-              "EXPO_NO_BUNDLE_SPLITTING=1 PREVIEW_STYLE=vega eas update --channel vega --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --non-interactive",
-              "PREVIEW_STYLE=luma eas update --channel luma --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=lyra eas update --channel lyra --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=maia eas update --channel maia --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=mira eas update --channel mira --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=nova eas update --channel nova --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=rhea eas update --channel rhea --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive",
-              "PREVIEW_STYLE=sera eas update --channel sera --message \"$GITHUB_SHA\" --environment preview --input-dir dist/update --skip-bundler --non-interactive"
-            ]
-          }
-        }
       }
     },
     "tags": [

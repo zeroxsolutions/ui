@@ -133,6 +133,10 @@
           {
             "projects": "@zeroxsolutions/registry-native-ui-docs-zone",
             "target": "wrangler:dev"
+          },
+          {
+            "projects": "@zeroxsolutions/native-preview",
+            "target": "serve-static"
           }
         ],
         "options": {
