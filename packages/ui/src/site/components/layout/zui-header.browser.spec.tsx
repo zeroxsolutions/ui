@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { layOutAt, outOfReach } from '../../../../test/reach';
-import '../../../../test/visual.css';
+import '../../../../test/docs-zone.css';
 import { TestHost } from '../../../test/test-host';
 import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
 import { Button } from '../../../../registry/bases/base-ui/ui/button';

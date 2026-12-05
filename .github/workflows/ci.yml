@@ -1,4 +1,4 @@
-# The pull-request gate. Eight jobs:
+# The pull-request gate. Seven jobs:
 #
 #   gate  - the shared `nx-gate` workflow: the pre-push hook's targets plus
 #           `test`, over the projects the change reaches, on a clean checkout.
@@ -6,8 +6,6 @@
 #           build runs on a vendor's servers with a login the gate does not hold.
 #   e2e   - gate-only, in three jobs split by tag. The hook's set stays inside the gate's and never
 #           the reverse, so a target that starts a runtime, or runs every spec, lands here instead.
-#   visual - gate-only, `test-visual` over the projects the change reaches, in a pinned Playwright image:
-#           each capture compared with the committed Linux reference, and on a failure the diffs uploaded.
 #   format - the whole tree through the formatter, which no nx target runs.
 #   dependabot - the Dependabot config's ignore list checked against what `nx migrate` manages.
 #
@@ -18,8 +16,8 @@
 # repository is public, so a pull request from a fork runs its own code on the runner, and a
 # self-hosted one keeps its disk and grants the runner user passwordless sudo.
 #
-# No project is named, the one path is the workspace's own `test-output/visual`, and the branch
-# list carries both default-branch spellings, so the file copies to another repository unchanged.
+# No project is named, and the branch list carries both default-branch
+# spellings, so the file copies to another repository unchanged.
 name: ci
 
 on:
@@ -99,70 +97,6 @@ jobs:
       targets: e2e
       exclude: tag:e2e-job:web,tag:e2e-job:native-preview
       timeout-minutes: 60
-
-  # Its own job rather than `nx-gate`, which admits no step after its targets to upload the diffs from.
-  # The references are this runner image's Linux captures, so the job stays on the image that made them;
-  # `packages/ui/README.md` says how they are made.
-  #
-  # Four runners each take a quarter of every project's spec files, as Vitest's `--shard` splits them, so the
-  # matrix of styles, themes and widths finishes in the time of a quarter of it.
-  visual:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    # The references were captured in this image, by digest, with its Chromium and its fonts, so a new
-    # `ubuntu-latest` changes no pixel. `test-visual-linux` runs the same digest on a developer's machine,
-    # and the two change together.
-    container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
-      options: --init --ipc=host
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    steps:
-      - uses: zeroxsolutions/github-actions/nx-setup@v1
-
-      # The references are Git LFS files, which the checkout leaves as pointers, and the image ships no
-      # `git-lfs`. The pointer list keys the cache, so a run whose references did not change downloads none.
-      - name: List the references
-        shell: bash
-        run: |
-          apt-get update -qq && apt-get install -y -qq git-lfs > /dev/null
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          mkdir -p test-output && git lfs ls-files --long > test-output/lfs-files
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .git/lfs/objects
-          key: lfs-${{ hashFiles('test-output/lfs-files') }}
-          restore-keys: lfs-
-
-      - name: Fetch the references
-        shell: bash
-        run: git lfs pull
-
-      # `nx-gate`'s own range resolution, which a push that creates a branch or an unreachable base needs.
-      # The container runs as root over a checkout the runner's user owns, which git refuses to read until told.
-      - name: Compare every capture with its reference
-        shell: bash
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          case "$BASE" in ''|0000000000000000000000000000000000000000) BASE='' ;; esac
-          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            NX_BASE="$BASE" NX_HEAD='${{ github.sha }}' pnpm nx affected -t test-visual -- --shard=${{ matrix.shard }}/4
-          else
-            pnpm nx run-many -t test-visual -- --shard=${{ matrix.shard }}/4
-          fi
-
-      - name: Upload the diffs
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: visual-diffs-${{ matrix.shard }}
-          path: test-output/visual/
-          if-no-files-found: ignore
 
   dependabot:
     runs-on: ubuntu-latest

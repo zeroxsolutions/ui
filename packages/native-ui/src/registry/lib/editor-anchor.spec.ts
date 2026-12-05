@@ -12,7 +12,7 @@ describe('anchorOf', () => {
 describe('popoverPlacement', () => {
   /** A tablet's window in landscape. */
   const TABLET = { width: 1024, height: 768 };
-  /** The Block type key under the document's toolbar on that tablet, as the visual suite found it. */
+  /** The Block type key under the document's toolbar on that tablet, as measured. */
   const KEY = { x: 366, y: 329, width: 32, height: 32 };
   /** The Block type panel's own height. */
   const BLOCK_TYPE_PANEL = 466;

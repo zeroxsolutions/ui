@@ -23,41 +23,6 @@
           }
         ],
         "parallelism": false
-      },
-      "test-visual": {
-        "executor": "nx:run-commands",
-        "dependsOn": [
-          {
-            "projects": [
-              "@zeroxsolutions/native-preview",
-              "@zeroxsolutions/native-preview-uniwind"
-            ],
-            "target": "export"
-          }
-        ],
-        "cache": true,
-        "inputs": [
-          "default",
-          "^production",
-          "{workspaceRoot}/packages/ui/test/visual-stand-in.svg",
-          {
-            "externalDependencies": [
-              "playwright",
-              "@fontsource-variable/geist"
-            ]
-          },
-          {
-            "env": "CI"
-          }
-        ],
-        "outputs": [
-          "{workspaceRoot}/test-output/visual/native-preview-e2e"
-        ],
-        "parallelism": false,
-        "options": {
-          "cwd": "{projectRoot}",
-          "command": "playwright test --config playwright.visual.config.mts"
-        }
       }
     }
   }

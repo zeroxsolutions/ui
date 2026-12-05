@@ -8,6 +8,6 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["playwright.config.mts", "playwright.visual.config.mts", "src/**/*.ts", "src/**/*.js"],
+  "include": ["playwright.config.mts", "src/**/*.ts", "src/**/*.js"],
   "exclude": ["out-tsc", "test-output"]
 }

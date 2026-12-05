@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import '../../../../../test/visual.css';
+import '../../../../../test/docs-zone.css';
 import {
   MarkerTableOfContents,
   MarkerTableOfContentsItem,

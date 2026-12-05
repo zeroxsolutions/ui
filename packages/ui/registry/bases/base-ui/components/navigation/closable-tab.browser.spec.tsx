@@ -6,7 +6,7 @@ import { render } from 'vitest-browser-react';
 
 import { ItemActions, ItemContent } from '@/registry/bases/base-ui/ui/item';
 
-import '../../../../../test/visual.css';
+import '../../../../../test/docs-zone.css';
 import { centreOf, touch } from '../../../../../test/pointer';
 
 import {

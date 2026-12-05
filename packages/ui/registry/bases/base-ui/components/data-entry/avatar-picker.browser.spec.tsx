@@ -8,7 +8,7 @@ import { render } from 'vitest-browser-react';
 
 import { drawingIn, expectPlaying, expectStill, playMotion, settled } from '../../../../../test/motion';
 import { centreOf, type Point } from '../../../../../test/pointer';
-import '../../../../../test/visual.css';
+import '../../../../../test/docs-zone.css';
 
 import { Tabs, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
 

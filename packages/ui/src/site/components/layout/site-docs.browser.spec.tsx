@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import '../../../../test/visual.css';
+import '../../../../test/docs-zone.css';
 import { TestHost } from '../../../test/test-host';
 
 import { SiteDocs } from './site-docs';

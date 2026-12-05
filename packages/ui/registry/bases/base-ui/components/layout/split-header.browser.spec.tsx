@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { drawnControls, layOutAt, outOfReach } from '../../../../../test/reach';
-import '../../../../../test/visual.css';
+import '../../../../../test/docs-zone.css';
 import { PLATFORM_STYLES } from '../../../../../src/site/constants/platform-styles';
 import { TestHost } from '../../../../../src/test/test-host';
 

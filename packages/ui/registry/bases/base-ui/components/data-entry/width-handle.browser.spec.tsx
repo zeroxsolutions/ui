@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 import { centreOf, mouse, type Point } from '../../../../../test/pointer';
-import '../../../../../test/visual.css';
+import '../../../../../test/docs-zone.css';
 
 import { WidthHandle } from './width-handle';
 

@@ -9,7 +9,7 @@ import { collectUiContributions } from '@zeroxsolutions/editor-core/document/ui/
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { findElement } from '../../../../../../src/test/document-editor';
-import STAND_IN_IMAGE from '../../../../../../test/visual-stand-in.svg?raw';
+import STAND_IN_IMAGE from '../../../../../../test/stand-in.svg?raw';
 import { playMotion } from '../../../../../../test/motion';
 import { clickTooltipOf } from '../../../../../../test/tooltip';
 import { heldUpload, pasteImage } from '../../../../../../test/uploads';

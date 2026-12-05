@@ -11,7 +11,7 @@ const CHROMIUM_ONLY_TAG = /@chromium-only/;
 /** The styling engines whose preview exports the suite opens; `openDemo` reads the project's `engine`. */
 export const ENGINES = ['nativewind', 'uniwind'];
 
-/** Serves both preview exports, which the e2e and the visual suites open. */
+/** Serves both preview exports, which the e2e specs open. */
 export const PREVIEW_SERVER = {
   command: 'pnpm exec nx run @zeroxsolutions/native-preview:serve-static',
   // Both exports sit in the one public folder, under `/native-preview/` and `/native-preview-uniwind/`; `/` answers 404.

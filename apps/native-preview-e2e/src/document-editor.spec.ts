@@ -210,7 +210,7 @@ test("a tap on a block's grip opens the block menu on a phone", async ({ page })
   await expect(textbox).toBeVisible(DRAWN);
   await textbox.getByRole('heading', { name: 'Weekend in Hoi An' }).click();
 
-  // The grip is drawn beside the contenteditable, not inside it, as the visual suite's block menu capture finds it.
+  // The grip is drawn beside the contenteditable, not inside it.
   await page.getByRole('button', { name: 'Block handle' }).click();
 
   const panel = page.getByRole('dialog', { name: 'Block actions' });

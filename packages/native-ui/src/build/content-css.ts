@@ -177,7 +177,7 @@ function inlineFonts(css: Root, from: string): void {
 /**
  * The CSS of the web editor's content in `style`, light and dark: Tailwind 4 compiled once over the web
  * registry's stylesheet, the editor's, then upstream's and zui's sheets of `style` in the components layer,
- * in the order `packages/ui/test/visual.css` imports them, since a slot applies utilities only the first
+ * in the order `packages/ui/test/docs-zone.css` imports them, since a slot applies utilities only the first
  * defines. Only the classes written in the closure are generated.
  *
  * Every rule applies under an element with the class `style-<style>`, and to that element; `.dark` on it
