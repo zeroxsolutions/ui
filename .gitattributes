@@ -1,0 +1,2 @@
+packages/ui/visual-baselines/**/*.png filter=lfs diff=lfs merge=lfs -text
+apps/native-preview-e2e/visual-baselines/**/*.png filter=lfs diff=lfs merge=lfs -text

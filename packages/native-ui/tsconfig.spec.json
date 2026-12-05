@@ -4,7 +4,13 @@
     "outDir": "./out-tsc/jest",
     "jsx": "react-jsx",
     "types": ["jest", "node"],
+    "lib": ["es2023", "dom"],
+    // The editor's panels load with `import('./panel')`, which nodenext reads as ESM and asks an extension of.
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "moduleSuffixes": [".nativewind", ""],
+    // content-css.testing.ts runs under node, which resolves an import only by its written extension.
+    "allowImportingTsExtensions": true,
     "paths": { "@/*": ["./dist/src/nativewind-vega/*"], "@styles/*": ["./dist/src/nativewind-*"] }
   },
   "files": ["src/test-setup.ts"],
@@ -20,7 +26,12 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/**/*.testing.ts",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "src/registry/components/editor/**/*.ts",
+    "src/registry/components/editor/**/*.tsx",
+    "src/registry/lib/editor-*.ts",
+    "src/registry/lib/native-uploads.ts",
+    "src/registry/lib/open-link.ts"
   ],
   "references": [
     {

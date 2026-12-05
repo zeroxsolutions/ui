@@ -2,8 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
-import { ComponentPreview } from '@zeroxsolutions/ui/site/components/data-display/component-preview';
-import { IconGallery } from '@zeroxsolutions/ui/site/components/data-display/icon-gallery';
+import { DevicePreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
+import {
+  IconGallery,
+  IconGalleryInstall,
+  IconGallerySearch,
+  useIconGallery,
+} from '@zeroxsolutions/ui/site/components/data-display/icon-gallery';
 import type { IconSet } from '@zeroxsolutions/ui/site/lib/icon-sets';
 import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 
@@ -17,19 +22,14 @@ import { NativePreviewFrame, type NativePreviewFrameHandle } from './native-prev
 
 interface NativeIconGalleryFrameProps {
   engine: NativeEngine;
-  /** What the reader typed in the page's search box, which the demo narrows its grid to. */
-  query: string;
-  /** The item name of the icon picked, whose tile the demo marks. */
-  picked: string | undefined;
-  /** Picks the icon with this item name, tapped in the demo. */
-  onPick: (name: string) => void;
 }
 
 /**
  * The gallery demo in the engine's preview, which draws the icons. It sends the demo the search and the pick once
  * the demo says it listens, and again as either changes, and hands on the icon tapped there.
  */
-function NativeIconGalleryFrame({ engine, query, picked, onPick }: NativeIconGalleryFrameProps): ReactNode {
+function NativeIconGalleryFrame({ engine }: NativeIconGalleryFrameProps): ReactNode {
+  const { query, picked, onPick } = useIconGallery();
   const frame = useRef<NativePreviewFrameHandle>(null);
   const ready = useRef(false);
   // The latest of each, read by a message handler the frame keeps for as long as it shows one page.
@@ -53,9 +53,9 @@ function NativeIconGalleryFrame({ engine, query, picked, onPick }: NativeIconGal
   }, []);
 
   return (
-    <ComponentPreview>
+    <DevicePreview data-slot="native-icon-gallery-frame">
       <NativePreviewFrame ref={frame} engine={engine} demo={ICON_GALLERY_DEMO} onMessage={onMessage} />
-    </ComponentPreview>
+    </DevicePreview>
   );
 }
 
@@ -67,17 +67,21 @@ interface NativeIconGalleryProps {
 
 /**
  * The gallery of the native icons: the page's search box and install panel, around the engine's preview drawing
- * the icons in a frame. On the client side, since its grid is a function.
+ * the icons in a frame.
  */
 function NativeIconGallery({ engine, sets }: NativeIconGalleryProps): ReactNode {
   return (
-    <IconGallery
-      sets={sets}
-      renderGrid={({ query, picked, onPick }) => (
-        <NativeIconGalleryFrame engine={engine} query={query} picked={picked} onPick={onPick} />
-      )}
-      usage={nativeIconUsage}
-    />
+    <IconGallery data-slot="native-icon-gallery" sets={sets} usage={nativeIconUsage}>
+      <IconGallerySearch />
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
+          <NativeIconGalleryFrame engine={engine} />
+        </div>
+        <div className="lg:sticky lg:top-20 lg:w-96">
+          <IconGalleryInstall />
+        </div>
+      </div>
+    </IconGallery>
   );
 }
 

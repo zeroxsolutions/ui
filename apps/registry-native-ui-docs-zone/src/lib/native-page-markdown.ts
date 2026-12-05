@@ -3,8 +3,10 @@ import { Children, isValidElement, type ReactNode } from 'react';
 
 import { DEFAULT_NATIVE_ENGINE, NATIVE_ENGINE_LABELS } from '@zeroxsolutions/ui/site/constants/native-engines';
 import { PLATFORM_STYLES } from '@zeroxsolutions/ui/site/constants/platform-styles';
-import { nativeComponentsJson, nativeInstallCommands } from '@zeroxsolutions/native-ui-docs-web/lib/native-install';
+import { nativeComponentsJson, nativeAddCommands } from '@zeroxsolutions/native-ui-docs-web/lib/native-install';
+import { nativePublishedItems } from '@zeroxsolutions/native-ui-docs-web/lib/native-published-items';
 import type { nativeDocsSource } from '@/lib/native-source';
+import { roleListMarkdown } from '@zeroxsolutions/ui/site/lib/role-groups';
 import { pageMarkdownDocument } from '@zeroxsolutions/ui/site/lib/page-markdown';
 import { withNativeEngine } from '@zeroxsolutions/native-ui-docs-web/lib/native-location';
 import { registryHomepage } from '@/lib/registry';
@@ -55,9 +57,9 @@ function nativeMarkdownComponents({ engine, style }: NativeMarkdownOf) {
       if (engine) return ['\n', panels.find((panel) => panel.engine === engine)?.children, '\n\n'];
       return panels.map((panel) => [`\n**${NATIVE_ENGINE_LABELS[panel.engine]}**\n\n`, panel.children, '\n\n']);
     },
-    InstallCommand: ({ name }: { name: string }): ReactNode => {
+    AddCommand: ({ name }: { name: string }): ReactNode => {
       asMarkdown();
-      const commands = nativeInstallCommands(name, install);
+      const commands = nativeAddCommands(name, install);
       return [
         `\n\`\`\`bash\n${commands.registry}\n\`\`\`\n\n`,
         'Or by its URL, for an app without the `@zui` entry in `components.json`:\n\n',
@@ -67,6 +69,10 @@ function nativeMarkdownComponents({ engine, style }: NativeMarkdownOf) {
     ComponentsJson: (props: { engine: NativeEngine }): ReactNode => {
       asMarkdown();
       return `\n\`\`\`json title="components.json"\n${nativeComponentsJson({ ...install, engine: props.engine })}\n\`\`\`\n\n`;
+    },
+    ComponentsList: (): ReactNode => {
+      asMarkdown();
+      return `\n${roleListMarkdown(nativePublishedItems(engine ?? DEFAULT_NATIVE_ENGINE))}\n`;
     },
     // `code` is the demo's source, which `remarkNativeDemoSource` gives the element as the page compiles.
     NativePreview: ({ name, code }: { name: string; code?: string }): ReactNode => {

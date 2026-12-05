@@ -2,19 +2,14 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { smsProfile } from '@zeroxsolutions/editor-core/profiles/index';
-
 import { SmsEditor } from '@/registry/bases/base-ui/editor/profiles/sms/sms-editor';
+import { smsEditorDemoBody, smsEditorDemoProfile } from '@/registry/bases/base-ui/examples/sms-editor-demo.content';
 
-const profile = smsProfile({ variables: [{ name: 'code', type: 'string', label: 'Code', sampleValue: '482913' }] });
-
-/** A one-segment sign-in code message; the meter counts what the code will cost once it is filled in. */
+/** A one-segment sign-in code message. The meter counts `{{code}}` as its literal text, not the code it stands for. */
 function SmsEditorDemo(): ReactNode {
-  const [body, setBody] = useState('Trip Vietnam: your code is {{code}}. It expires in 10 minutes.');
+  const [body, setBody] = useState(smsEditorDemoBody);
   return (
-    <div className="w-full max-w-md">
-      <SmsEditor label="Message" profile={profile} value={body} onChange={setBody} />
-    </div>
+    <SmsEditor label="Message" profile={smsEditorDemoProfile} value={body} onChange={setBody} className="max-w-2xl" />
   );
 }
 

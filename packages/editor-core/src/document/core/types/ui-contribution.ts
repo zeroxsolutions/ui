@@ -1,3 +1,5 @@
+import type { IEditor } from './editor.js';
+
 /**
  * UI a feature contributes to the editor chrome (see the `editor-feature-api`
  * spec). Each item is declarative and refers to a command **by name** — it holds
@@ -43,6 +45,24 @@ export interface BlockMenuItem {
   icon?: unknown;
   command: string;
   args?: unknown;
+  /** Draws the item as a destructive action. */
+  destructive?: boolean;
   /** Renders a divider before this item. */
   separatorBefore?: boolean;
+  /** Items sharing a group render as one labelled submenu of radio items. */
+  group?: string;
+  /** Draws an item outside a group as a checkbox, checked while `active`. */
+  checkbox?: boolean;
+  /** Whether the item applies to the selected block; one that does not is left out of the menu. Default: it does. */
+  visible?(editor: IEditor): boolean;
+  /** Whether the item is the block's current choice: its radio, or its checkbox, is checked. */
+  active?(editor: IEditor): boolean;
+  /** Why the item cannot run now, or `null` when it can: it renders disabled and names the reason. */
+  disabledReason?(editor: IEditor): string | null;
+  /**
+   * The items drawn in this item's place, read each time the menu opens, for items that follow what changes
+   * while the editor is open, such as a host's declarations or its words. The item itself is not drawn and its
+   * command does not run.
+   */
+  items?(editor: IEditor): BlockMenuItem[];
 }

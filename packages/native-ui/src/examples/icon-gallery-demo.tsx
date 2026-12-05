@@ -12,7 +12,7 @@ import {
 
 // Its own chunk on the web: every style's demos share one bundle, which would otherwise carry each style's copy of
 // the whole set to every page that frames any demo.
-const IconGalleryGrid = lazy(() =>
+const IconGalleryDemoGrid = lazy(() =>
   import('./icon-gallery-grid').then(({ IconGalleryGrid: Grid }) => ({ default: Grid })),
 );
 
@@ -48,7 +48,7 @@ function IconGalleryDemo(): ReactNode {
 
   return (
     <Suspense fallback={<Text className="text-muted-foreground">Loading the icons</Text>}>
-      <IconGalleryGrid query={query} typed={typed} picked={picked} onPick={pick} />
+      <IconGalleryDemoGrid query={query} typed={typed} picked={picked} onPick={pick} />
     </Suspense>
   );
 }

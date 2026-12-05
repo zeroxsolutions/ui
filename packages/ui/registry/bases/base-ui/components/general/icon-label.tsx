@@ -17,13 +17,13 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
  *   </Tooltip>
  *   <Input id="rotation" type="number" />
  *
- * An svg child with no `size-*` class of its own is drawn at `size-3`.
+ * An svg child with no `size-*` class of its own is drawn at the style's size.
  */
 function IconLabel({ className, ...props }: ComponentProps<'label'>): ReactNode {
   return (
     <label
       data-slot="icon-label"
-      className={cn("text-muted-foreground flex items-center [&_svg:not([class*='size-'])]:size-3", className)}
+      className={cn('cn-icon-label text-muted-foreground flex items-center', className)}
       {...props}
     />
   );

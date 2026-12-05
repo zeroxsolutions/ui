@@ -4,11 +4,11 @@ import {
   Platform,
   View,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -76,12 +76,13 @@ interface CarouselOptions {
   containScroll?: 'trimSnaps' | 'keepSnaps' | false;
 }
 
-type CarouselProps = ViewProps & {
-  opts?: CarouselOptions;
-  orientation?: 'horizontal' | 'vertical';
-  /** Called with the carousel's api once it is mounted. */
-  setApi?: (api: CarouselApi | undefined) => void;
-};
+type CarouselProps = ViewProps &
+  Pick<KeyDownProps, 'onKeyDownCapture'> & {
+    opts?: CarouselOptions;
+    orientation?: 'horizontal' | 'vertical';
+    /** Called with the carousel's api once it is mounted. */
+    setApi?: (api: CarouselApi | undefined) => void;
+  };
 
 /** Where a slide sits along the row, and how long it is. */
 interface SlidePlace {
@@ -428,7 +429,7 @@ function Carousel({
           role="region"
           {...(WEB ? { 'aria-roledescription': 'carousel' } : {})}
           className={cn('relative', className)}
-          onKeyDownCapture={onKeyDown}
+          {...({ onKeyDownCapture: onKeyDown } satisfies KeyDownProps)}
           {...props}
         >
           {children}

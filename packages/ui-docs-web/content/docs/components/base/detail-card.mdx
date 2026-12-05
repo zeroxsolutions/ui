@@ -1,0 +1,132 @@
+---
+title: Detail Card
+description: 'The details of one thing: an identity header composed from Item parts over titled sections.'
+---
+
+<ExamplePreview name="detail-card-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/detail-card
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add class-variance-authority
+```
+
+<Step>Add the components it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils
+```
+
+<Step>Copy the component into `components/data-display/detail-card.tsx`.</Step>
+
+<ComponentSource name="detail-card" title="components/data-display/detail-card.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DetailCard, DetailCardIndicator, DetailCardSection } from '@/components/data-display/detail-card';
+```
+
+```tsx
+<DetailCard>
+  <Item size="xs">
+    <ItemMedia>
+      <Avatar />
+    </ItemMedia>
+    <ItemContent>
+      <ItemTitle>Ada Lovelace</ItemTitle>
+      <ItemDescription>Analyst</ItemDescription>
+    </ItemContent>
+    <ItemFooter>
+      <code className="text-muted-foreground text-xs">ada@example.com</code>
+    </ItemFooter>
+  </Item>
+  <DetailCardSection>
+    <Item size="xs">
+      <ItemMedia>
+        <DetailCardIndicator tone="chart-2" />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>Time zone</ItemTitle>
+      </ItemContent>
+      <ItemActions>UTC+1</ItemActions>
+    </Item>
+  </DetailCardSection>
+</DetailCard>
+```
+
+It fits a `HoverCardContent`: compose the identity header from `Item` parts, then one
+`DetailCardSection` per detail. Use it for what one person, product or model is; for a card that is pressed,
+use [Pressable Card](/docs/components/base/pressable-card) instead.
+
+## Composition
+
+```text
+DetailCard
+|-- Item
+|   |-- ItemMedia
+|   |-- ItemContent
+|   |   |-- ItemTitle
+|   |   `-- ItemDescription
+|   `-- ItemFooter
+`-- DetailCardSection
+    `-- Item
+        |-- ItemMedia
+        |   `-- DetailCardIndicator
+        |-- ItemContent
+        |   `-- ItemTitle
+        `-- ItemActions
+```
+
+## API reference
+
+### DetailCard
+
+Renders a `div` and takes every prop a `div` takes. The identity header and every section stack in a vertical
+flex. It sets `data-slot="detail-card"`.
+
+### DetailCardIndicator
+
+Renders a `span` and takes every prop a `span` takes, plus:
+
+| Prop   | Type                                                                       | Default |
+| ------ | -------------------------------------------------------------------------- | ------- |
+| `tone` | `'muted' \| 'chart-1' \| 'chart-2' \| 'chart-3' \| 'chart-4' \| 'chart-5'` | `muted` |
+
+The accent bar beside a section's title, in one of the theme's chart colours, or muted when no tone is given. It
+is hidden from assistive technology. It sets `data-slot="detail-card-indicator"` and `aria-hidden`.
+
+### DetailCardSection
+
+Renders a `div` and takes every prop a `div` takes. A titled section inside a `DetailCard`: an `Item` heading
+row (a `DetailCardIndicator` in its `ItemMedia`, an `ItemTitle`, and an optional `ItemActions` value) over the
+detail lines. It sets `data-slot="detail-card-section"`.

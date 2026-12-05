@@ -3,7 +3,7 @@ title: Emoji Picker
 description: A searchable, categorized emoji grid with an optional frequent row and a category nav, windowed so opening the catalog renders only what is in view.
 ---
 
-<ComponentPreview name="emoji-picker-demo" />
+<ExamplePreview name="emoji-picker-demo" />
 
 ## Installation
 
@@ -57,6 +57,7 @@ import {
   EmojiPicker,
   EmojiPickerContent,
   EmojiPickerEmpty,
+  EmojiPickerFrequent,
   EmojiPickerNav,
   EmojiPickerSearch,
 } from '@/components/data-entry/emoji-picker';
@@ -64,6 +65,7 @@ import {
 
 ```tsx
 <EmojiPicker onSelect={setEmoji}>
+  <EmojiPickerFrequent emojis={recent}>Frequently used</EmojiPickerFrequent>
   <EmojiPickerSearch />
   <EmojiPickerContent>
     <EmojiPickerEmpty>
@@ -78,7 +80,7 @@ import {
 </EmojiPicker>
 ```
 
-The root owns the query, the active category and the rows, and renders nothing of its own; the grid is windowed,
+The root owns the query, the active category and the rows, and stacks its parts in a column; the grid is windowed,
 so opening the roughly 1900-emoji catalog renders one screenful and fetches only the artwork in view. Use it to
 pick an emoji glyph; for the Fluent artwork **style** itself, use
 [Emoji Appearance Toggle Group](/docs/components/base/emoji-appearance-toggle-group).
@@ -87,6 +89,7 @@ pick an emoji glyph; for the Fluent artwork **style** itself, use
 
 ```text
 EmojiPicker
+|-- EmojiPickerFrequent
 |-- EmojiPickerSearch
 |-- EmojiPickerContent
 |   `-- EmojiPickerEmpty
@@ -97,25 +100,36 @@ EmojiPicker
 
 ### EmojiPicker
 
-Holds the query, the active category and the rows in context, and renders nothing of its own:
+Renders a `div` and takes every prop a `div` takes except its own `onSelect`, and holds the query, the active
+category and the rows in context. It sets `data-slot="emoji-picker"`.
 
 | Prop       | Type                      | Default  |
 | ---------- | ------------------------- | -------- |
 | `onSelect` | `(emoji: string) => void` | required |
-| `frequent` | `EmojiPickerFrequent`     | -        |
-| `children` | `ReactNode`               | required |
 
-The consumer composes `EmojiPickerSearch`, `EmojiPickerContent` (holding `EmojiPickerEmpty`) and
-`EmojiPickerNav` as `children`. `frequent` names the recently used row and lists its emoji, most recent first;
-an empty or omitted `frequent` keeps the nav item disabled and drops the section.
+The consumer composes `EmojiPickerSearch`, `EmojiPickerContent` (holding `EmojiPickerEmpty`), `EmojiPickerNav`
+and, for a frequent row, `EmojiPickerFrequent` as `children`.
 
 ### EmojiPickerSearch
 
 Renders shadcn's [`InputGroupInput`](https://ui.shadcn.com/docs/components/base/input-group) inside an
 `InputGroup`, and takes every prop an `input` takes except `value` and `onChange`. Search box bound to the
-picker's query; `placeholder` defaults to `"Search"` and `aria-label` to `"Search emoji"`, and `className`
-places the group. Its search glyph plays on the group's hover and while the box takes focus. It sets
+picker's query; its children are its `<label>`, `Search emoji` when omitted, hidden from sight, `placeholder` defaults to
+`"Search"`, and `className` places the group. Its search glyph plays on the group's hover and while the box takes focus. It sets
 `data-slot="emoji-picker-search"`.
+
+### EmojiPickerFrequent
+
+Adds the frequent row, which the grid draws first and the nav gives an item of its own. It draws no element itself,
+so it can be placed anywhere in the picker.
+
+| Prop       | Type                | Default  |
+| ---------- | ------------------- | -------- |
+| `emojis`   | `readonly string[]` | required |
+| `children` | `ReactNode`         | required |
+
+`children` are the row's heading and its nav item's name. `emojis` are glyphs, most recent first. The picker stores
+nothing; the caller keeps the list. An empty list keeps the nav item, disabled, and drops the section.
 
 ### EmojiPickerContent
 

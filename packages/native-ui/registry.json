@@ -1180,6 +1180,21 @@
       ]
     },
     {
+      "name": "lucide-braces-icon",
+      "type": "registry:ui",
+      "title": "Braces Icon",
+      "description": "An animated braces icon, motion authored in the manner of lucide-animated, whose two braces move apart and back when a control starts it, hidden from screen readers and still under reduced motion.",
+      "dependencies": ["react-native-reanimated", "react-native-svg"],
+      "registryDependencies": ["@zui/icon-motion"],
+      "files": [
+        {
+          "path": "src/registry/icons/lucide/braces-icon.tsx",
+          "type": "registry:ui",
+          "target": "@components/general/lucide/braces-icon.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-brain-icon",
       "type": "registry:ui",
       "title": "Brain Icon",
@@ -6550,6 +6565,21 @@
       ]
     },
     {
+      "name": "lucide-text-align-justify-icon",
+      "type": "registry:ui",
+      "title": "Text Align Justify Icon",
+      "description": "An animated text align justify icon, adapted from lucide-animated, whose middle and bottom lines shrink from the right, and back when a control starts it, hidden from screen readers and still under reduced motion.",
+      "dependencies": ["react-native-reanimated", "react-native-svg"],
+      "registryDependencies": ["@zui/icon-motion"],
+      "files": [
+        {
+          "path": "src/registry/icons/lucide/text-align-justify-icon.tsx",
+          "type": "registry:ui",
+          "target": "@components/general/lucide/text-align-justify-icon.tsx"
+        }
+      ]
+    },
+    {
       "name": "lucide-text-align-start-icon",
       "type": "registry:ui",
       "title": "Text Align Start Icon",
@@ -7437,7 +7467,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A value, or a range of values, picked by dragging a thumb along a track, each thumb announced as adjustable with its value.",
-      "registryDependencies": ["@zui/utils", "@zui/direction"],
+      "registryDependencies": ["@zui/utils", "@zui/direction", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/ui/slider.tsx",
@@ -7452,7 +7482,15 @@
       "title": "Calendar",
       "description": "A month's grid of days on which a day, several days or a range is selected, with today marked and buttons to the previous and next month.",
       "dependencies": ["date-fns", "lucide-react-native"],
-      "registryDependencies": ["@zui/utils", "@zui/button", "@zui/icon", "@zui/select", "@zui/text", "@zui/direction"],
+      "registryDependencies": [
+        "@zui/utils",
+        "@zui/button",
+        "@zui/icon",
+        "@zui/select",
+        "@zui/text",
+        "@zui/direction",
+        "@zui/key-events"
+      ],
       "files": [
         {
           "path": "src/registry/ui/calendar.tsx",
@@ -7467,7 +7505,14 @@
       "title": "Carousel",
       "description": "A row of slides that a swipe or its named previous and next buttons scroll through one snap at a time, with Embla's api.",
       "dependencies": ["lucide-react-native", "react-native-reanimated", "react-native-worklets"],
-      "registryDependencies": ["@zui/utils", "@zui/motion", "@zui/button", "@zui/icon", "@zui/direction"],
+      "registryDependencies": [
+        "@zui/utils",
+        "@zui/motion",
+        "@zui/button",
+        "@zui/icon",
+        "@zui/direction",
+        "@zui/key-events"
+      ],
       "files": [
         {
           "path": "src/registry/ui/carousel.tsx",
@@ -7482,7 +7527,7 @@
       "title": "Resizable",
       "description": "Panels side by side or stacked, sized in percent of their group, with handles that drag the room between two, each announced as adjustable and moved by the arrow keys on the web.",
       "dependencies": ["react-native-reanimated", "react-native-worklets"],
-      "registryDependencies": ["@zui/utils", "@zui/focus-visible", "@zui/direction"],
+      "registryDependencies": ["@zui/utils", "@zui/focus-visible", "@zui/direction", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/ui/resizable.tsx",
@@ -7508,7 +7553,8 @@
         "@zui/motion",
         "@zui/icon",
         "@zui/spinner",
-        "@zui/text"
+        "@zui/text",
+        "@zui/key-events"
       ],
       "files": [
         {
@@ -8061,7 +8107,7 @@
     {
       "name": "hover-card",
       "type": "registry:ui",
-      "title": "Hover Card",
+      "title": "Hover card",
       "description": "A preview of what a link leads to, beside it, opened by a press on a device and by hover on the web, closed by its trigger, a press outside it, the back button or Escape, fading and growing in unless the system asks for reduced motion.",
       "dependencies": ["@rn-primitives/hover-card", "@rn-primitives/portal", "react-native-reanimated"],
       "registryDependencies": ["@zui/utils", "@zui/motion", "@zui/overlay", "@zui/text"],
@@ -8076,7 +8122,7 @@
     {
       "name": "dropdown-menu",
       "type": "registry:ui",
-      "title": "Dropdown Menu",
+      "title": "Dropdown menu",
       "description": "A menu of actions that opens from its trigger, with checkbox and radio items, groups, shortcuts and sub-menus, announced as a menu and closed by an item, a press outside it, the back button or Escape, fading and growing in unless the system asks for reduced motion.",
       "dependencies": [
         "@rn-primitives/dropdown-menu",
@@ -8104,7 +8150,7 @@
     {
       "name": "context-menu",
       "type": "registry:ui",
-      "title": "Context Menu",
+      "title": "Context menu",
       "description": "A menu of actions on an area of the screen, opened by a long press or a right click where it landed, with checkbox and radio items, groups, shortcuts and sub-menus, announced as a menu and closed by an item, a press outside it, the back button or Escape, fading and growing in unless the system asks for reduced motion.",
       "dependencies": [
         "@rn-primitives/context-menu",
@@ -8299,9 +8345,15 @@
       "type": "registry:lib",
       "title": "Charts",
       "description": "Recharts' chart parts in Recharts' names, drawn with react-native-svg: bar, line, area, pie, radar and radial bar charts with their axes, grid, tooltip and legend, coloured through the palette a ChartContainer provides.",
-      "dependencies": ["d3-scale", "d3-shape", "react-native-reanimated", "react-native-svg"],
-      "devDependencies": ["@types/d3-scale", "@types/d3-shape"],
-      "registryDependencies": ["@zui/motion", "@zui/text-children"],
+      "dependencies": [
+        "@types/d3-scale@4.0.9",
+        "@types/d3-shape@3.2.0",
+        "d3-scale",
+        "d3-shape",
+        "react-native-reanimated",
+        "react-native-svg"
+      ],
+      "registryDependencies": ["@zui/motion", "@zui/text-children", "@zui/key-events"],
       "files": [
         {
           "path": "src/registry/lib/charts.tsx",
@@ -8469,6 +8521,19 @@
       ]
     },
     {
+      "name": "key-events",
+      "type": "registry:lib",
+      "title": "Key events",
+      "description": "The types of the key handlers a View takes on the web, and on Android where the app turns key events on, which React Native 0.85's types leave out.",
+      "files": [
+        {
+          "path": "src/registry/lib/key-events.ts",
+          "type": "registry:lib",
+          "target": "@lib/key-events.ts"
+        }
+      ]
+    },
+    {
       "name": "focus-visible",
       "type": "registry:lib",
       "title": "Focus visible",
@@ -8595,7 +8660,7 @@
       "type": "registry:component",
       "title": "Password input",
       "description": "A password field over Input Group whose toggle, named Show password or Hide password, shows or hides the password.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "password-field"],
       "registryDependencies": [
         "@zui/icon",
         "@zui/icon-motion",
@@ -8612,11 +8677,11 @@
       ]
     },
     {
-      "name": "password-strength",
+      "name": "password-strength-card",
       "type": "registry:component",
-      "title": "Password strength",
+      "title": "Password strength card",
       "description": "How strong a password is, as a three-step meter announced when it changes, and which of its requirements it meets, in a small card.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "password-strength"],
       "registryDependencies": [
         "@zui/card",
         "@zui/icon",
@@ -8629,24 +8694,24 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/feedback/password-strength.tsx",
+          "path": "src/registry/components/feedback/password-strength-card.tsx",
           "type": "registry:component",
-          "target": "@components/feedback/password-strength.tsx"
+          "target": "@components/feedback/password-strength-card.tsx"
         }
       ]
     },
     {
-      "name": "code-input",
+      "name": "one-time-code-input",
       "type": "registry:component",
-      "title": "Code input",
+      "title": "One-time code input",
       "description": "A six-character one-time code over Input OTP, as one group of six slots or two groups of three, with 48 high slots that fill the row.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "one-time-code-field"],
       "registryDependencies": ["@zui/input-otp", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/code-input.tsx",
+          "path": "src/registry/components/data-entry/one-time-code-input.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/code-input.tsx"
+          "target": "@components/data-entry/one-time-code-input.tsx"
         }
       ]
     },
@@ -8654,8 +8719,8 @@
       "name": "unsaved-changes-toolbar",
       "type": "registry:component",
       "title": "Unsaved changes toolbar",
-      "description": "A toolbar floating at the top or bottom of its parent while a form has unsaved changes, with a live message and Reset and Save buttons that are disabled while saving.",
-      "categories": ["feedback"],
+      "description": "A toolbar shown while a form has unsaved changes, with a live message and Reset and Save buttons that are disabled while saving.",
+      "categories": ["feedback", "save-bar"],
       "registryDependencies": ["@zui/button", "@zui/spinner", "@zui/text", "@zui/utils"],
       "files": [
         {
@@ -8669,9 +8734,10 @@
       "name": "tab-bar",
       "type": "registry:component",
       "title": "Tab bar",
-      "description": "A bar of top-level destinations at one edge of the screen, a tablist of pressable tab items with an indicator, an icon, a label and a count badge.",
-      "categories": ["navigation"],
-      "registryDependencies": ["@zui/badge", "@zui/icon", "@zui/text", "@zui/utils"],
+      "description": "A bar of top-level destinations in a row or a column, a tablist of pressable tab items with an indicator, an icon, a label and a count badge.",
+      "categories": ["navigation", "nav"],
+      "dependencies": ["class-variance-authority"],
+      "registryDependencies": ["@zui/badge", "@zui/focus-visible", "@zui/icon", "@zui/text", "@zui/utils"],
       "files": [
         {
           "path": "src/registry/components/navigation/tab-bar.tsx",
@@ -8685,8 +8751,8 @@
       "type": "registry:component",
       "title": "Status indicator",
       "description": "A small decorative dot colored by a semantic status tone (online, offline, busy or idle), hidden from screen readers, which can pulse for a state still in progress unless the system asks for reduced motion.",
-      "categories": ["feedback"],
-      "dependencies": ["react-native-reanimated"],
+      "categories": ["feedback", "status"],
+      "dependencies": ["class-variance-authority", "react-native-reanimated"],
       "registryDependencies": ["@zui/motion", "@zui/utils"],
       "files": [
         {
@@ -8700,8 +8766,8 @@
       "name": "unsaved-indicator",
       "type": "registry:component",
       "title": "Unsaved indicator",
-      "description": "The unsaved-changes dot an editor shows on a tab, announced as an image named Unsaved changes.",
-      "categories": ["feedback"],
+      "description": "A dot that marks unsaved changes, such as on a tab, announced as an image named Unsaved changes.",
+      "categories": ["feedback", "unsaved-mark"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -8716,7 +8782,7 @@
       "type": "registry:component",
       "title": "Icon media",
       "description": "A small square that holds one glyph, its background and its glyph tinted through the caller's className, announced as an image when it is given a label.",
-      "categories": ["general"],
+      "categories": ["general", "icon-frame"],
       "registryDependencies": ["@zui/icon", "@zui/text", "@zui/utils"],
       "files": [
         {
@@ -8731,7 +8797,7 @@
       "type": "registry:component",
       "title": "Icon label",
       "description": "A label whose icon stands in for a field's text in a dense panel, named for a screen reader by its aria-label, tied to its input through nativeID and sizing an Icon with no size of its own to a compact glyph.",
-      "categories": ["general"],
+      "categories": ["general", "field-label"],
       "dependencies": ["@rn-primitives/label"],
       "registryDependencies": ["@zui/icon", "@zui/text", "@zui/utils"],
       "files": [
@@ -8747,7 +8813,7 @@
       "type": "registry:component",
       "title": "Meteors",
       "description": "A decorative background of meteors falling across their parent, each a dot trailing a fading line, hidden from screen readers and drawn not at all when the system asks for reduced motion.",
-      "categories": ["general"],
+      "categories": ["general", "background"],
       "dependencies": ["lucide-react-native", "react-native-reanimated", "react-native-svg"],
       "registryDependencies": ["@zui/icon", "@zui/motion", "@zui/utils"],
       "files": [
@@ -8763,7 +8829,7 @@
       "type": "registry:component",
       "title": "Animated grid pattern",
       "description": "A decorative grid of lines across its parent in which cells fade in and out at random, hidden from screen readers and drawn still when the system asks for reduced motion.",
-      "categories": ["general"],
+      "categories": ["general", "background"],
       "dependencies": ["lucide-react-native", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "registryDependencies": ["@zui/icon", "@zui/motion", "@zui/utils"],
       "files": [
@@ -8779,7 +8845,7 @@
       "type": "registry:component",
       "title": "Center",
       "description": "A box that centers its children on both axes, stretched or kept to its content's width, with its element swappable through render.",
-      "categories": ["layout"],
+      "categories": ["layout", "alignment"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@zui/utils"],
       "files": [
@@ -8795,7 +8861,7 @@
       "type": "registry:component",
       "title": "Page container",
       "description": "The centered, max-width content column of a full-width surface, sized from a named max-width scale.",
-      "categories": ["layout"],
+      "categories": ["layout", "container"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@zui/utils"],
       "files": [
@@ -8811,7 +8877,7 @@
       "type": "registry:component",
       "title": "Panel header",
       "description": "The top strip of a side panel: one or more rows of a title and trailing actions over a bottom border.",
-      "categories": ["layout"],
+      "categories": ["layout", "title-bar"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -8826,7 +8892,7 @@
       "type": "registry:component",
       "title": "Panel row",
       "description": "One row of a property section, its fields beside a trailing action column that keeps every row's right edge aligned.",
-      "categories": ["layout"],
+      "categories": ["layout", "field-row"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -8841,7 +8907,7 @@
       "type": "registry:component",
       "title": "Panel field group",
       "description": "The tight grid for paired and triplet inputs in a property panel, with any number of columns.",
-      "categories": ["layout"],
+      "categories": ["layout", "field-grid"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -8856,7 +8922,7 @@
       "type": "registry:component",
       "title": "Collapsible card",
       "description": "A collapsible card with a header and body, open by default, on a card, muted or plain surface, whose trigger is announced as a button with its expanded state.",
-      "categories": ["layout"],
+      "categories": ["general", "card"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": [
         "@zui/button",
@@ -8871,9 +8937,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/layout/collapsible-card.tsx",
+          "path": "src/registry/components/general/collapsible-card.tsx",
           "type": "registry:component",
-          "target": "@components/layout/collapsible-card.tsx"
+          "target": "@components/general/collapsible-card.tsx"
         }
       ]
     },
@@ -8882,7 +8948,7 @@
       "type": "registry:component",
       "title": "Reasoning collapsible",
       "description": "A thinking disclosure that opens itself while a reasoning stream is live, pulses its label meanwhile unless the system asks for reduced motion, and closes shortly after the stream ends.",
-      "categories": ["layout"],
+      "categories": ["feedback", "reasoning"],
       "dependencies": ["react-native-reanimated"],
       "registryDependencies": [
         "@zui/button",
@@ -8899,9 +8965,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/layout/reasoning-collapsible.tsx",
+          "path": "src/registry/components/feedback/reasoning-collapsible.tsx",
           "type": "registry:component",
-          "target": "@components/layout/reasoning-collapsible.tsx"
+          "target": "@components/feedback/reasoning-collapsible.tsx"
         },
         {
           "path": "src/registry/hooks/use-reasoning-collapsible.ts",
@@ -8915,7 +8981,7 @@
       "type": "registry:component",
       "title": "Copy button",
       "description": "An icon button that copies its value to the clipboard, showing a check and taking its copied name until its timeout resets it, and telling screen readers it copied.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "copy-control"],
       "dependencies": ["expo-clipboard"],
       "registryDependencies": [
         "@zui/button",
@@ -8938,7 +9004,7 @@
       "type": "registry:component",
       "title": "File type icon",
       "description": "A lucide icon chosen for a file's type from its extension, hidden from screen readers unless given an aria-label.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "file-icon"],
       "dependencies": ["lucide-react-native"],
       "registryDependencies": ["@zui/icon"],
       "files": [
@@ -8959,7 +9025,7 @@
       "type": "registry:component",
       "title": "Font preview",
       "description": "A specimen of a font file at several sizes, one row per size, loaded through expo-font under a family scoped to the instance.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "file-preview"],
       "dependencies": ["expo-font"],
       "registryDependencies": ["@zui/text", "@zui/utils"],
       "files": [
@@ -8975,7 +9041,7 @@
       "type": "registry:component",
       "title": "Image preview",
       "description": "A frame that shows an image contained within it, over a checkerboard so transparent pixels read clearly.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "file-preview"],
       "dependencies": ["lucide-react-native", "react-native-svg"],
       "registryDependencies": ["@zui/icon", "@zui/utils"],
       "files": [
@@ -8991,7 +9057,7 @@
       "type": "registry:component",
       "title": "Permission card",
       "description": "An inline, non-modal AI-consent request that stays in scrollback after it resolves, showing its decision row while pending and its resolved row once the host settles its status.",
-      "categories": ["feedback"],
+      "categories": ["feedback", "permission-request"],
       "registryDependencies": [
         "@zui/badge",
         "@zui/card",
@@ -9012,33 +9078,33 @@
       ]
     },
     {
-      "name": "ai-provider-card",
+      "name": "pressable-card",
       "type": "registry:component",
-      "title": "AI provider card",
-      "description": "A small card for one AI provider in an overview grid, whose footer note carries a status dot and whose trigger, a button under its content, selects it on a press anywhere but its action.",
-      "categories": ["data-display"],
+      "title": "Pressable card",
+      "description": "A small card pressed as one button, whose footer note carries a status dot and whose trigger, a button under its content, takes a press anywhere but on its action.",
+      "categories": ["data-display", "card"],
       "registryDependencies": ["@zui/card", "@zui/focus-visible", "@zui/status-indicator", "@zui/text", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-display/ai-provider-card.tsx",
+          "path": "src/registry/components/data-display/pressable-card.tsx",
           "type": "registry:component",
-          "target": "@components/data-display/ai-provider-card.tsx"
+          "target": "@components/data-display/pressable-card.tsx"
         }
       ]
     },
     {
-      "name": "model-info-card",
+      "name": "detail-card",
       "type": "registry:component",
-      "title": "Model info card",
-      "description": "The detail panel for one model: an identity header composed from Item parts over titled sections, each marked by an accent bar in a chart colour.",
-      "categories": ["data-display"],
+      "title": "Detail card",
+      "description": "The details of one thing: an identity header composed from Item parts over titled sections, each marked by an accent bar in a chart colour.",
+      "categories": ["data-display", "card"],
       "dependencies": ["class-variance-authority"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-display/model-info-card.tsx",
+          "path": "src/registry/components/data-display/detail-card.tsx",
           "type": "registry:component",
-          "target": "@components/data-display/model-info-card.tsx"
+          "target": "@components/data-display/detail-card.tsx"
         }
       ]
     },
@@ -9047,7 +9113,7 @@
       "type": "registry:component",
       "title": "Chat message",
       "description": "One chat message row over Message, with a line before its leading edge, hidden from screen readers, while its text is still streaming.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "message"],
       "registryDependencies": ["@zui/direction", "@zui/message", "@zui/utils"],
       "files": [
         {
@@ -9062,13 +9128,13 @@
       "type": "registry:component",
       "title": "Chat suggestion item",
       "description": "One starter prompt in an empty conversation, an Item drawn as a button that hands its prompt to onSelectPrompt when pressed, and is disabled without it.",
-      "categories": ["data-entry"],
+      "categories": ["general", "suggestion"],
       "registryDependencies": ["@zui/item", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/chat-suggestion-item.tsx",
+          "path": "src/registry/components/general/chat-suggestion-item.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/chat-suggestion-item.tsx"
+          "target": "@components/general/chat-suggestion-item.tsx"
         }
       ]
     },
@@ -9076,8 +9142,8 @@
       "name": "floating-toolbar",
       "type": "registry:component",
       "title": "Floating toolbar",
-      "description": "A floating card-color toolbar shell with a hairline border and a shadow, announced as a toolbar around the tools the caller composes.",
-      "categories": ["layout"],
+      "description": "A floating toolbar shell, drawn as the style draws one, a named group around the tools the caller composes.",
+      "categories": ["layout", "toolbar"],
       "registryDependencies": ["@zui/utils"],
       "files": [
         {
@@ -9088,11 +9154,11 @@
       ]
     },
     {
-      "name": "editor-tab",
+      "name": "closable-tab",
       "type": "registry:component",
-      "title": "Editor tab",
-      "description": "One tab in an editor's tab strip, muted until active, whose close button shows at all times, with the unsaved dot before it on a dirty tab that is not active.",
-      "categories": ["navigation"],
+      "title": "Closable tab",
+      "description": "One tab of a strip, muted until active, whose close button shows at all times, with the unsaved dot before it on a dirty tab that is not active.",
+      "categories": ["navigation", "tab"],
       "registryDependencies": [
         "@zui/button",
         "@zui/icon",
@@ -9104,9 +9170,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/components/navigation/editor-tab.tsx",
+          "path": "src/registry/components/navigation/closable-tab.tsx",
           "type": "registry:component",
-          "target": "@components/navigation/editor-tab.tsx"
+          "target": "@components/navigation/closable-tab.tsx"
         }
       ]
     },
@@ -9155,8 +9221,8 @@
       "name": "brand-mark",
       "type": "registry:lib",
       "title": "Brand mark",
-      "description": "BrandMark, a brand's mark from the @zeroxsolutions/icons CDN drawn through expo-image, falling along its variants to the name's first letter when a file is missing or fails to load and tinting the one-colour variants the foreground colour, and AiProviderIcon, the mark an AI provider's key resolves to, or a sparkle for a key that resolves to none.",
-      "dependencies": ["@zeroxsolutions/icons", "expo-image", "lucide-react-native"],
+      "description": "BrandMark, a brand's mark from the @zeroxsolutions/icons CDN drawn through expo-image, falling along its variants to the name's first letter when a file is missing or fails to load and tinting the one-colour variants the foreground colour.",
+      "dependencies": ["@zeroxsolutions/icons", "expo-image"],
       "registryDependencies": ["@zui/chart-theme", "@zui/text"],
       "files": [
         {
@@ -9167,11 +9233,26 @@
       ]
     },
     {
+      "name": "ai-provider-icon",
+      "type": "registry:lib",
+      "title": "AI provider icon",
+      "description": "AiProviderIcon, the brand mark an AI provider's key resolves to, or a sparkle for a key that resolves to none.",
+      "dependencies": ["@zeroxsolutions/icons", "lucide-react-native"],
+      "registryDependencies": ["@zui/brand-mark", "@zui/chart-theme"],
+      "files": [
+        {
+          "path": "src/registry/lib/ai-provider-icon.tsx",
+          "type": "registry:lib",
+          "target": "@lib/ai-provider-icon.tsx"
+        }
+      ]
+    },
+    {
       "name": "language-toggle-group",
       "type": "registry:component",
       "title": "Language toggle group",
       "description": "Every language shown inline as a single-choice toggle group for a small fixed set, announced as a radio group, which never deselects so a language is always chosen.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "language-control"],
       "registryDependencies": ["@zui/toggle-group"],
       "files": [
         {
@@ -9186,7 +9267,7 @@
       "type": "registry:component",
       "title": "Emoji appearance toggle group",
       "description": "A single-choice row of swatches for choosing the Fluent emoji artwork style, each previewing the same sample emoji in its own style before its label, announced as a radio group named Emoji style.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "emoji-appearance-control"],
       "registryDependencies": ["@zui/fluent-emoji", "@zui/toggle-group", "@zui/utils"],
       "files": [
         {
@@ -9201,7 +9282,7 @@
       "type": "registry:component",
       "title": "Command menu",
       "description": "A command palette for jumping to a target: a controlled CommandDialog holding a Command that reports the chosen item's value and closes when an item is chosen.",
-      "categories": ["navigation"],
+      "categories": ["navigation", "search"],
       "registryDependencies": ["@zui/command"],
       "files": [
         {
@@ -9216,7 +9297,7 @@
       "type": "registry:component",
       "title": "Number field",
       "description": "A compact numeric field for a property inspector over Input Group, which works out arithmetic such as 100 + 8, clamps to min and max and commits on the return key or on leaving the field; Escape drops the draft and the arrows step where the keyboard reports those keys.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "number-field"],
       "registryDependencies": ["@zui/expr-eval", "@zui/input-group", "@zui/utils"],
       "files": [
         {
@@ -9231,7 +9312,7 @@
       "type": "registry:component",
       "title": "Tag input",
       "description": "A tag editor with removable chips above a field that adds a new tag on the return key, a comma or leaving the field, and never adds a duplicate.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "tag-field"],
       "registryDependencies": [
         "@zui/badge",
         "@zui/button",
@@ -9255,7 +9336,7 @@
       "type": "registry:component",
       "title": "Language combobox",
       "description": "A searchable language picker over Combobox, for UI locales or the code languages the design system highlights, that shows a code alias such as ts as its language and reports the value picked.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "language-control"],
       "registryDependencies": ["@zui/combobox", "@zui/language-options"],
       "files": [
         {
@@ -9271,17 +9352,17 @@
       ]
     },
     {
-      "name": "frontmatter-form",
+      "name": "record-field-group",
       "type": "registry:component",
-      "title": "Frontmatter form",
-      "description": "A frontmatter (YAML metadata) editor over Field: the caller composes one field per key, each control named by its label and bound to its value, and an invalid field's error shown and given to the control as its hint.",
-      "categories": ["data-entry"],
+      "title": "Record field group",
+      "description": "A field group bound to one record: the caller composes one field per key, each control named by its label and bound to its value, and an invalid field's error shown and given to the control as its hint.",
+      "categories": ["data-entry", "form"],
       "registryDependencies": ["@zui/field"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/frontmatter-form.tsx",
+          "path": "src/registry/components/data-entry/record-field-group.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/frontmatter-form.tsx"
+          "target": "@components/data-entry/record-field-group.tsx"
         }
       ]
     },
@@ -9303,10 +9384,11 @@
       "type": "registry:component",
       "title": "Tree item",
       "description": "One row of a hierarchy tree, drawn as the file tree's rows, with a depth indent, a disclosure trigger announced expanded or collapsed, a pressable label and an inline rename input that commits on the return key or on leaving the field.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "tree-item"],
       "dependencies": ["@rn-primitives/slot"],
       "registryDependencies": [
         "@zui/button",
+        "@zui/focus-visible",
         "@zui/icon",
         "@zui/icon-motion",
         "@zui/input",
@@ -9328,7 +9410,7 @@
       "type": "registry:component",
       "title": "Data table column header",
       "description": "A @tanstack/react-table column's sort-and-hide menu, taking the column directly rather than a shared table instance, its trigger showing the column's sort direction.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "column-header"],
       "dependencies": ["@tanstack/react-table"],
       "registryDependencies": [
         "@zui/button",
@@ -9351,42 +9433,32 @@
       ]
     },
     {
-      "name": "model-list",
+      "name": "scrollable-list",
       "type": "registry:component",
-      "title": "Model list",
-      "description": "The frame for a model list section: a header with a title announced as a heading over a scrolling content area, a remove button for one model, and placeholder items while the list loads.",
-      "categories": ["layout"],
-      "registryDependencies": [
-        "@zui/button",
-        "@zui/icon",
-        "@zui/icon-motion",
-        "@zui/item",
-        "@zui/lucide-trash-icon",
-        "@zui/scroll-area",
-        "@zui/skeleton",
-        "@zui/text",
-        "@zui/utils"
-      ],
+      "title": "Scrollable list",
+      "description": "A list that scrolls under its header: a title announced as a heading and controls over a scrolling content area.",
+      "categories": ["layout", "list"],
+      "registryDependencies": ["@zui/scroll-area", "@zui/text", "@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/layout/model-list.tsx",
+          "path": "src/registry/components/layout/scrollable-list.tsx",
           "type": "registry:component",
-          "target": "@components/layout/model-list.tsx"
+          "target": "@components/layout/scrollable-list.tsx"
         }
       ]
     },
     {
-      "name": "resize-handle",
+      "name": "width-handle",
       "type": "registry:component",
-      "title": "Resize handle",
+      "title": "Width handle",
       "description": "A vertical resize grip for a panel outside any Resizable group, which reports its drag only once the finger has moved 4px, toggles on a double tap and is announced as adjustable.",
-      "categories": ["data-entry"],
-      "registryDependencies": ["@zui/focus-visible", "@zui/resize-drag", "@zui/utils"],
+      "categories": ["data-entry", "resize-handle"],
+      "registryDependencies": ["@zui/focus-visible", "@zui/resize-drag", "@zui/utils", "@zui/key-events"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/resize-handle.tsx",
+          "path": "src/registry/components/data-entry/width-handle.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/resize-handle.tsx"
+          "target": "@components/data-entry/width-handle.tsx"
         }
       ]
     },
@@ -9395,7 +9467,7 @@
       "type": "registry:component",
       "title": "Data table",
       "description": "The parts of a @tanstack/react-table view - toolbar, view, pagination and view options - reading one shared table instance from context.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "data-table"],
       "dependencies": ["@tanstack/react-table"],
       "registryDependencies": [
         "@zui/button",
@@ -9437,7 +9509,7 @@
       "type": "registry:component",
       "title": "Code card",
       "description": "Read-only source over a collapsible card, highlighted by the registry's highlighter and plain until the grammar loads, with its language, line numbers and a copy action.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "code-block"],
       "registryDependencies": [
         "@zui/code-block",
         "@zui/code-language",
@@ -9474,8 +9546,8 @@
       "type": "registry:component",
       "title": "Markdown view",
       "description": "A GitHub-Flavored Markdown string drawn in native parts styled to the design tokens, with tables as the registry's Table, task items as read-only checkboxes and fenced code as a Code card; raw HTML is dropped and a link opens only on a safe URL.",
-      "categories": ["data-display"],
-      "dependencies": ["expo-image", "remark-gfm", "remark-parse", "unified"],
+      "categories": ["data-display", "prose"],
+      "dependencies": ["class-variance-authority", "expo-image", "remark-gfm", "remark-parse", "unified"],
       "registryDependencies": [
         "@zui/checkbox",
         "@zui/code-card",
@@ -9500,7 +9572,7 @@
       "type": "registry:component",
       "title": "File tree",
       "description": "An accessible file tree that owns selection and folder expansion, controlled or uncontrolled: a press selects a row and toggles a folder, and the arrow, Home, End, Enter and Space keys move through it where the platform reports keys.",
-      "categories": ["data-display"],
+      "categories": ["data-display", "tree"],
       "registryDependencies": [
         "@zui/focus-visible",
         "@zui/icon",
@@ -9508,7 +9580,8 @@
         "@zui/lucide-chevron-right-icon",
         "@zui/text",
         "@zui/text-children",
-        "@zui/utils"
+        "@zui/utils",
+        "@zui/key-events"
       ],
       "files": [
         {
@@ -9537,8 +9610,8 @@
       "type": "registry:component",
       "title": "Emoji picker",
       "description": "A searchable, categorized emoji list with an optional frequent row and a category nav, mounting only the rows near the screen under a heading per category that sticks to the top, so opening the catalog fetches only the artwork in view.",
-      "categories": ["data-entry"],
-      "dependencies": ["@zeroxsolutions/fluent-emoji", "lucide-react-native"],
+      "categories": ["data-entry", "emoji-picker"],
+      "dependencies": ["class-variance-authority", "@zeroxsolutions/fluent-emoji", "lucide-react-native"],
       "registryDependencies": [
         "@zui/button",
         "@zui/emoji-picker-rows",
@@ -9586,7 +9659,7 @@
       "type": "registry:component",
       "title": "Avatar picker",
       "description": "A Popover-based avatar editor whose emoji, upload and colour panes edit one avatar value: an emoji from the emoji picker, a photo from the device's library handed to an optional upload, or a swatch or hex colour.",
-      "categories": ["data-entry"],
+      "categories": ["data-entry", "avatar-picker"],
       "dependencies": ["expo-image-picker"],
       "registryDependencies": [
         "@zui/avatar",
@@ -9595,6 +9668,7 @@
         "@zui/emoji-picker",
         "@zui/empty",
         "@zui/field",
+        "@zui/focus-visible",
         "@zui/icon",
         "@zui/icon-motion",
         "@zui/input",
@@ -9614,18 +9688,395 @@
       ]
     },
     {
-      "name": "ai-provider-picker",
+      "name": "responsive-grid",
       "type": "registry:component",
-      "title": "AI provider picker",
-      "description": "A responsive grid of AI provider cards, from the host's entries or a sample, that calls back with the provider key a card selects.",
-      "categories": ["data-entry"],
-      "dependencies": ["@zeroxsolutions/icons", "expo-image"],
-      "registryDependencies": ["@zui/ai-provider-card", "@zui/brand-mark", "@zui/card", "@zui/utils"],
+      "title": "Responsive grid",
+      "description": "A grid of the elements composed in it, in one, two or three columns as the screen widens.",
+      "categories": ["layout", "grid"],
+      "registryDependencies": ["@zui/utils"],
       "files": [
         {
-          "path": "src/registry/components/data-entry/ai-provider-picker.tsx",
+          "path": "src/registry/components/layout/responsive-grid.tsx",
           "type": "registry:component",
-          "target": "@components/data-entry/ai-provider-picker.tsx"
+          "target": "@components/layout/responsive-grid.tsx"
+        }
+      ]
+    },
+    {
+      "name": "editor-content",
+      "type": "registry:lib",
+      "title": "Editor content",
+      "description": "The web editor's content in a DOM component a native editor mounts, with the web modules it runs, their CSS in the chosen style, the app's own features and blocks, and the bridge between the content and the native chrome.",
+      "dependencies": [
+        "@base-ui/react",
+        "@codemirror/autocomplete",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@shikijs/langs",
+        "@tiptap/extension-highlight",
+        "@tiptap/extension-link",
+        "@tiptap/extension-placeholder",
+        "@tiptap/extension-subscript",
+        "@tiptap/extension-superscript",
+        "@tiptap/extension-table",
+        "@tiptap/extension-task-item",
+        "@tiptap/extension-task-list",
+        "@tiptap/react",
+        "@tiptap/starter-kit",
+        "@types/react-dom@19.2.3",
+        "@zeroxsolutions/editor-core",
+        "@zeroxsolutions/fluent-emoji",
+        "@zeroxsolutions/icons",
+        "class-variance-authority",
+        "cmdk",
+        "cn",
+        "katex",
+        "lucide-react",
+        "motion",
+        "react-dom",
+        "shiki",
+        "tiptap-extension-global-drag-handle",
+        "zod"
+      ],
+      "registryDependencies": [
+        "@zui/color-scheme",
+        "@zui/icon",
+        "@zui/lucide-arrow-down-icon",
+        "@zui/lucide-arrow-up-icon",
+        "@zui/lucide-at-sign-icon",
+        "@zui/lucide-audio-lines-icon",
+        "@zui/lucide-blocks-icon",
+        "@zui/lucide-bookmark-icon",
+        "@zui/lucide-braces-icon",
+        "@zui/lucide-chevron-right-icon",
+        "@zui/lucide-chevrons-up-down-icon",
+        "@zui/lucide-circle-question-mark-icon",
+        "@zui/lucide-clapperboard-icon",
+        "@zui/lucide-code-icon",
+        "@zui/lucide-copy-icon",
+        "@zui/lucide-file-text-icon",
+        "@zui/lucide-frame-icon",
+        "@zui/lucide-heading-1-icon",
+        "@zui/lucide-heading-2-icon",
+        "@zui/lucide-heading-3-icon",
+        "@zui/lucide-id-card-icon",
+        "@zui/lucide-image-icon",
+        "@zui/lucide-info-icon",
+        "@zui/lucide-layout-grid-icon",
+        "@zui/lucide-layout-panel-top-icon",
+        "@zui/lucide-list-icon",
+        "@zui/lucide-list-ordered-icon",
+        "@zui/lucide-list-todo-icon",
+        "@zui/lucide-mailbox-icon",
+        "@zui/lucide-minus-icon",
+        "@zui/lucide-mouse-pointer-click-icon",
+        "@zui/lucide-radical-icon",
+        "@zui/lucide-sigma-icon",
+        "@zui/lucide-table-icon",
+        "@zui/lucide-text-align-start-icon",
+        "@zui/lucide-text-quote-icon",
+        "@zui/lucide-trash-icon",
+        "@zui/lucide-workflow-icon"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/editor-content.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-content.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/content-features.ts",
+          "type": "registry:component",
+          "target": "@components/editor/content-features.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-bridge.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-bridge.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-portal-container.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-portal-container.ts"
+        },
+        {
+          "path": "src/registry/lib/content-focus.ts",
+          "type": "registry:lib",
+          "target": "@lib/content-focus.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-anchor.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-anchor.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-words.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-words.ts"
+        },
+        {
+          "path": "src/registry/lib/open-link.ts",
+          "type": "registry:lib",
+          "target": "@lib/open-link.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-block-menu-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-block-menu-icons.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-preset-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-preset-icons.ts"
+        },
+        {
+          "path": "src/registry/lib/editor-slash-icons.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-slash-icons.ts"
+        }
+      ]
+    },
+    {
+      "name": "editor-chrome",
+      "type": "registry:lib",
+      "title": "Editor chrome",
+      "description": "The native editors' shared chrome: the toolbar above the keyboard, the menus and panels it and the content open, as sheets on a phone and popovers on a tablet, and the photo and file uploads they hand to the app.",
+      "dependencies": [
+        "@rn-primitives/portal",
+        "@zeroxsolutions/editor-core",
+        "expo-document-picker",
+        "expo-file-system",
+        "expo-image-picker",
+        "react-native-reanimated",
+        "react-native-safe-area-context"
+      ],
+      "registryDependencies": [
+        "@zui/button",
+        "@zui/button-group",
+        "@zui/card",
+        "@zui/drawer",
+        "@zui/editor-content",
+        "@zui/empty",
+        "@zui/field",
+        "@zui/icon",
+        "@zui/input",
+        "@zui/input-group",
+        "@zui/item",
+        "@zui/lucide-at-sign-icon",
+        "@zui/lucide-braces-icon",
+        "@zui/lucide-code-icon",
+        "@zui/lucide-heading-1-icon",
+        "@zui/lucide-highlighter-icon",
+        "@zui/lucide-italic-icon",
+        "@zui/lucide-layout-panel-top-icon",
+        "@zui/lucide-letter-b-icon",
+        "@zui/lucide-link-icon",
+        "@zui/lucide-palette-icon",
+        "@zui/lucide-plus-icon",
+        "@zui/lucide-redo-icon",
+        "@zui/lucide-search-icon",
+        "@zui/lucide-settings-2-icon",
+        "@zui/lucide-strikethrough-icon",
+        "@zui/lucide-text-align-center-icon",
+        "@zui/lucide-text-align-end-icon",
+        "@zui/lucide-text-align-justify-icon",
+        "@zui/lucide-text-align-start-icon",
+        "@zui/lucide-timer-icon",
+        "@zui/lucide-underline-icon",
+        "@zui/lucide-undo-icon",
+        "@zui/overlay",
+        "@zui/popover",
+        "@zui/separator",
+        "@zui/text",
+        "@zui/toggle",
+        "@zui/toggle-group",
+        "@zui/utils"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/editor-toolbar.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-toolbar.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-keyboard-dock.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-keyboard-dock.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-panels.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-panels.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-slash-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-slash-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-block-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-block-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/block-type-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/block-type-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/align-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/align-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/color-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/color-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/link-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/link-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/layout-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/layout-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/address-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/address-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/upload-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/upload-panel.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/variable-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/variable-menu.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/editor-presets-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/editor-presets-panel.tsx"
+        },
+        {
+          "path": "src/registry/lib/editor-toolbar-controls.ts",
+          "type": "registry:lib",
+          "target": "@lib/editor-toolbar-controls.ts"
+        },
+        {
+          "path": "src/registry/lib/family-context.ts",
+          "type": "registry:lib",
+          "target": "@lib/family-context.ts"
+        },
+        {
+          "path": "src/registry/lib/native-uploads.ts",
+          "type": "registry:lib",
+          "target": "@lib/native-uploads.ts"
+        },
+        {
+          "path": "src/registry/hooks/use-editor-layout.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-editor-layout.ts"
+        }
+      ]
+    },
+    {
+      "name": "document-editor",
+      "type": "registry:component",
+      "title": "Document editor",
+      "description": "A native block document editor that runs the web Document Editor and takes its props, with its toolbar above the keyboard and its panels, and the viewer that shows a document read only.",
+      "categories": ["editor", "document-editor"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": ["@zui/color-scheme", "@zui/editor-chrome", "@zui/editor-content", "@zui/icon"],
+      "files": [
+        {
+          "path": "src/registry/components/editor/document-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/document-editor.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/document-viewer.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/document-viewer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "email-editor",
+      "type": "registry:component",
+      "title": "Email editor",
+      "description": "A native editor for an email body that runs the web Email Editor and takes its props, with {{name}} variables, a block menu per block, presets and a preview of the rendered email.",
+      "categories": ["editor", "message-editor"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": [
+        "@zui/color-scheme",
+        "@zui/editor-chrome",
+        "@zui/editor-content",
+        "@zui/field",
+        "@zui/icon",
+        "@zui/item",
+        "@zui/lucide-braces-icon",
+        "@zui/lucide-eye-icon",
+        "@zui/lucide-link-icon",
+        "@zui/lucide-pencil-line-icon",
+        "@zui/separator",
+        "@zui/tabs",
+        "@zui/text"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/email-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/email-editor.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/email-preview.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/email-preview.tsx"
+        },
+        {
+          "path": "src/registry/components/editor/email-preview-frame.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/email-preview-frame.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sms-editor",
+      "type": "registry:component",
+      "title": "SMS editor",
+      "description": "A native plain-text editor for one SMS body that runs the web SMS Editor and takes its props, with {{name}} variables and a meter of the segments it will cost.",
+      "categories": ["editor", "message-editor"],
+      "dependencies": ["@zeroxsolutions/editor-core"],
+      "registryDependencies": [
+        "@zui/editor-chrome",
+        "@zui/editor-content",
+        "@zui/field",
+        "@zui/icon",
+        "@zui/lucide-braces-icon"
+      ],
+      "files": [
+        {
+          "path": "src/registry/components/editor/sms-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/editor/sms-editor.tsx"
         }
       ]
     }

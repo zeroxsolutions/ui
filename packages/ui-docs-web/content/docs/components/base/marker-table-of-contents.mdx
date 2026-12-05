@@ -1,0 +1,113 @@
+---
+title: Marker Table of Contents
+description: The headings of a page as links into it, with the one being read marked, in a landmark named by its title.
+---
+
+<ExamplePreview name="marker-table-of-contents-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/marker-table-of-contents
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils @zui/family-context
+```
+
+<Step>Copy the component into `components/navigation/marker-table-of-contents.tsx`.</Step>
+
+<ComponentSource name="marker-table-of-contents" title="components/navigation/marker-table-of-contents.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  MarkerTableOfContents,
+  MarkerTableOfContentsTitle,
+  MarkerTableOfContentsItem,
+} from '@/components/navigation/marker-table-of-contents';
+```
+
+```tsx
+<MarkerTableOfContents
+  items={[
+    { title: 'Create a store', url: '#create-a-store', depth: 2 },
+    { title: 'Name its region', url: '#name-its-region', depth: 3 },
+  ]}
+/>
+```
+
+Each `url` is `#` and the id of a heading on the page. The list marks the heading the URL points at while it is in
+view, else the first heading in view, else the last one scrolled past. No heading is marked in the server's markup. A page navigated to while the list stays mounted is followed, with the
+same links or others.
+
+Wrap the list to place it, such as in a column that is `sticky` and scrolls. To write the title in another language,
+or to add a link of your own, compose the parts:
+
+```tsx
+<MarkerTableOfContents items={headings}>
+  <MarkerTableOfContentsTitle>Dans cette page</MarkerTableOfContentsTitle>
+  {headings.map((heading) => (
+    <MarkerTableOfContentsItem key={heading.url} href={heading.url} depth={heading.depth}>
+      {heading.title}
+    </MarkerTableOfContentsItem>
+  ))}
+</MarkerTableOfContents>
+```
+
+## API reference
+
+### MarkerTableOfContents
+
+Renders a `nav` and takes every prop a `nav` takes. Its `MarkerTableOfContentsTitle` names it. Pass `aria-label` to name a list
+composed without one.
+
+| Prop    | Type                             | Default |
+| ------- | -------------------------------- | ------- |
+| `items` | `MarkerTableOfContentsHeading[]` |         |
+
+A `MarkerTableOfContentsHeading` is `{ title: string; url: string; depth: number }`. With no children it draws the title "On this
+page" and a link per heading, and it draws nothing for an empty list. It sets `data-slot="marker-table-of-contents"`.
+
+### MarkerTableOfContentsTitle
+
+Renders a `p` and takes every prop a `p` takes but `id`, which the list sets. It sets
+`data-slot="marker-table-of-contents-title"`.
+
+### MarkerTableOfContentsItem
+
+Renders an `a` and takes every prop an `a` takes.
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `href`  | `string` |         |
+| `depth` | `number` | `2`     |
+
+`href` is the heading's `url` in `items`. The link of the heading being read carries `aria-current="location"` and
+`data-active`. It sets `data-slot="marker-table-of-contents-item"`.

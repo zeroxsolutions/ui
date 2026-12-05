@@ -1,0 +1,143 @@
+---
+title: Nav Sheet
+description: 'A nav for a narrow screen: a button that opens a sheet of sections, which following a link closes.'
+---
+
+<ExamplePreview name="nav-sheet-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/nav-sheet
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button sheet sidebar utils @zui/current-page @zui/family-context @zui/host-provider @zui/lucide-menu-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="nav-sheet" title="components/navigation/nav-sheet.tsx" />
+
+<ComponentSource
+  name="nav-sheet"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  NavSheet,
+  NavSheetTrigger,
+  NavSheetContent,
+  NavSheetHeader,
+  NavSheetTitle,
+  NavSheetList,
+  NavSheetItem,
+} from '@/components/navigation/nav-sheet';
+```
+
+```tsx
+<SidebarProvider>
+  <div className="flex w-full flex-col">
+    <header className="lg:hidden">
+      <NavSheet items={sections} />
+    </header>
+    <main>{page}</main>
+  </div>
+</SidebarProvider>
+```
+
+Following a link in the sheet closes it; a link opened in another tab leaves it open. Compose the content to list
+more than the sections:
+
+```tsx
+<NavSheet items={sections}>
+  <NavSheetTrigger>Menu</NavSheetTrigger>
+  <NavSheetContent>
+    <NavSheetHeader>
+      <NavSheetTitle>Menu</NavSheetTitle>
+    </NavSheetHeader>
+    <NavSheetList />
+    <GroupedSidebar tree={tree} />
+  </NavSheetContent>
+</NavSheet>
+```
+
+The links and the path are the host's, so render it under a [`HostProvider`](/docs/host-provider). It needs shadcn's `SidebarProvider` above it
+too, one around the whole page.
+
+## API reference
+
+### NavSheet
+
+Renders a `div` inside shadcn's `Sheet` and takes every prop a `div` takes.
+
+| Prop      | Type                              | Default            |
+| --------- | --------------------------------- | ------------------ |
+| `items`   | `{ name: string; url: string }[]` |                    |
+| `current` | `string \| null`                  | read from the path |
+
+The section marked is the deepest whose URL holds the page, unless `current` names one by its `url`, or `null` for none. It sets `data-slot="nav-sheet"`.
+
+### NavSheetTrigger
+
+Renders shadcn's `SheetTrigger` as a ghost button and takes every prop it takes. Its children default to "Menu". It
+sets `data-slot="nav-sheet-trigger"`.
+
+### NavSheetContent
+
+Renders shadcn's `SheetContent`, from the left, and takes every prop `SheetContent`
+takes. It sets `data-slot="nav-sheet-content"`.
+
+### NavSheetHeader
+
+Renders shadcn's `SheetHeader` and takes every prop it takes. It sets `data-slot="nav-sheet-header"`.
+
+### NavSheetTitle
+
+Renders shadcn's `SheetTitle`, which names the sheet, and takes every prop it takes. It sets
+`data-slot="nav-sheet-title"`.
+
+### NavSheetList
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it, and with no
+children it draws a `NavSheetItem` per section, or nothing where there is none. It sets `data-slot="nav-sheet-list"`.
+
+### NavSheetItem
+
+Renders the host's link in a list item and takes every prop an `a` takes. It carries `aria-current="page"` while its
+`href` is the current section's `url`. It sets `data-slot="nav-sheet-item"`.

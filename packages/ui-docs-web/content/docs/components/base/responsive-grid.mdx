@@ -1,0 +1,80 @@
+---
+title: Responsive Grid
+description: A grid of the elements composed in it, in one, two or three columns as the screen widens.
+---
+
+<ExamplePreview name="responsive-grid-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/responsive-grid
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the components it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils
+```
+
+<Step>Copy the component into `components/layout/responsive-grid.tsx`.</Step>
+
+<ComponentSource name="responsive-grid" title="components/layout/responsive-grid.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { ResponsiveGrid } from '@/components/layout/responsive-grid';
+```
+
+Its children are whatever the page lists, such as [cards](https://ui.shadcn.com/docs/components/base/card):
+
+```tsx
+<ResponsiveGrid>
+  {plans.map((plan) => (
+    <Card key={plan.id}>
+      <CardHeader>
+        <CardTitle>{plan.name}</CardTitle>
+        <CardDescription>{plan.summary}</CardDescription>
+      </CardHeader>
+    </Card>
+  ))}
+</ResponsiveGrid>
+```
+
+The grid installs none of what it holds. The demo's cards come from:
+
+```bash
+pnpm dlx shadcn@latest add card @zui/pressable-card && pnpm add @zeroxsolutions/icons
+```
+
+## API reference
+
+### ResponsiveGrid
+
+Renders a `div` and takes every prop a `div` takes. Its grid is one column, two from the `sm` breakpoint and three
+from `lg`; a `className` merges with those classes, so `lg:grid-cols-2` replaces only the three-column step. It sets
+`data-slot="responsive-grid"`.

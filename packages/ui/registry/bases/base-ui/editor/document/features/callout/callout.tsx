@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { FluentEmoji } from '@zeroxsolutions/fluent-emoji';
 import { InfoIcon } from '@/registry/bases/base-ui/icons/lucide/info-icon';
+import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { z } from 'zod';
 import { defineFeature, type EditorFeature, type NodeCodec } from '@zeroxsolutions/editor-core/document/core/index';
 import type { NodeJSON, NodeViewProps } from '@zeroxsolutions/editor-core/document/core/index';
@@ -54,13 +55,9 @@ const ALERT_TO_VARIANT: Record<string, Variant> = {
  * `[data-callout]` (design-system `--info` / `--success` / … tokens that flip
  * with `.dark`), so a callout is themed even in the engine-free Viewer.
  */
-function CalloutShell({ variant, children }: { variant: Variant; children: ReactNode }) {
+function Callout({ variant, children }: { variant: Variant; children: ReactNode }): ReactNode {
   return (
-    <div
-      data-slot="callout"
-      data-callout={variant}
-      className="cn-alert my-4 flex items-start gap-3 text-[length:inherit]"
-    >
+    <div data-slot="callout" data-callout={variant} className={cn('cn-alert cn-editor-callout my-4 flex items-start')}>
       <FluentEmoji
         glyph={ICON[variant]}
         name={variant}
@@ -71,10 +68,6 @@ function CalloutShell({ variant, children }: { variant: Variant; children: React
       <div className="min-w-0 flex-1 [&>:first-child]:mt-0 [&>:last-child]:mb-0">{children}</div>
     </div>
   );
-}
-
-function CalloutView({ attrs, children }: NodeViewProps<CalloutAttrs>) {
-  return <CalloutShell variant={attrs.variant}>{children as ReactNode}</CalloutShell>;
 }
 
 const firstParagraphText = (token: {
@@ -97,7 +90,7 @@ const calloutCodec: ReactNodeCodec<CalloutAttrs> = {
     `<div data-callout="${node.attrs?.variant ?? 'info'}">${ctx.serializeChildren(node as never)}</div>`,
   toReact: (node, ctx) => {
     const v = (node.attrs?.variant ?? 'info') as Variant;
-    return <CalloutShell variant={v}>{ctx.renderChildren(node as never)}</CalloutShell>;
+    return <Callout variant={v}>{ctx.renderChildren(node as never)}</Callout>;
   },
   fromMarkdown: (token, ctx) => {
     if (token.type !== 'blockquote') return null;
@@ -130,7 +123,15 @@ function stripAlertMarker(content: NodeJSON[]): NodeJSON[] {
   return first.content && first.content.length === 0 ? content.slice(1) : content;
 }
 
-export function callout(): EditorFeature {
+/** What a profile may narrow: the variants an inserted callout can take. */
+interface CalloutOptions {
+  /** The variants the callout offers; the first is the one inserted when none is named. Default: all. */
+  variants?: readonly Variant[];
+}
+
+function callout(options: CalloutOptions = {}): EditorFeature {
+  const variants = options.variants?.length ? options.variants : VARIANTS;
+  const fallback: Variant = variants.includes('info') ? 'info' : variants[0];
   return defineFeature({
     id: 'callout',
     nodes: [
@@ -140,18 +141,20 @@ export function callout(): EditorFeature {
         content: 'block+',
         defining: true,
         attrs: calloutAttrs,
-        render: CalloutView,
+        render: ({ attrs, children }: NodeViewProps<CalloutAttrs>) => (
+          <Callout variant={attrs.variant}>{children as ReactNode}</Callout>
+        ),
       },
     ],
     codecs: [calloutCodec as NodeCodec],
     commands: {
       insertCallout: {
-        args: z.object({ variant: z.enum(VARIANTS).default('info') }).optional(),
+        args: z.object({ variant: z.enum(variants as [Variant, ...Variant[]]).default(fallback) }).optional(),
         run: (editor, args) =>
           editor.run('insertContent', {
             content: {
               type: 'callout',
-              attrs: { variant: args?.variant ?? 'info' },
+              attrs: { variant: args?.variant ?? fallback },
               content: [{ type: 'paragraph' }],
             },
           }),
@@ -170,3 +173,6 @@ export function callout(): EditorFeature {
     ],
   });
 }
+
+export { callout };
+export type { CalloutOptions };

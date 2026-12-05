@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -255,7 +256,7 @@ function MenubarGroup(props: MenubarGroupProps): ReactNode {
   return <MenubarPrimitive.Group {...props} />;
 }
 
-type MenubarLabelProps = ComponentProps<typeof Text> & {
+type MenubarLabelProps = ComponentPropsWithRef<typeof Text> & {
   /** Indents the label to line up with the text of a checkbox or radio item. */
   inset?: boolean;
 };
@@ -276,7 +277,7 @@ function MenubarLabel({ className, inset, ...props }: MenubarLabelProps): ReactN
 const MenubarItemHighlightContext = createContext(false);
 
 /** What pressing an item does to the menu: runs the item, then closes the menu unless told not to. */
-function usePressClosing(closeOnClick: boolean, onPress: ((event: GestureResponderEvent) => void) | undefined) {
+function usePressClosing(closeOnClick: boolean, onPress: ((event: GestureResponderEvent) => void) | null | undefined) {
   const { onValueChange } = MenubarPrimitive.useRootContext();
   return pressClosing(closeOnClick, onPress, () => onValueChange(undefined));
 }
@@ -506,7 +507,7 @@ function MenubarSeparator({ className, ...props }: MenubarSeparatorProps): React
   return <MenubarPrimitive.Separator className={cn('-mx-1 my-1 h-px cn-menubar-separator', className)} {...props} />;
 }
 
-type MenubarShortcutProps = ComponentProps<typeof Text>;
+type MenubarShortcutProps = ComponentPropsWithRef<typeof Text>;
 
 /** The keys that run an item, drawn muted at the item's end. */
 function MenubarShortcut({ className, ...props }: MenubarShortcutProps): ReactNode {

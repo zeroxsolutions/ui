@@ -1,0 +1,100 @@
+---
+title: Three-Column Layout
+description: 'A page between two columns, such as a page list and its headings, each shown where the window has room.'
+---
+
+<ExamplePreview name="three-column-layout-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/three-column-layout
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils
+```
+
+<Step>Copy the component into `components/layout/three-column-layout.tsx`.</Step>
+
+<ComponentSource name="three-column-layout" title="components/layout/three-column-layout.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  ThreeColumnLayout,
+  ThreeColumnLayoutSidebar,
+  ThreeColumnLayoutMain,
+  ThreeColumnLayoutAside,
+} from '@/components/layout/three-column-layout';
+```
+
+```tsx
+<SidebarProvider>
+  <ThreeColumnLayout>
+    <ThreeColumnLayoutSidebar>
+      <div className="sticky top-(--header-height) h-[calc(100svh-var(--header-height))]">
+        <GroupedSidebar tree={tree} />
+      </div>
+    </ThreeColumnLayoutSidebar>
+    <ThreeColumnLayoutMain>
+      <Article>{page}</Article>
+    </ThreeColumnLayoutMain>
+    <ThreeColumnLayoutAside>
+      <div className="sticky top-(--header-height)">
+        <MarkerTableOfContents items={headings} />
+      </div>
+    </ThreeColumnLayoutAside>
+  </ThreeColumnLayout>
+</SidebarProvider>
+```
+
+The columns are as tall as the page, so a `sticky` element inside one stays as the page scrolls. The sidebar shows
+from the `lg` breakpoint and the aside from `xl`. A column you leave out takes no width. Set `--sidebar-width` in
+`style` to change the two outer columns' width, which is 288px.
+
+## API reference
+
+### ThreeColumnLayout
+
+Renders a `div` and takes every prop a `div` takes. Wrap the page, its header included, in shadcn's `SidebarProvider`
+for the sidebar it holds; the sidebar's links need a [`HostProvider`](/docs/host-provider). It sets `data-slot="three-column-layout"`.
+
+### ThreeColumnLayoutSidebar
+
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="three-column-layout-sidebar"`.
+
+### ThreeColumnLayoutMain
+
+Renders a `div` and takes every prop a `div` takes. It is no landmark, so wrap the page in the app's own `main`. It
+sets `data-slot="three-column-layout-main"`.
+
+### ThreeColumnLayoutAside
+
+Renders a `div` and takes every prop a `div` takes. It sets `data-slot="three-column-layout-aside"`.

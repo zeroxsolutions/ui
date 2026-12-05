@@ -1,13 +1,13 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { ComponentPreview, ComponentPreviewStage } from './component-preview';
+import { DevicePreview, DevicePreviewStage } from '../../../../registry/bases/base-ui/components/layout/device-preview';
 import { RegistryExample } from './registry-example';
 import { Index } from '../../../../registry/bases/base-ui/examples/__index__';
 
+import { ExamplePreviewStage } from './example-preview-stage';
 import { ExampleSource } from './example-source';
-import { ExampleViewLink } from './example-view-link';
 
-interface ExamplePreviewProps {
+interface ExamplePreviewProps extends Omit<ComponentProps<typeof DevicePreview>, 'children'> {
   /** A demo name in the examples index. */
   name: string;
   /**
@@ -17,23 +17,31 @@ interface ExamplePreviewProps {
   code?: string;
   language?: string;
   lines?: string;
-  /** The demo's page of its own, which a button on the stage opens in a new tab; none, no button. */
+  /**
+   * The demo's page of its own, which a button on the stage opens in a new tab and the stage frames at another
+   * device or theme; none, no button and no device or theme bar.
+   */
   viewHref?: string;
 }
 
-/** A docs page's `<ComponentPreview name>`: the demo live above its source. Throws for a name the index lacks, so the page fails its build. */
-function ExamplePreview({ name, viewHref, ...source }: ExamplePreviewProps): ReactNode {
-  if (!Index[name]) throw new Error(`ComponentPreview: "${name}" is not in the examples index`);
+/**
+ * A docs page's `<ExamplePreview name>`: the demo live above its source.
+ * @throws for a name the index lacks, so the page fails its build
+ */
+function ExamplePreview({ name, code, language, lines, viewHref, ...props }: ExamplePreviewProps): ReactNode {
+  if (!Index[name]) throw new Error(`ExamplePreview: "${name}" is not in the examples index`);
+  const demo = <RegistryExample name={name} />;
   return (
-    <ComponentPreview className="mt-4 mb-12">
-      <div className="relative">
-        <ComponentPreviewStage>
-          <RegistryExample name={name} />
-        </ComponentPreviewStage>
-        {viewHref ? <ExampleViewLink name={name} href={viewHref} /> : null}
-      </div>
-      <ExampleSource name={name} {...source} />
-    </ComponentPreview>
+    <DevicePreview data-slot="example-preview" {...props}>
+      {viewHref ? (
+        <ExamplePreviewStage name={name} viewHref={viewHref}>
+          {demo}
+        </ExamplePreviewStage>
+      ) : (
+        <DevicePreviewStage>{demo}</DevicePreviewStage>
+      )}
+      <ExampleSource name={name} code={code} language={language} lines={lines} />
+    </DevicePreview>
   );
 }
 

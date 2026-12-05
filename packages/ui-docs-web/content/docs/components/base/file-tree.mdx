@@ -3,7 +3,7 @@ title: File Tree
 description: An accessible file tree that drives keyboard navigation and owns selection and folder expansion, controlled or uncontrolled.
 ---
 
-<ComponentPreview name="file-tree-demo" />
+<ExamplePreview name="file-tree-demo" />
 
 ## Installation
 
@@ -29,20 +29,12 @@ pnpm dlx shadcn@latest add @zui/file-tree
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add utils @zui/lucide-chevron-right-icon
+pnpm dlx shadcn@latest add utils @zui/lucide-chevron-right-icon @zui/use-controllable-state
 ```
 
 <Step>Copy the component into `components/data-display/file-tree.tsx`.</Step>
 
 <ComponentSource name="file-tree" title="components/data-display/file-tree.tsx" />
-
-<Step>Copy the controllable-state hook into `hooks/use-controllable-state.ts`.</Step>
-
-<ComponentSource
-  name="file-tree"
-  file="registry/bases/base-ui/hooks/use-controllable-state.ts"
-  title="hooks/use-controllable-state.ts"
-/>
 
 <Step>Copy the reduced-motion hook into `hooks/use-prefers-reduced-motion.ts`.</Step>
 

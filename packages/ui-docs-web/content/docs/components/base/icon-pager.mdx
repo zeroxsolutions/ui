@@ -1,0 +1,106 @@
+---
+title: Icon Pager
+description: The links to the page before and the page after the one being read, as arrows that keep the names for a screen reader.
+---
+
+<ExamplePreview name="icon-pager-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/icon-pager
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/host-provider @zui/lucide-arrow-left-icon @zui/lucide-arrow-right-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="icon-pager" title="components/navigation/icon-pager.tsx" />
+
+<ComponentSource
+  name="icon-pager"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { IconPager, IconPagerPrevious, IconPagerNext } from '@/components/navigation/icon-pager';
+```
+
+```tsx
+<IconPager previous={{ name: 'Install', url: '/guide/install' }} next={{ name: 'Deploy', url: '/guide/deploy' }} />
+```
+
+Leave out `previous` on the first page and `next` on the last. The links are the host's, so render the pager under a
+[`HostProvider`](/docs/host-provider). A second pager on the page takes an `aria-label` of its
+own. A pager that shows the names is [`TextPager`](/docs/components/base/text-pager).
+
+## API reference
+
+### IconPager
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Pager" until `aria-label` names it.
+
+| Prop       | Type                            | Default |
+| ---------- | ------------------------------- | ------- |
+| `previous` | `{ name: string; url: string }` |         |
+| `next`     | `{ name: string; url: string }` |         |
+
+It draws the arrows alone and keeps each page's name for a screen reader. With no children it draws a link per page it
+was given, and nothing when it was given neither. It sets
+`data-slot="icon-pager"`.
+
+### IconPagerPrevious
+
+Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
+
+| Prop    | Type     | Default       |
+| ------- | -------- | ------------- |
+| `label` | `string` | `'Previous:'` |
+
+A screen reader hears `label` before the name. It sets `rel="prev"` and `data-slot="icon-pager-previous"`.
+
+### IconPagerNext
+
+Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
+
+| Prop    | Type     | Default   |
+| ------- | -------- | --------- |
+| `label` | `string` | `'Next:'` |
+
+A screen reader hears `label` before the name. It sets `rel="next"` and `data-slot="icon-pager-next"`.

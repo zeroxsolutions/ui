@@ -60,6 +60,7 @@
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/tools/check-asset-sizes.sh",
           {
             "runtime": "pwd"
           }
@@ -70,7 +71,7 @@
         "cache": true,
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf .open-next && next build && opennextjs-cloudflare build --skipNextBuild && mkdir -p .open-next/assets/native-static && mv .open-next/assets/_next .open-next/assets/native-static/_next && test ! -e .open-next/assets/_next"
+          "command": "rm -rf .open-next && next build && opennextjs-cloudflare build --skipNextBuild && mkdir -p .open-next/assets/native-static && mv .open-next/assets/_next .open-next/assets/native-static/_next && test ! -e .open-next/assets/_next && ../../tools/check-asset-sizes.sh"
         }
       },
       "wrangler:dev": {
@@ -81,7 +82,11 @@
         "continuous": true,
         "options": {
           "cwd": "{projectRoot}",
-          "command": "opennextjs-cloudflare preview --env development"
+          "command": "opennextjs-cloudflare preview --env development",
+          "env": {
+            "CHOKIDAR_USEPOLLING": "1",
+            "CHOKIDAR_INTERVAL": "10000"
+          }
         }
       },
       "wrangler:deploy": {
@@ -104,7 +109,9 @@
         "cache": true,
         "inputs": [
           "{workspaceRoot}/apps/*-zone/wrangler.jsonc",
-          "{workspaceRoot}/tools/check-zone-routes.sh"
+          "{workspaceRoot}/tools/check-zone-routes.sh",
+          "{workspaceRoot}/apps/registry-ui/src/app/**/*",
+          "{workspaceRoot}/packages/ui-docs-web/content/docs/**/*"
         ],
         "options": {
           "command": "tools/check-zone-routes.sh"

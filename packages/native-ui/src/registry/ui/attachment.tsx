@@ -11,6 +11,7 @@ import {
   useMemo,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
@@ -135,7 +136,7 @@ function useCountedPart(part: 'media' | 'content'): void {
   }, [countPart, part]);
 }
 
-type AttachmentProps = ComponentProps<typeof View> &
+type AttachmentProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof attachmentVariants> & {
     /** Where the upload is: `idle` dashes the border, `uploading` and `processing` pulse the title, `error` turns it destructive. */
     state?: AttachmentState;
@@ -202,7 +203,7 @@ const attachmentMediaVariants = cva(
   },
 );
 
-type AttachmentMediaProps = ComponentProps<typeof View> & VariantProps<typeof attachmentMediaVariants>;
+type AttachmentMediaProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof attachmentMediaVariants>;
 
 /**
  * The square at the start of an Attachment, or across its top when vertical, holding an Icon, a Spinner or
@@ -245,7 +246,7 @@ function AttachmentMedia({ className, variant = 'icon', ...props }: AttachmentMe
 }
 
 /** The title and description of an Attachment, in the width its media and actions leave. */
-function AttachmentContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function AttachmentContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { orientation } = useContext(AttachmentContext);
   const textClass = useContext(TextClassContext);
   useCountedPart('content');
@@ -268,7 +269,7 @@ function AttachmentContent({ className, ...props }: ComponentProps<typeof View>)
  * The file's name, on one line. While the attachment is `uploading` or `processing` it fades to half
  * opacity and back on a loop, and stands still when the person has asked the system to reduce motion.
  */
-function AttachmentTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function AttachmentTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { state } = useContext(AttachmentContext);
   const pulseStyle = usePulse(state === 'uploading' || state === 'processing');
 
@@ -280,7 +281,7 @@ function AttachmentTitle({ className, ...props }: ComponentProps<typeof Text>): 
 }
 
 /** The file's type, size or upload status under its title, muted and on one line; destructive once the upload failed. */
-function AttachmentDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function AttachmentDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { state } = useContext(AttachmentContext);
   return (
     <Text
@@ -296,7 +297,7 @@ function AttachmentDescription({ className, ...props }: ComponentProps<typeof Te
 }
 
 /** The buttons at the end of an Attachment, above its trigger; over the media's top end when vertical. */
-function AttachmentActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function AttachmentActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { orientation } = useContext(AttachmentContext);
   return (
     <View
@@ -362,7 +363,7 @@ function AttachmentGroup({
   contentContainerClassName,
   children,
   ...props
-}: ComponentProps<typeof ScrollView>): ReactNode {
+}: ComponentPropsWithRef<typeof ScrollView>): ReactNode {
   const [starts, setStarts] = useState<Readonly<Record<number, number>>>({});
   const items = Children.toArray(children);
   const offsets = items.flatMap((_, index) => {

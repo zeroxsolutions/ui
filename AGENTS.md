@@ -17,11 +17,11 @@ editor docs.
   site on its own worker that serves `/docs/editor`, `/docs/editor/*` and the editor pages' share images
   and Markdown, with its assets under `/editor-static`.
 - `apps/native-preview` (`@zeroxsolutions/native-preview`) - the Expo app that draws the native items'
-  demos: exported for web into the native zone's `/native-preview`, and published per style as EAS
-  updates that the docs' QR opens in Expo Go.
+  demos: exported for web into the native zone's `/native-preview`. Its EAS updates are not published
+  and the docs show no QR, because the stores' Expo Go opens SDK 58 only and the app is on SDK 56.
 - `apps/native-preview-uniwind` (`@zeroxsolutions/native-preview-uniwind`) - the same demos drawn under
-  Uniwind: exported for web into the native zone's `/native-preview-uniwind`, and published per style as
-  EAS updates of its own Expo project, which a Uniwind page's QR opens.
+  Uniwind: exported for web into the native zone's `/native-preview-uniwind`, and, like the NativeWind app,
+  not published as EAS updates.
 - `packages/editor-core` (`@zeroxsolutions/editor-core`) - editor primitives.
 - `packages/fluent-emoji` (`@zeroxsolutions/fluent-emoji`) - Fluent emoji components, and the artwork
   they load from a public bucket.

@@ -11,6 +11,10 @@ test('/llms.txt indexes the pages and /docs/<slug>.md answers with one page as M
   const text = await page.text();
   expect(text).toContain('# Status Indicator (/docs/components/base/status-indicator)');
   expect(text).toContain('The dot is hidden from assistive technology, so the text beside it carries the status');
+
+  const list = await (await request.get('/docs/components/base.md')).text();
+  expect(list).toContain('### Pager\n\n- [Text Pager](/docs/components/base/text-pager): ');
+  expect(list).not.toContain('<ComponentsList');
 });
 
 test("/llms.txt links the native and editor zones' indexes, and neither file holds one of their pages", async ({
@@ -27,5 +31,6 @@ test("/llms.txt links the native and editor zones' indexes, and neither file hol
   const full = await (await request.get('/llms-full.txt')).text();
   expect(full).toContain('# Status Indicator (/docs/components/base/status-indicator)');
   expect(full).not.toContain('(/native/');
-  expect(full).not.toContain('(/docs/editor');
+  // The components list links the editor zone's pages, whose own titles the file does not hold.
+  expect(full).not.toMatch(/^# .*\(\/docs\/editor/m);
 });

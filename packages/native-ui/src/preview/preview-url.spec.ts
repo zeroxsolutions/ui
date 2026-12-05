@@ -3,7 +3,6 @@ import {
   demoNameFromSearch,
   initialDemoName,
   styleFromSearch,
-  styleOf,
   themeFromSearch,
 } from './preview-url';
 
@@ -24,7 +23,7 @@ describe('demoNameFromDeepLink', () => {
   const update = 'exp://u.expo.dev/0f6c4b9e-2d1a-4c3b-9e8f-7a6b5c4d3e2f';
 
   it("takes the demo's name from the path after Expo Go's /--/, before the update's query", () => {
-    expect(demoNameFromDeepLink(`${update}/--/button-demo?runtime-version=exposdk%3A58.0.0&channel-name=nova`)).toBe(
+    expect(demoNameFromDeepLink(`${update}/--/button-demo?runtime-version=exposdk%3A56.0.0&channel-name=nova`)).toBe(
       'button-demo',
     );
   });
@@ -49,23 +48,9 @@ describe('styleFromSearch', () => {
     expect(styleFromSearch('?style=vega')).toBe('vega');
   });
 
-  it.each(['luma', 'lyra', 'maia', 'mira', 'rhea', 'sera'])('reads %s, a style after Vega and Nova', (style) => {
-    expect(styleFromSearch(`?style=${style}`)).toBe(style);
-  });
-
   it('has no style when ?style= is absent or names a style the registries are not built in', () => {
     expect(styleFromSearch('?demo=button-demo')).toBeUndefined();
     expect(styleFromSearch('?style=base-nova')).toBeUndefined();
-  });
-});
-
-describe('styleOf', () => {
-  it('reads the style a native update was bundled with', () => {
-    expect(styleOf('nova')).toBe('nova');
-  });
-
-  it('has no style for an unset value', () => {
-    expect(styleOf(undefined)).toBeUndefined();
   });
 });
 

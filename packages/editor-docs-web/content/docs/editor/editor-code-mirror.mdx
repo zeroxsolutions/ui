@@ -54,6 +54,12 @@ pnpm dlx shadcn@latest add utils
   title="components/editor/shared/code-mirror/code-syntax.ts"
 />
 
+<ComponentSource
+  name="editor-code-mirror"
+  file="registry/bases/base-ui/editor/shared/code-mirror/surface-under.ts"
+  title="components/editor/shared/code-mirror/surface-under.ts"
+/>
+
 <ComponentSource name="editor-code-mirror" file="registry/bases/base-ui/lib/code-theme.ts" title="lib/code-theme.ts" />
 
 <ComponentSource
@@ -80,11 +86,12 @@ import { CodeMirrorPane } from '@/components/editor/shared/code-mirror';
 
 ```tsx
 <div className="h-64 rounded-lg border">
-  <CodeMirrorPane language="typescript" value={source} onValueChange={setSource} />
+  <CodeMirrorPane label="Source" language="typescript" value={source} onValueChange={setSource} />
 </div>
 ```
 
-The pane fills the height it is given, so size its wrapper. `value` with `onValueChange` holds the text, or
+The pane fills the height it is given, so size its wrapper. `label` names its field in a label
+hidden from sight. `value` with `onValueChange` holds the text, or
 `defaultValue` starts it; `language` takes a Shiki language id, and plain text without one. `readOnly`,
 `wrap`, `placeholder`, `tabSize`, `useTabs` and `showLineNumbers` change the live pane without remounting it,
 and `size` is `default` or `sm`.

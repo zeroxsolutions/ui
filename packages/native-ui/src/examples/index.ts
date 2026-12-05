@@ -7,8 +7,6 @@
 import type { ComponentType } from 'react';
 
 import { AccordionDemo } from './accordion-demo';
-import { AiProviderCardDemo } from './ai-provider-card-demo';
-import { AiProviderPickerDemo } from './ai-provider-picker-demo';
 import { AlertDemo } from './alert-demo';
 import { AlertDialogDemo } from './alert-dialog-demo';
 import { AnimatedGridPatternDemo } from './animated-grid-pattern-demo';
@@ -29,9 +27,9 @@ import { ChartDemo } from './chart-demo';
 import { ChatMessageDemo } from './chat-message-demo';
 import { ChatSuggestionItemDemo } from './chat-suggestion-item-demo';
 import { CheckboxDemo } from './checkbox-demo';
+import { ClosableTabDemo } from './closable-tab-demo';
 import { CodeBlockDemo } from './code-block-demo';
 import { CodeCardDemo } from './code-card-demo';
-import { CodeInputDemo } from './code-input-demo';
 import { CollapsibleCardDemo } from './collapsible-card-demo';
 import { CollapsibleDemo } from './collapsible-demo';
 import { ComboboxDemo } from './combobox-demo';
@@ -41,11 +39,12 @@ import { ContextMenuDemo } from './context-menu-demo';
 import { CopyButtonDemo } from './copy-button-demo';
 import { DataTableColumnHeaderDemo } from './data-table-column-header-demo';
 import { DataTableDemo } from './data-table-demo';
+import { DetailCardDemo } from './detail-card-demo';
 import { DialogDemo } from './dialog-demo';
+import { DirectionControlsDemo } from './direction-controls-demo';
 import { DirectionDemo } from './direction-demo';
 import { DrawerDemo } from './drawer-demo';
 import { DropdownMenuDemo } from './dropdown-menu-demo';
-import { EditorTabDemo } from './editor-tab-demo';
 import { EmojiAppearanceToggleGroupDemo } from './emoji-appearance-toggle-group-demo';
 import { EmojiPickerDemo } from './emoji-picker-demo';
 import { EmptyDemo } from './empty-demo';
@@ -55,7 +54,6 @@ import { FileTypeIconDemo } from './file-type-icon-demo';
 import { FloatingToolbarDemo } from './floating-toolbar-demo';
 import { FontPreviewDemo } from './font-preview-demo';
 import { FormDemo } from './form-demo';
-import { FrontmatterFormDemo } from './frontmatter-form-demo';
 import { HoverCardDemo } from './hover-card-demo';
 import { IconDemo } from './icon-demo';
 import { IconGalleryDemo } from './icon-gallery-demo';
@@ -76,26 +74,29 @@ import { MenubarDemo } from './menubar-demo';
 import { MessageDemo } from './message-demo';
 import { MessageScrollerDemo } from './message-scroller-demo';
 import { MeteorsDemo } from './meteors-demo';
-import { ModelInfoCardDemo } from './model-info-card-demo';
-import { ModelListDemo } from './model-list-demo';
 import { NativeSelectDemo } from './native-select-demo';
 import { NavigationMenuDemo } from './navigation-menu-demo';
 import { NumberFieldDemo } from './number-field-demo';
+import { OneTimeCodeInputDemo } from './one-time-code-input-demo';
 import { PageContainerDemo } from './page-container-demo';
 import { PaginationDemo } from './pagination-demo';
 import { PanelFieldGroupDemo } from './panel-field-group-demo';
 import { PanelHeaderDemo } from './panel-header-demo';
 import { PanelRowDemo } from './panel-row-demo';
 import { PasswordInputDemo } from './password-input-demo';
-import { PasswordStrengthDemo } from './password-strength-demo';
+import { PasswordStrengthCardDemo } from './password-strength-card-demo';
 import { PermissionCardDemo } from './permission-card-demo';
 import { PopoverDemo } from './popover-demo';
+import { PressableCardDemo } from './pressable-card-demo';
 import { ProgressDemo } from './progress-demo';
 import { QuestionnaireDemo } from './questionnaire-demo';
+import { QuestionnaireReviewDemo } from './questionnaire-review-demo';
 import { RadioGroupDemo } from './radio-group-demo';
 import { ReasoningCollapsibleDemo } from './reasoning-collapsible-demo';
+import { RecordFieldGroupDemo } from './record-field-group-demo';
 import { ResizableDemo } from './resizable-demo';
-import { ResizeHandleDemo } from './resize-handle-demo';
+import { ResponsiveGridDemo } from './responsive-grid-demo';
+import { ScrollableListDemo } from './scrollable-list-demo';
 import { ScrollAreaDemo } from './scroll-area-demo';
 import { SelectDemo } from './select-demo';
 import { SeparatorDemo } from './separator-demo';
@@ -111,10 +112,10 @@ import { TabBarDemo } from './tab-bar-demo';
 import { TableDemo } from './table-demo';
 import { TabsDemo } from './tabs-demo';
 import { TagInputDemo } from './tag-input-demo';
+import { TextareaDemo } from './textarea-demo';
 import { TextDemo } from './text-demo';
 import { ThemeDemo } from './theme-demo';
 import { ToastDemo } from './toast-demo';
-import { TextareaDemo } from './textarea-demo';
 import { ToggleDemo } from './toggle-demo';
 import { ToggleGroupDemo } from './toggle-group-demo';
 import { TooltipDemo } from './tooltip-demo';
@@ -122,12 +123,14 @@ import { TraceDemo } from './trace-demo';
 import { TreeItemDemo } from './tree-item-demo';
 import { UnsavedChangesToolbarDemo } from './unsaved-changes-toolbar-demo';
 import { UnsavedIndicatorDemo } from './unsaved-indicator-demo';
+import { WidthHandleDemo } from './width-handle-demo';
 
-/** Each demo by its name, the file's name without `.tsx`, such as `button-demo`. */
+/**
+ * Each demo by its name, the file's name without `.tsx`, such as `button-demo`, but for the editors', which
+ * `editor-demos.ts` holds.
+ */
 const demos: Readonly<Record<string, ComponentType>> = {
   'accordion-demo': AccordionDemo,
-  'ai-provider-card-demo': AiProviderCardDemo,
-  'ai-provider-picker-demo': AiProviderPickerDemo,
   'alert-demo': AlertDemo,
   'alert-dialog-demo': AlertDialogDemo,
   'animated-grid-pattern-demo': AnimatedGridPatternDemo,
@@ -148,9 +151,9 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'chat-message-demo': ChatMessageDemo,
   'chat-suggestion-item-demo': ChatSuggestionItemDemo,
   'checkbox-demo': CheckboxDemo,
+  'closable-tab-demo': ClosableTabDemo,
   'code-block-demo': CodeBlockDemo,
   'code-card-demo': CodeCardDemo,
-  'code-input-demo': CodeInputDemo,
   'collapsible-card-demo': CollapsibleCardDemo,
   'collapsible-demo': CollapsibleDemo,
   'combobox-demo': ComboboxDemo,
@@ -160,11 +163,12 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'copy-button-demo': CopyButtonDemo,
   'data-table-column-header-demo': DataTableColumnHeaderDemo,
   'data-table-demo': DataTableDemo,
+  'detail-card-demo': DetailCardDemo,
   'dialog-demo': DialogDemo,
+  'direction-controls-demo': DirectionControlsDemo,
   'direction-demo': DirectionDemo,
   'drawer-demo': DrawerDemo,
   'dropdown-menu-demo': DropdownMenuDemo,
-  'editor-tab-demo': EditorTabDemo,
   'emoji-appearance-toggle-group-demo': EmojiAppearanceToggleGroupDemo,
   'emoji-picker-demo': EmojiPickerDemo,
   'empty-demo': EmptyDemo,
@@ -174,7 +178,6 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'floating-toolbar-demo': FloatingToolbarDemo,
   'font-preview-demo': FontPreviewDemo,
   'form-demo': FormDemo,
-  'frontmatter-form-demo': FrontmatterFormDemo,
   'hover-card-demo': HoverCardDemo,
   'icon-demo': IconDemo,
   'icon-gallery-demo': IconGalleryDemo,
@@ -195,26 +198,29 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'message-demo': MessageDemo,
   'message-scroller-demo': MessageScrollerDemo,
   'meteors-demo': MeteorsDemo,
-  'model-info-card-demo': ModelInfoCardDemo,
-  'model-list-demo': ModelListDemo,
   'native-select-demo': NativeSelectDemo,
   'navigation-menu-demo': NavigationMenuDemo,
   'number-field-demo': NumberFieldDemo,
+  'one-time-code-input-demo': OneTimeCodeInputDemo,
   'page-container-demo': PageContainerDemo,
   'pagination-demo': PaginationDemo,
   'panel-field-group-demo': PanelFieldGroupDemo,
   'panel-header-demo': PanelHeaderDemo,
   'panel-row-demo': PanelRowDemo,
   'password-input-demo': PasswordInputDemo,
-  'password-strength-demo': PasswordStrengthDemo,
+  'password-strength-card-demo': PasswordStrengthCardDemo,
   'permission-card-demo': PermissionCardDemo,
   'popover-demo': PopoverDemo,
+  'pressable-card-demo': PressableCardDemo,
   'progress-demo': ProgressDemo,
   'questionnaire-demo': QuestionnaireDemo,
+  'questionnaire-review-demo': QuestionnaireReviewDemo,
   'radio-group-demo': RadioGroupDemo,
   'reasoning-collapsible-demo': ReasoningCollapsibleDemo,
+  'record-field-group-demo': RecordFieldGroupDemo,
   'resizable-demo': ResizableDemo,
-  'resize-handle-demo': ResizeHandleDemo,
+  'responsive-grid-demo': ResponsiveGridDemo,
+  'scrollable-list-demo': ScrollableListDemo,
   'scroll-area-demo': ScrollAreaDemo,
   'select-demo': SelectDemo,
   'separator-demo': SeparatorDemo,
@@ -230,10 +236,10 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'table-demo': TableDemo,
   'tabs-demo': TabsDemo,
   'tag-input-demo': TagInputDemo,
+  'textarea-demo': TextareaDemo,
   'text-demo': TextDemo,
   'theme-demo': ThemeDemo,
   'toast-demo': ToastDemo,
-  'textarea-demo': TextareaDemo,
   'toggle-demo': ToggleDemo,
   'toggle-group-demo': ToggleGroupDemo,
   'tooltip-demo': TooltipDemo,
@@ -241,6 +247,7 @@ const demos: Readonly<Record<string, ComponentType>> = {
   'tree-item-demo': TreeItemDemo,
   'unsaved-changes-toolbar-demo': UnsavedChangesToolbarDemo,
   'unsaved-indicator-demo': UnsavedIndicatorDemo,
+  'width-handle-demo': WidthHandleDemo,
 };
 
 /**
@@ -250,4 +257,16 @@ const demos: Readonly<Record<string, ComponentType>> = {
  */
 const selfScrollingDemos: ReadonlySet<string> = new Set(['icon-gallery-demo']);
 
-export { demos, selfScrollingDemos };
+/**
+ * The names of the demos `editor-demos.ts` holds, which `demos` leaves out so that importing it does not bring the
+ * web editor, and which every style draws as it draws the rest.
+ */
+const editorDemoNames: readonly string[] = [
+  'document-editor-demo',
+  'document-editor-table-demo',
+  'email-editor-demo',
+  'email-editor-read-only-demo',
+  'sms-editor-demo',
+];
+
+export { demos, editorDemoNames, selfScrollingDemos };

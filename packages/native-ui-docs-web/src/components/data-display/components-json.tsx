@@ -2,7 +2,17 @@
 
 import { Suspense, type ReactNode } from 'react';
 
-import { DocsCodeCard } from '@zeroxsolutions/ui/site/components/data-display/docs-code-card';
+import {
+  SourceCodeCard,
+  SourceCodeCardActions,
+  SourceCodeCardCode,
+  SourceCodeCardContent,
+  SourceCodeCardCopy,
+  SourceCodeCardFile,
+  SourceCodeCardHeader,
+  SourceCodeCardLanguage,
+  SourceCodeCardTitle,
+} from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { DEFAULT_PLATFORM_STYLE } from '@zeroxsolutions/ui/site/constants/platform-styles';
 import { useCurrentStyle } from '@zeroxsolutions/ui/site/hooks/use-current-style';
 import { nativeComponentsJson } from '../../lib/native-install';
@@ -14,6 +24,8 @@ interface ComponentsJsonProps {
   engine: NativeEngine;
   /** The origin the registry is served from, which the MDX components bind. */
   origin: string;
+  /** The block's classes, such as its place in the page. */
+  className?: string;
 }
 
 /** A native app's `components.json` for `engine`, its `style` in the style the page shows. */
@@ -34,14 +46,28 @@ function ComponentsJsonBlock({
   engine,
   origin,
   style,
+  className,
 }: ComponentsJsonProps & { style: PlatformStyle<'native'> }): ReactNode {
   return (
-    <DocsCodeCard
+    <SourceCodeCard
+      data-slot="components-json"
       code={nativeComponentsJson({ engine, style, origin })}
       language="json"
-      title="components.json"
-      className="mt-6"
-    />
+      className={className}
+    >
+      <SourceCodeCardHeader>
+        <SourceCodeCardTitle>
+          <SourceCodeCardLanguage>json</SourceCodeCardLanguage>
+          <SourceCodeCardFile>components.json</SourceCodeCardFile>
+        </SourceCodeCardTitle>
+        <SourceCodeCardActions>
+          <SourceCodeCardCopy />
+        </SourceCodeCardActions>
+      </SourceCodeCardHeader>
+      <SourceCodeCardContent>
+        <SourceCodeCardCode />
+      </SourceCodeCardContent>
+    </SourceCodeCard>
   );
 }
 

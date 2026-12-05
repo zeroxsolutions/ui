@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react-native';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { cn } from '../lib/utils';
 import { Button, type ButtonProps } from './button';
@@ -24,7 +24,7 @@ function Pagination({
   className,
   'aria-label': label = 'Pagination',
   ...props
-}: ComponentProps<typeof View>): ReactNode {
+}: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View
       role="navigation"
@@ -36,12 +36,12 @@ function Pagination({
 }
 
 /** The list of a Pagination's items, laid out in a row. */
-function PaginationContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function PaginationContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View role="list" className={cn('flex-row items-center cn-pagination-content', className)} {...props} />;
 }
 
 /** One entry of the list, holding a PaginationLink, a PaginationPrevious, a PaginationNext or a PaginationEllipsis. */
-function PaginationItem(props: ComponentProps<typeof View>): ReactNode {
+function PaginationItem(props: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View role="listitem" {...props} />;
 }
 
@@ -100,7 +100,7 @@ function PaginationNext({ className, ...props }: PaginationStepProps): ReactNode
 }
 
 /** Three dots standing for the pages left out of the list; hidden from screen readers. */
-function PaginationEllipsis({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function PaginationEllipsis({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <IconClassContext.Provider value="cn-pagination-ellipsis/icon">
       <View aria-hidden className={cn('cn-pagination-ellipsis', className)} {...props}>

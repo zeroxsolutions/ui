@@ -16,16 +16,13 @@ import { cn } from '@/registry/bases/base-ui/lib/utils';
  *     <TooltipContent>Vision input</TooltipContent>
  *   </Tooltip>
  *
- * An svg inside it with no `size-*` class of its own is drawn at `size-3`.
+ * An svg inside it with no `size-*` class of its own is drawn at the style's size.
  */
 function IconMedia({ className, ...props }: ComponentProps<'span'>): ReactNode {
   return (
     <span
       data-slot="icon-media"
-      className={cn(
-        "flex size-5 items-center justify-center rounded-sm [&_svg:not([class*='size-'])]:size-3",
-        className,
-      )}
+      className={cn('cn-icon-media flex items-center justify-center', className)}
       {...props}
     />
   );

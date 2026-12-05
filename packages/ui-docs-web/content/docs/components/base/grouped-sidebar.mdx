@@ -1,0 +1,124 @@
+---
+title: Grouped Sidebar
+description: A tree of pages as a list of links, grouped by folder, with the one being read marked.
+---
+
+<ExamplePreview name="grouped-sidebar-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/grouped-sidebar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add sidebar utils @zui/current-page @zui/family-context @zui/host-provider
+```
+
+<Step>Copy the component into `components/navigation/grouped-sidebar.tsx`.</Step>
+
+<ComponentSource name="grouped-sidebar" title="components/navigation/grouped-sidebar.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  GroupedSidebar,
+  GroupedSidebarTree,
+  GroupedSidebarSection,
+  GroupedSidebarSectionLabel,
+  GroupedSidebarSectionContent,
+  GroupedSidebarItem,
+} from '@/components/navigation/grouped-sidebar';
+```
+
+```tsx
+<SidebarProvider>
+  <GroupedSidebar
+    tree={[
+      { name: 'Introduction', url: '/guide' },
+      { name: 'Records', children: [{ name: 'Write', url: '/guide/records/write' }] },
+    ]}
+  />
+</SidebarProvider>
+```
+
+A node with `children` is a folder: it draws a group under its name, with its own page first when it has a `url`, and
+each folder inside it draws a group after it. The sidebar needs shadcn's `SidebarProvider` above it, one
+around the whole page, and a [`HostProvider`](/docs/host-provider) for its links.
+
+To list groups of your own beside the tree's, compose them around `GroupedSidebarTree`:
+
+```tsx
+<GroupedSidebar tree={tree}>
+  <GroupedSidebarSection>
+    <GroupedSidebarSectionLabel>Sections</GroupedSidebarSectionLabel>
+    <GroupedSidebarSectionContent>
+      <GroupedSidebarItem href="/blog">Blog</GroupedSidebarItem>
+    </GroupedSidebarSectionContent>
+  </GroupedSidebarSection>
+  <GroupedSidebarTree />
+</GroupedSidebar>
+```
+
+## API reference
+
+### GroupedSidebar
+
+Renders shadcn's `Sidebar`, not collapsible, as a `nav` landmark named "Pages" until `aria-label` names it, and takes
+every prop `Sidebar` takes.
+
+| Prop   | Type                   | Default |
+| ------ | ---------------------- | ------- |
+| `tree` | `GroupedSidebarNode[]` |         |
+
+A `GroupedSidebarNode` is `{ name: string; url?: string; children?: GroupedSidebarNode[] }`. With no children of its own it draws
+a `GroupedSidebarTree`. It sets `data-slot="grouped-sidebar"`.
+
+### GroupedSidebarTree
+
+Renders the tree's groups in a `div` that takes no box of its own, and takes every prop a `div` takes but
+`children`. It sets `data-slot="grouped-sidebar-tree"`.
+
+### GroupedSidebarSection
+
+Renders shadcn's `SidebarGroup` and takes every prop it takes. It sets `data-slot="grouped-sidebar-section"`.
+
+### GroupedSidebarSectionLabel
+
+Renders shadcn's `SidebarGroupLabel` and takes every prop it takes. It sets
+`data-slot="grouped-sidebar-section-label"`.
+
+### GroupedSidebarSectionContent
+
+Renders shadcn's `SidebarMenu` and takes every prop it takes. It sets `data-slot="grouped-sidebar-section-content"`.
+
+### GroupedSidebarItem
+
+Renders the host's link in a list item and takes every prop an `a` takes. The link to the page being read carries
+`aria-current="page"`; a link to another site never does. It sets `data-slot="grouped-sidebar-item"`.

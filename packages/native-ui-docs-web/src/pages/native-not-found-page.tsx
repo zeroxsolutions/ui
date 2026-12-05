@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { useHost } from '@zeroxsolutions/ui/host';
-import { SectionNotFound } from '@zeroxsolutions/ui/site/components/feedback/section-not-found';
+import { SectionNotFound, SectionNotFoundPage } from '@zeroxsolutions/ui/site/components/feedback/section-not-found';
 import { useRememberedEngine } from '@zeroxsolutions/ui/site/hooks/use-remembered-choice';
 
 import { nativeLocation, withNativeEngine } from '../lib/native-location';
@@ -26,10 +26,13 @@ function NativeNotFoundPage({ section, pages }: NativeNotFoundPageProps): ReactN
   const engine = (location && 'engine' in location && location.engine) || remembered;
 
   return (
-    <SectionNotFound
-      section={section}
-      pages={pages.map((page) => ({ title: page.title, url: withNativeEngine(page.url, engine) }))}
-    />
+    <SectionNotFound data-slot="native-not-found-page" section={section}>
+      {pages.map((page) => (
+        <SectionNotFoundPage key={page.url} href={withNativeEngine(page.url, engine)}>
+          {page.title}
+        </SectionNotFoundPage>
+      ))}
+    </SectionNotFound>
   );
 }
 

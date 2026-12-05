@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { AccessibilityInfo, Platform, View } from 'react-native';
@@ -14,9 +15,6 @@ import { Button } from '../../ui/button';
 import { Spinner } from '../../ui/spinner';
 import { Text } from '../../ui/text';
 import { cn } from '../../lib/utils';
-
-/** Which edge of the screen the toolbar floats at. */
-type UnsavedChangesToolbarSide = 'top' | 'bottom';
 
 /**
  * Where saving stands: `default` while there are changes to save, `saving` while a save runs, `error`
@@ -40,20 +38,18 @@ function useUnsavedChangesToolbar(): UnsavedChangesToolbarContextValue {
   return context;
 }
 
-type UnsavedChangesToolbarProps = ComponentProps<typeof View> & {
-  /** The screen edge it floats at, 16px in; `bottom` when omitted. */
-  side?: UnsavedChangesToolbarSide;
+type UnsavedChangesToolbarProps = ComponentPropsWithRef<typeof View> & {
   /** Where saving stands; `default` when omitted. */
   state?: UnsavedChangesToolbarState;
 };
 
 /**
- * A toolbar floating at the top or bottom of its parent while a form differs from its saved values, on
- * a popover's surface, centred and at most `max-w-lg` wide. It is absolutely positioned, so render it
- * inside a full-screen parent. A screen reader reads it as a group named by its message, unless you pass
- * `aria-labelledby`, `aria-label` or `accessibilityLabel`. React Native reads `aria-labelledby` on Android
- * only, so on iOS the group's `accessibilityLabel` is the message's text. The caller renders it only while there are changes, and writes
- * every word. A `testID` goes to the group, and `<testID>-wrapper` to the box that places it:
+ * A toolbar for a form that differs from its saved values, on a popover's surface, as wide as its box up to
+ * `max-w-lg`. A screen reader reads it as a group named by its message, unless you pass `aria-labelledby`,
+ * `aria-label` or `accessibilityLabel`. React Native reads `aria-labelledby` on Android only, so on iOS the
+ * group's `accessibilityLabel` is the message's text. The caller renders it only while there are changes, places
+ * it with a view of its own, such as `absolute inset-x-4 bottom-4 items-center` or the screen's header, and
+ * writes every word:
  *
  *   <UnsavedChangesToolbar state={state}>
  *     <UnsavedChangesToolbarMessage>You have unsaved changes.</UnsavedChangesToolbarMessage>
@@ -65,13 +61,7 @@ type UnsavedChangesToolbarProps = ComponentProps<typeof View> & {
  *
  * `error` and `attention` turn the message destructive, and `attention` the border too.
  */
-function UnsavedChangesToolbar({
-  side = 'bottom',
-  state = 'default',
-  className,
-  testID,
-  ...props
-}: UnsavedChangesToolbarProps): ReactNode {
+function UnsavedChangesToolbar({ state = 'default', className, ...props }: UnsavedChangesToolbarProps): ReactNode {
   const messageId = useId();
   const named = props.accessibilityLabel !== undefined || props['aria-label'] !== undefined;
   const [messageText, setMessageText] = useState<string>();
@@ -79,28 +69,21 @@ function UnsavedChangesToolbar({
   return (
     <UnsavedChangesToolbarContext.Provider value={context}>
       <View
-        pointerEvents="box-none"
-        className={cn('absolute inset-x-4 z-50 items-center', side === 'top' ? 'top-4' : 'bottom-4')}
-        testID={testID === undefined ? undefined : `${testID}-wrapper`}
-      >
-        <View
-          role="group"
-          aria-labelledby={named ? undefined : messageId}
-          accessibilityLabel={!named && Platform.OS === 'ios' ? messageText : undefined}
-          testID={testID}
-          className={cn(
-            'cn-unsaved-changes-toolbar bg-popover border-foreground/10 w-full max-w-lg flex-row items-center gap-3 border py-2 pr-2 pl-4 shadow-lg',
-            state === 'attention' && 'border-destructive',
-            className,
-          )}
-          {...props}
-        />
-      </View>
+        role="group"
+        aria-labelledby={named ? undefined : messageId}
+        accessibilityLabel={!named && Platform.OS === 'ios' ? messageText : undefined}
+        className={cn(
+          'cn-unsaved-changes-toolbar w-full flex-row items-center',
+          state === 'attention' && 'cn-unsaved-changes-toolbar@state=attention',
+          className,
+        )}
+        {...props}
+      />
     </UnsavedChangesToolbarContext.Provider>
   );
 }
 
-type UnsavedChangesToolbarMessageProps = Omit<ComponentProps<typeof Text>, 'children'> & {
+type UnsavedChangesToolbarMessageProps = Omit<ComponentPropsWithRef<typeof Text>, 'children'> & {
   /** What the toolbar says. A string, because a screen reader reads it and the app translates it. */
   children: string;
 };
@@ -131,7 +114,7 @@ function UnsavedChangesToolbarMessage({ className, children, ...props }: Unsaved
       nativeID={messageId}
       accessibilityLiveRegion="polite"
       className={cn(
-        'font-sans-medium min-w-0 flex-1 text-sm',
+        'cn-unsaved-changes-toolbar-message/text min-w-0 flex-1',
         (state === 'error' || state === 'attention') && 'text-destructive',
         className,
       )}
@@ -143,8 +126,10 @@ function UnsavedChangesToolbarMessage({ className, children, ...props }: Unsaved
 }
 
 /** The row holding UnsavedChangesToolbarReset and UnsavedChangesToolbarSave. */
-function UnsavedChangesToolbarActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('shrink-0 flex-row items-center gap-2', className)} {...props} />;
+function UnsavedChangesToolbarActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
+  return (
+    <View className={cn('cn-unsaved-changes-toolbar-actions shrink-0 flex-row items-center', className)} {...props} />
+  );
 }
 
 type UnsavedChangesToolbarActionProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'children'> & {
@@ -199,6 +184,5 @@ export type {
   UnsavedChangesToolbarActionProps,
   UnsavedChangesToolbarMessageProps,
   UnsavedChangesToolbarProps,
-  UnsavedChangesToolbarSide,
   UnsavedChangesToolbarState,
 };

@@ -7,7 +7,7 @@ description: One row of a hierarchy tree, drawn as the file tree's rows, with a 
 
 ## Installation
 
-<InstallCommand name="tree-item" />
+<AddCommand name="tree-item" />
 
 The CLI writes `components/data-display/tree-item.tsx`, installs [Button](/native/components/nativewind/button),
 [Icon](/native/components/nativewind/icon), [Input](/native/components/nativewind/input),
@@ -145,16 +145,16 @@ Takes every prop of [Input](/native/components/nativewind/input), plus:
 | `onCancel` | `() => void` | required |
 
 The inline rename input, focused as it mounts. The return key commits by leaving the field, which calls
-`onCommit`, and leaving the field any other way commits too. Escape calls `onCancel` where the keyboard reports it;
-your own `onKeyPress` runs first, and one that calls `preventDefault` keeps Escape from it. The consumer owns the
+`onCommit`, and leaving the field any other way commits too. Escape calls `onCancel` on the web only; your own
+`onKeyPress` runs first, and one that calls `preventDefault` keeps Escape from it. The consumer owns the
 draft as `value` and `onChangeText`.
 
 ## Differences from the web
 
 - `onPress` stands in for the web's `onClick`, and `onChangeText` for `onChange`. A press goes only to the innermost
   pressable, so the trigger and the rename input need no `stopPropagation` to keep a press from the row.
-- On a phone, Escape has no key to come from, so leaving the field always commits; a screen offers its own cancel
-  control where it needs one.
+- On iOS and Android, React Native's text input reports no Escape, from a phone's keyboard or a hardware one, so
+  leaving the field always commits; a screen offers its own cancel control where it needs one.
 - The web's guard against keys typed during IME composition has no React Native counterpart and is dropped.
 - The row has no hover fill and no focus ring, which a phone has no hover or keyboard focus to show. The chevron is a
   static icon; the web's plays on hover or focus.

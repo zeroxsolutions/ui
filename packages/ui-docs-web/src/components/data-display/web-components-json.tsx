@@ -2,7 +2,17 @@
 
 import { Suspense, type ReactNode } from 'react';
 
-import { DocsCodeCard } from '@zeroxsolutions/ui/site/components/data-display/docs-code-card';
+import {
+  SourceCodeCard,
+  SourceCodeCardActions,
+  SourceCodeCardCode,
+  SourceCodeCardContent,
+  SourceCodeCardCopy,
+  SourceCodeCardFile,
+  SourceCodeCardHeader,
+  SourceCodeCardLanguage,
+  SourceCodeCardTitle,
+} from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { DEFAULT_COMPONENT_BASE } from '@zeroxsolutions/ui/site/constants/component-bases';
 import { DEFAULT_PLATFORM_STYLE } from '@zeroxsolutions/ui/site/constants/platform-styles';
 import { useCurrentStyle } from '@zeroxsolutions/ui/site/hooks/use-current-style';
@@ -12,6 +22,8 @@ import type { PlatformStyle } from '@zeroxsolutions/ui/site/types/platform';
 interface WebComponentsJsonProps {
   /** The origin the registry is served from, which the MDX components bind. */
   origin: string;
+  /** The block's classes, such as its place in the page. */
+  className?: string;
 }
 
 /** The `style` and `registries` a web app's `components.json` holds for this registry, its style the one the page shows. */
@@ -31,13 +43,34 @@ function WebComponentsJsonFromUrl(props: WebComponentsJsonProps): ReactNode {
 function WebComponentsJsonBlock({
   origin,
   style,
+  className,
 }: WebComponentsJsonProps & { style: PlatformStyle<'web'> }): ReactNode {
   const json = {
     style: registryStyle({ platform: 'web', base: DEFAULT_COMPONENT_BASE, style }),
     registries: { '@zui': `${origin}/r/styles/{style}/{name}.json` },
   };
 
-  return <DocsCodeCard code={JSON.stringify(json, null, 2)} language="json" title="components.json" className="mt-6" />;
+  return (
+    <SourceCodeCard
+      data-slot="web-components-json"
+      code={JSON.stringify(json, null, 2)}
+      language="json"
+      className={className}
+    >
+      <SourceCodeCardHeader>
+        <SourceCodeCardTitle>
+          <SourceCodeCardLanguage>json</SourceCodeCardLanguage>
+          <SourceCodeCardFile>components.json</SourceCodeCardFile>
+        </SourceCodeCardTitle>
+        <SourceCodeCardActions>
+          <SourceCodeCardCopy />
+        </SourceCodeCardActions>
+      </SourceCodeCardHeader>
+      <SourceCodeCardContent>
+        <SourceCodeCardCode />
+      </SourceCodeCardContent>
+    </SourceCodeCard>
+  );
 }
 
 export { WebComponentsJson };

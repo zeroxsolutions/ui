@@ -1,23 +1,37 @@
 import type { ReactNode } from 'react';
 
-import { SiteFooter } from '@zeroxsolutions/ui/site/components/layout/site-footer';
-import { SiteHeader } from '@zeroxsolutions/ui/site/components/layout/site-header';
+import {
+  SiteLayout,
+  SiteLayoutFooter,
+  SiteLayoutHeader,
+  SiteLayoutMain,
+} from '@zeroxsolutions/ui/site/components/layout/site-layout';
+import { ZuiFooter, ZuiFooterLink } from '@zeroxsolutions/ui/site/components/layout/zui-footer';
+import { ZuiHeader } from '@zeroxsolutions/ui/site/components/layout/zui-header';
 
-import { nativePageTree } from '@/lib/native-source';
+import { NativeSearch } from '@/components/navigation/native-search';
+import { nativePageGroups } from '@/lib/native-source';
 import { NativeNavProvider } from '@/providers/native-nav-provider';
 
 export default function NativeLayout({ children }: { children: ReactNode }): ReactNode {
-  const trees = {
-    native: { nativewind: nativePageTree('nativewind'), uniwind: nativePageTree('uniwind') },
-  };
-
+  const docs = { native: { nativewind: nativePageGroups('nativewind'), uniwind: nativePageGroups('uniwind') } };
   return (
     <NativeNavProvider>
-      <div data-slot="layout" className="group/layout bg-background relative z-10 flex min-h-svh flex-col">
-        <SiteHeader nav={{ trees, searchApi: '/native/api/search' }} />
-        <main className="flex min-h-0 flex-1 flex-col">{children}</main>
-        <SiteFooter />
-      </div>
+      <SiteLayout>
+        <SiteLayoutHeader>
+          <ZuiHeader docs={docs}>
+            <NativeSearch docs={docs} />
+          </ZuiHeader>
+        </SiteLayoutHeader>
+        <SiteLayoutMain>{children}</SiteLayoutMain>
+        <SiteLayoutFooter>
+          <ZuiFooter>
+            <ZuiFooterLink href="https://www.npmjs.com/org/rn-primitives">rn-primitives</ZuiFooterLink>, styled with{' '}
+            <ZuiFooterLink href="https://www.nativewind.dev">NativeWind</ZuiFooterLink> or{' '}
+            <ZuiFooterLink href="https://uniwind.dev">Uniwind</ZuiFooterLink>
+          </ZuiFooter>
+        </SiteLayoutFooter>
+      </SiteLayout>
     </NativeNavProvider>
   );
 }

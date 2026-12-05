@@ -1,9 +1,9 @@
 ---
 title: Floating Toolbar
-description: A floating, blurred card-color toolbar shell, a toolbar landmark around the tools the caller composes.
+description: A floating toolbar shell, drawn as the style draws one, a toolbar landmark around the tools the caller composes.
 ---
 
-<ComponentPreview name="floating-toolbar-demo" />
+<ExamplePreview name="floating-toolbar-demo" />
 
 ## Installation
 
@@ -29,7 +29,7 @@ pnpm dlx shadcn@latest add @zui/floating-toolbar
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add utils
+pnpm dlx shadcn@latest add utils @zui/use-toolbar-keys
 ```
 
 <Step>Copy the component into `components/layout/floating-toolbar.tsx`.</Step>
@@ -65,7 +65,8 @@ example `absolute bottom-3 left-1/2 -translate-x-1/2 z-20`.
 
 ### FloatingToolbar
 
-Renders a `div` and takes every prop a `div` takes. A rounded, blurred card-colour bar with a hairline
-ring and a shadow, around the tools the caller composes. It is a `toolbar` landmark, so give it an
-`aria-label`. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
+Renders a `div` and takes every prop a `div` takes. A bar drawn as the style draws one that
+floats, around the tools the caller composes. It is a `toolbar`, and its
+type requires a name, an `aria-label` or an `aria-labelledby`. It is one Tab stop, the tool focused last; the Left and Right arrows, Home and End move between its
+enabled buttons, links and fields; a text field keeps those keys for its caret. Your own `onKeyDown` runs first, and one that calls `preventDefault` keeps the key from the toolbar. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
 It sets `data-slot="floating-toolbar"` and `role="toolbar"`.

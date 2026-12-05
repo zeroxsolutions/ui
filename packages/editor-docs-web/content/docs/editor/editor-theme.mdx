@@ -85,7 +85,7 @@ import { EditorThemeProvider, defaultEditorTheme, extendTheme } from '@/componen
 const theme = extendTheme(defaultEditorTheme, { light: { code: { shiki: 'github-light' } } });
 
 <EditorThemeProvider theme={theme}>
-  <Viewer doc={content} />
+  <DocumentViewer doc={content} />
 </EditorThemeProvider>;
 ```
 

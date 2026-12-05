@@ -5,7 +5,7 @@ import {
   isValidElement,
   useContext,
   useState,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -56,7 +56,7 @@ type InputOTPLabelProps =
   | { accessibilityLabel: string; 'aria-label'?: string };
 
 type InputOTPFieldProps = Omit<
-  ComponentProps<typeof TextInput>,
+  ComponentPropsWithRef<typeof TextInput>,
   'value' | 'defaultValue' | 'onChange' | 'onChangeText' | 'maxLength' | 'children'
 > & {
   /** The code's length, and the number of InputOTPSlot children, indexed from 0. */
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
  * A run of InputOTPSlots drawn joined, rounded on the outside. The slots are its direct children,
  * since it finds its first and last slot among them.
  */
-function InputOTPGroup({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function InputOTPGroup({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { invalid } = useContext(InputOTPContext);
   const slots = Children.toArray(children).filter(isValidElement);
 
@@ -209,7 +209,7 @@ function InputOTPGroup({ className, children, ...props }: ComponentProps<typeof 
   );
 }
 
-type InputOTPSlotProps = ComponentProps<typeof View> & {
+type InputOTPSlotProps = ComponentPropsWithRef<typeof View> & {
   /** Which character of the code the slot shows, from 0. */
   index: number;
   /** Draws this slot with the destructive border, as the code's `aria-invalid` draws every slot. */
@@ -261,7 +261,7 @@ function InputOTPSlot({
 }
 
 /** A dash between two InputOTPGroups, hidden from screen readers with the slots. */
-function InputOTPSeparator({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function InputOTPSeparator({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <IconClassContext.Provider value="cn-input-otp-separator/icon">
       <View aria-hidden className={cn('flex-row items-center cn-input-otp-separator', className)} {...props}>

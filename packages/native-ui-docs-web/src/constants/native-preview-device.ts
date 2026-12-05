@@ -5,10 +5,13 @@ import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
  * Expo Go opens a demo from: `extra.eas.projectId` in `apps/native-preview/app.json` for NativeWind and in
  * `apps/native-preview-uniwind/app.json` for Uniwind, each of which has to hold the same id. Set to
  * `null`, an engine's pages offer no way to open a demo on a phone.
+ *
+ * Both are `null` because the native preview is built on SDK 56 and the Expo Go in the stores opens SDK 58
+ * only, so no store app opens these demos. Set them back when the preview is on the SDK the stores' Expo Go opens.
  */
 export const EXPO_PROJECT_IDS: Record<NativeEngine, string | null> = {
-  nativewind: 'afb21ed5-e305-4bf1-ad02-1bc6d06853b1',
-  uniwind: '613f58a3-a59a-4259-865a-19b01d7a8df9',
+  nativewind: null,
+  uniwind: null,
 };
 
 /**
@@ -16,4 +19,4 @@ export const EXPO_PROJECT_IDS: Record<NativeEngine, string | null> = {
  * this is the Expo Go a reader has to install; the spec of `expoGoUrl` fails while it differs from the
  * `expo` the workspace's catalog pins.
  */
-export const EXPO_GO_SDK = 58;
+export const EXPO_GO_SDK = 56;

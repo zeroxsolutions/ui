@@ -57,7 +57,7 @@ const COLUMN = createColumnHelper<typeof FEATURES, FileRow>();
 const COLUMNS = COLUMN.columns([
   COLUMN.accessor('name', {
     header: ({ column }) => (
-      <DataTableColumnHeader column={column}>
+      <DataTableColumnHeader column={column} className="-ml-2.5">
         <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
         <DataTableColumnHeaderContent>
           <DataTableColumnHeaderSortAscending />
@@ -70,7 +70,7 @@ const COLUMNS = COLUMN.columns([
   }),
   COLUMN.accessor('size', {
     header: ({ column }) => (
-      <DataTableColumnHeader column={column}>
+      <DataTableColumnHeader column={column} className="-ml-2.5">
         <DataTableColumnHeaderTrigger>Size</DataTableColumnHeaderTrigger>
         <DataTableColumnHeaderContent>
           <DataTableColumnHeaderSortAscending />

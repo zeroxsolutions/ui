@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -196,7 +197,7 @@ function DropdownMenuGroup(props: DropdownMenuGroupProps): ReactNode {
   return <DropdownMenuPrimitive.Group {...props} />;
 }
 
-type DropdownMenuLabelProps = ComponentProps<typeof Text> & {
+type DropdownMenuLabelProps = ComponentPropsWithRef<typeof Text> & {
   /** Indents the label to line up with the text of a checkbox or radio item. */
   inset?: boolean;
 };
@@ -221,7 +222,7 @@ function DropdownMenuLabel({ className, inset, ...props }: DropdownMenuLabelProp
 const DropdownMenuItemHighlightContext = createContext(false);
 
 /** What pressing an item does to the menu: runs the item, then closes the menu unless told not to. */
-function usePressClosing(closeOnClick: boolean, onPress: ((event: GestureResponderEvent) => void) | undefined) {
+function usePressClosing(closeOnClick: boolean, onPress: ((event: GestureResponderEvent) => void) | null | undefined) {
   const { onOpenChange } = DropdownMenuPrimitive.useRootContext();
   return pressClosing(closeOnClick, onPress, () => onOpenChange(false));
 }
@@ -455,7 +456,7 @@ function DropdownMenuSeparator({ className, ...props }: DropdownMenuSeparatorPro
   return <DropdownMenuPrimitive.Separator className={cn('cn-dropdown-menu-separator', className)} {...props} />;
 }
 
-type DropdownMenuShortcutProps = ComponentProps<typeof Text>;
+type DropdownMenuShortcutProps = ComponentPropsWithRef<typeof Text>;
 
 /** The keys that run an item, drawn muted at the item's end. */
 function DropdownMenuShortcut({ className, ...props }: DropdownMenuShortcutProps): ReactNode {

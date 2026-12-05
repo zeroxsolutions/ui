@@ -10,6 +10,8 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type ComponentPropsWithRef,
+  type ComponentRef,
   type ReactNode,
 } from 'react';
 import {
@@ -20,7 +22,6 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
-  type ScrollViewInstance,
 } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useReducedMotion } from '../lib/motion';
@@ -157,7 +158,7 @@ class MessageScrollerEngine {
   /** The px added under the content so an anchored row can reach the top of the viewport. */
   readonly spacer = createStore<number>(0, Object.is);
 
-  scrollView: ScrollViewInstance | null = null;
+  scrollView: ComponentRef<typeof ScrollView> | null = null;
   preserveScrollOnPrepend = true;
   /** Whether the content says its rows are still streaming, when additions wait to be announced. */
   busy = false;
@@ -703,12 +704,12 @@ function MessageScrollerProvider({
  * The frame of a transcript: a MessageScrollerViewport and a MessageScrollerButton over it. It fills the room
  * its parent gives it, so put it in a parent of a fixed height or one that grows.
  */
-function MessageScroller({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function MessageScroller({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   useEngine('MessageScroller');
   return <View className={cn('relative min-h-0 w-full flex-1 flex-col overflow-hidden', className)} {...props} />;
 }
 
-type MessageScrollerViewportProps = ComponentProps<typeof ScrollView> & {
+type MessageScrollerViewportProps = ComponentPropsWithRef<typeof ScrollView> & {
   /** Keeps the rows on screen in place when earlier rows are added above them. On by default. */
   preserveScrollOnPrepend?: boolean;
 };
@@ -743,7 +744,7 @@ function MessageScrollerViewport({
     engine.pendingDefaultScroll.getSnapshot,
   );
   const setScrollView = useCallback(
-    (scrollView: ScrollViewInstance | null) => {
+    (scrollView: ComponentRef<typeof ScrollView> | null) => {
       engine.scrollView = scrollView;
     },
     [engine],
@@ -814,7 +815,7 @@ function MessageScrollerContent({
   onLayout,
   'aria-busy': ariaBusy,
   ...props
-}: ComponentProps<typeof View>): ReactNode {
+}: ComponentPropsWithRef<typeof View>): ReactNode {
   const engine = useEngine('MessageScrollerContent');
 
   useEffect(() => {
@@ -844,7 +845,7 @@ function MessageScrollerContent({
   );
 }
 
-type MessageScrollerItemProps = ComponentProps<typeof View> & {
+type MessageScrollerItemProps = ComponentPropsWithRef<typeof View> & {
   /** A stable id for the row, which `scrollToMessage`, prepends and visibility need. */
   messageId?: string;
   /** Marks the row that starts a turn: when it is added, the viewport brings it near the top. */

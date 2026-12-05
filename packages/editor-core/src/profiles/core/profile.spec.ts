@@ -1,32 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { EditorError } from '../../document/core/errors.js';
-import { emailProfile, MAIL_LAYOUT_KINDS, smsProfile } from './profile.js';
+import { emailProfile, smsProfile } from './profile.js';
+import type { EditorEmailBlock, EditorProfile } from './types.js';
+import { validate } from './validate.js';
 
 describe('emailProfile', () => {
-  it('allows all eight kinds with the house bounds and exports', () => {
-    const profile = emailProfile();
-    expect(profile.id).toBe('email');
-    expect(profile.kinds).toEqual(['paragraph', 'button', 'code', 'list', 'callout', 'divider', 'columns', 'html']);
-    expect(profile.exports).toEqual(['email-blocks', 'email-html', 'email-text']);
-    expect(profile.bounds).toEqual({
-      text: 5000,
-      label: 200,
-      href: 2000,
-      listItems: 20,
-      blocks: 50,
-      lanes: 4,
-      variables: 20,
-    });
-  });
-
-  it('narrows to the mail-layout kinds', () => {
-    expect(emailProfile({ allow: MAIL_LAYOUT_KINDS }).kinds).toEqual([
-      'paragraph',
-      'list',
-      'callout',
-      'divider',
-      'columns',
-    ]);
+  it('refuses a block with no email side, which no renderer draws', () => {
+    const editor = {
+      type: 'linkCard',
+      node: 'linkCard',
+      label: 'Link card',
+      description: '',
+      keywords: [],
+      body: null,
+      fields: [],
+      items: [],
+      lanes: null,
+      attributes: [],
+    };
+    expect(() => emailProfile({ blocks: [{ editor, email: null }] })).toThrow(
+      new EditorError('editor.profile.block_not_email', 'Block "linkCard" has no email side.'),
+    );
+    expect(emailProfile({ blocks: [{ editor, email: {} }] }).kinds).toContain('linkCard');
   });
 
   it('refuses an unknown kind', () => {
@@ -71,15 +66,36 @@ describe('emailProfile', () => {
   });
 });
 
-describe('smsProfile', () => {
-  it('has no block kinds, one segment and the sms export', () => {
-    const profile = smsProfile();
-    expect(profile.id).toBe('sms');
-    expect(profile.kinds).toEqual([]);
-    expect(profile.maxSegments).toBe(1);
-    expect(profile.exports).toEqual(['sms-text']);
-  });
+describe('a profile copied as JSON', () => {
+  // A native host hands the profile to the editor in its WebView as JSON, and both sides validate with it.
+  it('validates an email as the profile it was copied from does', () => {
+    const profile = emailProfile({
+      variables: [
+        { name: 'first_name', label: 'First name', type: 'string' },
+        { name: 'order_url', label: 'Order link', type: 'url' },
+      ],
+    });
+    const copied = JSON.parse(JSON.stringify(profile)) as EditorProfile;
+    const email: EditorEmailBlock[] = [
+      { id: 'p1', key: 'p1', type: 'paragraph', attributes: {}, content: { text: 'Hi {{first_name}} and {{plan}}' } },
+      {
+        id: 'i1',
+        key: 'i1',
+        type: 'image',
+        attributes: {},
+        content: { src: 'http://cdn.example.test/a.png', alt: '' },
+      },
+      { id: 'b1', key: 'b1', type: 'button', attributes: {}, content: { label: 'Open', href: '{{order_url}}' } },
+    ];
 
+    const problems = validate(email, profile);
+
+    expect(problems.length).toBeGreaterThan(0);
+    expect(validate(email, copied)).toEqual(problems);
+  });
+});
+
+describe('smsProfile', () => {
   it('validates its declarations', () => {
     const v = { name: 'a', type: 'string' as const };
     expect(() => smsProfile({ variables: [v, v] })).toThrow(EditorError);

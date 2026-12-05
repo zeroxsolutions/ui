@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { mdxComponents as siteMdxComponents } from '@zeroxsolutions/ui/site/components/data-display/mdx-components';
 import {
@@ -22,20 +22,22 @@ import { editorExampleViewRoute } from '@zeroxsolutions/editor-docs-web/routes';
 /** The demos this app serves a page of their own for; a preview of anything else gets no full page button. */
 const demos = new Set(exampleDemos({ editor: true }));
 
-/**
- * Every element and component a page in `content/docs/editor` may use, passed to its compiled body: the
- * site's own, and the demo previews and source cards that read the examples index.
- */
-export const mdxComponents = {
-  ...siteMdxComponents,
-  ComponentPreview: (props: ComponentProps<typeof ExamplePreview>) => (
+/** A demo over its source, and a button to its own page where this app serves one. */
+function MdxComponentsPreview(props: ComponentProps<typeof ExamplePreview>): ReactNode {
+  return (
     <ExamplePreview
+      data-slot="mdx-components-preview"
       viewHref={demos.has(props.name) ? editorExampleViewRoute.build({ name: props.name }) : undefined}
+      className="mt-4 mb-12"
       {...props}
     />
-  ),
-  ComponentSource: ({ file, title, ...props }: ComponentProps<typeof ComponentSource>) => (
-    <ComponentSource file={file} className="mt-6" {...props}>
+  );
+}
+
+/** A file an item ships, in a block that folds, under the name `title` gives it in place of the file's own. */
+function MdxComponentsSource({ file, title, ...props }: ComponentProps<typeof ComponentSource>): ReactNode {
+  return (
+    <ComponentSource data-slot="mdx-components-source" file={file} className="mt-6" {...props}>
       <SourceCodeCardHeader>
         <SourceCodeCardTitle>
           <SourceCodeCardLanguage>{props.language}</SourceCodeCardLanguage>
@@ -51,5 +53,17 @@ export const mdxComponents = {
         <SourceCodeCardCode />
       </SourceCodeCardContent>
     </ComponentSource>
-  ),
+  );
+}
+
+/**
+ * Every element and component a page in `content/docs/editor` may use, passed to its compiled body: the
+ * site's own, and the demo previews and source cards that read the examples index.
+ */
+const mdxComponents = {
+  ...siteMdxComponents,
+  ExamplePreview: MdxComponentsPreview,
+  ComponentSource: MdxComponentsSource,
 };
+
+export { mdxComponents };

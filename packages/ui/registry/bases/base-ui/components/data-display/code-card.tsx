@@ -3,7 +3,7 @@ import { createContext, useContext, type ComponentProps, type ReactNode } from '
 
 import { HighlightedCode } from '@/registry/bases/base-ui/components/data-display/highlighted-code';
 import { CopyButton, type CopyButtonProps } from '@/registry/bases/base-ui/components/feedback/copy-button';
-import { CollapsibleCard, CollapsibleCardContent } from '@/registry/bases/base-ui/components/layout/collapsible-card';
+import { CollapsibleCard, CollapsibleCardContent } from '@/registry/bases/base-ui/components/general/collapsible-card';
 import { useHighlightedLines } from '@/registry/bases/base-ui/hooks/use-highlighted-lines';
 import { isPlainLanguage, languageLabel } from '@/registry/bases/base-ui/lib/code-language';
 import { codeLanguageIcon } from '@/registry/bases/base-ui/lib/language-options';

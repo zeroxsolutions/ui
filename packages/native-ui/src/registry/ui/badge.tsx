@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { IconClassContext } from './icon';
@@ -42,7 +42,7 @@ const badgeTextVariants = cva('cn-badge/text', {
 // Upstream sizes an svg inside a badge with a descendant selector, which has no counterpart on a device.
 const BADGE_ICON_CLASS = 'size-3';
 
-type BadgeProps = ComponentProps<typeof View> & VariantProps<typeof badgeVariants>;
+type BadgeProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof badgeVariants>;
 
 /**
  * A small pill that labels a status or a count. Its label goes in as a Text child, which takes the

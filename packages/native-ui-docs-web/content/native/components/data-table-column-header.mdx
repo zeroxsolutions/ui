@@ -7,7 +7,7 @@ description: A @tanstack/react-table column's sort-and-hide menu, taking the col
 
 ## Installation
 
-<InstallCommand name="data-table-column-header" />
+<AddCommand name="data-table-column-header" />
 
 The CLI writes `components/data-display/data-table-column-header.tsx`, installs
 [Button](/native/components/nativewind/button), [Dropdown menu](/native/components/nativewind/dropdown-menu),
@@ -34,7 +34,7 @@ const helper = createColumnHelper<typeof features, FileRow>();
 const columns = helper.columns([
   helper.accessor('name', {
     header: ({ column }) => (
-      <DataTableColumnHeader column={column}>
+      <DataTableColumnHeader column={column} className="-ml-2.5">
         <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
         <DataTableColumnHeaderContent>
           <DataTableColumnHeaderSortAscending />
@@ -48,7 +48,8 @@ const columns = helper.columns([
 ]);
 ```
 
-Render it from a column's `header`. It takes the `column` directly, since column definitions live outside the
+The trigger's button insets its title, and `-ml-2.5` lines the title up with the column's cells. Render it from a
+column's `header`. It takes the `column` directly, since column definitions live outside the
 render tree. The sort actions and the trigger's sort icon call `rowSortingFeature`'s APIs and Hide calls
 `columnVisibilityFeature`'s, so the column's table registers the features its menu uses. A column that neither
 sorts nor hides takes its title as plain `children`, with no menu:

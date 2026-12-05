@@ -1,6 +1,13 @@
 import { Slot } from '@rn-primitives/slot';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Children, cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type ComponentProps,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { IconClassContext } from './icon';
@@ -52,7 +59,7 @@ function positionOf(index: number, count: number): ChildPosition | undefined {
   return index === count - 1 ? 'last' : 'middle';
 }
 
-type ButtonGroupProps = ComponentProps<typeof View> & VariantProps<typeof buttonGroupVariants>;
+type ButtonGroupProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof buttonGroupVariants>;
 
 /**
  * Buttons, and the inputs, text and separators beside them, joined into one control, announced as a
@@ -84,7 +91,7 @@ function ButtonGroup({ className, orientation, children, ...props }: ButtonGroup
   );
 }
 
-type ButtonGroupTextProps = ComponentProps<typeof View> & {
+type ButtonGroupTextProps = ComponentPropsWithRef<typeof View> & {
   /** Renders the single child in place of a View, with the cell's props and classes merged onto it. */
   asChild?: boolean;
 };

@@ -1,5 +1,5 @@
 import { Editor, type Content, type Extensions } from '@tiptap/core';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { createPmStepsBackend } from './backend/pm-steps-backend.js';
 import { loadContent, makeBuiltInCommands } from './command/built-in-commands.js';
@@ -10,7 +10,7 @@ import type { EngineHandle } from './engine/engine-handle.js';
 import { resolveFeatures } from './registry/feature-registry.js';
 import type { Delta, Snapshot } from './types/delta.js';
 import type { DocumentBackendFactory, IDocumentBackend } from './types/document-backend.js';
-import type { EditorSelection, IEditor, TriggerBoundary, TriggerQuery } from './types/editor.js';
+import type { EditorSelection, IEditor, TriggerBoundary, TriggerListbox, TriggerQuery } from './types/editor.js';
 import type { EditorFeature } from './types/feature.js';
 import type { DocJSON } from './types/json.js';
 import type { NodeViewRenderer } from './types/node-spec.js';
@@ -43,7 +43,7 @@ export interface DocumentEditorConfig {
   nodeViewRenderer?: NodeViewRenderer;
   /**
    * Internal seam: receive the raw engine instance (typed `unknown` so no engine
-   * type leaks) so the React `<Editor/>` surface can drive `@tiptap/react`'s
+   * type leaks) so the React `DocumentEditor` can drive `@tiptap/react`'s
    * node-view portal host (`EditorContent`). Not for consumer use.
    */
   onEngine?(engine: unknown): void;
@@ -107,6 +107,39 @@ const slashDecorationPlugin = (): Plugin<SlashDeco> =>
     },
   });
 
+/** The listbox a trigger's menu has open over the text, held in a plugin so a change to it redraws the editable. */
+const TRIGGER_LISTBOX_KEY = new PluginKey<TriggerListbox | null>('triggerListbox');
+
+const triggerListboxPlugin = (): Plugin<TriggerListbox | null> =>
+  new Plugin<TriggerListbox | null>({
+    key: TRIGGER_LISTBOX_KEY,
+    state: {
+      init: () => null,
+      apply: (tr, value) => {
+        const meta = tr.getMeta(TRIGGER_LISTBOX_KEY) as TriggerListbox | null | undefined;
+        return meta === undefined ? value : meta;
+      },
+    },
+  });
+
+/**
+ * The editable's attributes while a trigger's listbox is open. They go through the view's own `attributes` prop:
+ * Tiptap sets `role="textbox"` there, and ProseMirror keeps the first value any prop gives an attribute, so a plugin
+ * could not make it a combobox. ProseMirror writes every value as a string, so an absent one is left out.
+ */
+function triggerListboxAttributes(state: EditorState): Record<string, string> {
+  const listbox = TRIGGER_LISTBOX_KEY.getState(state);
+  if (!listbox) return {};
+  return {
+    role: 'combobox',
+    'aria-expanded': 'true',
+    'aria-haspopup': 'listbox',
+    'aria-autocomplete': 'list',
+    'aria-controls': listbox.listbox,
+    ...(listbox.option === null ? {} : { 'aria-activedescendant': listbox.option }),
+  };
+}
+
 export function createDocumentEditor(config: DocumentEditorConfig): IEditor {
   const features = resolveFeatures(config.features ?? []);
   const featureIds = new Set(features.map((feature) => feature.id));
@@ -130,6 +163,7 @@ export function createDocumentEditor(config: DocumentEditorConfig): IEditor {
     content: content as unknown as Content,
     editable: config.editable ?? true,
     element: config.element,
+    editorProps: { attributes: triggerListboxAttributes },
     onTransaction: ({ transaction }) => {
       if (!ready || destroyed) return;
       backend.record({
@@ -143,6 +177,7 @@ export function createDocumentEditor(config: DocumentEditorConfig): IEditor {
   // The slash menu's inline decoration (gray `/query` highlight + ghost
   // placeholder/autocomplete) rides a decoration plugin, one per instance.
   engine.registerPlugin(slashDecorationPlugin());
+  engine.registerPlugin(triggerListboxPlugin());
 
   const handle = engine as unknown as EngineHandle;
   const registry = new CommandRegistry();
@@ -185,6 +220,12 @@ export function createDocumentEditor(config: DocumentEditorConfig): IEditor {
         ? new RegExp(`${escaped}((?:(?!${escaped})\\S)*)$`).exec(textBefore)
         : new RegExp(`(?:^|\\s)${escaped}(\\S*)$`).exec(textBefore);
     if (!match) return null;
+    // A line break is one of those chars too, and a query is on one line.
+    let broken = false;
+    $from.parent.nodesBetween(caret - parentStart - match[1].length, caret - parentStart, (node) => {
+      if (node.type.name === 'hardBreak') broken = true;
+    });
+    if (broken) return null;
     const query = match[1];
     return {
       query,
@@ -240,7 +281,15 @@ export function createDocumentEditor(config: DocumentEditorConfig): IEditor {
       if (same) return;
       engine.view.dispatch(engine.state.tr.setMeta(SLASH_DECORATION_KEY, next));
     },
+    setTriggerListbox: (listbox) => {
+      const current = TRIGGER_LISTBOX_KEY.getState(engine.state) ?? null;
+      if (current?.listbox === listbox?.listbox && current?.option === listbox?.option) return;
+      engine.view.dispatch(engine.state.tr.setMeta(TRIGGER_LISTBOX_KEY, listbox));
+    },
     focus: (position) => {
+      // Tiptap's focus waits a frame before it focuses the view, and a key pressed in that frame goes to whatever
+      // held the focus; the view takes it now, and the command then places the selection.
+      engine.view.focus();
       engine.commands.focus(position as Parameters<typeof engine.commands.focus>[0]);
     },
     blur: () => {

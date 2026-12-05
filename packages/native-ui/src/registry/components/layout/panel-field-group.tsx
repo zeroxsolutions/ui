@@ -1,8 +1,8 @@
-import { Children, type ComponentProps, type ReactNode } from 'react';
+import { Children, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
-type PanelFieldGroupProps = ComponentProps<typeof View> & {
+type PanelFieldGroupProps = ComponentPropsWithRef<typeof View> & {
   /** Column count, so a count known only at runtime (`cols={axes.length}`) works; one when omitted. */
   cols?: number;
 };

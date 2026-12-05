@@ -2,11 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { variableTokens } from '../variables/variable-tokens.js';
+import { hrefProblem } from '../markup/href.js';
 import { markupSamples } from '../markup/inline-markup.fixture.js';
-import { defineBlock, type EmailBlock, type RenderedBlock } from './block.js';
+import { parseInlineMarkup } from '../markup/inline-markup.js';
+import { defineBlockType, type EmailBlock } from './block.js';
 import { createRenderContext } from './context.js';
 import { FIXTURE_LAYOUT_PROPS, FIXTURE_THEME } from './fixtures.fixture.js';
-import type { DefaultLayoutProps } from './layout.js';
+import { EmailStylesheetInvalid } from './css/stylesheet.js';
+import type { DefaultLayoutProps, EmailLayout, LayoutInput } from './layout.js';
+import type { EmailNode } from './primitives/nodes.js';
 import type { RegionInput } from './region.js';
 import {
   BlockTypeCollision,
@@ -15,9 +19,9 @@ import {
   type RenderedEmail,
   type RenderEmailInput,
 } from './renderer.js';
-import { EmailThemeInvalid } from './theme.js';
+import { DEFAULT_EMAIL_THEME, EmailThemeInvalid } from './theme.js';
 
-const itinerary = defineBlock({
+const itinerary = defineBlockType({
   type: 'itinerary',
   attributes: z.object({}).strict(),
   content: z.object({ stops: z.array(z.string().min(1)).min(1) }).strict(),
@@ -117,13 +121,68 @@ describe('createEmailRenderer', () => {
   it("level 2: frames the body in the layout it is given, with that layout's props", () => {
     const renderer = createEmailRenderer({
       theme: FIXTURE_THEME,
-      layout: ({ body, props }: { body: RenderedBlock; props: { brand: string } }) => ({
-        html: `<main data-brand="${props.brand}">${body.html}</main>`,
-        text: body.text,
-      }),
+      layout: ({ body, props, h }: LayoutInput<{ brand: string }>) =>
+        h.section({ class: `brand-${props.brand}` }, [h.region('body', body)]),
     });
     const rendered = renderer.render({ ...input([paragraph('p1', 'x')]), layoutProps: { brand: 'own' } });
-    expect(rendered.html.startsWith('<main data-brand="own">')).toBe(true);
+    expect(rendered.html).toMatch(
+      /^<!doctype html><html lang="en"><head>.*<\/head><body class="zx-body"[^>]*><table [^>]*><tr><td class="brand-own">/,
+    );
+    expect(rendered.html).not.toContain('class="zx-card"');
+    expect(rendered.text).toBe('x');
+  });
+
+  it('names the change when a layout still returns HTML and text', () => {
+    const layout = (() => ({ html: '<p>x</p>', text: 'x' })) as unknown as EmailLayout<DefaultLayoutProps>;
+    expect(() => createEmailRenderer({ layout }).render(input([paragraph('p1', 'x')]))).toThrow(/returns primitives/);
+  });
+
+  it("level 1: lets a product's rule beat the base sheet's by coming later", () => {
+    const renderer = createEmailRenderer({
+      theme: FIXTURE_THEME,
+      css: [
+        '.zx-button{border-radius:0}',
+        ':root{--brand:#123456}.zx-block-button .zx-button{background:var(--brand)}',
+      ],
+    });
+    const { html } = renderer.render(
+      input([{ id: 'b1', type: 'button', attributes: {}, content: { label: 'Go', href: '{{verify_url}}' } }]),
+    );
+    const style = /class="zx-button zx-width-inline" style="([^"]*)"/.exec(html)?.[1];
+    expect(style).toContain('border-radius:0;');
+    expect(style).toContain('background:#123456;');
+    expect(style).not.toContain('border-radius:10px');
+  });
+
+  it("writes a product's media rule under a class of the element it selects", () => {
+    const { html } = createEmailRenderer({ css: '@media (max-width:600px){.zx-callout{padding:8px}}' }).render(
+      input([{ id: 'c1', type: 'callout', attributes: {}, content: { text: 'Note' } }]),
+    );
+    expect(html).toContain('class="zx-callout zx-q0-0"');
+    expect(html).toContain('@media (max-width:600px){.zx-q0-0.zx-q0-0.zx-q0-0{padding:8px !important}}</style>');
+  });
+
+  it('refuses a stylesheet it cannot inline when it is composed', () => {
+    expect(() => createEmailRenderer({ css: ['.ok{}', 'p{color:red}'] })).toThrow(
+      new EmailStylesheetInvalid(1, 1, 1, 'selector-refused', 'p'),
+    );
+  });
+
+  it('draws with the ZUI palette, light and dark, when it is given no theme', () => {
+    const { html } = createEmailRenderer().render(input([paragraph('p1', 'x')]));
+    expect(html).toContain(`color:${DEFAULT_EMAIL_THEME.colors.foreground};`);
+    expect(html).toContain('<meta name="color-scheme" content="light dark">');
+  });
+
+  it('places the rows a render writes as HTML, unstyled, where the block sits', () => {
+    const renderer = createEmailRenderer({
+      blocks: { divider: () => ({ html: '<tr><td data-own>own</td></tr>', text: 'own\n\n' }) },
+    });
+    const { html, text } = renderer.render(
+      input([paragraph('p1', 'a'), { id: 'd', type: 'divider', attributes: {}, content: {} }]),
+    );
+    expect(html).toContain('</td></tr><tr><td data-own>own</td></tr></table>');
+    expect(text).toBe('a\n\nown\n\nExample Company Limited, 1 Example Street.\nSent because you created an account.');
   });
 
   it('level 3: parses, translates and renders a type the defaults do not have', async () => {
@@ -143,7 +202,7 @@ describe('createEmailRenderer', () => {
   });
 
   it('refuses an extra type that collides with a default or another extra', () => {
-    const clash = defineBlock({ ...itinerary, type: 'paragraph' });
+    const clash = defineBlockType({ ...itinerary, type: 'paragraph' });
     expect(() => createEmailRenderer({ theme: FIXTURE_THEME, extraBlocks: [clash] })).toThrow(
       new BlockTypeCollision('paragraph'),
     );
@@ -334,12 +393,12 @@ describe('createEmailRenderer', () => {
   });
 
   it('hands a custom layout both regions, an absent one empty', () => {
-    const seen: string[] = [];
+    const seen: (readonly EmailNode[])[] = [];
     const renderer = createEmailRenderer<{ tag: string }>({
       theme: FIXTURE_THEME,
-      layout: ({ body, regions }) => {
-        seen.push(regions.header.html, regions.footer.html);
-        return body;
+      layout: ({ body, regions, h }) => {
+        seen.push(regions.header, regions.footer);
+        return h.card({}, [h.region('body', body), h.region('footer', regions.footer)]);
       },
     });
     const { html } = renderer.render({
@@ -348,8 +407,9 @@ describe('createEmailRenderer', () => {
       regions: { footer: { blocks: [paragraph('f1', 'Foot')], variables: {}, variableTypes: {} } },
     });
     expect(html).toContain('Hi');
-    expect(seen[0]).toBe('');
-    expect(seen[1]).toContain('Foot');
+    expect(seen[0]).toEqual([]);
+    expect(html).toContain('Foot');
+    expect(seen[1]).toHaveLength(1);
   });
 });
 
@@ -400,7 +460,14 @@ describe('inline markup in text blocks', () => {
     expect(scheme.problems).toContainEqual({ blockId: 'b1', kind: 'href-scheme-refused', name: 'u' });
     const notUrl = draw('[open]({{name}})', { name: 'Mai' });
     expect(notUrl.html).not.toContain('<a href');
-    expect(notUrl.problems).toContainEqual({ blockId: 'b1', kind: 'href-not-url-variable', name: 'name' });
+    expect(notUrl.problems).toContainEqual({ blockId: 'b1', kind: 'href-invalid', name: 'name' });
+  });
+
+  it('renders a link with a fixed href and an encoded inner token', () => {
+    const { html, text } = draw('[Continue {{place}}](https://x.test/p?id={{place}})', { place: 'a&b c' });
+    expect(html).toContain('<a href="https://x.test/p?id=a%26b%20c"');
+    expect(html).toContain('>Continue a&amp;b c</a>');
+    expect(text).toContain('Continue a&b c (https://x.test/p?id=a%26b%20c)');
   });
 
   it('renders malformed markup as its literal text without throwing', () => {
@@ -425,8 +492,9 @@ describe('inline markup in text blocks', () => {
     }
   });
 
-  it('fills, on the text arm, only the names a generated source spells as tokens', () => {
+  it('fills, on the text arm, only the names a generated source spells as tokens, bar those in a refused href', () => {
     // Every name has a url value and type, so a link draws its target and a joined name would be filled too.
+    // `~` survives the encoding an inner href token gets, so a filled name reads the same wherever it sits.
     const everyName = <T>(value: (name: string) => T): Record<string, T> =>
       new Proxy({} as Record<string, T>, {
         get: (_target, name) => (typeof name === 'string' ? value(name) : undefined),
@@ -435,18 +503,26 @@ describe('inline markup in text blocks', () => {
             ? { value: value(name), enumerable: true, configurable: true, writable: false }
             : undefined,
       });
-    const variables = everyName((name) => `https://x.test/@${name}@`);
+    const variables = everyName((name) => `https://x.test/~${name}~`);
     const variableTypes = everyName(() => 'url' as const);
     const mismatches: unknown[] = [];
     for (const source of markupSamples(20000)) {
       const ctx = createRenderContext(
         { theme: FIXTURE_THEME, locale: 'en', variables, variableTypes, problems: [], region: 'body' },
         'b1',
-        () => ({ html: '', text: '' }),
+        () => [],
       );
       const { text } = ctx.inline(source);
-      const filled = Array.from(text.matchAll(/@(\w+)@/g), (match) => match[1]).sort();
-      if (filled.join() !== variableTokens(source).sort().join()) mismatches.push({ source, text });
+      const filled = Array.from(text.matchAll(/~(\w+)~/g), (match) => match[1]).sort();
+      const parsed = parseInlineMarkup(source);
+      const refused = parsed.ok
+        ? parsed.runs.flatMap((run) =>
+            run.kind === 'link' && hrefProblem(run.href, () => 'url') !== null ? variableTokens(run.href) : [],
+          )
+        : [];
+      const expected = variableTokens(source);
+      for (const name of refused) expected.splice(expected.indexOf(name), 1);
+      if (filled.join() !== expected.sort().join()) mismatches.push({ source, text });
     }
     expect(mismatches.slice(0, 5)).toEqual([]);
   });

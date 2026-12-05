@@ -3,10 +3,10 @@ import {
   View,
   type AccessibilityActionEvent,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
   type ViewProps,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import { cn } from '../lib/utils';
 import { useDirectionSides } from './direction';
 
@@ -319,7 +319,7 @@ function Slider({
   const fractions = values.map(fractionOf);
   const rangeStart = values.length === 1 ? 0 : offsetOf(fractions[0], true);
   const rangeEnd = offsetOf(fractions[fractions.length - 1], true);
-  const rangeSize =
+  const rangeSize: number | `${number}%` =
     typeof rangeStart === 'number' && typeof rangeEnd === 'number'
       ? rangeEnd - rangeStart
       : `${(fractions[fractions.length - 1] - (values.length === 1 ? 0 : fractions[0])) * 100}%`;
@@ -384,7 +384,7 @@ function Slider({
               if (event.nativeEvent.actionName === 'decrement') nudge(index, -step);
             }}
             focusable={!disabled}
-            onKeyDown={(event: KeyDownEvent) => onKeyDown(index, event)}
+            {...({ onKeyDown: (event: KeyDownEvent) => onKeyDown(index, event) } satisfies KeyDownProps)}
             pointerEvents="none"
             onLayout={(event: LayoutChangeEvent) => {
               const { width, height } = event.nativeEvent.layout;

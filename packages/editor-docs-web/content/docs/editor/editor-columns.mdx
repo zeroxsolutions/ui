@@ -1,0 +1,209 @@
+---
+title: Editor Columns
+description: Columns of blocks side by side, weighed by a ratio, which stack on a narrow screen.
+---
+
+<ExamplePreview name="editor-columns-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/document-editor @zui/editor-columns
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install [Document Editor](/docs/editor/document-editor), which this feature plugs into.</Step>
+
+```bash
+pnpm dlx shadcn@latest add @zui/document-editor
+```
+
+<Step>Install the packages it imports.</Step>
+
+```bash
+pnpm add @zeroxsolutions/editor-core zod
+```
+
+<Step>Add the components it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button separator toggle-group tooltip @zui/editor-button @zui/editor-layout @zui/lucide-arrow-down-icon @zui/lucide-arrow-up-icon @zui/lucide-chevrons-down-up-icon @zui/lucide-layout-grid-icon @zui/lucide-minus-icon @zui/lucide-plus-icon
+```
+
+<Step>Copy the files into your project.</Step>
+
+<ComponentSource name="editor-columns" title="components/editor/document/features/columns/index.ts" />
+
+<ComponentSource
+  name="editor-columns"
+  file="registry/bases/base-ui/editor/document/features/columns/column.tsx"
+  title="components/editor/document/features/columns/column.tsx"
+/>
+
+<ComponentSource
+  name="editor-columns"
+  file="registry/bases/base-ui/editor/document/features/columns/columns.tsx"
+  title="components/editor/document/features/columns/columns.tsx"
+/>
+
+<ComponentSource
+  name="editor-columns"
+  file="registry/bases/base-ui/editor/document/features/columns/columns-divider.tsx"
+  title="components/editor/document/features/columns/columns-divider.tsx"
+/>
+
+<ComponentSource
+  name="editor-columns"
+  file="registry/bases/base-ui/editor/document/features/columns/columns-toolbar.tsx"
+  title="components/editor/document/features/columns/columns-toolbar.tsx"
+/>
+
+<Step>Add its styles to your global CSS.</Step>
+
+```css
+.document-editor [data-slot='columns'] > [data-node-view-content] > [data-node-view-content-react],
+.document-editor [data-slot='email-block-lanes'] > [data-node-view-content] > [data-node-view-content-react] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: var(--columns-ratio, none);
+  gap: 0.75rem;
+}
+@media (max-width: 40rem) {
+  .document-editor [data-slot='columns'] > [data-node-view-content] > [data-node-view-content-react],
+  .document-editor [data-slot='email-block-lanes'] > [data-node-view-content] > [data-node-view-content-react] {
+    grid-auto-flow: row;
+    grid-template-columns: none;
+  }
+}
+.document-editor .ProseMirror > [data-slot='email-editor-block-row']:first-child + *,
+.document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :first-child,
+.document-editor
+  [data-slot='column']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='email-editor-block-row']:first-child
+  + * {
+  margin-top: 0;
+}
+.document-editor
+  :where(
+    [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :last-child,
+    [data-slot='column']
+      > [data-node-view-content]
+      > [data-node-view-content-react]
+      > :last-child
+      > [data-node-view-wrapper]
+      > *
+  ) {
+  margin-bottom: 0;
+}
+.document-editor
+  [data-slot='columns']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > [data-node-view-wrapper] {
+  height: 100%;
+}
+.document-editor
+  [data-slot='columns']:is([data-valign='center'], [data-valign='bottom'])
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='column'],
+.document-editor
+  [data-slot='columns']:is([data-valign='center'], [data-valign='bottom'])
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > *
+  > [data-slot='column'] {
+  display: flex;
+  flex-direction: column;
+}
+.document-editor
+  [data-slot='columns'][data-valign='center']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='column'],
+.document-editor
+  [data-slot='columns'][data-valign='center']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > *
+  > [data-slot='column'] {
+  justify-content: center;
+}
+.document-editor
+  [data-slot='columns'][data-valign='bottom']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='column'],
+.document-editor
+  [data-slot='columns'][data-valign='bottom']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > *
+  > [data-slot='column'] {
+  justify-content: flex-end;
+}
+```
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import type { DocJSON } from '@zeroxsolutions/editor-core/document/core/index';
+
+import { columns } from '@/components/editor/document/features/columns';
+import { standardKit } from '@/components/editor/document/features/standard';
+import { DocumentEditor } from '@/components/editor/document/react';
+```
+
+```tsx
+const features = [standardKit(), columns()];
+
+function NotesEditor({ content }: { content: DocJSON }) {
+  return <DocumentEditor features={features} content={content} />;
+}
+```
+
+`columns` adds the `columns` block, which holds `column` blocks, each holding any blocks. Its slash item is
+"Columns", and its command `insertColumns` takes an optional `count` from 2 to 4, 2 by default. `ratio` weighs the
+columns against each other, as whole numbers from 1 to 12, and `insertColumns` writes equal weights. Below 40rem the
+columns stack.
+
+With the caret in a lane, the columns show their floating toolbar. Dragging the line between two lanes weighs them,
+landing on a twelfth of the row, and that line is a slider whose arrow keys step between quarters, thirds and the
+half. The toolbar adds a lane, up to 4, and removes the last one, down to 2, moving its blocks into the lane before
+it; it also holds the lanes at the top, the middle or the bottom of the tallest (`valign`). Each change is one undo
+step, through the standard kit's `setColumnsLayout`. No line is drawn while the lanes stack.
+[Editor Layout](/docs/editor/editor-layout) shows columns with the other blocks' layout.
+
+HTML keeps the columns whole. Markdown has no columns, so it writes each column's blocks in order, and they read
+back as blocks in a row. `columnContent` narrows what a column holds; the email editor's holds no columns.
+
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

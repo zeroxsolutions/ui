@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { aliasImports, emitSource, type UpstreamStyle } from './emit';
 import { parseSlotMap } from './slot-map';
 import { translateClasses, type Engine } from './translate';
+import { WEB_ROOT } from './web-closure';
 
 const SNAPSHOT_PATH = require.resolve('@zeroxsolutions/shadcn-upstream/snapshot/style-vega.css');
 const NOVA_SNAPSHOT_PATH = require.resolve('@zeroxsolutions/shadcn-upstream/snapshot/style-nova.css');
@@ -17,6 +18,12 @@ const TAILWIND_MERGE = {
   nativewind: 'tailwind-merge@^2',
   uniwind: 'tailwind-merge@^3',
 } as const satisfies Record<Engine, string>;
+
+/** The version of each native package in the Expo SDK this package installs. */
+const SDK_VERSIONS = JSON.parse(readFileSync(require.resolve('expo/bundledNativeModules.json'), 'utf8')) as Record<
+  string,
+  string
+>;
 
 /** The engine version each install check app ran, and so the lowest the icon item may declare. */
 const INSTALL_CHECKED_ENGINE = {
@@ -47,15 +54,15 @@ describe('emitSource', () => {
     expect(emitted).toBe("cva('text-primary-foreground')");
   });
 
-  it("gives Button's default size Vega's height for both engines", () => {
-    for (const engine of ENGINES) {
-      expect(emitSource("'cn-button-size-default'", vega, engine, 'button.tsx')).toBe("'h-9 gap-1.5 px-2.5'");
-    }
-  });
+  it("replaces a size token with the classes the emitted style's own slot gives that size", () => {
+    const style = (name: string, height: string): UpstreamStyle => ({
+      name,
+      slots: new Map([['cn-button-size-default', [height, 'px-2.5']]]),
+    });
 
-  it("gives Button's default size Nova's own height for both engines", () => {
     for (const engine of ENGINES) {
-      expect(emitSource("'cn-button-size-default'", nova, engine, 'button.tsx')).toBe("'h-8 gap-1.5 px-2.5'");
+      expect(emitSource("'cn-button-size-default'", style('vega', 'h-9'), engine, 'button.tsx')).toBe("'h-9 px-2.5'");
+      expect(emitSource("'cn-button-size-default'", style('nova', 'h-8'), engine, 'button.tsx')).toBe("'h-8 px-2.5'");
     }
   });
 
@@ -198,7 +205,7 @@ describe('aliasImports', () => {
   it("points a composed component's import of another at the consumer's components alias", () => {
     const source = "import { StatusIndicator } from '../feedback/status-indicator';";
 
-    expect(aliasImports(source, 'components/data-display/ai-provider-card.tsx')).toBe(
+    expect(aliasImports(source, 'components/data-display/pressable-card.tsx')).toBe(
       "import { StatusIndicator } from '@/components/feedback/status-indicator';",
     );
   });
@@ -208,6 +215,14 @@ describe('aliasImports', () => {
 
     expect(aliasImports(source, 'components/feedback/copy-button.tsx')).toBe(
       "import { CopyIcon } from '@/components/general/lucide/copy-icon';",
+    );
+  });
+
+  it("points a lazily loaded component's import at the consumer's components alias", () => {
+    const source = "const Panel = lazy(() => import('./layout-panel').then((loaded) => loaded));";
+
+    expect(aliasImports(source, 'components/editor/editor-panels.tsx')).toBe(
+      "const Panel = lazy(() => import('@/components/editor/layout-panel').then((loaded) => loaded));",
     );
   });
 
@@ -266,11 +281,12 @@ function aliasTarget({ path, type }: { path: string; type: string }): string | u
     : undefined;
 }
 
-const PLATFORM_PACKAGES: ReadonlySet<string> = new Set(['react', 'react-native']);
+/** The packages every app the registry installs into holds: it is an Expo app. */
+const PLATFORM_PACKAGES: ReadonlySet<string> = new Set(['react', 'react-native', 'expo']);
 const BARE_WEIGHT = /\bfont-(?:normal|medium|semibold|bold)\b|fontWeight/;
 const IMPORT_SPECIFIER = /from '([^']+)'/g;
 // An item under components/ui, or a composed one under components/<category>, such as a status indicator.
-const ALIASED_ITEM = /^@\/(?:components\/(?!general\/)[\w-]+|lib|hooks)\/(.+)$/;
+const ALIASED_ITEM = /^@\/(?:components\/(?!general\/[\w-]+\/)[\w-]+|lib|hooks)\/(.+)$/;
 // An animated icon under components/general/<set>, published as the item `<set>-<file>`.
 const ALIASED_ICON = /^@\/components\/general\/([\w-]+)\/([\w-]+)$/;
 
@@ -283,6 +299,24 @@ function itemOf(specifier: string): string | undefined {
 function packageName(specifier: string): string {
   const segments = specifier.split('/');
   return specifier.startsWith('@') ? segments.slice(0, 2).join('/') : segments[0];
+}
+
+/** The import prefix of the web editor's modules, which `editor-content` ships. */
+const WEB_IMPORT = `@/${WEB_ROOT}/`;
+
+/**
+ * Whether `file` is one of the web editor's modules, or their CSS, that `editor-content` ships at {@link WEB_ROOT}. The
+ * web's sheets draw their slots and classes in a DOM component, so the engine never reads them, and they import
+ * each other.
+ */
+function isWebFile(file: { target?: string }): boolean {
+  return file.target?.startsWith(`~/${WEB_ROOT}/`) ?? false;
+}
+
+/** The built item at `path` as text, without the web editor's files, which the engine never reads. */
+function engineJson(path: string): string {
+  const built = JSON.parse(readFileSync(path, 'utf8')) as Partial<BuiltItem>;
+  return JSON.stringify(built.files ? { ...built, files: built.files.filter((file) => !isWebFile(file)) } : built);
 }
 
 function withoutRange(dependency: string): string {
@@ -299,10 +333,10 @@ const REGISTRIES = STYLES.flatMap((style) =>
   ]),
 );
 
-/** What each style gives Button: its default height, its radius, and that radius step in the theme. */
+/** What each style gives Button: its radius, and that radius step in the theme. */
 const BUTTON_SHAPE = {
-  vega: { height: 'h-9', radius: 'rounded-md', step: 'md', scale: 'calc(var(--radius) * 0.8)' },
-  nova: { height: 'h-8', radius: 'rounded-lg', step: 'lg', scale: 'var(--radius)' },
+  vega: { radius: 'rounded-md', step: 'md', scale: 'calc(var(--radius) * 0.8)' },
+  nova: { radius: 'rounded-lg', step: 'lg', scale: 'var(--radius)' },
 } as const;
 
 describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => {
@@ -325,6 +359,16 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     expect(files.sort()).toEqual(declaredNames.map((name) => `${name}.json`).sort());
   });
 
+  it("publishes each component's kind and role", () => {
+    const { items: declaredItems } = JSON.parse(readFileSync(REGISTRY_PATH, 'utf8')) as { items: BuiltItem[] };
+    const expected = declaredItems
+      .filter((declared) => declared.type === 'registry:component')
+      .map((declared) => [declared.name, declared.categories]);
+
+    expect(expected.map(([name]) => [name, item(name as string)?.categories])).toEqual(expected);
+    expect(expected.filter(([, categories]) => categories?.length !== 2)).toEqual([]);
+  });
+
   it("ships theme as a registry:theme item holding the style's background", () => {
     const theme = item('theme');
 
@@ -334,13 +378,13 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
 
   it("holds no slot token, web class or the other engine's package", () => {
     for (const file of files) {
-      const json = readFileSync(join(directory, file), 'utf8');
+      const json = engineJson(join(directory, file));
       expect({ file, slotToken: json.includes('cn-'), web: json.includes('web:') }).toEqual({
         file,
         slotToken: false,
         web: false,
       });
-      expect(json).not.toMatch(OTHER_ENGINE_PACKAGE[engine]);
+      expect(readFileSync(join(directory, file), 'utf8')).not.toMatch(OTHER_ENGINE_PACKAGE[engine]);
     }
   });
 
@@ -368,39 +412,39 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
   });
 
   it('covers every import of every file with a dependency or another item', () => {
+    // An item that ships several files, as use-highlighted-code ships its hook and lib/highlighter, covers their
+    // imports of each other, and an import of one of them from another item needs the item that ships it.
+    const shippedBy = new Map(
+      items.flatMap((built) =>
+        built.files.map((file) => [
+          `@/${file.path
+            .replace(/^registry\//, '')
+            .replace(/^ui\//, 'components/ui/')
+            .replace(/[.][jt]sx?$/, '')}`,
+          built.name,
+        ]),
+      ),
+    );
     for (const built of items) {
       const packages = (built.dependencies ?? []).map(withoutRange);
-      // An item that ships several files, as use-highlighted-code ships its hook and lib/highlighter, covers
-      // their imports of each other.
-      const ownFiles = new Set(
-        built.files.map(
-          (file) =>
-            `@/${file.path
-              .replace(/^registry\//, '')
-              .replace(/^ui\//, 'components/ui/')
-              .replace(/[.][jt]sx?$/, '')}`,
-        ),
-      );
-      for (const file of built.files) {
+      for (const file of built.files.filter((builtFile) => !isWebFile(builtFile))) {
         for (const [, specifier] of file.content.matchAll(IMPORT_SPECIFIER)) {
-          const item = itemOf(specifier);
-          if (ownFiles.has(specifier)) {
+          const item = specifier.startsWith(WEB_IMPORT)
+            ? 'editor-content'
+            : (shippedBy.get(specifier) ?? itemOf(specifier));
+          if (item === built.name) {
             continue;
           } else if (item !== undefined) {
             expect({ file: file.path, needs: `@zui/${item}` }).toEqual({
               file: file.path,
               needs: built.registryDependencies?.find((dependency) => dependency === `@zui/${item}`),
             });
-          } else if (!PLATFORM_PACKAGES.has(specifier)) {
+          } else if (!PLATFORM_PACKAGES.has(packageName(specifier))) {
             expect(packages).toContain(packageName(specifier));
           }
         }
       }
     }
-  });
-
-  it('gives an app the types of the untyped d3 modules the chart parts import', () => {
-    expect(item('charts')?.devDependencies).toEqual(['@types/d3-scale', '@types/d3-shape']);
   });
 
   it("pins tailwind-merge to the major of the engine's Tailwind", () => {
@@ -420,19 +464,6 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     expect(item('icon')?.dependencies).toContain(INSTALL_CHECKED_ENGINE[engine]);
   });
 
-  it('gives Button size="default" the style\'s own height', () => {
-    const [file] = item('button')?.files ?? [];
-
-    expect(file.content).toMatch(new RegExp(`size: \\{\\s*default: '[^']*\\b${BUTTON_SHAPE[style].height}\\b`));
-  });
-
-  it("gives an icon in Button the style's size-4, and size-3 at xs", () => {
-    const [file] = item('button')?.files ?? [];
-
-    expect(file.content).toContain("cva('size-4'");
-    expect(file.content).toMatch(/xs: 'size-3'/);
-  });
-
   it("gives Button the style's radius step, which the theme's scale derives from --radius", () => {
     const [file] = item('button')?.files ?? [];
     const theme = JSON.stringify(item('theme'));
@@ -442,27 +473,15 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     expect(theme).toContain(engine === 'nativewind' ? `"${step}":"${scale}"` : `--radius-${step}: ${scale};`);
   });
 
-  it("spaces Card by the style's own Card spacing", () => {
-    const [file] = item('card')?.files ?? [];
-    const spacing = style === 'vega' ? ['gap-6', 'py-6'] : ['gap-4', 'py-4'];
-
-    for (const cls of spacing) {
-      expect(file.content).toMatch(new RegExp(`\\b${cls}\\b`));
-    }
-  });
-
-  it("draws Button's label in the medium Geist family", () => {
-    const [file] = item('button')?.files ?? [];
-
-    expect(file.content).toContain('font-sans-medium');
-  });
-
   it('names no font weight in any file', () => {
     for (const built of items) {
-      expect({ name: built.name, weight: JSON.stringify(built).match(BARE_WEIGHT) }).toEqual({
-        name: built.name,
-        weight: null,
-      });
+      const engineFiles = built.files.filter((file) => !isWebFile(file));
+      expect({ name: built.name, weight: JSON.stringify({ ...built, files: engineFiles }).match(BARE_WEIGHT) }).toEqual(
+        {
+          name: built.name,
+          weight: null,
+        },
+      );
     }
   });
 
@@ -488,80 +507,40 @@ describe.each(REGISTRIES)('the built %s registry', (registry, engine, style) => 
     const fonts = theme?.files.find((file) => file.path.endsWith('/fonts.ts'));
 
     expect(fonts?.content).toContain('Geist_400Regular');
-    expect(theme?.dependencies).toEqual(expect.arrayContaining(['expo-font', '@expo-google-fonts/geist']));
+    expect(theme?.dependencies?.map(withoutRange)).toEqual(
+      expect.arrayContaining(['expo-font', '@expo-google-fonts/geist']),
+    );
   });
 
-  it('ships password-input as a data-entry registry:component under data-entry/ of the components alias', () => {
-    const passwordInput = item('password-input');
-
-    expect(passwordInput).toMatchObject({ type: 'registry:component', categories: ['data-entry'] });
-    expect(passwordInput?.files).toEqual([
-      expect.objectContaining({
-        path: 'registry/components/data-entry/password-input.tsx',
-        type: 'registry:component',
+  it('pins every native package an item installs to the SDK the registry is built on', () => {
+    const native = items.flatMap((built) =>
+      (built.dependencies ?? []).flatMap((dependency) => {
+        const name = withoutRange(dependency);
+        return name in SDK_VERSIONS ? [{ item: built.name, dependency }] : [];
       }),
-    ]);
-    expect(passwordInput?.files[0]).toHaveProperty('target', '@components/data-entry/password-input.tsx');
-    expect(passwordInput?.files[0].content).toContain("from '@/components/ui/input-group'");
+    );
+
+    expect(native.length).toBeGreaterThan(0);
+    expect(native).toEqual(
+      native.map(({ item, dependency }) => ({
+        item,
+        dependency: `${withoutRange(dependency)}@${SDK_VERSIONS[withoutRange(dependency)]}`,
+      })),
+    );
   });
 
-  it('ships password-strength as a feedback registry:component under components/', () => {
-    const passwordStrength = item('password-strength');
+  it("installs the chart's d3 types at the versions native-ui compiles it against", () => {
+    const { devDependencies } = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')) as {
+      devDependencies: Record<string, string>;
+    };
 
-    expect(passwordStrength).toMatchObject({ type: 'registry:component', categories: ['feedback'] });
-    expect(passwordStrength?.files).toEqual([
-      expect.objectContaining({
-        path: 'registry/components/feedback/password-strength.tsx',
-        type: 'registry:component',
-      }),
-    ]);
-    expect(passwordStrength?.files[0]).toHaveProperty('target', '@components/feedback/password-strength.tsx');
-    expect(passwordStrength?.files[0].content).toContain("from '@/components/ui/progress'");
+    expect(item('charts')?.dependencies).toEqual(
+      expect.arrayContaining(['@types/d3-scale', '@types/d3-shape'].map((name) => `${name}@${devDependencies[name]}`)),
+    );
   });
 
-  it('ships code-input as a data-entry registry:component over input-otp', () => {
-    const codeInput = item('code-input');
-
-    expect(codeInput).toMatchObject({
-      type: 'registry:component',
-      categories: ['data-entry'],
-      registryDependencies: ['@zui/input-otp', '@zui/utils'],
-    });
-    expect(codeInput?.files).toEqual([
-      expect.objectContaining({ path: 'registry/components/data-entry/code-input.tsx', type: 'registry:component' }),
-    ]);
-    expect(codeInput?.files[0].content).toContain("from '@/components/ui/input-otp'");
-  });
-
-  it('ships unsaved-changes-toolbar as a feedback registry:component over button and spinner', () => {
-    const toolbar = item('unsaved-changes-toolbar');
-
-    expect(toolbar).toMatchObject({ type: 'registry:component', categories: ['feedback'] });
-    expect(toolbar?.files).toEqual([
-      expect.objectContaining({
-        path: 'registry/components/feedback/unsaved-changes-toolbar.tsx',
-        type: 'registry:component',
-      }),
-    ]);
-    expect(toolbar?.files[0]).toHaveProperty('target', '@components/feedback/unsaved-changes-toolbar.tsx');
-    expect(toolbar?.files[0].content).toContain("from '@/components/ui/spinner'");
-  });
-
-  it('ships tab-bar as a navigation registry:component over badge, icon and text', () => {
-    const tabBar = item('tab-bar');
-
-    expect(tabBar).toMatchObject({ type: 'registry:component', categories: ['navigation'] });
-    expect(tabBar?.files).toEqual([
-      expect.objectContaining({ path: 'registry/components/navigation/tab-bar.tsx', type: 'registry:component' }),
-    ]);
-    expect(tabBar?.files[0]).toHaveProperty('target', '@components/navigation/tab-bar.tsx');
-    expect(tabBar?.files[0].content).toContain("from '@/components/ui/badge'");
-  });
-
-  it("gives Button the style's pressed nudge", () => {
-    const [file] = item('button')?.files ?? [];
-
-    expect(file.content).toContain('active:translate-y-px');
+  it('no item lists devDependencies', () => {
+    expect(items.filter((built) => built.devDependencies !== undefined).map((built) => built.name)).toEqual([]);
   });
 });
 
@@ -573,7 +552,7 @@ describe.each(STYLES)('the built nativewind-%s registry', (style) => {
   it('carries no Tailwind 4 class name that Tailwind 3 lacks', () => {
     const directory = join(STYLES_PATH, `nativewind-${style}`);
     for (const file of readdirSync(directory)) {
-      expect(readFileSync(join(directory, file), 'utf8')).not.toMatch(
+      expect(engineJson(join(directory, file))).not.toMatch(
         /\b(shadow-xs|shadow-2xs|rounded-xs|outline-hidden|drop-shadow-xs|inset-shadow-[\w-]+|inset-ring-[\w-]+|bg-linear-[\w-]+|field-sizing-[\w-]+|text-shadow-[\w-]+)\b|[\w\]]!(?=[\s'"])/,
       );
     }

@@ -1,13 +1,13 @@
 ---
 title: Floating toolbar
-description: A floating card-color toolbar shell, announced as a toolbar around the tools the caller composes.
+description: A floating toolbar shell, drawn as the style draws one, a named group around the tools the caller composes.
 ---
 
 <NativePreview name="floating-toolbar-demo" />
 
 ## Installation
 
-<InstallCommand name="floating-toolbar" />
+<AddCommand name="floating-toolbar" />
 
 The CLI writes `components/layout/floating-toolbar.tsx` and installs Utils.
 
@@ -31,13 +31,18 @@ Use it for the tool palette that floats over an editor canvas. Its placement is 
 
 ### FloatingToolbar
 
-Takes every prop of React Native's `View`. A row of tools on the card colour, rounded, with a hairline border and
-the shadow of the style's menus, announced as a toolbar; give it an `aria-label`.
+Takes every prop of React Native's `View`. A row of tools, drawn as the style draws a bar that floats, a
+`group`. Its type requires a name: an `aria-label`, an `aria-labelledby` or an
+`accessibilityLabel`.
+
+Each tool inside it is a Tab stop of its own, and the bar handles no key.
 
 ## Differences from the web
 
-- The web blurs what lies under the bar with `backdrop-blur-sm`; neither engine blurs a view's backdrop, so the bar
-  is drawn on the card colour at 95% alone.
+- The web blurs what lies under the bar where the style does; neither engine blurs a view's backdrop, so the bar is
+  drawn on the style's fill alone.
+- The web's `toolbar` is one Tab stop whose arrow keys, Home and End move between its tools. A View cannot find the
+  tools inside it, so here it is a `group` and each tool is a Tab stop.
 - The web's ring, a box-shadow a device has no counterpart of, is drawn as a border as wide, in the style's ring
   colour.
 - The web's `pointer-events-auto` is not set: on a device, a parent laid over a canvas lets presses through to its

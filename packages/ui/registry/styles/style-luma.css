@@ -1,5 +1,5 @@
-/* zui's own slots in luma. Each holds only what differs between styles, and follows the upstream slot
- * its comment names, as luma's sheet draws it. */
+/* zui's own slots in luma. Each holds only what a style decides, never a layout, and follows the upstream
+ * slot its comment names, if any, as luma's sheet draws it. */
 .style-luma {
   /* MARK: Collapsible Card */
   /* cn-card's text size */
@@ -7,30 +7,45 @@
     @apply text-sm;
   }
 
-  /* cn-card's ring, radius and shadow */
+  /* cn-card's fill, ring, radius and shadow */
   .cn-collapsible-card-surface {
-    @apply ring-foreground/5 dark:ring-foreground/10 rounded-4xl shadow-md ring-1;
+    @apply ring-foreground/5 dark:ring-foreground/10 bg-card rounded-4xl shadow-md ring-1;
   }
 
-  /* cn-card's radius */
+  /* cn-card's radius, around a muted fill */
   .cn-collapsible-card-muted {
-    @apply rounded-4xl;
+    @apply bg-muted/50 rounded-4xl;
   }
 
-  /* cn-card's --card-spacing, one step in */
+  /* cn-card's --card-spacing, one step in, and the gap between what the header holds */
   .cn-collapsible-card-header {
-    @apply px-5 py-1.5;
+    @apply gap-1.5 px-5 py-1.5 group-data-[variant=plain]/collapsible-card:px-2.5;
   }
 
-  /* cn-button-size-icon's height, the actions' button */
+  /* cn-button-size-icon's height, the actions' button, with the title's weight, gap and icon size */
   .cn-collapsible-card-title {
-    @apply h-9;
+    @apply h-9 gap-1.5 font-medium [&>svg:not([class*='size-'])]:size-4;
   }
 
-  /* MARK: AI Provider Card */
-  /* cn-card's radius, the card it covers */
-  .cn-ai-provider-card-trigger {
-    @apply rounded-4xl;
+  /* The rule under a titled group */
+  .cn-collapsible-card-plain {
+    @apply border-border border-b;
+  }
+
+  /* The gap between the actions */
+  .cn-collapsible-card-actions {
+    @apply gap-0.5;
+  }
+
+  /* MARK: Pressable Card */
+  /* cn-card's radius, the card it covers, and the line that answers the pointer, inset as the focus ring is */
+  .cn-pressable-card-trigger {
+    @apply hover:inset-ring-foreground/20 rounded-4xl hover:inset-ring-1;
+  }
+
+  /* The footer note's type, and its gap after the dot */
+  .cn-pressable-card-label {
+    @apply gap-1.5 text-xs;
   }
 
   /* MARK: Data Table */
@@ -45,9 +60,9 @@
     @apply text-sm;
   }
 
-  /* cn-dropdown-menu-item's height and radius */
+  /* cn-dropdown-menu-item's height and radius, with the row's fills, gap, padding and selected weight */
   .cn-file-tree-item {
-    @apply h-9 rounded-2xl;
+    @apply text-foreground/80 hover:bg-muted hover:text-foreground data-[selected]:bg-muted data-[selected]:text-foreground h-9 gap-1.5 rounded-2xl ps-1.5 pe-2 data-[selected]:font-medium;
   }
 
   /* MARK: Image Preview */
@@ -69,33 +84,286 @@
   }
 
   /* MARK: Tree Item */
-  /* cn-dropdown-menu-item's height, radius and text size */
+  /* cn-dropdown-menu-item's height, radius and text size, with the row's fills, gap and padding */
   .cn-tree-item {
-    @apply min-h-9 rounded-2xl text-sm;
+    @apply text-foreground/80 hover:bg-muted hover:text-foreground min-h-9 gap-1.5 rounded-2xl ps-1.5 pe-2 text-sm;
+  }
+
+  /* The gap between the name and what stands beside it */
+  .cn-tree-item-label {
+    @apply gap-1.5;
   }
 
   /* MARK: Unsaved Changes Toolbar */
-  /* cn-toast's radius */
+  /* cn-toast's radius, with its fill, measure, gap, padding, shadow and ring, which calls attention in red */
   .cn-unsaved-changes-toolbar {
+    @apply bg-popover ring-foreground/10 data-[state=attention]:ring-destructive max-w-lg gap-3 rounded-2xl py-2 pr-2 pl-4 shadow-lg ring-1;
+  }
+
+  /* The message's type */
+  .cn-unsaved-changes-toolbar-message {
+    @apply text-sm leading-none font-medium;
+  }
+
+  /* The gap between the actions */
+  .cn-unsaved-changes-toolbar-actions {
+    @apply gap-2;
+  }
+
+  /* MARK: Focus Rings */
+  /* cn-button's focus ring, a tree row holding keyboard focus */
+  .cn-tree-item-focus-ring {
+    @apply focus-visible:ring-ring/30 focus-visible:ring-3;
+  }
+
+  /* cn-button's focus ring, a file tree row whose item holds keyboard focus */
+  .cn-file-tree-item-focus-ring {
+    @apply group-focus-visible/file-tree-item:ring-ring/30 group-focus-visible/file-tree-item:ring-3;
+  }
+
+  /* cn-button's focus ring, inset on the card the trigger covers */
+  .cn-pressable-card-trigger-focus-ring {
+    @apply focus-visible:inset-ring-ring/30 focus-visible:inset-ring-3;
+  }
+
+  /* cn-button's focus ring, a colour swatch */
+  .cn-avatar-picker-color-focus-ring {
+    @apply focus-visible:ring-ring/30 focus-visible:ring-3;
+  }
+
+  /* MARK: Icon Media */
+  /* cn-kbd's radius, a tile of the same 20px, and its glyph's size */
+  .cn-icon-media {
+    @apply size-5 rounded-lg [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  /* MARK: Markdown View */
+  /* cn-kbd's radius, an inline code chip, with its fill and padding */
+  .cn-markdown-view-inline-code {
+    @apply bg-muted rounded-lg px-1.5 py-0.5;
+  }
+
+  /* cn-dropdown-menu-item's radius, as the image preview's */
+  .cn-markdown-view-image {
     @apply rounded-2xl;
   }
 
+  /* The prose's type and each block's margins; a list's inset and the task row's change together */
+  .cn-markdown-view {
+    @apply [&_blockquote]:border-border [&_hr]:border-border text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1:not(:first-child)]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2:not(:first-child)]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3:not(:first-child)]:mt-5 [&_h4]:mb-1 [&_h4]:font-semibold [&_h4:not(:first-child)]:mt-4 [&_hr]:my-6 [&_li]:my-1 [&_ol]:my-3 [&_ol]:pl-6 [&_p]:my-3 [&_strong]:font-semibold [&_ul]:my-3 [&_ul]:pl-6;
+  }
+
+  /* A table's margins */
+  .cn-markdown-view-table {
+    @apply my-3;
+  }
+
+  /* A code block's margins */
+  .cn-markdown-view-code {
+    @apply my-3;
+  }
+
+  /* A task row pulled back by the list's inset, so its checkbox is where a bullet would be, and its gap */
+  .cn-markdown-view-task-item-row {
+    @apply -ms-6 gap-2;
+  }
+
+  /* How far the checkbox stands down, to the middle of its first line */
+  .cn-markdown-view-task-checkbox {
+    @apply mt-1;
+  }
+
+  /* MARK: Scrollable List */
+  /* cn-card-title's text size and weight */
+  .cn-scrollable-list-title {
+    @apply text-base font-medium;
+  }
+
+  /* cn-card-header's padding at cn-card-size-sm, the row of the list's title and its controls */
+  .cn-scrollable-list-header {
+    @apply gap-2 px-3 pt-3;
+  }
+
+  /* cn-button-group's gap, the header's trailing controls */
+  .cn-scrollable-list-action {
+    @apply gap-2;
+  }
+
+  /* cn-card's gap and vertical padding at cn-card-size-sm, the groups stacked in the scrolling region */
+  .cn-scrollable-list-content {
+    @apply gap-4 py-3;
+  }
+
+  /* MARK: Responsive Grid */
+  /* cn-card's gap, the room between the grid's cells */
+  .cn-responsive-grid {
+    @apply gap-4;
+  }
+
+  /* MARK: Password Strength Card */
+  /* cn-field-group's gap, the requirements one under another */
+  .cn-password-strength-card-requirements {
+    @apply gap-1;
+  }
+
+  /* cn-item's gap, a requirement's icon before its words */
+  .cn-password-strength-card-requirement {
+    @apply gap-2;
+  }
+
+  /* cn-button's icon size and the foreground, a requirement's icon */
+  .cn-password-strength-card-requirement-icon {
+    @apply text-foreground size-4;
+  }
+
+  /* MARK: Search Dialog */
+  /* cn-command-shortcut's type, a result's excerpt under its title */
+  .cn-search-dialog-excerpt {
+    @apply text-muted-foreground text-xs;
+  }
+
+  /* MARK: Tab Bar */
+  /* cn-badge's radius, a pill wherever the badge is one, behind the icon, with its size and its fills */
+  .cn-tab-bar-indicator {
+    @apply group-active/tab-bar-item:bg-muted group-data-active/tab-bar-item:bg-primary/10 h-8 w-14 rounded-3xl;
+  }
+
+  /* cn-button's radius, a destination, with its least size, gap and padding */
+  .cn-tab-bar-item {
+    @apply min-h-12 min-w-16 gap-1 rounded-4xl p-1;
+  }
+
+  /* cn-button's focus ring, a destination, which its indicator carries instead where it has one */
+  .cn-tab-bar-item-focus-ring {
+    @apply focus-visible:ring-ring/30 focus-visible:ring-3;
+  }
+
+  /* cn-button's focus ring, the indicator of a destination holding keyboard focus */
+  .cn-tab-bar-indicator-focus-ring {
+    @apply group-focus-visible/tab-bar-item:ring-ring/30 group-focus-visible/tab-bar-item:ring-3;
+  }
+
+  /* The bar's fill, blur and shadow */
+  .cn-tab-bar {
+    @apply bg-background/70 shadow-md backdrop-blur;
+  }
+
+  /* The padding of a bar in a row */
+  .cn-tab-bar-orientation-horizontal {
+    @apply p-2;
+  }
+
+  /* The width, gap and padding of a bar in a column */
+  .cn-tab-bar-orientation-vertical {
+    @apply w-22 gap-1 px-2 py-3;
+  }
+
+  /* The glyph's size */
+  .cn-tab-bar-icon {
+    @apply size-5 [&_svg]:size-5;
+  }
+
+  /* The destination's type */
+  .cn-tab-bar-label {
+    @apply text-xs font-medium;
+  }
+
   /* MARK: Floating Toolbar */
-  /* cn-dropdown-menu-content's ring, radius and shadow */
+  /* cn-dropdown-menu-content's ring, radius and shadow, over a blur, with its padding and gap */
   .cn-floating-toolbar {
-    @apply ring-foreground/5 dark:ring-foreground/10 rounded-3xl shadow-lg;
+    @apply ring-foreground/5 dark:ring-foreground/10 bg-card/95 gap-0.5 rounded-3xl px-1.5 py-1 shadow-lg ring-1 backdrop-blur-sm;
   }
 
   /* MARK: Panel Header */
-  /* cn-button-size-icon's height, one step taller */
+  /* cn-button-size-icon's height, one step taller, with the row's gap and padding */
   .cn-panel-header-row {
-    @apply h-10;
+    @apply h-10 gap-1 px-2;
+  }
+
+  /* The rule under the rows */
+  .cn-panel-header {
+    @apply border-b;
+  }
+
+  /* The gap between what stands in line with the title */
+  .cn-panel-header-title {
+    @apply gap-1;
+  }
+
+  /* The gap between the actions */
+  .cn-panel-header-actions {
+    @apply gap-0.5;
+  }
+
+  /* MARK: Collapsible Card Content */
+  /* cn-card-footer's border, the rule between a card's header and its body */
+  .cn-collapsible-card-content {
+    @apply group-data-[variant=default]/collapsible-card:border-t group-data-[variant=muted]/collapsible-card:border-t;
+  }
+
+  /* MARK: Avatar Picker */
+  /* cn-empty's border, drawn at a width as a drop target lit while a file is dragged over it */
+  .cn-avatar-picker-drop {
+    @apply group-data-dragging/avatar-picker-upload:border-primary group-data-dragging/avatar-picker-upload:bg-muted/50 border border-transparent;
+  }
+
+  /* The gap between the colour swatches */
+  .cn-avatar-picker-color-group {
+    @apply gap-2;
+  }
+
+  /* A colour swatch's shape and size */
+  .cn-avatar-picker-color {
+    @apply size-8 rounded-full;
+  }
+
+  /* MARK: Chat Suggestion Item */
+  /* cn-item's hover on a link, a suggestion that is a button, and its press */
+  .cn-chat-suggestion-item {
+    @apply enabled:hover:bg-muted active:bg-muted;
+  }
+
+  /* MARK: One-Time Code Input */
+  /* cn-input-otp-slot a size up, its active slot drawing all four borders */
+  .cn-one-time-code-input-slot {
+    @apply h-12 text-lg font-semibold data-[active=true]:border-l [&:has(+[data-active=true])]:border-r-0;
+  }
+
+  /* MARK: Permission Card */
+  /* cn-card's padding at a footer, kept under the decision row as under a card-footer, which pads only its sides */
+  .cn-permission-card {
+    @apply has-data-[slot=permission-card-actions]:pb-(--card-spacing) has-data-[slot=permission-card-resolved]:pb-(--card-spacing);
+  }
+
+  /* MARK: Closable Tab */
+  /* cn-item-group's gap between extra-small items, between the tabs of a strip */
+  .cn-closable-tab-list {
+    @apply gap-2;
+  }
+
+  /* cn-item's focus ring, drawn on the tab while its trigger holds keyboard focus */
+  .cn-closable-tab-focus-ring {
+    @apply has-[[data-slot=closable-tab-trigger]:focus-visible]:border-ring has-[[data-slot=closable-tab-trigger]:focus-visible]:ring-ring/50 has-[[data-slot=closable-tab-trigger]:focus-visible]:ring-3;
+  }
+
+  /* cn-tabs-trigger's colour, a document's name muted until its tab is active */
+  .cn-closable-tab-title {
+    @apply text-muted-foreground group-data-active/closable-tab:text-foreground;
   }
 
   /* MARK: Editor */
-  /* cn-kbd's radius, on the trigger highlight and the highlight mark the engine paints */
+  /* cn-kbd's radius on the trigger highlight and the highlight mark the engine paints, and cn-alert's on the
+   * block it selects and on a table */
   .cn-editor-content {
-    @apply [&_.slash-active]:rounded-lg [&_mark]:rounded-lg;
+    @apply [&_.ProseMirror-selectednode:not(span)]:rounded-2xl [&_.slash-active]:rounded-lg [&_mark]:rounded-lg [&_table]:rounded-2xl;
+  }
+
+  /* Variables the editor's sheet reads for the blocks the engine draws: cn-table's text size, cn-table-cell's
+   * padding and cn-table-head's height and type; cn-kbd's radius, padding and weight on inline code; a quote's rule
+   * as upstream's typography blockquote's border-l-2, inset by cn-alert's padding; cn-editor-selection's ring on
+   * a selected block; and cn-field's gap between a columns block's lanes */
+  .cn-editor-document {
+    @apply [--editor-code-padding:--spacing(1.5)] [--editor-code-radius:var(--radius-lg)] [--editor-code-weight:var(--font-weight-medium)] [--editor-lane-gap:--spacing(3)] [--editor-quote-color:var(--border)] [--editor-quote-inset:--spacing(4)] [--editor-quote-rule:--spacing(0.5)] [--editor-selection-color:color-mix(in_oklab,var(--ring)_30%,transparent)] [--editor-selection-width:3px] [--editor-table-cell-padding:--spacing(3)] [--editor-table-head-color:var(--foreground)] [--editor-table-head-height:--spacing(12)] [--editor-table-head-weight:var(--font-weight-medium)] [--editor-table-size:var(--text-sm)];
   }
 
   /* cn-kbd's radius, an inline formula */
@@ -115,16 +383,602 @@
 
   /* cn-dropdown-menu-content's ring, radius, padding and shadow */
   .cn-editor-toolbar {
-    @apply ring-foreground/5 dark:ring-foreground/10 rounded-3xl p-1.5 shadow-lg ring-1;
+    @apply ring-foreground/5 dark:ring-foreground/10 gap-0.5 rounded-3xl p-1.5 shadow-lg ring-1;
+  }
+
+  /* A rule between groups of a toolbar's controls, sized to sit between its toggles */
+  .cn-editor-toolbar-separator {
+    @apply mx-0.5 h-5;
   }
 
   /* cn-combobox-item's radius, a row of a menu filtered by what is typed */
   .cn-editor-menu-item {
-    @apply rounded-2xl;
+    @apply data-highlighted:bg-accent data-highlighted:text-accent-foreground rounded-2xl;
   }
 
   /* cn-item-media-variant-image's radius, the tile a menu row's icon sits on */
   .cn-editor-menu-media {
     @apply rounded-xl;
+  }
+
+  /* cn-button's focus ring, a control the editor draws in a block */
+  .cn-editor-control {
+    @apply focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-3;
+  }
+
+  /* cn-input's focus and invalid ring, a field whose focus sits on the text inside it */
+  .cn-editor-field {
+    @apply focus-within:border-ring focus-within:ring-ring/30 data-invalid:ring-destructive/20 dark:data-invalid:ring-destructive/40 data-invalid:border-destructive dark:data-invalid:border-destructive/50 focus-within:ring-3 data-invalid:ring-3;
+  }
+
+  /* cn-alert's radius and padding, a lane of a columns block */
+  .cn-editor-lane {
+    @apply rounded-2xl px-4 py-3;
+  }
+
+  /* cn-checkbox's radius, a swatch of a colour a menu offers, inset with a ring so a pale one shows on the menu */
+  .cn-editor-swatch {
+    @apply inset-ring-foreground/20 rounded-[5px] inset-ring-1;
+  }
+
+  /* cn-dropdown-menu-item's icon size, a menu icon whose control would size it otherwise */
+  .cn-editor-icon {
+    @apply size-4 [&_svg]:size-4!;
+  }
+
+  /* cn-toggle's icon size, a toolbar icon whose toggle or button would size it otherwise */
+  .cn-editor-toolbar-icon {
+    @apply size-4 [&_svg]:size-4!;
+  }
+
+  /* cn-badge's type, a short label the editor sets on a block, as a spacer's size */
+  .cn-editor-caption {
+    @apply text-xs font-medium;
+  }
+
+  /* cn-badge in running text: a token at the size of its line, tinted as a reference, struck as a problem */
+  .cn-editor-token {
+    @apply bg-primary/10 text-primary data-problem:border-destructive data-problem:text-destructive h-auto py-0 text-[length:inherit] data-problem:bg-transparent;
+  }
+
+  /* cn-combobox-content's padding, which a menu's list draws inside it */
+  .cn-editor-menu {
+    @apply gap-0 p-0;
+  }
+
+  /* cn-empty's spacing, a menu's empty state, framed by the menu */
+  .cn-editor-menu-empty {
+    @apply gap-1 border-0 p-6;
+  }
+
+  /* cn-item-content's spacing, a menu row's title over its description */
+  .cn-editor-menu-content {
+    @apply gap-0.5;
+  }
+
+  /* cn-item-media-variant-image's tile, the icon of a menu row set on one */
+  .cn-editor-menu-tile {
+    @apply bg-secondary size-8 border text-base;
+  }
+
+  /* cn-combobox-item's icon colour, the icon of a menu row set on no tile */
+  .cn-editor-menu-glyph {
+    @apply text-muted-foreground;
+  }
+
+  /* cn-item's hover on a link, a preset dragged in rather than followed */
+  .cn-editor-preset-item {
+    @apply hover:bg-accent hover:text-accent-foreground;
+  }
+
+  /* cn-alert's spacing and type, a callout whose emoji sits beside the document's own text */
+  .cn-editor-callout {
+    @apply gap-3 text-[length:inherit];
+  }
+
+  /* cn-input-group's height as the least, a composer that grows with what is typed */
+  .cn-editor-composer {
+    @apply h-auto min-h-9 gap-1.5 px-2 py-1.5;
+  }
+
+  /* cn-input-group-addon's padding, the send control seated at the composer's own */
+  .cn-editor-composer-addon {
+    @apply py-0 pr-0;
+  }
+
+  /* cn-button-variant-ghost's text, quieted: a control set beside the content it serves */
+  .cn-editor-control-muted {
+    @apply text-muted-foreground;
+  }
+
+  /* cn-button-variant-outline's text and border, a control with nothing set yet: muted, its outline dashed */
+  .cn-editor-control-unset {
+    @apply data-[state=empty]:text-muted-foreground data-[state=empty]:border-dashed;
+  }
+
+  /* cn-button-variant-ghost's text, the marker of a problem */
+  .cn-editor-problem {
+    @apply text-destructive;
+  }
+
+  /* cn-field-description's colour at cn-badge's size, the name of a file uploading */
+  .cn-editor-upload-label {
+    @apply text-muted-foreground text-xs;
+  }
+
+  /* cn-input's fill on a field disabled by a data attribute, which keeps its resting fill, as cn-input draws none of its own for a disabled input */
+  .cn-editor-input {
+    @apply data-disabled:bg-input/50;
+  }
+
+  /* cn-editor-field's ring, set aside for a faint wash: a field drawn in the text's own type */
+  .cn-editor-inline-field {
+    @apply hover:bg-muted/50 focus-within:bg-muted/50 focus-within:ring-0;
+  }
+
+  /* cn-button's radius and focus ring at cn-button-size-default's height, a block's width handle */
+  .cn-editor-handle {
+    @apply focus-visible:border-ring focus-visible:ring-ring/30 border-background bg-foreground/60 hover:bg-foreground data-dragging:bg-foreground h-9 w-2 rounded-4xl border focus-visible:ring-3;
+  }
+
+  /* cn-button's focus ring, on a block or a formula while the editor holds it selected */
+  .cn-editor-selection {
+    @apply data-selected:ring-ring/30 data-selected:ring-3;
+  }
+
+  /* cn-dropdown-menu-content's fill, under a toolbar that stays in the page */
+  .cn-editor-toolbar-surface {
+    @apply bg-popover;
+  }
+
+  /* A diagram's fill, and the least height it is drawn at */
+  .cn-editor-diagram-canvas {
+    @apply bg-card min-h-48;
+  }
+
+  /* An image fades while its file uploads */
+  .cn-editor-media {
+    @apply data-dimmed:opacity-50;
+  }
+
+  /* What an image that has not loaded leaves to press */
+  .cn-editor-media-trigger {
+    @apply bg-muted/40 min-h-12;
+  }
+
+  /* The dashed box in place of an image */
+  .cn-editor-placeholder {
+    @apply gap-2 border border-dashed;
+  }
+
+  /* The dashed rule in place of an image flush in its card's top */
+  .cn-editor-placeholder-flush {
+    @apply gap-2 border-b border-dashed;
+  }
+
+  /* A placeholder the author presses to add the image */
+  .cn-editor-placeholder-trigger {
+    @apply hover:bg-muted/50;
+  }
+
+  /* An image's border, and the box it keeps while its file uploads */
+  .cn-editor-image {
+    @apply data-dimmed:bg-muted border data-dimmed:min-h-24 data-dimmed:opacity-50;
+  }
+
+  /* An image's caption */
+  .cn-editor-image-caption {
+    @apply text-sm;
+  }
+
+  /* The least height of an image with no address, clear of its Edit button */
+  .cn-editor-image-empty {
+    @apply min-h-28;
+  }
+
+  /* A file's row */
+  .cn-editor-file {
+    @apply hover:bg-muted/50 gap-2 px-2 py-1.5 data-dimmed:opacity-50;
+  }
+
+  /* A file's name */
+  .cn-editor-file-name {
+    @apply text-sm;
+  }
+
+  /* A file's size */
+  .cn-editor-file-size {
+    @apply text-xs;
+  }
+
+  /* A bookmark's border, and its wash under the pointer */
+  .cn-editor-bookmark {
+    @apply hover:bg-muted/50 border;
+  }
+
+  /* The text of a bookmark */
+  .cn-editor-bookmark-content {
+    @apply gap-1 p-3;
+  }
+
+  /* A bookmark's title */
+  .cn-editor-bookmark-title {
+    @apply text-sm font-medium;
+  }
+
+  /* A bookmark's description and its address */
+  .cn-editor-bookmark-detail {
+    @apply text-xs;
+  }
+
+  /* The rule between a bookmark's text and its image */
+  .cn-editor-bookmark-media {
+    @apply border-l;
+  }
+
+  /* A formula drawn as a block of its own */
+  .cn-editor-formula {
+    @apply bg-muted/40 p-3;
+  }
+
+  /* The area a file is dropped on */
+  .cn-editor-drop-zone {
+    @apply data-dragging:bg-muted/50 data-dragging:border-ring gap-2 border border-dashed p-4;
+  }
+
+  /* A card's frame */
+  .cn-editor-card {
+    @apply border;
+  }
+
+  /* The state of an upload into a card's image, in line with the card's text */
+  .cn-editor-card-status {
+    @apply px-4 pt-2;
+  }
+
+  /* What a card holds under its image */
+  .cn-editor-card-body {
+    @apply gap-2 p-4;
+  }
+
+  /* A card's title */
+  .cn-editor-card-title {
+    @apply text-base font-semibold;
+  }
+
+  /* A card's text */
+  .cn-editor-card-text {
+    @apply min-h-5 text-sm;
+  }
+
+  /* What a hero holds under its image */
+  .cn-editor-hero-body {
+    @apply gap-2 pt-4;
+  }
+
+  /* A hero's title */
+  .cn-editor-hero-title {
+    @apply text-2xl font-bold;
+  }
+
+  /* The outline of a lane of a columns block */
+  .cn-editor-column {
+    @apply border border-dashed;
+  }
+
+  /* An embed's border */
+  .cn-editor-embed {
+    @apply border;
+  }
+
+  /* The caption under a video or a recording */
+  .cn-editor-media-caption {
+    @apply text-sm;
+  }
+
+  /* A caption the author writes, and its hint while it is empty */
+  .cn-editor-media-caption-input {
+    @apply text-muted-foreground placeholder:text-muted-foreground/60;
+  }
+
+  /* The gap between a file uploading and its state */
+  .cn-editor-media-upload {
+    @apply gap-2;
+  }
+
+  /* The box in place of a video or a recording while it uploads */
+  .cn-editor-media-upload-file {
+    @apply bg-muted gap-2 px-3 py-6 text-sm opacity-50;
+  }
+
+  /* The size of a video or a recording uploading */
+  .cn-editor-media-upload-size {
+    @apply text-xs;
+  }
+
+  /* The gap between a row's items, such as social links */
+  .cn-editor-items {
+    @apply gap-2;
+  }
+
+  /* An item the author presses to change */
+  .cn-editor-items-trigger {
+    @apply hover:bg-muted p-1;
+  }
+
+  /* The dashed box in place of an item's image */
+  .cn-editor-items-placeholder {
+    @apply border border-dashed;
+  }
+
+  /* An item drawn as a word */
+  .cn-editor-items-link {
+    @apply text-sm;
+  }
+
+  /* The least height of an item's address, which grows with it */
+  .cn-editor-items-field {
+    @apply min-h-8;
+  }
+
+  /* A block of markup */
+  .cn-editor-html {
+    @apply border p-3;
+  }
+
+  /* What a block of markup is called */
+  .cn-editor-html-label {
+    @apply text-xs font-medium;
+  }
+
+  /* A block of markup's source */
+  .cn-editor-html-source {
+    @apply text-sm;
+  }
+
+  /* The box in place of a block the editor does not know */
+  .cn-editor-unknown {
+    @apply border border-dashed p-3;
+  }
+
+  /* MARK: Split Header */
+  /* The bar's fill. A border over or under it adds to --header-height, unless the row's height gives it back. */
+  .cn-split-header {
+    @apply bg-background;
+  }
+
+  /* The row's padding, gap and height. An item of no width holds the height, so that a scrollbar is added to it and a
+   * taller control is not cut; its margin is the gap, negative, so the two change together. */
+  .cn-split-header-row {
+    @apply gap-1 px-4 before:-me-1 before:h-[var(--header-height,calc(var(--spacing)*14))] sm:gap-2 sm:px-6 sm:before:-me-2;
+  }
+
+  /* The gap between the controls at the end */
+  .cn-split-header-actions {
+    @apply gap-1 sm:gap-2;
+  }
+
+  /* MARK: Centered Footer */
+  /* The strip's padding, and its height where the page sets none */
+  .cn-centered-footer {
+    @apply min-h-[var(--footer-height,calc(var(--spacing)*14))] px-5 xl:px-7;
+  }
+
+  /* The line's type, and how its links are told from it */
+  .cn-centered-footer-line {
+    @apply text-xs leading-loose sm:text-sm [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4;
+  }
+
+  /* MARK: Article */
+  /* The column's measure, padding and gap */
+  .cn-article {
+    @apply max-w-160 gap-6 px-4 py-6 md:px-0 lg:py-8;
+  }
+
+  /* The gaps between the title, the description and the actions */
+  .cn-article-header {
+    @apply gap-x-4 gap-y-2;
+  }
+
+  /* The heading's type */
+  .cn-article-title {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+
+  /* The gap between the actions */
+  .cn-article-actions {
+    @apply gap-2;
+  }
+
+  /* The page's leading */
+  .cn-article-body {
+    @apply leading-7;
+  }
+
+  /* MARK: Marker Table of Contents */
+  /* The list's padding, gap and type */
+  .cn-marker-table-of-contents {
+    @apply gap-2 px-6 text-sm;
+  }
+
+  /* The marker's place beside the links, width and fill */
+  .cn-marker-table-of-contents-marker {
+    @apply bg-foreground left-3 w-px;
+  }
+
+  /* The title's type */
+  .cn-marker-table-of-contents-title {
+    @apply text-xs font-medium;
+  }
+
+  /* How far a heading below level 2 is inset */
+  .cn-marker-table-of-contents-item {
+    @apply data-[depth=3]:pl-4 data-[depth=4]:pl-6;
+  }
+
+  /* MARK: Unsaved Indicator */
+  /* The dot's shape, size and fill */
+  .cn-unsaved-indicator {
+    @apply bg-foreground/70 size-2 rounded-full;
+  }
+
+  /* MARK: Status Indicator */
+  /* The dot's shape and size, and the ring that tells an offline one */
+  .cn-status-indicator {
+    @apply data-[tone=offline]:ring-muted-foreground size-2 rounded-full data-[tone=offline]:ring-1 data-[tone=offline]:ring-inset;
+  }
+
+  /* MARK: Detail Card */
+  /* The gap between the sections */
+  .cn-detail-card {
+    @apply gap-3;
+  }
+
+  /* The gap between a section's heading and its lines */
+  .cn-detail-card-section {
+    @apply gap-1.5;
+  }
+
+  /* The accent bar's shape and size */
+  .cn-detail-card-indicator {
+    @apply h-3.5 w-1 rounded-full;
+  }
+
+  /* MARK: Chat Message */
+  /* The streaming line's width */
+  .cn-chat-message-accent {
+    @apply w-0.5;
+  }
+
+  /* How far the line stands before the row */
+  .cn-chat-message-accent-offset {
+    @apply -start-3;
+  }
+
+  /* MARK: Width Handle */
+  /* The line's width and fill, and its focus ring, as upstream's resizable handle draws them */
+  .cn-width-handle {
+    @apply bg-border ring-offset-background focus-visible:ring-ring w-px focus-visible:ring-1;
+  }
+
+  /* MARK: Device Preview */
+  /* The bar over the stage: its rule, gap and padding */
+  .cn-device-preview-toolbar {
+    @apply border-foreground/10 gap-1 border-b p-1.5;
+  }
+
+  /* The stage's height */
+  .cn-device-preview-stage {
+    @apply h-72;
+  }
+
+  /* The space around the demo */
+  .cn-device-preview-stage-content {
+    @apply p-4 sm:p-10;
+  }
+
+  /* The line under the stage: its rule, gap, padding and type */
+  .cn-device-preview-caption {
+    @apply border-foreground/10 gap-2 border-t px-4 py-3 text-sm;
+  }
+
+  /* The source's rule and fill */
+  .cn-device-preview-code {
+    @apply bg-muted dark:bg-card border-foreground/10 border-t;
+  }
+
+  /* MARK: Link Tabs */
+  /* cn-tabs-trigger's height, fills, focus ring and underline, which its component draws itself */
+  .cn-link-tabs-item {
+    @apply text-foreground/60 hover:text-foreground data-active:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:data-active:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring data-active:bg-background dark:data-active:border-input dark:data-active:bg-input/30 after:bg-foreground h-[calc(100%-1px)] group-data-[variant=line]/tabs-list:bg-transparent group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5 focus-visible:ring-3 focus-visible:outline-1 group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:dark:data-active:border-transparent group-data-[variant=line]/tabs-list:dark:data-active:bg-transparent;
+  }
+
+  /* MARK: Icon Label */
+  /* The glyph's size */
+  .cn-icon-label {
+    @apply [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  /* MARK: Pager */
+  /* The gap between the two links */
+  .cn-text-pager {
+    @apply gap-2;
+  }
+
+  /* The gap between the two links */
+  .cn-icon-pager {
+    @apply gap-2;
+  }
+
+  /* MARK: Role List */
+  /* cn-field-set's gap, one category after another */
+  .cn-role-list {
+    @apply gap-8;
+  }
+
+  /* cn-field-group's gap, a category's items before the forms of each role */
+  .cn-role-list-section {
+    @apply gap-6;
+  }
+
+  /* cn-field's gap, a heading over its items */
+  .cn-role-list-group {
+    @apply gap-3;
+  }
+
+  /* An h2 of the docs pages' prose, a category's name */
+  .cn-role-list-category {
+    @apply text-xl font-semibold tracking-tight;
+  }
+
+  /* An h3 of the docs pages' prose, a role's name over its forms */
+  .cn-role-list-heading {
+    @apply font-semibold tracking-tight;
+  }
+
+  /* cn-field-group's gaps, items in two columns from sm */
+  .cn-role-list-items {
+    @apply gap-x-6 gap-y-4;
+  }
+
+  /* cn-item-content's gap and cn-item-title's weight, an item's name over its description */
+  .cn-role-list-item {
+    @apply gap-1 *:data-[slot=role-list-title]:font-medium;
+  }
+
+  /* cn-item-description's type, what an item is */
+  .cn-role-list-description {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* cn-item-description's type, the forms of a role other categories hold */
+  .cn-role-list-see-also {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* A link of the docs pages' prose, the underline under an item's name */
+  .cn-role-list-title {
+    @apply underline-offset-4;
+  }
+
+  /* MARK: Docs Site */
+  /* cn-card's ring, radius and shadow, the frame a demo and its source share */
+  .cn-device-preview {
+    @apply ring-foreground/5 dark:ring-foreground/10 rounded-4xl shadow-md ring-1;
+  }
+
+  /* cn-dropdown-menu-content's ring, radius, padding and shadow, the controls floating over a demo */
+  .cn-example-view-controls {
+    @apply ring-foreground/5 dark:ring-foreground/10 rounded-3xl p-1.5 shadow-lg ring-1;
+  }
+
+  /* cn-item's radius and cn-button's focus ring, an icon's tile in the gallery */
+  .cn-icon-grid-tile {
+    @apply focus-visible:ring-ring/30 rounded-2xl focus-visible:ring-3;
+  }
+
+  /* cn-kbd's radius, an inline code chip in a docs page */
+  .cn-docs-inline-code {
+    @apply rounded-lg;
   }
 }

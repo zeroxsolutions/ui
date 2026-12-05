@@ -1,5 +1,6 @@
 import { Placeholder } from '@tiptap/extension-placeholder';
 import StarterKit from '@tiptap/starter-kit';
+import { Plugin } from '@zeroxsolutions/editor-core/document/advanced';
 import { defineFeature, type EditorFeature } from '@zeroxsolutions/editor-core/document/core/index';
 
 /**
@@ -23,13 +24,25 @@ export const COMPOSER_TOP_CONTENT = 'paragraph';
 export interface ComposerKitOptions {
   /** Placeholder shown when the composer is empty. */
   placeholder?: string;
+  /** The id of the element naming the editable line; none when absent. */
+  labelledBy?: string;
+}
+
+/**
+ * Whether an input method took the key: the one that ends a composition is its own, not the field's. WebKit sends
+ * that key after the composition ended, told only by its `keyCode`.
+ */
+export function inputMethodTook(event: Pick<KeyboardEvent, 'isComposing' | 'keyCode'>): boolean {
+  return event.isComposing || event.keyCode === 229;
 }
 
 export function composerKit(options: ComposerKitOptions = {}): EditorFeature {
-  const { placeholder = 'Message…' } = options;
+  const { placeholder = 'Message…', labelledBy } = options;
   return defineFeature({
     id: 'composer',
     advanced: {
+      prosePlugins:
+        labelledBy === undefined ? [] : [new Plugin({ props: { attributes: { 'aria-labelledby': labelledBy } } })],
       engineExtensions: [
         // Keep only `hardBreak` (Shift+Enter newline), `undoRedo`, and the
         // cursors; disable every block node and every mark — a chat line is

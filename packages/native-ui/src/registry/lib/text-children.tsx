@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { Children, isValidElement, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react';
 import { Text } from '../ui/text';
 
 /**
@@ -27,7 +27,7 @@ function isText(children: ReactNode): boolean {
  */
 function asText<Given extends ReactNode | ((...args: never[]) => ReactNode)>(
   children: Given,
-  props?: ComponentProps<typeof Text>,
+  props?: ComponentPropsWithRef<typeof Text>,
 ): Given | ReactElement {
   return isText(children as ReactNode) ? <Text {...props}>{children as ReactNode}</Text> : children;
 }

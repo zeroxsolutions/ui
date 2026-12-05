@@ -1,0 +1,66 @@
+---
+title: Centered Footer
+description: A strip across the foot, with a centred line of text in it.
+---
+
+<ExamplePreview name="centered-footer-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/centered-footer
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils
+```
+
+<Step>Copy the component into `components/layout/centered-footer.tsx`.</Step>
+
+<ComponentSource name="centered-footer" title="components/layout/centered-footer.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { CenteredFooter } from '@/components/layout/centered-footer';
+```
+
+```tsx
+<CenteredFooter>
+  Built by <a href="https://example.com">Harbor</a>.
+</CenteredFooter>
+```
+
+The strip is at least as tall as `--footer-height`, and grows with a line that wraps. Where the page sets none, its
+style decides. The style also decides the line's type and how the links in it are told from the rest.
+
+## API reference
+
+### CenteredFooter
+
+Renders a `footer` and takes every prop a `footer` takes. It sets `data-slot="centered-footer"`.

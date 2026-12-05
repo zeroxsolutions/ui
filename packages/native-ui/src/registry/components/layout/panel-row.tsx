@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import { Children, isValidElement, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -10,7 +10,7 @@ import { cn } from '../../lib/utils';
  * shares the same right edge. It finds the action by its element, so pass `PanelRowAction` itself, not
  * inside a component of your own.
  */
-function PanelRow({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function PanelRow({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const parts = Children.toArray(children);
   const actions = parts.filter((part) => isValidElement(part) && part.type === PanelRowAction);
   const fields = parts.filter((part) => !actions.includes(part));
@@ -24,7 +24,7 @@ function PanelRow({ className, children, ...props }: ComponentProps<typeof View>
 }
 
 /** The trailing action of a `PanelRow`, such as an aspect-lock toggle or a reset button, centred in its column. */
-function PanelRowAction({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function PanelRowAction({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('min-w-8 shrink-0 flex-row justify-center', className)} {...props} />;
 }
 

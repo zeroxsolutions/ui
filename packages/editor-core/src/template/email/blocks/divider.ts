@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { defineBlock } from '../block.js';
-import { readOr, row, spaceAfter } from './shared.js';
+import { defineBlockType } from '../block.js';
+import { readOr, spaceAfter, spaceBefore } from './shared.js';
 
-const attributes = z.object({ spaceAfter }).strict();
+const attributes = z.object({ spaceBefore, spaceAfter }).strict();
 const content = z.object({}).strict();
 
 /** A rule. It carries no text. */
-export const divider = defineBlock({
+export const divider = defineBlockType({
   type: 'divider',
   attributes,
   content,
@@ -17,9 +17,8 @@ export const divider = defineBlock({
   async translate(source) {
     return { ...source };
   },
-  render({ attributes: a }, ctx) {
-    const rule = `<div style="border-top:1px solid ${ctx.theme.colors.border};font-size:0;line-height:0;">&nbsp;</div>`;
-    return { html: row(a, rule), text: '\n' };
+  render(_block, { h }) {
+    return h.divider();
   },
   sample: { attributes: {}, content: {}, variableTypes: {} },
 });

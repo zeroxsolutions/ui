@@ -59,7 +59,8 @@ type DataTableColumnHeaderProps<TFeatures extends TableFeatures, TData extends R
  *     </DataTableColumnHeaderContent>
  *   </DataTableColumnHeader>
  *
- * A column that neither sorts nor hides takes its title as plain `children`, with no menu. The sort actions and
+ * The trigger's button insets its title, so a header with a menu takes `className="-ml-2.5"` to line the title up
+ * with the column's cells. A column that neither sorts nor hides takes its title as plain `children`, with no menu. The sort actions and
  * the trigger's sort icon call `rowSortingFeature`'s APIs and the hide action `columnVisibilityFeature`'s, so the
  * column's table registers the features its menu uses.
  */
@@ -109,8 +110,7 @@ function DataTableColumnHeaderTrigger({
   const sortIcon = sorted === 'desc' ? ArrowDownIcon : sorted === 'asc' ? ArrowUpIcon : ChevronsUpDownIcon;
   return (
     <DropdownMenuTrigger asChild {...props}>
-      {/* The negative margin lines the button's label up with the column's cells. */}
-      <Button variant="ghost" className="-ml-2.5" {...iconTrigger([icon], { onPressIn, onFocus })}>
+      <Button variant="ghost" {...iconTrigger([icon], { onPressIn, onFocus })}>
         {asText(children)}
         <Icon as={sortIcon} ref={icon} />
       </Button>

@@ -49,7 +49,7 @@ function ChatMessageAccent({ className, ...props }: ComponentProps<'span'>): Rea
       aria-hidden
       data-slot="chat-message-accent"
       className={cn(
-        'absolute inset-y-0 -start-3 hidden w-0.5 bg-(--chat-message-accent,var(--color-primary)) group-data-streaming/chat-message:block',
+        'cn-chat-message-accent cn-chat-message-accent-offset absolute inset-y-0 hidden bg-(--chat-message-accent,var(--color-primary)) group-data-streaming/chat-message:block',
         className,
       )}
       {...props}

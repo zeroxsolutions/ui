@@ -108,7 +108,7 @@ function getLanguage(language: string): keyof typeof languages | 'ansi' | null {
 }
 
 /** One line's tokens, each a Text in its colour for the scheme the app draws, inside the line's Text. */
-function HighlightedTokens({ tokens }: { tokens: readonly ThemedToken[] }): ReactNode {
+function HighlighterTokens({ tokens }: { tokens: readonly ThemedToken[] }): ReactNode {
   const colorScheme = useColorScheme();
 
   return tokens.map((token, index) => (
@@ -159,7 +159,7 @@ async function loadHighlighter(language: string): Promise<Highlighter | null> {
       const tokens = lang === 'ansi' ? code.split('\n').flatMap((line) => tokenize(line)) : tokenize(code);
 
       return {
-        lines: tokens.map((line, index) => <HighlightedTokens key={index} tokens={line} />),
+        lines: tokens.map((line, index) => <HighlighterTokens key={index} tokens={line} />),
         state: shiki.getLastGrammarState(tokens),
       };
     },

@@ -67,7 +67,8 @@ interface DataTableColumnHeaderProps<
  * </DataTableColumnHeader>
  * ```
  *
- * A column that neither sorts nor hides takes its title as plain `children`, with no menu. The sort
+ * The trigger's button insets its title, so a header with a menu takes `className="-ml-2.5"` to line the title up
+ * with the column's cells. A column that neither sorts nor hides takes its title as plain `children`, with no menu. The sort
  * actions and the trigger's sort icon call `rowSortingFeature`'s APIs and the hide action
  * `columnVisibilityFeature`'s, so the column's table registers the features its menu uses.
  */
@@ -105,10 +106,9 @@ function DataTableColumnHeaderTrigger({
   const SortIcon = sorted === 'desc' ? ArrowDownIcon : sorted === 'asc' ? ArrowUpIcon : ChevronsUpDownIcon;
 
   return (
-    // The negative margin lines the button's label up with the column's cells.
     <DropdownMenuTrigger
       data-slot="data-table-column-header-trigger"
-      render={<Button variant="ghost" className="-ml-2.5" />}
+      render={<Button variant="ghost" />}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
         if (!prefersReducedMotion) iconRef.current?.startAnimation();
@@ -155,6 +155,7 @@ function DataTableColumnHeaderAction({
   const prefersReducedMotion = usePrefersReducedMotion();
   return (
     <DropdownMenuItem
+      data-slot="data-table-column-header-action"
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
         if (!prefersReducedMotion) iconRef.current?.startAnimation();

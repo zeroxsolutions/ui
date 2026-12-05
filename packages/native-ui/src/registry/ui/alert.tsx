@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Children, createContext, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { Icon, IconClassContext } from './icon';
@@ -39,7 +39,7 @@ type AlertVariant = NonNullable<VariantProps<typeof alertVariants>['variant']>;
 /** The variant of the Alert around a part, which the description takes its colour from. */
 const AlertVariantContext = createContext<AlertVariant>('default');
 
-type AlertProps = ComponentProps<typeof View> & VariantProps<typeof alertVariants>;
+type AlertProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof alertVariants>;
 
 /**
  * A box that calls attention to a message, announced as an alert. Compose it from an optional Icon,
@@ -88,12 +88,12 @@ function Alert({ className, variant, children, ...props }: AlertProps): ReactNod
 }
 
 /** The heading line of an Alert. */
-function AlertTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function AlertTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('cn-alert-title/text', className)} {...props} />;
 }
 
 /** The body of an Alert, muted, or in the destructive colour in a destructive Alert. */
-function AlertDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function AlertDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const variant = useContext(AlertVariantContext);
   return (
     <Text
@@ -108,7 +108,7 @@ function AlertDescription({ className, ...props }: ComponentProps<typeof Text>):
 }
 
 /** A control pinned to the top right of an Alert, such as a Button that dismisses it. */
-function AlertAction({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function AlertAction({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('cn-alert-action', className)} {...props} />;
 }
 

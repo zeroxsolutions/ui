@@ -1,4 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { cva } from 'class-variance-authority';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { usePulse } from '../../lib/motion';
@@ -11,17 +12,21 @@ import { cn } from '../../lib/utils';
 type StatusTone = 'online' | 'offline' | 'busy' | 'idle';
 
 /**
- * The dot each tone draws. Offline is a hollow ring, drawn as a border, which a view draws inside its
+ * The dot, filled in its tone's colour. Offline is a hollow ring, drawn as a border, which a view draws inside its
  * box as the web's inset ring is.
  */
-const STATUS_TONE_CLASSES: Readonly<Record<StatusTone, string>> = {
-  online: 'bg-success',
-  offline: 'border border-muted-foreground',
-  busy: 'bg-destructive',
-  idle: 'bg-warning',
-};
+const statusIndicatorVariants = cva('cn-status-indicator shrink-0', {
+  variants: {
+    tone: {
+      online: 'bg-success',
+      offline: 'cn-status-indicator@tone=offline',
+      busy: 'bg-destructive',
+      idle: 'bg-warning',
+    } satisfies Record<StatusTone, string>,
+  },
+});
 
-type StatusIndicatorProps = ComponentProps<typeof View> & {
+type StatusIndicatorProps = ComponentPropsWithRef<typeof View> & {
   /** The status the dot's colour reports. */
   tone: StatusTone;
   /** Animate the dot, for a state still in progress such as connecting or live. */
@@ -42,7 +47,7 @@ function StatusIndicator({ tone, pulse = false, className, ...props }: StatusInd
     // The pulse runs on a layer around the dot, as Attachment's title pulses, so the dot stays a plain View
     // that both engines style.
     <Animated.View aria-hidden style={pulseStyle}>
-      <View className={cn('size-2 shrink-0 rounded-full', STATUS_TONE_CLASSES[tone], className)} {...props} />
+      <View className={cn(statusIndicatorVariants({ tone }), className)} {...props} />
     </Animated.View>
   );
 }

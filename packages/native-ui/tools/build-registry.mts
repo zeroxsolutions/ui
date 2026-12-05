@@ -4,18 +4,22 @@
  * registry, which `shadcn build` turns into the served JSON and `shadcn registry validate` checks.
  * The same sources, and the files the theme item writes, also go to `dist/src/<engine>-<style>/` laid
  * out as an app holds them after `shadcn add`, with the demos of `src/examples` beside them in
- * `examples/`, for the native preview to import through `@/`.
+ * `examples/`, for the native preview to import through `@/`, and a `css.d.ts` that lets a DOM component
+ * import a stylesheet. The `editor-content` item, and so each tree, also carries the web editor's modules a
+ * native editor draws in a DOM component, at `components/editor/web/`, with the CSS they are drawn with in
+ * that style.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import type { Registry, RegistryItem } from 'shadcn/schema';
+import { compileContentCss } from '../src/build/content-css.ts';
 import { aliasImports, emitSource, type UpstreamStyle } from '../src/build/emit.ts';
 import { appPath, nativewindGlobalCss, type CssTree } from '../src/build/sources.ts';
 import { parseSlotMap, type SlotMap } from '../src/build/slot-map.ts';
-import { styleSheetIds } from '../src/build/style-sheet.ts';
+import { STYLES, styleSheetIds, type Style } from '../src/build/style-sheet.ts';
 import {
   STATUS_TOKENS,
   parseRadiusScale,
@@ -25,6 +29,14 @@ import {
   type UpstreamColors,
 } from '../src/build/theme.ts';
 import type { Engine } from '../src/build/translate.ts';
+import {
+  rewriteWebImports,
+  WEB_ROOT,
+  webClosure,
+  webEntries,
+  webItemFile,
+  withPortalContainer,
+} from '../src/build/web-closure.ts';
 
 const PROJECT = resolve(import.meta.dirname, '..');
 
@@ -35,12 +47,18 @@ function snapshot(file: string): string {
 const SOURCE_ROOT = 'src/';
 /** The demos, written as an app writes them; their `@/` resolves to the tree they are copied into. */
 const EXAMPLES = join(PROJECT, 'src/examples');
+/** The declaration of a stylesheet import, which a tree's DOM component makes. */
+const CSS_DECLARATION = join(PROJECT, 'src/css.d.ts');
 const SPEC_FILE = /\.spec\.[jt]sx?$/;
-/** Each upstream style the registries are built in, read from upstream's sheet and zui's (`styleSheetIds`). */
-const STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
-type Style = (typeof STYLES)[number];
+/** The web demos' content, which each native demo of the same name opens with; the web registry lists it with the demo. */
+const WEB_DEMO_CONTENT = /\.content\.ts$/;
+/** The item that carries the web closure and the CSS it is drawn with in the registry's style. */
+const EDITOR_CONTENT = 'editor-content';
 
 const ENGINES = ['nativewind', 'uniwind'] as const satisfies readonly Engine[];
+
+/** The `@zeroxsolutions/ui` package, whose web editor the native editors draw. */
+const UI_ROOT = dirname(fileURLToPath(import.meta.resolve('@zeroxsolutions/ui/package.json')));
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 
 // tailwind-merge 3 knows only Tailwind 4's class names, and NativeWind 4 runs on Tailwind 3.
@@ -48,6 +66,36 @@ const PINNED_RANGES = {
   nativewind: { 'tailwind-merge': '^2' },
   uniwind: { 'tailwind-merge': '^3' },
 } as const satisfies Record<Engine, Readonly<Record<string, string>>>;
+
+/**
+ * The version of each native package in the Expo SDK this package is built on. `shadcn add` passes an
+ * item's dependencies to `expo install` after `--`, which skips Expo's own version choice
+ * (shadcn-ui/ui#11275), so a bare name would install the newest SDK's package.
+ */
+const SDK_VERSIONS = JSON.parse(
+  readFileSync(fileURLToPath(import.meta.resolve('expo/bundledNativeModules.json')), 'utf8'),
+) as Readonly<Record<string, string>>;
+
+/**
+ * The version each package carries in the web registry's items, where one gives it a version: the web closure an
+ * item ships asks for the packages its web twin was built against.
+ * @throws {Error} `the web registry asks for <name> at <a> and <b>` when two items disagree
+ */
+function webVersions(): Readonly<Record<string, string>> {
+  const { items } = JSON.parse(readFileSync(join(UI_ROOT, 'registry.json'), 'utf8')) as Registry;
+  const versions: Record<string, string> = {};
+  for (const dependency of items.flatMap((item) => item.dependencies ?? [])) {
+    const at = dependency.lastIndexOf('@');
+    if (at <= 0) continue;
+    const [name, version] = [dependency.slice(0, at), dependency.slice(at + 1)];
+    if (versions[name] !== undefined && versions[name] !== version) {
+      throw new Error(`the web registry asks for ${name} at ${versions[name]} and ${version}`);
+    }
+    versions[name] = version;
+  }
+  return versions;
+}
+const WEB_VERSIONS = webVersions();
 
 /**
  * The range an item that imports `engine` declares it at: from the exact version this package's
@@ -80,6 +128,20 @@ function writeFileWithFolders(path: string, content: string): void {
 }
 
 /**
+ * The source at `path`, such as `src/registry/ui/button.tsx`, as `engine` in `style` emits it: its slots
+ * translated and its relative imports aliased.
+ * @param radius - the theme's `--radius` for `engine`, which a slot's radius less a length is computed from
+ */
+function emitFile(path: string, engine: Engine, style: StyleSlots, radius: string): string {
+  const sourcePath = sourceFor(path, engine);
+  const source = readFileSync(join(PROJECT, sourcePath), 'utf8');
+  return aliasImports(
+    emitSource(source, style, engine, sourcePath, style.otherStyles, radius),
+    path.slice(SOURCE_ROOT.length).replace(/^registry\//, ''),
+  );
+}
+
+/**
  * @param enginePackage - the dependency an item whose emitted source imports `engine` declares, from
  * {@link engineRange}
  * @param radius - the theme's `--radius` for `engine`, which a slot's radius less a length is computed from
@@ -94,17 +156,11 @@ function emitItem(
   registryRoot: string,
   sourcesRoot: string,
 ): RegistryItem {
-  const pins: Readonly<Record<string, string>> = PINNED_RANGES[engine];
+  const pins: Readonly<Record<string, string>> = { ...WEB_VERSIONS, ...SDK_VERSIONS, ...PINNED_RANGES[engine] };
   let importsEngine = false;
   const files = (item.files ?? []).map((file) => {
-    const sourcePath = sourceFor(file.path, engine);
     const registryPath = file.path.slice(SOURCE_ROOT.length);
-    const pathUnderRegistry = registryPath.replace(/^registry\//, '');
-    const source = readFileSync(join(PROJECT, sourcePath), 'utf8');
-    const emitted = aliasImports(
-      emitSource(source, style, engine, sourcePath, style.otherStyles, radius),
-      pathUnderRegistry,
-    );
+    const emitted = emitFile(file.path, engine, style, radius);
     importsEngine ||= emitted.includes(`from '${engine}'`);
 
     writeFileWithFolders(join(registryRoot, registryPath), emitted);
@@ -144,6 +200,41 @@ function withTheme(
 }
 
 /**
+ * The files of the web closure of {@link webEntries} as each tree holds them, by their path under
+ * {@link WEB_ROOT}. The style's slots stay in them: the web's sheets draw them in the DOM component. Each popup
+ * mounts in the content's portal container ({@link withPortalContainer}), where those sheets reach it.
+ */
+function webClosureFiles(): ReadonlyMap<string, string> {
+  const sources = join(UI_ROOT, 'registry/bases/base-ui');
+  return new Map(
+    webClosure(webEntries(UI_ROOT), UI_ROOT).files.map((file) => [
+      file,
+      withPortalContainer(rewriteWebImports(readFileSync(join(sources, file), 'utf8'), file), file),
+    ]),
+  );
+}
+
+/**
+ * `item` with `webFiles` added to its files, each written into the temporary registry for `shadcn build` to read,
+ * and into `sourcesRoot` where an app holds it.
+ * @param webFiles - the contents by path under {@link WEB_ROOT}
+ */
+function withWebFiles(
+  item: RegistryItem,
+  webFiles: ReadonlyMap<string, string>,
+  registryRoot: string,
+  sourcesRoot: string,
+): RegistryItem {
+  const files = [...webFiles].map(([file, content]) => {
+    const entry = webItemFile(file);
+    writeFileWithFolders(join(registryRoot, entry.path), content);
+    writeFileWithFolders(join(sourcesRoot, appPath(entry)), content);
+    return entry;
+  });
+  return { ...item, files: [...(item.files ?? []), ...files] };
+}
+
+/**
  * Builds and validates the registry of `engine` in `styleName` into `dist/r/styles/<engine>-<style>/`,
  * and writes its sources to `dist/src/<engine>-<style>/`.
  * Every style takes the same theme, from the neutral colours and the site's radius scale, since no
@@ -157,6 +248,7 @@ function buildRegistry(
   registry: Registry,
   colors: UpstreamColors,
   radii: RadiusScale,
+  webFiles: ReadonlyMap<string, string>,
 ): void {
   const registryRoot = mkdtempSync(join(tmpdir(), `zui-${engine}-${styleName}-`));
   const sourcesRoot = join(PROJECT, 'dist/src', `${engine}-${styleName}`);
@@ -171,12 +263,18 @@ function buildRegistry(
         registryRoot,
         sourcesRoot,
       );
-      return item.name === 'theme'
-        ? withTheme(emitted, themeItem(colors, radii, STATUS_TOKENS, engine), engine, registryRoot, sourcesRoot)
-        : emitted;
+      if (item.name === 'theme') {
+        return withTheme(emitted, themeItem(colors, radii, STATUS_TOKENS, engine), engine, registryRoot, sourcesRoot);
+      }
+      return item.name === EDITOR_CONTENT ? withWebFiles(emitted, webFiles, registryRoot, sourcesRoot) : emitted;
     });
     writeFileSync(join(registryRoot, 'registry.json'), `${JSON.stringify({ ...registry, items }, null, 2)}\n`);
     cpSync(EXAMPLES, join(sourcesRoot, 'examples'), { recursive: true, filter: (path) => !SPEC_FILE.test(path) });
+    const webExamples = join(UI_ROOT, 'registry/bases/base-ui/examples');
+    for (const file of readdirSync(webExamples).filter((name) => WEB_DEMO_CONTENT.test(name))) {
+      cpSync(join(webExamples, file), join(sourcesRoot, 'examples', file));
+    }
+    cpSync(CSS_DECLARATION, join(sourcesRoot, 'css.d.ts'));
 
     const output = join(PROJECT, 'dist/r/styles', `${engine}-${styleName}`);
     execFileSync('shadcn', ['build', '-o', output], { cwd: registryRoot, stdio: 'inherit' });
@@ -186,7 +284,7 @@ function buildRegistry(
   }
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const registry = JSON.parse(readFileSync(join(PROJECT, 'registry.json'), 'utf8')) as Registry;
   const { devDependencies } = JSON.parse(readFileSync(join(PROJECT, 'package.json'), 'utf8')) as {
     devDependencies: Record<string, string>;
@@ -203,11 +301,20 @@ function main(): void {
   );
   const colors = JSON.parse(readFileSync(snapshot('colors-neutral.json'), 'utf8')) as UpstreamColors;
   const radii = parseRadiusScale(readFileSync(snapshot('globals.css'), 'utf8'));
+  const webFiles = webClosureFiles();
 
   rmSync(join(PROJECT, 'dist/r'), { recursive: true, force: true });
   rmSync(join(PROJECT, 'dist/src'), { recursive: true, force: true });
   for (const [styleName, slots] of slotsByStyle) {
     const otherStyles = [...slotsByStyle].flatMap(([other, otherSlots]) => (other === styleName ? [] : [otherSlots]));
+    // Every engine's tree holds the same closure, so one compile, from the first tree, serves them all.
+    const closureRoot = join(PROJECT, 'dist/src', `${ENGINES[0]}-${styleName}`, WEB_ROOT);
+    for (const [file, content] of webFiles) writeFileWithFolders(join(closureRoot, file), content);
+    const styleWebFiles = new Map([
+      ...webFiles,
+      ['content-style.ts', `export const CONTENT_STYLE = '${styleName}';\n`],
+      ['content.css', await compileContentCss(styleName, closureRoot)],
+    ]);
     for (const engine of ENGINES) {
       buildRegistry(
         engine,
@@ -217,9 +324,10 @@ function main(): void {
         registry,
         colors,
         radii,
+        styleWebFiles,
       );
     }
   }
 }
 
-main();
+await main();

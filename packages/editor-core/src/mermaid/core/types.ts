@@ -57,8 +57,6 @@ export interface MermaidEditorProps {
   readOnly?: boolean;
   /** Split ≥ md, tabs < md when `auto` (default). */
   layout?: MermaidEditorLayout;
-  /** Hide the toolbar (type/template + export). */
-  toolbar?: boolean;
   /** External layout only. */
   className?: string;
 }

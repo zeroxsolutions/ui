@@ -32,13 +32,13 @@ import {
   Pressable,
   View,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type PressableProps,
   type Role,
   type StyleProp,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import { cn } from '../lib/utils';
 import { Button, type ButtonProps } from './button';
 import { useDirection, useMirrored } from './direction';
@@ -805,7 +805,7 @@ function Calendar(props: CalendarProps): ReactNode {
                             disabled={modifiers.disabled}
                             tabIndex={WEB ? (ownsTabStop ? 0 : -1) : undefined}
                             onFocus={() => setFocused(date)}
-                            onKeyDown={(event: KeyDownEvent) => onKeyDown(date, event)}
+                            {...({ onKeyDown: (event: KeyDownEvent) => onKeyDown(date, event) } satisfies KeyDownProps)}
                             onPress={(event: GestureResponderEvent) => {
                               setFocused(date);
                               selection.select(date);

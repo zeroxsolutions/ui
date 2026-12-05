@@ -1,0 +1,107 @@
+---
+title: Scrollable list
+description: 'A list that scrolls under its header: a title announced as a heading and controls over a scrolling content area.'
+---
+
+<NativePreview name="scrollable-list-demo" />
+
+## Installation
+
+<AddCommand name="scrollable-list" />
+
+The CLI writes `components/layout/scrollable-list.tsx`, and installs
+[Scroll area](/native/components/nativewind/scroll-area), [Text](/native/components/nativewind/text) and Utils.
+
+## Usage
+
+```tsx
+import {
+  ScrollableList,
+  ScrollableListAction,
+  ScrollableListContent,
+  ScrollableListHeader,
+  ScrollableListTitle,
+} from '@/components/layout/scrollable-list';
+import { Button } from '@/components/ui/button';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
+import { Text } from '@/components/ui/text';
+```
+
+```tsx
+<ScrollableList className="flex-1">
+  <ScrollableListHeader>
+    <ScrollableListTitle>Invoices</ScrollableListTitle>
+    <ScrollableListAction>{search}</ScrollableListAction>
+  </ScrollableListHeader>
+  <ScrollableListContent>
+    <ItemGroup>
+      <Item size="sm">
+        <ItemContent>
+          <ItemTitle>March 2026</ItemTitle>
+          <ItemDescription>Paid</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button variant="outline" size="sm">
+            <Text>Download</Text>
+          </Button>
+        </ItemActions>
+      </Item>
+    </ItemGroup>
+  </ScrollableListContent>
+</ScrollableList>
+```
+
+It owns no list state: it does not filter, group, sort or paginate. Give it a height, such as `flex-1` in a column
+of one, so the content scrolls. A row, its controls and the placeholders of a list that loads are yours too, as the
+demo draws them.
+
+A `TabsList` in the header takes `basis-full` from the caller, so it has a line of its own:
+
+```tsx
+<ScrollableListHeader>
+  <ScrollableListTitle>Invoices</ScrollableListTitle>
+  <TabsList className="basis-full">{triggers}</TabsList>
+</ScrollableListHeader>
+```
+
+## Composition
+
+```text
+ScrollableList
+|-- ScrollableListHeader
+|   |-- ScrollableListTitle
+|   `-- ScrollableListAction
+`-- ScrollableListContent
+    `-- ItemGroup
+        `-- Item
+            `-- ItemActions
+```
+
+## API reference
+
+### ScrollableList
+
+Takes every prop of a `View`. A column, whose own height its content scrolls in.
+
+### ScrollableListHeader
+
+Takes every prop of a `View`. A row of the title and trailing controls, wrapping onto a second line when they do not
+fit.
+
+### ScrollableListTitle
+
+Takes every prop of [Text](/native/components/nativewind/text). The list's heading, announced as a heading,
+growing to push the header's controls to its end.
+
+### ScrollableListAction
+
+Takes every prop of a `View`. Trailing header controls, such as a search field or a refresh button.
+
+### ScrollableListContent
+
+Takes every prop of [ScrollArea](/native/components/nativewind/scroll-area). The scrolling region filling the rest of
+the frame; its children stack with a gap.
+
+## Differences from the web
+
+- The web's `data-slot` attributes are not set; a View takes no data attributes.

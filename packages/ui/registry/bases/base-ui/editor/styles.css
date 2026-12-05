@@ -14,7 +14,7 @@
  * engine produces, which cannot take a per-node `className`.
  *
  * The scope class `.document-editor` is a plain, engine-neutral hook applied to
- * the Editor/Viewer root (alongside `data-editor="document"`).
+ * the content of `DocumentEditor` and `DocumentViewer` (alongside `data-editor="document"`).
  */
 /* KaTeX's own stylesheet — required so block/inline math lays out correctly and
  * its MathML annotation (the raw TeX source) stays visually hidden. `katex` is a
@@ -97,7 +97,7 @@
  * `.prose > :first-child`/`:last-child` margin reset, which only reaches direct
  * children. Re-apply it one level in so the live editor/viewer's first block sits
  * flush at the top (and the last flush at the bottom) exactly like the static
- * `<Viewer/>`, where the block IS a direct prose child — without it the live
+ * `<DocumentViewer>`, where the block IS a direct prose child — without it the live
  * surface starts one heading-margin lower and the two frames don't match.
  * UNLAYERED (like the prose-var + task/callout resets above) so it beats the
  * typography plugin's own layered `h2`/`p` top-margin, which a `@layer components`
@@ -133,38 +133,647 @@
   content: none;
 }
 
-/* The email profile's paragraph attributes ride as data attributes, since the paragraph is the editor's own
- * node and has no view to draw them. UNLAYERED to beat the typography plugin's own `p` margin and color. */
-.document-editor p[data-align='left'] {
+/* MARK: layout */
+/* The block layout `blockLayout` declares, as `data-*` attributes on a node, its view's element or the Viewer's
+ * (`layoutProps`). Unlayered, to beat the typography plugin's own margins and colours. Each rule here serves every
+ * block; a block's own drawing goes in its track's region below. */
+
+/* A block's width: the share of its line its view writes as `--layout-width`. A surface that draws its content
+ * narrower than its line caps it through `--layout-container`, as the email editor does at the card's content
+ * width; a lane draws a share of itself. */
+.document-editor [style*='--layout-width'] {
+  width: calc(var(--layout-width) * var(--layout-container, 100%));
+  max-width: 100%;
+}
+.document-editor [data-slot='column'] {
+  --layout-container: 100%;
+}
+
+/* The editable surface's 3rem side gutter, where the grip and the "+" sit, for what lines up with its text from
+ * outside the engine: the static first paint and a profile editor's footer. The editable `.ProseMirror`'s own
+ * `padding-inline` below is the same 3rem. */
+@utility editor-gutter {
+  padding-inline: 3rem;
+}
+
+/* The room the editable editor leaves beside its text, its drag handle's 3rem gutter, which a full width block
+ * (`--layout-bleed`) and a wide or full section (`--section-bleed`) reach over. The Viewer draws no gutter, so
+ * both are absent there. */
+.document-editor .ProseMirror[contenteditable='true'] {
+  --layout-bleed: 3rem;
+  --section-bleed: 3rem;
+}
+
+/* A block's place across its line: a block drawn at a width moves within the line, and one drawn inline, such as
+ * an image, follows the line's alignment. `left` and `right` are the email wire's names, which a product block's
+ * own attributes may still write. */
+.document-editor [style*='--layout-width'][data-align='center'] {
+  margin-inline: auto;
+}
+.document-editor [style*='--layout-width'][data-align='end'] {
+  margin-inline-start: auto;
+}
+.document-editor .ProseMirror [data-align='start'] {
+  text-align: start;
+}
+.document-editor .ProseMirror [data-align='left'],
+.document-editor .ProseMirror [data-align='left'] p {
   text-align: left;
 }
-.document-editor p[data-align='center'] {
+.document-editor .ProseMirror [data-align='center'],
+.document-editor .ProseMirror [data-align='center'] p {
   text-align: center;
 }
-.document-editor p[data-align='right'] {
+.document-editor .ProseMirror [data-align='end'] {
+  text-align: end;
+}
+.document-editor .ProseMirror [data-align='right'],
+.document-editor .ProseMirror [data-align='right'] p {
   text-align: right;
 }
-.document-editor p[data-tone='muted'] {
-  color: var(--muted-foreground);
+
+/* A line's alignment. */
+.document-editor [data-text-align='start'] {
+  text-align: start;
 }
-.document-editor p[data-space-after='small'] {
+.document-editor [data-text-align='center'] {
+  text-align: center;
+}
+.document-editor [data-text-align='end'] {
+  text-align: end;
+}
+.document-editor [data-text-align='justify'] {
+  text-align: justify;
+}
+
+/* The space before and after a block, in the editor and in the Viewer, whose blocks are the root's children. */
+.document-editor .ProseMirror [data-space-before='none'],
+.document-editor > [data-space-before='none'] {
+  margin-top: 0;
+}
+.document-editor .ProseMirror [data-space-before='small'],
+.document-editor > [data-space-before='small'] {
+  margin-top: 0.5rem;
+}
+.document-editor .ProseMirror [data-space-before='medium'],
+.document-editor > [data-space-before='medium'] {
+  margin-top: 1rem;
+}
+.document-editor .ProseMirror [data-space-before='large'],
+.document-editor > [data-space-before='large'] {
+  margin-top: 2rem;
+}
+.document-editor .ProseMirror [data-space-after='none'],
+.document-editor > [data-space-after='none'] {
+  margin-bottom: 0;
+}
+.document-editor .ProseMirror [data-space-after='small'],
+.document-editor > [data-space-after='small'] {
   margin-bottom: 0.5rem;
 }
-.document-editor p[data-space-after='medium'] {
+.document-editor .ProseMirror [data-space-after='medium'],
+.document-editor > [data-space-after='medium'] {
   margin-bottom: 1rem;
 }
-.document-editor p[data-space-after='large'] {
+.document-editor .ProseMirror [data-space-after='large'],
+.document-editor > [data-space-after='large'] {
   margin-bottom: 2rem;
 }
 
-/* An email columns block's lanes are the children of its content element, which its view cannot class. The
- * lanes share the width by the block's ratio, or equally without one. */
-.document-editor [data-slot='email-columns'] > [data-node-view-content] > [data-node-view-content-react] {
+/* A run's text and background colour, from the theme's tokens and its hue variables, so each follows light and
+ * dark mode. `default` is no colour, which the marks never store. */
+.document-editor [data-color='muted'] {
+  color: var(--muted-foreground);
+}
+.document-editor [data-color='primary'] {
+  color: var(--primary);
+}
+.document-editor [data-color='accent'] {
+  color: var(--accent-foreground);
+}
+.document-editor [data-color='red'] {
+  color: var(--hue-red);
+}
+.document-editor [data-color='orange'] {
+  color: var(--hue-orange);
+}
+.document-editor [data-color='amber'] {
+  color: var(--hue-amber);
+}
+.document-editor [data-color='green'] {
+  color: var(--hue-green);
+}
+.document-editor [data-color='teal'] {
+  color: var(--hue-teal);
+}
+.document-editor [data-color='blue'] {
+  color: var(--hue-blue);
+}
+.document-editor [data-color='violet'] {
+  color: var(--hue-violet);
+}
+.document-editor [data-color='pink'] {
+  color: var(--hue-pink);
+}
+.document-editor [data-bg='muted'] {
+  background-color: var(--muted);
+}
+.document-editor [data-bg='primary'] {
+  background-color: color-mix(in oklab, var(--primary) 15%, transparent);
+}
+.document-editor [data-bg='accent'] {
+  background-color: var(--accent);
+}
+.document-editor [data-bg='red'] {
+  background-color: var(--hue-red-surface);
+}
+.document-editor [data-bg='orange'] {
+  background-color: var(--hue-orange-surface);
+}
+.document-editor [data-bg='amber'] {
+  background-color: var(--hue-amber-surface);
+}
+.document-editor [data-bg='green'] {
+  background-color: var(--hue-green-surface);
+}
+.document-editor [data-bg='teal'] {
+  background-color: var(--hue-teal-surface);
+}
+.document-editor [data-bg='blue'] {
+  background-color: var(--hue-blue-surface);
+}
+.document-editor [data-bg='violet'] {
+  background-color: var(--hue-violet-surface);
+}
+.document-editor [data-bg='pink'] {
+  background-color: var(--hue-pink-surface);
+}
+
+/* MARK: layout - media */
+/* A media block's frame (`BlockLayoutFrame`), in the editor and the Viewer. Its own text starts at the start
+ * edge, whatever line alignment the editor draws its block's host and its own `data-align` with, so a caption
+ * reads the same in both. */
+.document-editor [data-slot='block-layout'],
+.document-editor .ProseMirror [data-slot='block-layout'][data-align] {
+  text-align: start;
+}
+
+/* A block at its own width, such as an image that sets none or an aligned file's row, placed by its alignment. */
+.document-editor [data-slot='block-layout'][data-fit] {
+  width: fit-content;
+  max-width: 100%;
+}
+.document-editor [data-slot='block-layout'][data-fit][data-align='center'] {
+  margin-inline: auto;
+}
+.document-editor [data-slot='block-layout'][data-fit][data-align='end'] {
+  margin-inline-start: auto;
+}
+
+/* A block drawn across its line with no width reaches no further than `--layout-container`, where a surface sets
+ * one, as the email editor does at the width its email draws the block in. */
+.document-editor [data-slot='block-layout']:not([data-fit], [data-width='full'], [style*='--layout-width']) {
+  max-width: min(100%, var(--layout-container, 100%));
+}
+
+/* A whole pixel width an email stored before widths were shares (`--layout-pixels`): drawn at its pixels, never
+ * wider than its line or its container, as the email draws it, and placed by its alignment. */
+.document-editor [data-slot='block-layout'][style*='--layout-pixels'] {
+  width: var(--layout-pixels);
+}
+.document-editor [data-slot='block-layout'][style*='--layout-pixels'][data-align='center'] {
+  margin-inline: auto;
+}
+.document-editor [data-slot='block-layout'][style*='--layout-pixels'][data-align='end'] {
+  margin-inline-start: auto;
+}
+
+/* An image given a width fills it; at its own width it keeps its own size. */
+.document-editor [data-slot='block-layout']:not([data-fit]) > [data-slot='image'] {
+  display: block;
+  width: 100%;
+}
+.document-editor [data-slot='block-layout']:not([data-fit]) > [data-slot='image'] img {
+  width: 100%;
+}
+
+/* A full width block bleeds over the editable editor's gutters (`--layout-bleed`) to its edges; a lane, whose
+ * edges are its own, and the Viewer, which draws no gutter, keep it at their width. */
+.document-editor [data-slot='block-layout'][data-width='full'] {
+  margin-inline: calc(-1 * var(--layout-bleed, 0px));
+}
+.document-editor [data-slot='column'] [data-slot='block-layout'][data-width='full'] {
+  margin-inline: 0;
+}
+
+/* The width handles show while the block is pointed at, selected, focused or dragged. */
+.document-editor [data-slot='block-layout'] > [data-slot='resize-handle'] {
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.document-editor [data-slot='block-layout']:hover > [data-slot='resize-handle'],
+.document-editor [data-slot='block-layout']:focus-within > [data-slot='resize-handle'],
+.document-editor .ProseMirror-selectednode [data-slot='block-layout'] > [data-slot='resize-handle'],
+.document-editor [data-slot='block-layout'] > [data-slot='resize-handle'][data-dragging] {
+  opacity: 1;
+}
+/* A finger reaches a width handle, a lane divider or a table border from 24px past each side of its bar and over at
+ * least 44px of its height, the touch target the platforms ask for. A mouse keeps the narrow reach, which covers no
+ * text beside the bar. */
+@media (pointer: coarse) {
+  .document-editor [data-block-handle]::after {
+    inset-inline: -1.5rem;
+    inset-block: min(-0.5rem, calc(50% - 1.375rem));
+  }
+}
+
+/* MARK: layout - columns */
+/* Every lane reaches down to the tallest, as the Viewer's grid items do: in the editor a lane is drawn inside its
+ * column view's wrapper, which takes the height the grid gives its host. */
+.document-editor
+  [data-slot='columns']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > [data-node-view-wrapper] {
+  height: 100%;
+}
+/* Where a columns block's lanes hold their blocks against the tallest lane: the Viewer's lanes are the grid's items,
+ * the editor's sit in their column views' host and wrapper. */
+.document-editor
+  [data-slot='columns']:is([data-valign='center'], [data-valign='bottom'])
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='column'],
+.document-editor
+  [data-slot='columns']:is([data-valign='center'], [data-valign='bottom'])
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > *
+  > [data-slot='column'] {
+  display: flex;
+  flex-direction: column;
+}
+.document-editor
+  [data-slot='columns'][data-valign='center']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='column'],
+.document-editor
+  [data-slot='columns'][data-valign='center']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > *
+  > [data-slot='column'] {
+  justify-content: center;
+}
+.document-editor
+  [data-slot='columns'][data-valign='bottom']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='column'],
+.document-editor
+  [data-slot='columns'][data-valign='bottom']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > *
+  > *
+  > [data-slot='column'] {
+  justify-content: flex-end;
+}
+
+/* A table that stores its column widths draws each column at its share, whatever its cells hold; one that stores
+ * none is laid out by what its cells hold. */
+.document-editor [data-slot='table'][data-sized] table {
+  table-layout: fixed;
+}
+/* A full-width table reaches across the editable surface's side gutters, the 3rem the drag handle sits in, to the
+ * editor's edges. The Viewer draws no gutter, so its content's edges are already the table's. */
+.document-editor .ProseMirror[contenteditable='true'] > * > [data-slot='table'][data-width='full'] {
+  margin-inline: -3rem;
+}
+
+/* MARK: layout - section */
+/* A section's background, from `--section-surface` below, and its padding, its default medium, as the email draws
+ * it. Unlayered, to beat the typography plugin's own margins. A full width block in it reaches its padding's edge
+ * and no further, whatever the section's own width, so its gutter bleed is taken away. */
+.document-editor [data-slot='section'] {
+  --layout-bleed: 0px;
+  padding: 1rem;
+  background-color: var(--section-surface, transparent);
+}
+.document-editor [data-slot='section'][data-padding='none'] {
+  padding: 0;
+}
+.document-editor [data-slot='section'][data-padding='small'] {
+  padding: 0.5rem;
+}
+.document-editor [data-slot='section'][data-padding='large'] {
+  padding: 1.5rem;
+}
+
+/* A section reaches past the text by `--section-bleed`, the room the surface leaves beside it: the editable
+ * editor's gutter, none in the Viewer unless its host gives some. A wide section takes half of it, a full one all
+ * of it. */
+.document-editor [data-slot='section'][data-width='wide'] {
+  margin-inline: calc(var(--section-bleed, 0px) / -2);
+}
+.document-editor [data-slot='section'][data-width='full'] {
+  margin-inline: calc(var(--section-bleed, 0px) * -1);
+}
+
+/* An editable section with no background shows its bounds, which the Viewer does not draw. */
+.document-editor
+  .ProseMirror[contenteditable='true']
+  [data-slot='section']:is(:not([data-background]), [data-background='none']) {
+  outline: 1px dashed var(--border);
+}
+
+/* A section's first and last block sit flush with its padding, as a lane's do. */
+.document-editor [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :first-child,
+.document-editor
+  [data-slot='section']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='email-editor-block-row']:first-child
+  + * {
+  margin-top: 0;
+}
+.document-editor
+  :where(
+    [data-slot='section'] > [data-node-view-content] > [data-node-view-content-react] > :last-child,
+    [data-slot='section']
+      > [data-node-view-content]
+      > [data-node-view-content-react]
+      > :last-child
+      > [data-node-view-wrapper]
+      > *
+  ) {
+  margin-bottom: 0;
+}
+
+/* A section's background, and its swatch in the toolbar, which draws outside the editor: the surfaces a run's
+ * background takes, from the theme's tokens and its hue variables, so each follows light and dark mode. */
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='muted'] {
+  --section-surface: var(--muted);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='primary'] {
+  --section-surface: color-mix(in oklab, var(--primary) 15%, var(--background));
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='accent'] {
+  --section-surface: var(--accent);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='red'] {
+  --section-surface: var(--hue-red-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='orange'] {
+  --section-surface: var(--hue-orange-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='amber'] {
+  --section-surface: var(--hue-amber-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='green'] {
+  --section-surface: var(--hue-green-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='teal'] {
+  --section-surface: var(--hue-teal-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='blue'] {
+  --section-surface: var(--hue-blue-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='violet'] {
+  --section-surface: var(--hue-violet-surface);
+}
+:is(.document-editor [data-slot='section'], [data-slot='section-toolbar-swatch'])[data-background='pink'] {
+  --section-surface: var(--hue-pink-surface);
+}
+/* A swatch of the section's background in its toolbar, at a colour menu swatch's size; none is struck through. */
+[data-slot='section-toolbar-swatch'] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--foreground);
+  background-color: var(--section-surface, transparent);
+}
+[data-slot='section-toolbar-swatch'][data-background='none'] {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    var(--muted-foreground) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+
+/* MARK: layout - text */
+/* A paragraph's style beside the plain one, sized against the text around it, as the email draws its lead (18px)
+ * and small (12px) lines against its 16px text. */
+.document-editor p[data-size='lead'] {
+  font-size: 1.125em;
+  line-height: 1.5556;
+}
+.document-editor p[data-size='small'] {
+  font-size: 0.75em;
+  line-height: 1.4167;
+}
+
+/* A colour menu's swatch: the letter in the token's colour, or on its surface, from the variables the menu sets. */
+[data-slot='color-menu-swatch'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--swatch-text, currentColor);
+  background-color: var(--swatch-surface, transparent);
+  font-weight: 600;
+}
+
+/* MARK: email */
+/* The email's own attributes on the document's nodes, which have no view to draw them. */
+.document-editor .ProseMirror [data-tone='muted'] {
+  color: var(--muted-foreground);
+}
+
+/* A columns block's columns, and an email product block's lanes, are the children of its content element, which its
+ * view cannot class. The columns share the width by the block's ratio, or equally without one, and stack on a
+ * narrow screen, as an email's lanes do. */
+.document-editor [data-slot='columns'] > [data-node-view-content] > [data-node-view-content-react],
+.document-editor [data-slot='email-block-lanes'] > [data-node-view-content] > [data-node-view-content-react] {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  grid-template-columns: var(--email-columns, none);
-  gap: 0.75rem;
+  grid-template-columns: var(--columns-ratio, none);
+}
+/* A columns block's lanes stand apart by the style's gap, from the root's `cn-editor-document` slot; an email's by
+ * the gutter its email draws them with, `LANE_GUTTER`, so the email editor shows what is sent. */
+.document-editor [data-slot='columns'] > [data-node-view-content] > [data-node-view-content-react] {
+  gap: var(--editor-lane-gap);
+}
+.document-editor [data-slot='email-block-lanes'] > [data-node-view-content] > [data-node-view-content-react] {
+  gap: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .document-editor [data-slot='columns'] > [data-node-view-content] > [data-node-view-content-react],
+  .document-editor [data-slot='email-block-lanes'] > [data-node-view-content] > [data-node-view-content-react] {
+    grid-auto-flow: row;
+    grid-template-columns: none;
+  }
+}
+
+/* An email block's marker row, empty and hidden while its block has no problem, sits before the block, so the
+ * first block is not the `:first-child` the reset above reaches. A column's first and last block sit flush with
+ * its padding, as the document's do with the editor's edge. `:where` keeps a block's own `spaceAfter` above. */
+.document-editor .ProseMirror > [data-slot='email-editor-block-row']:first-child + *,
+.document-editor [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :first-child,
+.document-editor
+  [data-slot='column']
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-slot='email-editor-block-row']:first-child
+  + * {
+  margin-top: 0;
+}
+.document-editor
+  :where(
+    [data-slot='column'] > [data-node-view-content] > [data-node-view-content-react] > :last-child,
+    [data-slot='column']
+      > [data-node-view-content]
+      > [data-node-view-content-react]
+      > :last-child
+      > [data-node-view-wrapper]
+      > *
+  ) {
+  margin-bottom: 0;
+}
+
+/* A callout's last block sits flush with its padding. The body's own reset reaches a block's node view, and a
+ * button draws its `spaceAfter` on its row inside the view. */
+.document-editor
+  :where(
+    [data-slot='callout']
+      > div
+      > [data-node-view-content]
+      > [data-node-view-content-react]
+      > :last-child
+      > [data-node-view-wrapper]
+      > *
+  ) {
+  margin-bottom: 0;
+}
+
+/* A selected button: the grip's outline goes round the button, following its corners, in the style's selection ring
+ * from the root's `cn-editor-document` slot. Unlayered to beat the `outline-none` of the design system's button, a
+ * utility. */
+.document-editor
+  .ProseMirror-selectednode
+  > [data-node-view-wrapper]
+  > [data-slot='button-frame']
+  > [data-slot='button-label'] {
+  outline: var(--editor-selection-width) solid var(--editor-selection-color);
+  outline-offset: 2px;
+}
+
+/* The variable text field: one line of text and variable chips, which a block of a document may hold, so it
+ * drops the document's gutter, its outline and its paragraph margin. Unlayered, as the gutter is in
+ * `@layer components` and the typography plugin's margin in a later layer. */
+.variable-text-field .ProseMirror,
+.variable-text-field .ProseMirror[contenteditable='true'] {
+  outline: none;
+  padding-inline: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.variable-text-field .ProseMirror p {
+  margin: 0;
+}
+.variable-text-field .ProseMirror .is-empty::before,
+.variable-text-field .ProseMirror .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+/* The `{{query}}` the variable menu filters on, in the field's own colour, which on a button is not the page's. */
+.variable-text-field .slash-active {
+  background: color-mix(in oklab, currentColor 16%, transparent);
+  padding: 0.05rem 0.1rem;
+}
+
+/* Callout node view — colored per `data-callout` on both the editable node
+ * view and the static Viewer (its root carries `.document-editor` too). The
+ * `--info`/`--success`/`--warning`/`--destructive` tokens flip with `.dark`.
+ * Unlayered: a style's `cn-alert` may fill the alert itself, as sera's
+ * `bg-background`, and once the build writes the slot that fill is a utility. */
+.document-editor [data-slot='callout'] {
+  border-color: var(--border);
+  background: color-mix(in oklab, var(--muted-foreground) 6%, var(--background));
+}
+.document-editor [data-callout='info'] {
+  border-color: color-mix(in oklab, var(--info) 35%, var(--border));
+  background: color-mix(in oklab, var(--info) 8%, var(--background));
+}
+.document-editor [data-callout='success'] {
+  border-color: color-mix(in oklab, var(--success) 35%, var(--border));
+  background: color-mix(in oklab, var(--success) 8%, var(--background));
+}
+.document-editor [data-callout='warning'] {
+  border-color: color-mix(in oklab, var(--warning) 40%, var(--border));
+  background: color-mix(in oklab, var(--warning) 10%, var(--background));
+}
+.document-editor [data-callout='danger'] {
+  border-color: color-mix(in oklab, var(--destructive) 35%, var(--border));
+  background: color-mix(in oklab, var(--destructive) 8%, var(--background));
+}
+
+/* A table's type, its cells' padding and its head's height and type, as the style's own Table draws them, from the
+ * root's `cn-editor-document` slot. Unlayered to beat the typography plugin, which sets its own and drops the first
+ * column's start padding and the last's end padding, as a table without an outer border wants. */
+.document-editor table {
+  font-size: var(--editor-table-size);
+}
+.document-editor :is(th, td) {
+  padding: var(--editor-table-cell-padding);
+}
+/* A cell's first and last block sit flush with its padding, as a callout's do. */
+.document-editor :is(th, td) > :first-child {
+  margin-top: 0;
+}
+.document-editor :is(th, td) > :last-child {
+  margin-bottom: 0;
+}
+.document-editor th {
+  height: var(--editor-table-head-height);
+  color: var(--editor-table-head-color);
+  font-size: var(--editor-table-head-size, inherit);
+  font-weight: var(--editor-table-head-weight);
+  text-transform: var(--editor-table-head-case, none);
+  letter-spacing: var(--editor-table-head-tracking, normal);
+}
+
+/* Inline code, drawn as the style's key chip in place of the typography plugin's bold run between backticks, from
+ * the root's `cn-editor-document` slot. Unlayered to beat the plugin's own. */
+.document-editor :not(pre) > code {
+  background-color: var(--muted);
+  border-radius: var(--editor-code-radius);
+  padding: 0 var(--editor-code-padding);
+  font-weight: var(--editor-code-weight);
+}
+.document-editor :not(pre) > code::before,
+.document-editor :not(pre) > code::after {
+  content: none;
+}
+
+/* A quote's rule and the room after it, from the root's `cn-editor-document` slot. Unlayered to beat the typography
+ * plugin's own. */
+.document-editor blockquote {
+  border-inline-start: var(--editor-quote-rule) solid var(--editor-quote-color);
+  padding-inline-start: var(--editor-quote-inset);
 }
 
 @layer components {
@@ -177,15 +786,15 @@
    * `tiptap-extension-global-drag-handle` places it at `blockLeft − dragHandleWidth`,
    * so the text needs room to its left for the handle to land inside the editor
    * rather than float in the outer margin. The gutter is wide enough to seat
-   * both the "+" affordance and the grip handle side by side (see `<Editor/>`). */
+   * both the "+" affordance and the grip handle side by side (see `<DocumentEditorContent>`). */
   .document-editor .ProseMirror {
     outline: none;
   }
   /* The 3rem side gutter houses the drag handle + "+" affordance — which the
    * global-drag-handle extension only ever shows on the EDITABLE surface (it
    * bails with `if (!view.editable) return`). So scope the gutter to the editable
-   * ProseMirror (`contenteditable="true"`): a read-only `<ViewerLive/>` then frames
-   * its content flush, exactly like the static `<Viewer/>` (which has no
+   * ProseMirror (`contenteditable="true"`): a read-only `<DocumentEditor editable={false}>` then frames
+   * its content flush, exactly like the static `<DocumentViewer>` (which has no
    * ProseMirror at all), so the two read surfaces match instead of the live one
    * sitting 3rem wider on each side. */
   .document-editor .ProseMirror[contenteditable='true'] {
@@ -211,7 +820,8 @@
   .document-editor ul[data-type='taskList'] li {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    /* cn-label's gap, the room every style leaves between a checkbox and its label */
+    gap: calc(var(--spacing) * 2);
   }
   .document-editor ul[data-type='taskList'] li > label {
     display: flex;
@@ -234,23 +844,34 @@
   }
 
   /* Tables: give cells a visible grid and header emphasis (prose leaves tiptap
-   * tables borderless), plus the column-resize affordance. */
+   * tables borderless), plus the column-resize affordance. The table's corners are
+   * the style's, from the root's `cn-editor-content` slot; a collapsed border model
+   * ignores a radius, so the table draws the outer edge and each cell only the lines
+   * after it. */
   .document-editor table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border);
     width: 100%;
     margin: 1rem 0;
     overflow: hidden;
   }
   .document-editor th,
   .document-editor td {
-    border: 1px solid var(--border);
-    padding: 0.375rem 0.75rem;
+    border: 0 solid var(--border);
+    border-inline-end-width: 1px;
+    border-block-end-width: 1px;
     vertical-align: top;
     position: relative;
   }
+  .document-editor tr > :last-child {
+    border-inline-end-width: 0;
+  }
+  .document-editor tr:last-child > * {
+    border-block-end-width: 0;
+  }
   .document-editor th {
     background: var(--muted);
-    font-weight: 600;
     text-align: left;
   }
   .document-editor .column-resize-handle {
@@ -261,6 +882,11 @@
     width: 4px;
     background: var(--primary);
     pointer-events: none;
+  }
+  /* The last column's handle sits inside its cell, where the table's clipping and the wrapper's scroll reach
+   * none of it. */
+  .document-editor tr > :last-child > .column-resize-handle {
+    right: 0;
   }
   .document-editor .tableWrapper {
     overflow-x: auto;
@@ -324,52 +950,49 @@
    * ghost, which follows the pointer, is the only cue a drag needs; a static
    * tint on the source block is just noise. Only atomic media keeps a light ring
    * so a selected image's bounds stay visible; the outline follows the
-   * element's own radius. */
+   * element's own radius, in the style's selection ring from the root's
+   * `cn-editor-document` slot. */
   .document-editor img.ProseMirror-selectednode,
   .document-editor [data-slot='image'].ProseMirror-selectednode,
+  .document-editor [data-slot='image'][data-selected='true'] > img,
+  .document-editor [data-slot='image'][data-selected='true'] > a > img,
+  .document-editor [data-slot='image'][data-selected='true'] > [data-slot='image-empty'],
   .document-editor .ProseMirror-selectednode:is(img, video, iframe) {
-    outline: 2px solid var(--primary);
+    outline: var(--editor-selection-width) solid var(--editor-selection-color);
     outline-offset: 2px;
+  }
+  /* A block the grip selected for its menu. An inline atom (a chip) is a span and keeps its own look; an image
+   * keeps the ring above. Its corners are the style's block radius, from the root's `cn-editor-content` slot, and its
+   * ring the style's selection ring, from `cn-editor-document`. A button's row spans the line past the button and
+   * its Link, so the outline goes round the button instead. */
+  .document-editor
+    .ProseMirror-selectednode:not(
+      span,
+      img,
+      video,
+      iframe,
+      [data-slot='image'],
+      :has([data-slot='image']),
+      :has(> [data-node-view-wrapper] > [data-slot='button-frame'])
+    ) {
+    background-color: color-mix(in oklab, var(--primary) 6%, transparent);
+    outline: var(--editor-selection-width) solid var(--editor-selection-color);
   }
 
   /* Drag in flight — GRAY OUT the source block, don't fill. The editor root
-   * carries `.is-dragging` ONLY while a block is dragged off its handle (set by
-   * `<Editor/>` off a handle-scoped dragstart/dragend — never a plain click,
-   * text selection, or a node view's internal drag). The global-drag-handle
+   * carries `data-dragging` ONLY while a block is dragged off its handle (set by
+   * `<DocumentEditorContent>` off a handle-scoped dragstart/dragend or a long press of the
+   * grip by touch — never a plain click, text selection, or a node view's internal drag). The global-drag-handle
    * extension puts a `NodeSelection` on the grabbed block, so the block in flight
    * is exactly `.ProseMirror-selectednode`: dim only THAT block — the browser's
    * native drag ghost trailing the pointer is the live, full-color mirror — and
    * leave the rest of the document untouched. */
-  .document-editor.is-dragging .ProseMirror {
+  .document-editor[data-dragging] .ProseMirror {
     cursor: grabbing;
   }
-  .document-editor.is-dragging .ProseMirror-selectednode {
+  .document-editor[data-dragging] .ProseMirror-selectednode {
     filter: grayscale(1);
     opacity: 0.45;
-  }
-
-  /* Callout node view — colored per `data-callout` on both the editable node
-   * view and the static Viewer (its root carries `.document-editor` too). The
-   * `--info`/`--success`/`--warning`/`--destructive` tokens flip with `.dark`. */
-  .document-editor [data-slot='callout'] {
-    border-color: var(--border);
-    background: color-mix(in oklab, var(--muted-foreground) 6%, var(--background));
-  }
-  .document-editor [data-callout='info'] {
-    border-color: color-mix(in oklab, var(--info) 35%, var(--border));
-    background: color-mix(in oklab, var(--info) 8%, var(--background));
-  }
-  .document-editor [data-callout='success'] {
-    border-color: color-mix(in oklab, var(--success) 35%, var(--border));
-    background: color-mix(in oklab, var(--success) 8%, var(--background));
-  }
-  .document-editor [data-callout='warning'] {
-    border-color: color-mix(in oklab, var(--warning) 40%, var(--border));
-    background: color-mix(in oklab, var(--warning) 10%, var(--background));
-  }
-  .document-editor [data-callout='danger'] {
-    border-color: color-mix(in oklab, var(--destructive) 35%, var(--border));
-    background: color-mix(in oklab, var(--destructive) 8%, var(--background));
   }
 
   /* Static toggle (`<details>`): the chrome-owned `toReact` codec lays it out with
@@ -388,7 +1011,7 @@
    * `.hide`, NOT a `:hover`/opacity scheme (which would fight the extension and
    * leave the grip invisible and ungrabbable). Position is set inline by the
    * extension (viewport coords → `position: fixed`). Its radius and hover fill
-   * are a ghost button's, on the span `<Editor/>` renders the grip into. */
+   * are a ghost button's, on the span `<DocumentEditorContent>` renders the grip into. */
   .drag-handle {
     position: fixed;
     width: 1.25rem;
@@ -397,7 +1020,7 @@
     align-items: center;
     justify-content: center;
     background: transparent;
-    /* The house `GripVertical` icon (rendered into this div by `<Editor/>`)
+    /* The house `GripVertical` icon (rendered into this div by `<DocumentEditorContent>`)
      * inherits this as its `currentColor` stroke. */
     color: var(--muted-foreground);
     cursor: grab;
@@ -415,13 +1038,23 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* A finger reaches the grip from a 44px square ending at the block's edge, so it covers no text, and holds it
+   * with no scroll, text selection or callout taking the press. */
   @media (pointer: coarse) {
     .drag-handle {
-      display: none !important;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .drag-handle::after {
+      content: '';
+      position: absolute;
+      inset-block: -0.625rem;
+      inset-inline: -1.5rem 0;
     }
   }
 
-  /* 4. The chat composer (`ChatInput` / `ChatMessageView`) — a compact, single
+  /* 4. The chat composer (`ChatInput` / `ChatMessageContent`) — a compact, single
    * text line, NOT the block document. It reuses the engine (so it inherits the
    * `.slash-active`/`.slash-ghost` inline decorations) but wants none of the
    * document surface's 3rem drag-handle gutter or prose block spacing, so it
@@ -442,16 +1075,12 @@
     pointer-events: none;
     opacity: 0.6;
   }
-  /* The composer's own accent — a deliberate coloured exception to the design
-   * system's monochrome tokens, scoped to the chat surface so it never leaks
-   * elsewhere. A proper CSS variable with a light AND a dark value (NOT a
-   * hardcoded per-rule colour), so dark mode and theming still work; the mention
-   * pill reads it too (the unlayered override at the end of this file). */
+  /* The composer's own accent, a coloured exception to the design system's
+   * monochrome tokens, scoped to the chat surface so it never leaks elsewhere.
+   * The theme's blue, which reads at WCAG AA on the page in light and dark; the
+   * mention pill reads it too (the unlayered override at the end of this file). */
   .chat-composer {
-    --composer-accent: oklch(0.55 0.18 265);
-  }
-  .dark .chat-composer {
-    --composer-accent: oklch(0.7 0.15 265);
+    --composer-accent: var(--hue-blue);
   }
 
   /* The inline `@query` / `/query` the open menu is filtering on — a coloured
@@ -480,7 +1109,7 @@
  * `text-primary`, which sit in the later `utilities` cascade layer). Scoped to
  * `.chat-composer`, so the document editor's mention pill is untouched and stays
  * on `--primary`. Applies to both the editable pill (ChatInput) and the
- * read-only one (ChatMessageView). Every reference shares the ONE accent hue and
+ * read-only one (ChatMessageContent). Every reference shares the ONE accent hue and
  * is told apart by its glyph (`@` vs `#`), not by colour - the Discord model. */
 .chat-composer :is([data-slot='mention'], [data-slot='channel']) {
   background-color: color-mix(in oklab, var(--composer-accent) 12%, transparent);
@@ -491,7 +1120,7 @@
  * a touch more defined (a hairline accent ring + a trailing gap) so the command
  * that owns the line reads as distinct from an inline `@mention`. UNLAYERED for
  * the same reason as the mention override; scoped to `.chat-composer`, and shared
- * by the editable pill (ChatInput) and the read-only one (ChatMessageView). */
+ * by the editable pill (ChatInput) and the read-only one (ChatMessageContent). */
 .chat-composer [data-slot='command'] {
   background-color: color-mix(in oklab, var(--composer-accent) 14%, transparent);
   color: var(--composer-accent);

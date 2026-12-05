@@ -329,7 +329,6 @@ function FileTreeLabel({
   onClick,
   onMouseEnter,
   onMouseLeave,
-  style,
   ...props
 }: FileTreeLabelProps): React.ReactNode {
   const ctx = useFileTree();
@@ -338,6 +337,7 @@ function FileTreeLabel({
   const [hovered, setHovered] = React.useState(false);
   const playing = hovered || item.focused;
   const prefersReducedMotion = usePrefersReducedMotion();
+  const indent = { marginInlineStart: `calc(var(--spacing) * ${(item.level - 1) * 3})` };
 
   React.useEffect(() => {
     if (prefersReducedMotion) return;
@@ -350,12 +350,9 @@ function FileTreeLabel({
       id={item.labelId}
       data-slot="file-tree-label"
       data-selected={item.selected ? '' : undefined}
-      style={{ paddingInlineStart: `calc(var(--spacing) * ${(item.level - 1) * 3 + 1.5})`, ...style }}
       className={cn(
-        'cn-file-tree-item text-foreground/80 flex cursor-pointer items-center gap-1.5 pr-2 transition-colors',
-        'hover:bg-muted hover:text-foreground',
-        'group-focus-visible/file-tree-item:ring-ring/50 group-focus-visible/file-tree-item:ring-3',
-        'data-[selected]:bg-muted data-[selected]:text-foreground data-[selected]:font-medium',
+        'cn-file-tree-item flex cursor-pointer items-center transition-colors',
+        'cn-file-tree-item-focus-ring',
         className,
       )}
       onClick={(e) => {
@@ -378,10 +375,11 @@ function FileTreeLabel({
           ref={iconRef}
           aria-hidden
           size={16}
+          style={indent}
           className={cn('text-primary flex shrink-0 motion-safe:transition-transform', item.expanded && 'rotate-90')}
         />
       ) : (
-        <span aria-hidden className="w-4 shrink-0" />
+        <span aria-hidden className="w-4 shrink-0" style={indent} />
       )}
       {children}
     </div>

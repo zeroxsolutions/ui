@@ -169,6 +169,7 @@ function DataTablePaginationStep({
   const iconRef = React.useRef<DataTableIconHandle>(null);
   return (
     <Button
+      data-slot="data-table-pagination-step"
       variant="outline"
       size="icon-sm"
       onMouseEnter={(event) => {

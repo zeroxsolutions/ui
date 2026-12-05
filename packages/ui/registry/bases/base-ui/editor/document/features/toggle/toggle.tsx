@@ -5,7 +5,7 @@ import { defineFeature, type EditorFeature, type NodeCodec } from '@zeroxsolutio
 import type { NodeJSON, NodeViewProps, SerializeContext } from '@zeroxsolutions/editor-core/document/core/index';
 import type { ReactNodeCodec } from '../../../react-types';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
-import { CHROME_ICON_CLASS, ChromeIcon, useChromeActive } from '../../ui/chrome-icon';
+import { ChromeIcon, useChromeActive } from '../../ui/chrome-icon';
 
 /**
  * A toggle block — a collapsible/details section (like Notion's toggle or the
@@ -22,7 +22,7 @@ const toggleAttrs = z.object({
 });
 type ToggleAttrs = z.infer<typeof toggleAttrs>;
 
-export function ToggleView({ attrs, updateAttrs, children }: NodeViewProps<ToggleAttrs>) {
+function ToggleBlock({ attrs, updateAttrs, children }: NodeViewProps<ToggleAttrs>): ReactNode {
   const marker = useChromeActive();
   return (
     // Notion layout: the ▸ marker sits in the left gutter, inline with the first
@@ -37,12 +37,13 @@ export function ToggleView({ attrs, updateAttrs, children }: NodeViewProps<Toggl
         contentEditable={false}
         {...marker.handlers}
         onClick={() => updateAttrs({ open: !attrs.open })}
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm text-muted-foreground mt-0.5 flex size-6 shrink-0 cursor-pointer items-center justify-center select-none"
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs cn-editor-control-muted mt-0.5 flex shrink-0 cursor-pointer items-center justify-center select-none"
       >
         <ChromeIcon
           icon={ChevronRightIcon}
           active={marker.active}
-          className={cn(CHROME_ICON_CLASS, 'transition-transform', attrs.open && 'rotate-90')}
+          sized="menu"
+          className={cn('transition-transform', attrs.open && 'rotate-90')}
         />
       </span>
       <div className={cn('min-w-0 flex-1', attrs.open ? 'block' : 'hidden')}>{children as ReactNode}</div>
@@ -62,12 +63,12 @@ const toggleCodec: ReactNodeCodec<ToggleAttrs> = {
   toHTML: (node, ctx) => detailsHtml(node, ctx),
   toMarkdown: (node, ctx) => detailsHtml(node, ctx),
   toReact: (node, ctx) => (
-    // Notion layout, static twin of `ToggleView`: `display:flex` on the
+    // Notion layout, static twin of `ToggleBlock`: `display:flex` on the
     // `<details>` seats the ▸ marker (the `<summary>`) inline with the first body
     // line. The browser still hides the non-summary flex item when closed, so the
     // native open/close keeps working with zero JS.
     <details data-slot="toggle" className="group my-2 flex items-start gap-1" open={node.attrs?.open ?? true}>
-      <summary className="cn-button cn-button-variant-ghost cn-button-size-icon-sm text-muted-foreground mt-0.5 flex size-6 shrink-0 cursor-pointer list-none items-center justify-center select-none [&::-webkit-details-marker]:hidden">
+      <summary className="cn-button cn-button-variant-ghost cn-button-size-icon-xs cn-editor-control-muted mt-0.5 flex shrink-0 cursor-pointer list-none items-center justify-center select-none [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="inline-block leading-none transition-transform group-open:rotate-90">
           ▸
         </span>
@@ -79,7 +80,8 @@ const toggleCodec: ReactNodeCodec<ToggleAttrs> = {
   // `html` token, so HTML import is the two-way path — never parse it here.
   fromMarkdown: () => null,
   fromHTML: (element, ctx) => {
-    if (element.tagName !== 'DETAILS') return null;
+    // A toggle heading's `<details>` is the toggle heading's to read.
+    if (element.tagName !== 'DETAILS' || element.hasAttribute('data-toggle-heading')) return null;
     return {
       type: 'toggle',
       attrs: { open: element.hasAttribute('open') },
@@ -88,7 +90,7 @@ const toggleCodec: ReactNodeCodec<ToggleAttrs> = {
   },
 };
 
-export function toggle(): EditorFeature {
+function toggle(): EditorFeature {
   return defineFeature({
     id: 'toggle',
     nodes: [
@@ -98,7 +100,7 @@ export function toggle(): EditorFeature {
         content: 'block+',
         defining: true,
         attrs: toggleAttrs,
-        render: ToggleView,
+        render: ToggleBlock,
       },
     ],
     codecs: [toggleCodec as NodeCodec],
@@ -127,3 +129,5 @@ export function toggle(): EditorFeature {
     ],
   });
 }
+
+export { ToggleBlock, toggle };

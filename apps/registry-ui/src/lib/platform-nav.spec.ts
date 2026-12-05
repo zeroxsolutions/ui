@@ -14,7 +14,7 @@ describe('nativeCounterpart', () => {
     ['/docs/components/base/tab-bar', '/native/components/uniwind/tab-bar'],
     ['/blocks/base', '/native/blocks/uniwind'],
     ['/icons/base', '/native/icons/uniwind'],
-    ['/view/ai-provider-picker', '/native/docs'],
+    ['/view/responsive-grid', '/native/docs'],
   ])('moves %s to %s', (pathname, href) => {
     expect(nativeCounterpart(pathname, 'uniwind')).toBe(href);
   });
@@ -23,23 +23,11 @@ describe('nativeCounterpart', () => {
     expect(nativeCounterpart('/docs/components/base/copy-button', 'nativewind')).toBe(
       '/native/components/nativewind/copy-button',
     );
-    expect(nativeCounterpart('/docs/blocks/ai-provider-picker', 'nativewind')).toBe(
-      '/native/docs/blocks/ai-provider-picker',
-    );
+    expect(nativeCounterpart('/docs/blocks/responsive-grid', 'nativewind')).toBe('/native/docs/blocks/responsive-grid');
   });
 });
 
 describe('webNavItems', () => {
-  it("points the header's Docs, Components, Blocks, Icons and Editor into the web tree", () => {
-    expect(webNavItems().map(({ label, href }) => [label, href])).toEqual([
-      ['Docs', '/docs'],
-      ['Components', '/docs/components/base'],
-      ['Blocks', '/blocks/base'],
-      ['Icons', '/icons/base'],
-      ['Editor', '/docs/editor'],
-    ]);
-  });
-
   it.each([
     ['/docs/editor', 'Editor'],
     ['/docs/editor/document-editor', 'Editor'],

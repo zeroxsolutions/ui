@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 
@@ -13,23 +13,23 @@ import { cn } from '../../lib/utils';
  *     </PanelHeaderRow>
  *   </PanelHeader>
  */
-function PanelHeader({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('border-border shrink-0 flex-col border-b', className)} {...props} />;
+function PanelHeader({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
+  return <View className={cn('cn-panel-header shrink-0 flex-col', className)} {...props} />;
 }
 
 /** One fixed-height row of the header, as high as the style's row. */
-function PanelHeaderRow({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('cn-panel-header-row flex-row items-center gap-1 px-2', className)} {...props} />;
+function PanelHeaderRow({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
+  return <View className={cn('cn-panel-header-row flex-row items-center', className)} {...props} />;
 }
 
 /** The row's growing leading part: the title and anything inline with it. */
-function PanelHeaderTitle({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('min-w-0 flex-1 flex-row items-center gap-1', className)} {...props} />;
+function PanelHeaderTitle({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
+  return <View className={cn('cn-panel-header-title min-w-0 flex-1 flex-row items-center', className)} {...props} />;
 }
 
 /** The row's trailing buttons; never shrinks. */
-function PanelHeaderActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  return <View className={cn('shrink-0 flex-row items-center gap-0.5', className)} {...props} />;
+function PanelHeaderActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
+  return <View className={cn('cn-panel-header-actions shrink-0 flex-row items-center', className)} {...props} />;
 }
 
 export { PanelHeader, PanelHeaderRow, PanelHeaderTitle, PanelHeaderActions };

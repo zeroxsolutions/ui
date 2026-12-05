@@ -1,11 +1,20 @@
 /**
- * React entry points: the editable `<Editor/>`, the static SSR-safe `<Viewer/>`,
- * and the read-only live `<ViewerLive/>` (see `editor-viewer`). Import `<Viewer/>`
- * for server rendering — its module graph is engine-free.
+ * The Document Editor's React entry points: the `DocumentEditor` family and the static, SSR-safe `DocumentViewer`.
+ * Import `DocumentViewer` from `./document-viewer` for server rendering; this barrel also loads the editing engine.
  */
-export { Editor, type EditorProps } from './editor';
-export { Viewer, type ViewerProps } from './viewer';
-export { ViewerLive, type ViewerLiveProps } from './viewer-live';
-
-// The editor chrome (slash / bubble / block menus + toolbar) lives at the
-// sibling `document/ui` subpath (task 8).
+export {
+  DocumentEditor,
+  DocumentEditorBlockMenu,
+  DocumentEditorBubbleMenu,
+  DocumentEditorContent,
+  DocumentEditorSlashMenu,
+  DocumentEditorToolbar,
+} from './document-editor';
+export type {
+  DocumentEditorBlockMenuProps,
+  DocumentEditorBubbleMenuProps,
+  DocumentEditorProps,
+  DocumentEditorSlashMenuProps,
+  DocumentEditorToolbarProps,
+} from './document-editor';
+export { DocumentViewer, type DocumentViewerProps } from './document-viewer';

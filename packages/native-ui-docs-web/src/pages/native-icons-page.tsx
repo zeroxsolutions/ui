@@ -17,17 +17,19 @@ interface NativeIconsPageProps {
  */
 function NativeIconsPage({ engine }: NativeIconsPageProps): ReactNode {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Icons</h1>
-        <p className="text-muted-foreground">
-          Animated icons for React Native, each its own registry item. Press an icon or focus it to play it, and tap it
-          for its install line and its usage. An icon plays only when the control holding it asks, and stays still for a
-          reader who asked for reduced motion.
-        </p>
-        <EngineSwitcher className="mt-4" />
-      </header>
-      <NativeIconGallery engine={engine} sets={nativeIconSets} />
+    <div data-slot="native-icons-page" className="grid grid-cols-1 justify-items-center">
+      <div className="flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Icons</h1>
+          <p className="text-muted-foreground">
+            Animated icons for React Native, each its own registry item. Press an icon or focus it to play it, and tap
+            it for its install line and its usage. An icon plays only when the control holding it asks, and stays still
+            for a reader who asked for reduced motion.
+          </p>
+          <EngineSwitcher className="mt-4" />
+        </header>
+        <NativeIconGallery engine={engine} sets={nativeIconSets} />
+      </div>
     </div>
   );
 }

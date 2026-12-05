@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { createRef, type ReactNode, type Ref } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { Path, type TransformProps } from 'react-native-svg';
 import { dash, transformProps, useIconMotion, type IconHandle, type IconTiming } from './icon-motion';
@@ -16,7 +16,9 @@ function Probe({ handle, timing }: { handle: Ref<IconHandle>; timing?: IconTimin
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 /** Lets `ms` pass on Jest's clock, running the animation frames due in it. */

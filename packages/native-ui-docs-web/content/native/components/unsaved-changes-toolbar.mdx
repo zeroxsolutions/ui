@@ -1,13 +1,13 @@
 ---
 title: Unsaved changes toolbar
-description: A toolbar floating at the top or bottom of its parent while a form has unsaved changes, with a live message and Reset and Save buttons that are disabled while saving.
+description: A toolbar shown while a form has unsaved changes, with a live message and Reset and Save buttons that are disabled while saving.
 ---
 
 <NativePreview name="unsaved-changes-toolbar-demo" />
 
 ## Installation
 
-<InstallCommand name="unsaved-changes-toolbar" />
+<AddCommand name="unsaved-changes-toolbar" />
 
 The CLI writes `components/feedback/unsaved-changes-toolbar.tsx` and installs [Button](/native/components/nativewind/button),
 [Spinner](/native/components/nativewind/spinner), [Text](/native/components/nativewind/text) and Utils.
@@ -27,21 +27,25 @@ import {
 ```tsx
 {
   isDirty && (
-    <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
-      <UnsavedChangesToolbarMessage>
-        {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
-      </UnsavedChangesToolbarMessage>
-      <UnsavedChangesToolbarActions>
-        <UnsavedChangesToolbarReset onPress={reset}>Reset</UnsavedChangesToolbarReset>
-        <UnsavedChangesToolbarSave onPress={save}>{isSaving ? 'Saving...' : 'Save changes'}</UnsavedChangesToolbarSave>
-      </UnsavedChangesToolbarActions>
-    </UnsavedChangesToolbar>
+    <View pointerEvents="box-none" className="absolute inset-x-4 bottom-4 z-50 items-center">
+      <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
+        <UnsavedChangesToolbarMessage>
+          {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
+        </UnsavedChangesToolbarMessage>
+        <UnsavedChangesToolbarActions>
+          <UnsavedChangesToolbarReset onPress={reset}>Reset</UnsavedChangesToolbarReset>
+          <UnsavedChangesToolbarSave onPress={save}>
+            {isSaving ? 'Saving...' : 'Save changes'}
+          </UnsavedChangesToolbarSave>
+        </UnsavedChangesToolbarActions>
+      </UnsavedChangesToolbar>
+    </View>
   );
 }
 ```
 
-The toolbar is absolutely positioned, so render it inside a parent that fills the screen. Render it only while the form
-differs from its saved values, and write every word: the message and the labels change with the state. Use `error`
+The toolbar stands where you put it. The `View` above, inside a parent that fills the screen, floats it 16px from the
+bottom edge; put it in the screen's own header to keep it there instead. Render it only while the form differs from its saved values, and write every word: the message and the labels change with the state. Use `error`
 after a save fails, with `Try again` on Save, and `attention` when the person tries to leave with changes unsaved.
 
 ## Composition
@@ -62,14 +66,11 @@ Takes every prop of `View`, plus:
 
 | Prop    | Type                                              | Default     |
 | ------- | ------------------------------------------------- | ----------- |
-| `side`  | `'top' \| 'bottom'`                               | `'bottom'`  |
 | `state` | `'default' \| 'saving' \| 'error' \| 'attention'` | `'default'` |
 
 It is a group for a screen reader, named by its message, through `aria-labelledby` on Android and
 through `accessibilityLabel` set to the message's text on iOS, which does not read `aria-labelledby`; pass `aria-label`
-or `accessibilityLabel` to name it yourself. It sits 16px from the screen's `side` edge and from both sides, and on a
-screen wider than 512px (`max-w-lg`) it is centred at that width. A `testID` goes to the group, and
-`<testID>-wrapper` to the full-width box that places it. `className` styles the group, and the wrapper places it. `error` and `attention` turn the message destructive, and
+or `accessibilityLabel` to name it yourself. It is as wide as its box up to the style's measure. `error` and `attention` turn the message destructive, and
 `attention` turns the border destructive too.
 
 ### UnsavedChangesToolbarMessage

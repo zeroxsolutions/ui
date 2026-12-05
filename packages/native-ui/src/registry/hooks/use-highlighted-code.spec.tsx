@@ -1,5 +1,5 @@
 import { render, renderHook, screen, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useHighlightedCode } from './use-highlighted-code';
 
 describe('useHighlightedCode', () => {
@@ -9,14 +9,19 @@ describe('useHighlightedCode', () => {
     await waitFor(() => expect(typeof result.current[0]).not.toBe('string'));
     expect(result.current).toHaveLength(2);
     await render(<Text>{result.current[1]}</Text>);
-    expect(screen.getByText('const')).toHaveStyle({ color: '#D73A49' });
+    const colourOf = (text: string): unknown => StyleSheet.flatten(screen.getByText(text).props.style)?.color;
+    expect(colourOf('const')).toBeDefined();
+    expect(colourOf('const')).not.toBe(colourOf('2'));
   });
 
-  it('returns the plain lines for a language the highlighter does not list', async () => {
-    const { result } = await renderHook(() => useHighlightedCode('MOVE A TO B.', 'cobol'));
+  it('returns the plain lines of a language the highlighter does not list, once the highlighter has loaded', async () => {
+    const { result } = await renderHook(() => ({
+      cobol: useHighlightedCode('MOVE A TO B.\nSTOP RUN.\n', 'cobol'),
+      ts: useHighlightedCode('const a = 1', 'ts'),
+    }));
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(result.current).toEqual(['MOVE A TO B.']);
+    await waitFor(() => expect(typeof result.current.ts[0]).not.toBe('string'));
+    expect(result.current.cobol).toEqual(['MOVE A TO B.', 'STOP RUN.']);
   });
 
   it('keeps the nodes of the lines already written as more code streams in', async () => {

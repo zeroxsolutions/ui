@@ -6,9 +6,10 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentRef,
   type ReactNode,
 } from 'react';
-import type { TextInputInstance, TextInputKeyPressEvent } from 'react-native';
+import type { TextInput, TextInputKeyPressEvent } from 'react-native';
 import { evaluateExpression } from '../../lib/expr-eval';
 import { cn } from '../../lib/utils';
 import { InputGroup, InputGroupInput, type InputGroupInputProps } from '../../ui/input-group';
@@ -21,8 +22,8 @@ type NumberFieldProps = Omit<ComponentProps<typeof InputGroup>, 'defaultValue'> 
   min?: number;
   max?: number;
   /**
-   * Added or taken away on ArrowUp / ArrowDown, clamped to min/max. Only a hardware keyboard and the web report
-   * those keys, so on a touch keyboard it has no trigger; omit it to leave the arrows to the text cursor.
+   * Added or taken away on ArrowUp / ArrowDown, clamped to min/max. Only the web reports those keys to a text
+   * input, so on iOS and Android it has no trigger; omit it to leave the arrows to the text cursor.
    */
   step?: number;
   /** Parses the draft in place of arithmetic; returns a number, or null to commit nothing. */
@@ -181,9 +182,9 @@ function NumberFieldInput({
   ...props
 }: NumberFieldInputProps): ReactNode {
   const field = useNumberField();
-  const input = useRef<TextInputInstance | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput> | null>(null);
   const attach = useCallback(
-    (node: TextInputInstance | null) => {
+    (node: ComponentRef<typeof TextInput> | null) => {
       input.current = node;
       if (typeof ref === 'function') ref(node);
       else if (ref) ref.current = node;

@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
+import { Item } from '@/components/ui/item';
 import { Text } from '@/components/ui/text';
 import { useFocusVisible } from '@/lib/focus-visible';
 import { iconTrigger, type AnimatedIconProps, type IconHandle } from '@/lib/icon-motion';
@@ -35,7 +36,7 @@ const ICONS: IconGalleryGridIcon[] = lucideIconModules
 const TILE_SIZE = 96;
 
 /** `glyph`'s export name, as the icon's file declares it: `arrow-up` gives `ArrowUpIcon`. */
-function iconExportName(glyph: string): string {
+function iconGalleryGridExportName(glyph: string): string {
   return `${glyph
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -46,9 +47,9 @@ function iconExportName(glyph: string): string {
  * The component the module of `icon` exports, asked for as its tile first draws, so a module is evaluated only for
  * an icon the grid shows.
  */
-function iconComponentOf(icon: IconGalleryGridIcon): ComponentType<AnimatedIconProps> | undefined {
+function iconGalleryGridComponentOf(icon: IconGalleryGridIcon): ComponentType<AnimatedIconProps> | undefined {
   const exports = lucideIconModules(icon.module) as Record<string, ComponentType<AnimatedIconProps> | undefined>;
-  return exports[iconExportName(icon.glyph)];
+  return exports[iconGalleryGridExportName(icon.glyph)];
 }
 
 interface IconGalleryGridTileProps {
@@ -61,26 +62,28 @@ interface IconGalleryGridTileProps {
 function IconGalleryGridTile({ icon, picked, onPick }: IconGalleryGridTileProps): ReactNode {
   const handle = useRef<IconHandle>(null);
   const focus = useFocusVisible();
-  const Glyph = iconComponentOf(icon);
+  const Glyph = iconGalleryGridComponentOf(icon);
   return (
-    <Pressable
-      role="button"
-      aria-label={icon.glyph}
-      aria-selected={picked}
-      {...iconTrigger([handle], { onFocus: focus.onFocus })}
-      onBlur={focus.onBlur}
-      onPress={() => onPick(icon.name)}
-      className={cn(
-        'h-24 w-24 items-center gap-2 rounded-md px-1 py-3',
-        picked && 'bg-muted',
-        focus.focusVisible && 'ring-ring ring-2',
-      )}
+    <Item
+      asChild
+      variant={picked ? 'muted' : 'default'}
+      size="xs"
+      className={cn('h-24 w-24 flex-col', focus.focusVisible && 'ring-ring ring-2')}
     >
-      {Glyph && <Icon as={Glyph} ref={handle} className="size-6" />}
-      <Text numberOfLines={2} className="text-muted-foreground text-center text-xs">
-        {icon.glyph}
-      </Text>
-    </Pressable>
+      <Pressable
+        role="button"
+        aria-label={icon.glyph}
+        aria-selected={picked}
+        {...iconTrigger([handle], { onFocus: focus.onFocus })}
+        onBlur={focus.onBlur}
+        onPress={() => onPick(icon.name)}
+      >
+        {Glyph && <Icon as={Glyph} ref={handle} className="size-6" />}
+        <Text numberOfLines={2} className="text-muted-foreground text-center text-xs">
+          {icon.glyph}
+        </Text>
+      </Pressable>
+    </Item>
   );
 }
 

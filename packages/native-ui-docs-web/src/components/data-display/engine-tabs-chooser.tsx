@@ -9,21 +9,23 @@ import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 
 interface EngineTabsChooserProps {
   panels: { engine: NativeEngine; content: ReactNode }[];
+  /** The tabs' classes, such as their place in the page. */
+  className?: string;
 }
 
 /** A tab per engine, open on the engine the reader last read; picking one remembers it. */
-function EngineTabsChooser({ panels }: EngineTabsChooserProps): ReactNode {
+function EngineTabsChooser({ panels, className }: EngineTabsChooserProps): ReactNode {
   const engine = useRememberedEngine();
 
   return (
     <Tabs
-      data-slot="engine-tabs"
+      data-slot="engine-tabs-chooser"
       value={engine}
       onValueChange={(value) => {
         const picked = NATIVE_ENGINES.find((option) => option === value);
         if (picked) rememberEngine(picked);
       }}
-      className="mt-6"
+      className={className}
     >
       <TabsList variant="line">
         {panels.map((panel) => (

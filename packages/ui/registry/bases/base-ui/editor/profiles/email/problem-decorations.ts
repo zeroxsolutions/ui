@@ -1,5 +1,6 @@
 import { Decoration, type ProseMirrorNode } from '@zeroxsolutions/editor-core/document/advanced';
 import type { ProblemKind, ProfileProblem } from '@zeroxsolutions/editor-core/profiles/index';
+import { variableTokens } from '@zeroxsolutions/editor-core/template/index';
 import { carriesKey } from './kit-context';
 
 /** The problems marked on one place: a block, or a variable token or link inside it. */
@@ -56,7 +57,7 @@ const MARKED = 'bg-destructive/10 underline decoration-destructive decoration-wa
 /**
  * The decorations `marks` put on `doc`: each on the variable token or the linked text it names in its block, or
  * on the block itself. Each marked element is described by its messages, so a screen reader in the text reads
- * them; the marker beside the block shows them on hover and on focus.
+ * them; the marker in the block's row shows them on hover and on focus.
  */
 export function problemDecorations(doc: ProseMirrorNode, marks: readonly ProblemMark[]): Decoration[] {
   if (marks.length === 0) return [];
@@ -71,7 +72,9 @@ export function problemDecorations(doc: ProseMirrorNode, marks: readonly Problem
       const inside = mark.name === undefined ? [] : tokensOf(node, pos, mark.name);
       if (inside.length === 0) decorations.push(Decoration.node(pos, pos + node.nodeSize, attrs));
       for (const { from, to, atom } of inside) {
-        decorations.push(atom ? Decoration.node(from, to, attrs) : Decoration.inline(from, to, attrs));
+        // A chip marks its own undeclared name, in the destructive token; an underline would run under it.
+        const { class: _marked, ...chip } = attrs;
+        decorations.push(atom ? Decoration.node(from, to, chip) : Decoration.inline(from, to, attrs));
       }
     }
     // A lane's blocks are marked on their own.
@@ -80,7 +83,7 @@ export function problemDecorations(doc: ProseMirrorNode, marks: readonly Problem
   return decorations;
 }
 
-/** The variable chips named `name` in `block`, and the text it links to `name`. */
+/** The variable chips named `name` in `block`, and the text it links to an href that spells `name`. */
 function tokensOf(block: ProseMirrorNode, pos: number, name: string): { from: number; to: number; atom: boolean }[] {
   const found: { from: number; to: number; atom: boolean }[] = [];
   block.descendants((node, offset) => {
@@ -90,7 +93,9 @@ function tokensOf(block: ProseMirrorNode, pos: number, name: string): { from: nu
       found.push({ from, to: from + node.nodeSize, atom: true });
     } else if (
       node.isText &&
-      node.marks.some((mark) => mark.type.name === 'emailLink' && mark.attrs.variable === name)
+      node.marks.some(
+        (mark) => mark.type.name === 'emailLink' && variableTokens(String(mark.attrs.href ?? '')).includes(name),
+      )
     ) {
       found.push({ from, to: from + node.nodeSize, atom: false });
     }

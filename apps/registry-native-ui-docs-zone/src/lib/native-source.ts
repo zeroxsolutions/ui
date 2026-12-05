@@ -1,3 +1,4 @@
+import { docsPageGroups, type DocsPageGroup } from '@zeroxsolutions/ui/site/lib/docs-pages';
 import { nativeComponents, nativeDocs } from 'collections/server';
 import type { Root } from 'fumadocs-core/page-tree';
 import { llms, loader } from 'fumadocs-core/source';
@@ -39,6 +40,11 @@ export function nativePageTree(engine: NativeEngine): Root {
     name: 'Native',
     children: [...nativeDocsSource.pageTree.children, ...nativeComponentsSources[engine].pageTree.children],
   };
+}
+
+/** The native pages under `engine`, in the groups the sidebar, the phone menu and the search list. */
+export function nativePageGroups(engine: NativeEngine): DocsPageGroup[] {
+  return docsPageGroups(nativePageTree(engine));
 }
 
 /** Every native component's name, the slug its page has under every engine; the components index is not one. */

@@ -1,5 +1,5 @@
-import type { LucideIcon, LucideProps } from 'lucide-react-native';
-import { forwardRef, useId, type ComponentProps, type ReactNode } from 'react';
+import type { LucideProps } from 'lucide-react-native';
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import { cn } from '../../lib/utils';
@@ -13,13 +13,10 @@ const CHECKER_CELL = 8;
  * so that Icon draws it, which resolves a colour class to `color` on a phone; on the web the class reaches the
  * svg itself, which draws `currentColor`. Its `size` is ignored, and `size-full` stretches it through its style.
  */
-const Checkerboard: LucideIcon = forwardRef<Svg, LucideProps>(function Checkerboard(
-  { color = 'currentColor', size: _size, ...props },
-  ref,
-) {
+function ImagePreviewCheckerboard({ color = 'currentColor', size: _size, ...props }: LucideProps): ReactNode {
   const id = `checkerboard-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <Svg ref={ref} width="100%" height="100%" {...props}>
+    <Svg width="100%" height="100%" {...props}>
       <Defs>
         <Pattern id={id} width={CHECKER_CELL * 2} height={CHECKER_CELL * 2} patternUnits="userSpaceOnUse">
           <Rect x={CHECKER_CELL} y={0} width={CHECKER_CELL} height={CHECKER_CELL} fill={color} />
@@ -29,7 +26,7 @@ const Checkerboard: LucideIcon = forwardRef<Svg, LucideProps>(function Checkerbo
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
     </Svg>
   );
-});
+}
 
 /**
  * A frame that shows an image contained within it, over a checkerboard of the muted and background colours,
@@ -40,7 +37,7 @@ const Checkerboard: LucideIcon = forwardRef<Svg, LucideProps>(function Checkerbo
  *     <ImagePreviewImage src={src} alt="Logo" />
  *   </ImagePreview>
  */
-function ImagePreview({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function ImagePreview({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View
       className={cn('cn-image-preview bg-background size-full items-center justify-center overflow-hidden', className)}
@@ -48,7 +45,7 @@ function ImagePreview({ className, children, ...props }: ComponentProps<typeof V
     >
       {/* React Native draws no CSS gradient, so the web's bg-checkerboard is an svg pattern laid under the image. */}
       <View aria-hidden pointerEvents="none" className="absolute inset-0">
-        <Icon as={Checkerboard} className="text-muted size-full" />
+        <Icon as={ImagePreviewCheckerboard} className="text-muted size-full" />
       </View>
       {children}
     </View>
@@ -61,7 +58,13 @@ function ImagePreview({ className, children, ...props }: ComponentProps<typeof V
  * reader as decorative; given one, it is an image of that name. `src` is read into `source`, since React
  * Native for Web reads only `source`.
  */
-function ImagePreviewImage({ alt = '', src, source, className, ...props }: ComponentProps<typeof Image>): ReactNode {
+function ImagePreviewImage({
+  alt = '',
+  src,
+  source,
+  className,
+  ...props
+}: ComponentPropsWithRef<typeof Image>): ReactNode {
   const named = alt !== '';
   return (
     <Image

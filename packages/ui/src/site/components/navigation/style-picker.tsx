@@ -1,12 +1,13 @@
 'use client';
 
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import { cva } from 'class-variance-authority';
 import { Suspense, useRef, type ReactNode } from 'react';
 
-import { useHost } from '../../../host/host-provider';
+import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrated';
+import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { DEFAULT_PLATFORM_STYLE, PLATFORM_STYLE_LABELS, PLATFORM_STYLES } from '../../constants/platform-styles';
 import { useCurrentStyle } from '../../hooks/use-current-style';
-import { useHydrated } from '../../hooks/use-hydrated';
 import { rememberStyle } from '../../hooks/use-remembered-choice';
 import { styleHref } from '../../lib/style-choice';
 import {
@@ -67,20 +68,21 @@ function StylePickerMenu({ platform, style, search }: StylePickerMenuProps): Rea
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-slot="style-picker" render={<Button variant="ghost" size="sm" {...chevron.handlers} />}>
-        <span className="text-muted-foreground">Style</span> {PLATFORM_STYLE_LABELS[style]}
+        <span className="text-muted-foreground">Style</span> <StylePickerLabel platform={platform} style={style} />
         <ChevronDownIcon ref={chevron.ref} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Style</DropdownMenuLabel>
           {styles.map((option) => (
-            <StyleRow
+            <StylePickerItem
               key={option}
-              label={PLATFORM_STYLE_LABELS[option]}
               href={styleHref(pathname, search, platform, option)}
               selected={option === style}
               onChoose={() => rememberStyle(platform, option)}
-            />
+            >
+              {PLATFORM_STYLE_LABELS[option]}
+            </StylePickerItem>
           ))}
         </DropdownMenuGroup>
       </DropdownMenuContent>
@@ -88,20 +90,52 @@ function StylePickerMenu({ platform, style, search }: StylePickerMenuProps): Rea
   );
 }
 
-interface StyleRowProps {
-  label: string;
+/** Shows a style's name only under the class `<html>` carries for that style. */
+const stylePickerLabelVariants = cva('hidden', {
+  variants: {
+    style: {
+      nova: 'in-[.style-nova]:inline',
+      luma: 'in-[.style-luma]:inline',
+      lyra: 'in-[.style-lyra]:inline',
+      maia: 'in-[.style-maia]:inline',
+      mira: 'in-[.style-mira]:inline',
+      rhea: 'in-[.style-rhea]:inline',
+      sera: 'in-[.style-sera]:inline',
+      vega: 'in-[.style-vega]:inline',
+    } satisfies Record<PlatformStyle, string>,
+  },
+});
+
+/**
+ * The name of the style the page is drawn in. Until the picker hydrates, `style` is the default the server
+ * rendered, while the page's inline script has already put the URL's or the remembered style's class on
+ * `<html>`; so every name is drawn and that class shows the one in use.
+ */
+function StylePickerLabel({ platform, style }: { platform: Platform; style: PlatformStyle }): ReactNode {
+  const hydrated = useHydrated();
+  if (hydrated) return PLATFORM_STYLE_LABELS[style];
+  return PLATFORM_STYLES[platform].map((option) => (
+    <span key={option} data-slot="style-picker-label" className={stylePickerLabelVariants({ style: option })}>
+      {PLATFORM_STYLE_LABELS[option]}
+    </span>
+  ));
+}
+
+interface StylePickerItemProps {
   href: string;
   /** Whether it is the style in use, which marks the row with a check. */
   selected: boolean;
   onChoose: () => void;
+  /** The style's name. */
+  children: ReactNode;
 }
 
 /**
- * One style's row in the menu. The check on the style in use is the row's icon: it plays while the row holds
+ * One style's row in the menu, a link. The check on the style in use is the row's icon: it plays while the row holds
  * the pointer or the focus, which the menu moves with its highlight, and it plays for the row highlighted as
  * the menu opens, where the reader has just acted.
  */
-function StyleRow({ label, href, selected, onChoose }: StyleRowProps): ReactNode {
+function StylePickerItem({ href, selected, onChoose, children }: StylePickerItemProps): ReactNode {
   const { Link } = useHost();
   const icon = useRef<AnimatedIconHandle>(null);
   const { active, handlers } = useAnimatedActive();
@@ -111,10 +145,12 @@ function StyleRow({ label, href, selected, onChoose }: StyleRowProps): ReactNode
     <MenuPrimitive.LinkItem
       closeOnClick
       render={<Link href={href} aria-current={selected ? 'page' : undefined} onClick={onChoose} />}
-      className="focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center justify-between gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none"
+      data-slot="style-picker-item"
+      data-variant="default"
+      className="cn-dropdown-menu-item group/dropdown-menu-item relative flex cursor-default items-center justify-between outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
       {...handlers}
     >
-      {label}
+      {children}
       {/* The wrapper span holds the size, and `!` holds the svg to it against the item's own svg rule. */}
       {selected ? <CheckIcon ref={icon} aria-hidden className="size-4 [&_svg]:size-4!" /> : null}
     </MenuPrimitive.LinkItem>

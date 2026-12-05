@@ -3,14 +3,14 @@ import { type Page } from '@playwright/test';
 import { expect } from './fixtures';
 
 /**
- * Returns once `page` has hydrated, read off the header's style picker, whose menu opens only then. Leaves
- * the menu closed again.
+ * Returns once `page` has hydrated and run the effects of that pass, so its controls answer the next input. Read
+ * off the header's theme switch, which is disabled until then. An open modal sheet takes the header out of the
+ * accessibility tree, so the switch is found among hidden elements too.
  */
 export async function waitForHydration(page: Page): Promise<void> {
-  await expect(async () => {
-    await page.getByRole('button', { name: /^Style/ }).click();
-    await expect(page.getByRole('menu')).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('banner', { includeHidden: true })
+      .getByRole('button', { name: 'Toggle theme', includeHidden: true }),
+  ).toBeEnabled();
 }

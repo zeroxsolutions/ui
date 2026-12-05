@@ -9,11 +9,13 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
+  type ComponentRef,
   type ReactNode,
   type Ref,
   type RefObject,
 } from 'react';
-import { Pressable, View, type PressableStateCallbackType, type TextInputInstance } from 'react-native';
+import { Pressable, View, type PressableStateCallbackType, type TextInput } from 'react-native';
 import { cn } from '../lib/utils';
 import { Button, type ButtonProps } from './button';
 import { IconClassContext } from './icon';
@@ -38,7 +40,7 @@ const InputGroupContext = createContext<
   | {
       control: InputGroupControlState;
       setControl: (change: Partial<InputGroupControlState>) => void;
-      controlRef: RefObject<TextInputInstance | null>;
+      controlRef: RefObject<ComponentRef<typeof TextInput> | null>;
       /** Whether a block addon stacks the group into a column. */
       stacked: boolean;
     }
@@ -68,13 +70,13 @@ function addonAlignOf(child: ReactNode): InputGroupAddonAlign | undefined {
  * and an end addon after it, and a block addon stacks the group into a column, so the addons are its direct
  * children. A group holding a textarea grows with it.
  */
-function InputGroup({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function InputGroup({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const [control, setControlState] = useState<InputGroupControlState>({
     focused: false,
     invalid: false,
     disabled: false,
   });
-  const controlRef = useRef<TextInputInstance | null>(null);
+  const controlRef = useRef<ComponentRef<typeof TextInput> | null>(null);
   const setControl = useCallback(
     (change: Partial<InputGroupControlState>) => setControlState((current) => ({ ...current, ...change })),
     [],
@@ -222,12 +224,12 @@ function InputGroupText({ className, ...props }: TextProps): ReactNode {
 
 type InputGroupInputProps = InputProps & {
   /** The input, for the caller to focus or read; the group holds it too, to focus it from an addon. */
-  ref?: Ref<TextInputInstance>;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 /** The props of the group's text field that report its state to the group. */
 interface InputGroupControlProps {
-  ref?: Ref<TextInputInstance>;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   editable?: boolean;
   'aria-invalid'?: boolean;
   onFocus?: InputProps['onFocus'];
@@ -251,7 +253,7 @@ function useInputGroupControl({ ref, editable, 'aria-invalid': invalid, onFocus,
   useLayoutEffect(() => () => setControl?.({ focused: false, invalid: false, disabled: false }), [setControl]);
 
   const attach = useCallback(
-    (node: TextInputInstance | null) => {
+    (node: ComponentRef<typeof TextInput> | null) => {
       if (controlRef) controlRef.current = node;
       if (typeof ref === 'function') ref(node);
       else if (ref) ref.current = node;
@@ -301,7 +303,7 @@ function InputGroupInput({
 
 type InputGroupTextareaProps = TextareaProps & {
   /** The textarea, for the caller to focus or read; the group holds it too, to focus it from an addon. */
-  ref?: Ref<TextInputInstance>;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 /**

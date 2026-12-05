@@ -1,7 +1,7 @@
 import { FileText, Lightbulb, Sparkles } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 
-import { ChatSuggestionItem } from '@/components/data-entry/chat-suggestion-item';
+import { ChatSuggestionItem } from '@/components/general/chat-suggestion-item';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Icon } from '@/components/ui/icon';
 import { ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';

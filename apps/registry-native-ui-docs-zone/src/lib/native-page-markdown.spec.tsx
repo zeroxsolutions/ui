@@ -19,7 +19,7 @@ function ButtonPageBody(props: { components?: Record<string, ElementType> }): Re
     <>
       <c.NativePreview name="button-demo" code={'export function ButtonDemo() {\n  return null;\n}'} />
       {'## Installation\n\n'}
-      <c.InstallCommand name="button" />
+      <c.AddCommand name="button" />
       {
         'Installs [Text](/native/components/nativewind/text) and [Theme](/native/components/nativewind/theme#tokens), see [Installation](/native/docs/installation).\n\n'
       }
@@ -41,6 +41,25 @@ const buttonPage = {
     getText: (_type: string, options?: { components?: object }) =>
       renderToMarkdown(
         createElement(ButtonPageBody, { components: options?.components as Record<string, ElementType> | undefined }),
+      ),
+  },
+};
+
+/** The components' index page, whose body is the list alone. */
+const indexPage = {
+  url: '/native/components/uniwind',
+  data: {
+    title: 'Components',
+    getText: (_type: string, options?: { components?: object }) =>
+      renderToMarkdown(
+        createElement(
+          function IndexPageBody(props: { components?: Record<string, ElementType> }): ReactNode {
+            if (!asMarkdown()) return null;
+            const c = jsxComponents(props.components);
+            return <c.ComponentsList />;
+          },
+          { components: options?.components as Record<string, ElementType> | undefined },
+        ),
       ),
   },
 };
@@ -113,5 +132,18 @@ describe('nativePageMarkdown', () => {
     expect(byStyle.vega).toContain('r/styles/uniwind-vega/button.json');
     expect(byStyle.nova).toContain('r/styles/uniwind-nova/button.json');
     expect(byStyle.rhea).toContain('r/styles/uniwind-rhea/button.json');
+  });
+
+  it("lists the components by section and role, each linked under the engine, with a role's forms in other sections", async () => {
+    const markdown = await nativePageMarkdown(indexPage, { engine: 'uniwind', style: 'vega' });
+
+    expect(prose(markdown)).not.toMatch(/<[A-Z]/);
+    expect(markdown).toMatch(/## Foundations\n\n- \[Theme\]\(\/native\/components\/uniwind\/theme\): /);
+    expect(markdown).toMatch(
+      /### Language control\n\n- \[Language toggle group\]\([^)]*\): [^\n]*\n- \[Language combobox\]/,
+    );
+    expect(markdown).toContain(
+      'See also: [Collapsible card](/native/components/uniwind/collapsible-card) (Disclosure)\n',
+    );
   });
 });

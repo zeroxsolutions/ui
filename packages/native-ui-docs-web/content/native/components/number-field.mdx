@@ -7,7 +7,7 @@ description: A compact numeric field for a property inspector that works out ari
 
 ## Installation
 
-<InstallCommand name="number-field" />
+<AddCommand name="number-field" />
 
 The CLI writes `components/data-entry/number-field.tsx`, installs
 [Input group](/native/components/nativewind/input-group) and Utils with the items they need, and writes the
@@ -56,8 +56,8 @@ one, and your own `onValueChange` applies it to every selected target.
 
 ## Steps on a touch keyboard
 
-The arrows step the value only where the keyboard reports them, a hardware keyboard or the web; a phone's keyboard
-has no arrow keys. Where a screen needs steps on a phone, compose buttons in an addon:
+The arrows step the value only on the web: React Native's text input reports no arrow key on iOS or Android, from a
+phone's keyboard or a hardware one. Where a screen needs steps on a phone, compose buttons in an addon:
 
 ```tsx
 import { Minus, Plus } from 'lucide-react-native';

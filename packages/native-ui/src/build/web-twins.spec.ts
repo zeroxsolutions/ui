@@ -10,8 +10,14 @@ const WEB = dirname(require.resolve('@zeroxsolutions/ui/registry.json'));
 /** The editor chrome renders through Tiptap into the DOM; a native editor is a design of its own. */
 const EDITOR = 'drawn by Tiptap, which renders only into the DOM';
 
+/** A part of the web editor that the native editors draw inside their content, and so publish no twin of. */
+const EDITOR_PART =
+  'carries one category, where a twin carries its kind and its role; the native editors draw it in their content';
+
+/** The blocks a docs site is written from are laid out by the window and routed by its address. */
+const DOCS_SITE = 'a block of a docs site, which is a web page';
+
 const NOT_PORTED: ReadonlyMap<string, string> = new Map([
-  ['document-editor', EDITOR],
   ['editor-callout', EDITOR],
   ['editor-code-block', EDITOR],
   ['editor-embed', EDITOR],
@@ -22,20 +28,81 @@ const NOT_PORTED: ReadonlyMap<string, string> = new Map([
   ['editor-mermaid', EDITOR],
   ['editor-table', EDITOR],
   ['editor-toggle', EDITOR],
+  ['editor-toggle-heading', EDITOR],
+  ['editor-button', EDITOR],
+  ['editor-columns', EDITOR],
+  ['editor-card', EDITOR],
+  ['editor-bookmark', EDITOR],
+  ['editor-file', EDITOR],
+  ['editor-media', EDITOR],
+  ['editor-table-of-contents', EDITOR],
+  ['block-library', EDITOR],
+  ['block-presets', EDITOR],
+  ['editor-uploads', EDITOR],
   ['editor-features', EDITOR],
   ['math-editor', EDITOR],
   ['mermaid-editor', EDITOR],
-  ['code-editor', EDITOR],
+  ['multi-file-code-editor', EDITOR],
+  ['editor-layout', EDITOR_PART],
+  ['editor-section', EDITOR_PART],
   ['chat-input', EDITOR],
-  ['email-editor', EDITOR],
-  ['sms-editor', EDITOR],
+  ['text-pager', DOCS_SITE],
+  ['icon-pager', DOCS_SITE],
+  ['article', DOCS_SITE],
+  ['marker-table-of-contents', DOCS_SITE],
+  ['grouped-sidebar', DOCS_SITE],
+  ['search-dialog', DOCS_SITE],
+  ['three-column-layout', DOCS_SITE],
+  ['theme-toggle', DOCS_SITE],
+  ['link-nav', DOCS_SITE],
+  ['split-header', DOCS_SITE],
+  ['centered-footer', DOCS_SITE],
+  ['nav-sheet', DOCS_SITE],
+  ['link-tabs', DOCS_SITE],
+  ['device-preview', DOCS_SITE],
+  ['shadcn-cli-tabs', DOCS_SITE],
 ]);
 
 /** The web items a later wave of the port brings, which the list loses as each wave lands. */
-const PENDING: ReadonlySet<string> = new Set([]);
+const PENDING: ReadonlySet<string> = new Set();
+
+/** The reason a native editor leaves a slot of its web twin to the web item it runs. */
+const DRAWN_IN_CONTENT = 'drawn inside the content by the web item it runs';
 
 /** Per ported item, the zui slots its web twin writes that a phone does not draw, each with its reason. */
 const UNDRAWN_SLOTS: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
+  ['document-editor', new Map([['cn-editor-control-muted', DRAWN_IN_CONTENT]])],
+  [
+    'avatar-picker',
+    new Map([['cn-avatar-picker-drop', 'lights a drop target while a file is dragged over it; a phone drags no file']]),
+  ],
+  [
+    'chat-message',
+    new Map([
+      [
+        'cn-chat-message-accent-offset',
+        'stands the line before the row; native sets that inset in the direction the app reads in, which no class does',
+      ],
+    ]),
+  ],
+  [
+    'closable-tab',
+    new Map([
+      [
+        'cn-closable-tab-focus-ring',
+        "rings the tab while its trigger holds the keyboard's focus; a phone moves no keyboard focus along a strip",
+      ],
+    ]),
+  ],
+  [
+    'markdown-view',
+    new Map([
+      [
+        'cn-markdown-view-task-item-row',
+        "pulls a task row back by its list's inset, which native draws itself, as no class reaches a list by its tag",
+      ],
+    ]),
+  ],
   [
     'password-input',
     new Map([
@@ -96,6 +163,16 @@ describe("zui's own items on native", () => {
     ).toEqual([]);
   });
 
+  it('categorises each native component as its web twin, in its kind and its role', () => {
+    const differences = web.flatMap(({ name, categories = [] }) => {
+      const twin = native.get(name);
+      if (twin?.type !== 'registry:component') return [];
+      const written = (twin.categories ?? []).join();
+      return categories.length === 2 && written === categories.join() ? [] : [`${name}: ${written} != ${categories}`];
+    });
+    expect(differences).toEqual([]);
+  });
+
   it('has a native twin of every web animated icon, at the same <set>/<file> under icons/', () => {
     expect(webIcons.length).toBeGreaterThan(0);
     expect(webIcons.filter((icon) => !nativeIcons.has(icon))).toEqual([]);
@@ -117,17 +194,6 @@ describe("zui's own items on native", () => {
     expect(problems).toEqual([]);
   });
 
-  it('has copy-button name the lucide copy and check icons by their items and import them from the lucide set', () => {
-    const item = native.get('copy-button');
-    if (item === undefined) throw new Error('no copy-button item');
-    expect(item.registryDependencies).toEqual(
-      expect.arrayContaining(['@zui/lucide-copy-icon', '@zui/lucide-check-icon']),
-    );
-    const source = readFileSync(join(PROJECT, item.files?.[0]?.path ?? ''), 'utf8');
-    expect(source).toContain('../../icons/lucide/copy-icon');
-    expect(source).toContain('../../icons/lucide/check-icon');
-  });
-
   it('names no item as not ported or pending that is ported', () => {
     expect([...NOT_PORTED.keys(), ...PENDING].filter((name) => native.has(name))).toEqual([]);
   });
@@ -144,5 +210,13 @@ describe("zui's own items on native", () => {
       return expected.join() === written.join() ? [] : [`${item.name}: ${written.join(' ')} != ${expected.join(' ')}`];
     });
     expect(differences).toEqual([]);
+  });
+});
+
+describe('what counts as a look', () => {
+  it('is the same on the web and on native', () => {
+    expect(readFileSync(join(__dirname, 'looks.ts'), 'utf8')).toBe(
+      readFileSync(join(WEB, 'src/build/looks.ts'), 'utf8'),
+    );
   });
 });

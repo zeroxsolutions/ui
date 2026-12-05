@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { IconClassContext } from './icon';
@@ -12,7 +12,7 @@ import { TextClassContext } from './text';
  * A keyboard key or a shortcut, drawn as a small muted cap as wide as its label. The label goes in as
  * a Text child, which takes the cap's text classes, and an Icon child is drawn at 12px.
  */
-function Kbd({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function Kbd({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <TextClassContext.Provider value="cn-kbd/text">
       <IconClassContext.Provider value="cn-kbd/icon">
@@ -23,7 +23,7 @@ function Kbd({ className, ...props }: ComponentProps<typeof View>): ReactNode {
 }
 
 /** Kbds pressed together, such as Ctrl and B, laid out in a row. */
-function KbdGroup({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function KbdGroup({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('flex-row items-center self-start cn-kbd-group', className)} {...props} />;
 }
 

@@ -14,17 +14,19 @@ function UnsavedChangesToolbarDemo(): ReactNode {
 
   return (
     <View className="h-40">
-      <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
-        <UnsavedChangesToolbarMessage>
-          {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
-        </UnsavedChangesToolbarMessage>
-        <UnsavedChangesToolbarActions>
-          <UnsavedChangesToolbarReset onPress={() => setIsSaving(false)}>Reset</UnsavedChangesToolbarReset>
-          <UnsavedChangesToolbarSave onPress={() => setIsSaving(true)}>
-            {isSaving ? 'Saving...' : 'Save changes'}
-          </UnsavedChangesToolbarSave>
-        </UnsavedChangesToolbarActions>
-      </UnsavedChangesToolbar>
+      <View pointerEvents="box-none" className="absolute inset-x-4 bottom-4 z-50 items-center">
+        <UnsavedChangesToolbar state={isSaving ? 'saving' : 'default'}>
+          <UnsavedChangesToolbarMessage>
+            {isSaving ? 'Saving your changes...' : 'You have unsaved changes.'}
+          </UnsavedChangesToolbarMessage>
+          <UnsavedChangesToolbarActions>
+            <UnsavedChangesToolbarReset onPress={() => setIsSaving(false)}>Reset</UnsavedChangesToolbarReset>
+            <UnsavedChangesToolbarSave onPress={() => setIsSaving(true)}>
+              {isSaving ? 'Saving...' : 'Save changes'}
+            </UnsavedChangesToolbarSave>
+          </UnsavedChangesToolbarActions>
+        </UnsavedChangesToolbar>
+      </View>
     </View>
   );
 }

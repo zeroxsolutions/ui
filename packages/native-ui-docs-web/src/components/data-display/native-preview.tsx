@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ComponentPreview } from '@zeroxsolutions/ui/site/components/data-display/component-preview';
+import { DevicePreview } from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import {
   SourceCodeCard,
   SourceCodeCardActions,
@@ -14,7 +14,6 @@ import {
   SourceCodeCardTitle,
 } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { EXPO_PROJECT_IDS } from '../../constants/native-preview-device';
-import { unpackHighlightLines } from '@zeroxsolutions/ui/site/lib/packed-lines';
 import type { NativeEngine } from '@zeroxsolutions/ui/site/types/native-engine';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@zeroxsolutions/ui/registry/bases/base-ui/ui/tabs';
 
@@ -32,6 +31,8 @@ interface NativePreviewProps {
   code?: string;
   language?: string;
   lines?: string;
+  /** The tabs' classes, such as their place in the page. */
+  className?: string;
 }
 
 /**
@@ -40,11 +41,11 @@ interface NativePreviewProps {
  * that opens it on a phone, offered only while the page's engine has an Expo project. Its source is read
  * as the page compiles, so it works only inside a native page; anywhere else it throws.
  */
-function NativePreview({ engine, name, code, language, lines }: NativePreviewProps): ReactNode {
+function NativePreview({ engine, name, code, language, lines, className }: NativePreviewProps): ReactNode {
   if (code === undefined) throw new Error(`NativePreview: "${name}" has no source; only a native page reads it`);
 
   return (
-    <Tabs data-slot="native-preview" defaultValue="preview" className="mt-4 mb-12">
+    <Tabs data-slot="native-preview" defaultValue="preview" className={className}>
       <div className="flex items-center justify-between gap-2">
         <TabsList variant="line">
           <TabsTrigger value="preview">Preview</TabsTrigger>
@@ -54,12 +55,12 @@ function NativePreview({ engine, name, code, language, lines }: NativePreviewPro
       </div>
       {/* Kept mounted, so a look at the code and back does not load the frame again. */}
       <TabsContent value="preview" keepMounted className="mt-4">
-        <ComponentPreview>
+        <DevicePreview>
           <NativePreviewPlatform demo={name} engine={engine} />
-        </ComponentPreview>
+        </DevicePreview>
       </TabsContent>
       <TabsContent value="code" className="mt-4">
-        <SourceCodeCard code={code} language={language} lines={unpackHighlightLines(lines, code)}>
+        <SourceCodeCard code={code} language={language} lines={lines ?? 'null'}>
           <SourceCodeCardHeader>
             <SourceCodeCardTitle>
               <SourceCodeCardLanguage>{language}</SourceCodeCardLanguage>

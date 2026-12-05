@@ -1,55 +1,78 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { EditorContent } from '@tiptap/react';
 import { ArrowUpIcon } from '@/registry/bases/base-ui/icons/lucide/arrow-up-icon';
 import { InputGroup, InputGroupAddon, InputGroupButton } from '@/registry/bases/base-ui/ui/input-group';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { createDocumentEditor } from '@zeroxsolutions/editor-core/document/core/index';
 import type { IEditor } from '@zeroxsolutions/editor-core/document/core/index';
-import { createNodeViewRenderer } from '../document/node-view-adapter';
-import { ChromeControl } from '../document/ui/chrome-icon';
-import { COMPOSER_TOP_CONTENT, composerKit } from './composer-kit';
-import { defaultComposerTriggers, type ComposerTrigger } from './composer-triggers';
 import type { ChatMessagePayload } from '@zeroxsolutions/editor-core/composer/index';
 import { docToPayload } from '@zeroxsolutions/editor-core/composer/index';
+import { createNodeViewRenderer } from '../document/node-view-adapter';
+import { ChromeControl } from '../document/ui/chrome-control';
+import { COMPOSER_TOP_CONTENT, composerKit, inputMethodTook } from './composer-kit';
+import { defaultComposerTriggers, type ComposerTrigger } from './composer-triggers';
 import { TriggerLayer } from './triggers/trigger-layer';
 
-/**
- * The chat composer input - a contentEditable single line that highlights every
- * registered inline trigger (an `@mention` pill, a leading `/command` pill, and
- * any host-registered trigger) and emits a structured payload on submit. It
- * builds the editor over `composerKit()` on the single-block `paragraph`
- * substrate plus each trigger's node feature, and mounts the generic
- * `TriggerLayer` (one menu per pill trigger) - no `@ui -> @editor` edge, the
- * ProseMirror DOM riding the design tokens (the sanctioned foreign-engine
- * exception). Every pill lives in the document (not surface state), so the one
- * shared codec renders it identically here and in `ChatMessageView`. `Enter`
- * submits and clears; `Shift+Enter` inserts a newline.
- */
-export interface ChatInputProps {
-  /** The trigger registry - defaults to the shipped `@mention` + `/command`.
-   *  Adding a trigger is adding a `ComposerTrigger` to this list. */
+interface ChatInputProps extends Omit<ComponentProps<typeof InputGroup>, 'onSubmit'> {
+  /** The editable line's name, in a label hidden from sight and tied to the line. */
+  label: string;
+  /**
+   * The trigger registry; defaults to the shipped `@mention` and `/command`. Adding a trigger is adding a
+   * `ComposerTrigger` to this list. Read once, when the input mounts, so give it a stable array.
+   */
   triggers?: ComposerTrigger[];
-  /** Placeholder shown when the input is empty. */
+  /** Shown while the input is empty. Read once, when the input mounts. */
   placeholder?: string;
-  /** Emitted on submit; the input clears afterwards. */
+  /** Called with the message on Enter or Send; the input clears afterwards. An empty message sends nothing. */
   onSubmit(payload: ChatMessagePayload): void;
-  /** Called once with the engine-free façade when the editor is ready. */
+  /** Called once with the editor when it is ready. */
   onReady?(editor: IEditor): void;
-  className?: string;
+  /**
+   * The parts a host places among its own markup: `ChatInputContent`, `ChatInputActions` and `ChatInputSend`.
+   * Given none, the input draws the editable line, then the actions holding Send.
+   */
+  children?: ReactNode;
 }
+
+/** What the root hands the parts drawn inside it. */
+interface ChatInputState {
+  /** The line's name, and the id of the label that draws it. */
+  label: string;
+  labelId: string;
+  /** The engine `EditorContent` mounts, null until the editor is built. */
+  engine: unknown;
+  /** Sends the message the input holds, then clears it. */
+  submit(): void;
+}
+
+const [ChatInputProvider, useChatInput] = createFamilyContext<ChatInputState>('ChatInput');
 
 const EMPTY_DOC = { type: 'doc' as const, content: [{ type: 'paragraph' }] };
 
-export function ChatInput({ triggers, placeholder = 'Message...', onSubmit, onReady, className }: ChatInputProps) {
-  // Default to the shipped triggers once; a caller-supplied array should be
-  // stable (memoised) since the editor is built from it on mount.
+/**
+ * The chat composer: one editable line that turns every registered trigger (an `@mention`, a leading `/command`,
+ * any trigger the host adds) into a pill, and hands the host the message as a payload on Enter, where no trigger menu
+ * takes it, or Send. Shift+Enter starts a new line. Each pill lives in the document, so `ChatMessageContent` draws a sent message through the same
+ * codecs. The trigger menus open over the page wherever the parts are placed.
+ */
+function ChatInput({
+  label,
+  triggers,
+  placeholder = 'Message...',
+  onSubmit,
+  onReady,
+  className,
+  children,
+  ...props
+}: ChatInputProps): ReactNode {
+  const labelId = useId();
   const resolvedTriggers = useMemo(() => triggers ?? defaultComposerTriggers(), [triggers]);
   const tokens = useMemo(() => resolvedTriggers.map((trigger) => trigger.token), [resolvedTriggers]);
 
-  // The raw engine instance - handed to `@tiptap/react`'s `EditorContent` so the
-  // pill node-view portals mount (typed `unknown`: no engine leaks).
+  // The engine stays `unknown` here, so no engine type reaches the input's props.
   const [engine, setEngine] = useState<unknown>(null);
   const [editor, setEditor] = useState<IEditor | null>(null);
 
@@ -58,15 +81,13 @@ export function ChatInput({ triggers, placeholder = 'Message...', onSubmit, onRe
   callbacks.current = { onSubmit, onReady };
   const tokensRef = useRef(tokens);
   tokensRef.current = tokens;
-  // The build inputs, read once on mount (a structural change would need a
-  // remount, which this surface never does).
   const buildRef = useRef({ placeholder, triggers: resolvedTriggers });
   buildRef.current = { placeholder, triggers: resolvedTriggers };
 
   useEffect(() => {
     const built = createDocumentEditor({
       features: [
-        composerKit({ placeholder: buildRef.current.placeholder }),
+        composerKit({ placeholder: buildRef.current.placeholder, labelledBy: labelId }),
         ...buildRef.current.triggers.map((trigger) => trigger.feature),
       ],
       topContent: COMPOSER_TOP_CONTENT,
@@ -84,61 +105,153 @@ export function ChatInput({ triggers, placeholder = 'Message...', onSubmit, onRe
       setEditor(null);
       setEngine(null);
     };
-    // Intentionally build once.
-  }, []);
+  }, [labelId]);
 
   const submit = useCallback(() => {
     const current = editorRef.current;
     if (!current) return;
-    // The payload derives entirely from the document + the registered tokens.
     const payload = docToPayload(current.getJSON(), tokensRef.current);
-    // Don't submit an empty message (a pill contributes its literal text).
+    // A pill counts as its literal text, so a message of pills alone still sends.
     if (!payload.text.trim()) return;
     callbacks.current.onSubmit(payload);
     current.setContent(EMPTY_DOC);
     current.focus();
   }, []);
 
-  // `Enter` (no shift) submits - intercepted in capture on the composer wrapper
-  // (an ancestor of the contenteditable) so it runs before ProseMirror's own
-  // keydown. When a menu is open, its `document`-capture handler has already
-  // stopped the Enter upstream, so this never fires and the menu owns the key;
-  // `Shift+Enter` falls through to the engine (a hard-break newline).
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        event.stopPropagation();
-        submit();
-      }
-    };
-    el.addEventListener('keydown', onKeyDown, true);
-    return () => el.removeEventListener('keydown', onKeyDown, true);
-  }, [submit]);
-
+  const state = useMemo<ChatInputState>(() => ({ label, labelId, engine, submit }), [label, labelId, engine, submit]);
   return (
-    <>
-      <InputGroup className={cn('h-auto min-h-9 items-center gap-1.5 px-2 py-1.5', className)}>
-        <div
-          ref={wrapperRef}
-          data-slot="input-group-control"
-          className="cn-editor-content chat-composer [&_.ProseMirror]:text-foreground min-w-0 flex-1 [&_.ProseMirror]:min-h-6 [&_.ProseMirror]:py-1 [&_.ProseMirror]:text-sm"
-        >
-          <EditorContent editor={engine as never} />
-        </div>
-        <InputGroupAddon align="inline-end" className="py-0 pr-0">
-          <ChromeControl
-            icon={ArrowUpIcon}
-            render={(control) => (
-              <InputGroupButton size="icon-sm" aria-label="Send" onClick={submit} className="ml-auto" {...control} />
-            )}
-          />
-        </InputGroupAddon>
-      </InputGroup>
+    <InputGroup
+      data-slot="chat-input"
+      className={cn('cn-editor-composer items-center *:data-[slot=chat-input-content]:flex-1', className)}
+      {...props}
+    >
+      <ChatInputProvider value={state}>
+        {children ?? (
+          <>
+            <ChatInputContent />
+            <ChatInputActions>
+              <ChatInputSend />
+            </ChatInputActions>
+          </>
+        )}
+      </ChatInputProvider>
       {editor && <TriggerLayer editor={editor} triggers={tokens} />}
-    </>
+    </InputGroup>
   );
 }
+
+/** A content part's props: a `div`'s, less the children the editor draws. */
+type ChatInputContentProps = Omit<ComponentProps<'div'>, 'children'>;
+
+/**
+ * The editable line, wherever the host places it. Enter sends from here, the one that ends an input method's
+ * composition aside, and Shift+Enter is the engine's new line. A trigger's open menu drops Enter while its options
+ * load and picks one with it once they have; where none matches, or their source failed, Enter sends.
+ */
+function ChatInputContent({ className, ref, ...props }: ChatInputContentProps): ReactNode {
+  const { label, labelId, engine, submit } = useChatInput('ChatInputContent');
+  const [line, setLine] = useState<HTMLDivElement | null>(null);
+  const setRefs = useCallback(
+    (element: HTMLDivElement | null) => {
+      setLine(element);
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
+  // A listener on the line itself, not React's: a root hydrated on `document` runs React's capture handlers before
+  // the trigger menus' own, and Enter would send the message under an open menu.
+  useEffect(() => {
+    if (!line) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Enter' || event.shiftKey || inputMethodTook(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      submit();
+    };
+    line.addEventListener('keydown', onKeyDown, true);
+    return () => line.removeEventListener('keydown', onKeyDown, true);
+  }, [line, submit]);
+  return (
+    <div
+      data-slot="chat-input-content"
+      className={cn(
+        'cn-editor-content chat-composer [&_.ProseMirror]:text-foreground min-w-0 [&_.ProseMirror]:min-h-6 [&_.ProseMirror]:py-1 [&_.ProseMirror]:text-sm',
+        className,
+      )}
+      {...props}
+      ref={setRefs}
+    >
+      <label id={labelId} className="sr-only">
+        {label}
+      </label>
+      <EditorContent editor={engine as never} />
+    </div>
+  );
+}
+
+/** The input's actions at the end of the line, such as Send and any control the host adds beside it. */
+function ChatInputActions({ className, ...props }: ComponentProps<typeof InputGroupAddon>): ReactNode {
+  useChatInput('ChatInputActions');
+  return (
+    <InputGroupAddon
+      data-slot="chat-input-actions"
+      align="inline-end"
+      className={cn('cn-editor-composer-addon', className)}
+      {...props}
+    />
+  );
+}
+
+/** Sends the message the input holds, as Enter does. It is named "Send" and draws an arrow unless told otherwise. */
+function ChatInputSend({
+  className,
+  onClick,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  children,
+  ...props
+}: ComponentProps<typeof InputGroupButton>): ReactNode {
+  const { submit } = useChatInput('ChatInputSend');
+  return (
+    <ChromeControl
+      icon={ArrowUpIcon}
+      render={({ children: icon, ...control }) => (
+        <InputGroupButton
+          data-slot="chat-input-send"
+          size="icon-sm"
+          aria-label="Send"
+          className={className}
+          {...props}
+          onClick={(event) => {
+            onClick?.(event);
+            submit();
+          }}
+          onPointerEnter={(event) => {
+            onPointerEnter?.(event);
+            control.onPointerEnter(event);
+          }}
+          onPointerLeave={(event) => {
+            onPointerLeave?.(event);
+            control.onPointerLeave(event);
+          }}
+          onFocus={(event) => {
+            onFocus?.(event);
+            control.onFocus(event);
+          }}
+          onBlur={(event) => {
+            onBlur?.(event);
+            control.onBlur(event);
+          }}
+        >
+          {children ?? icon}
+        </InputGroupButton>
+      )}
+    />
+  );
+}
+
+export { ChatInput, ChatInputActions, ChatInputContent, ChatInputSend };
+export type { ChatInputProps };

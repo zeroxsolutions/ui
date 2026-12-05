@@ -1,5 +1,5 @@
 import { Slot } from '@rn-primitives/slot';
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Text as NativeText } from 'react-native';
 import { cn } from '../lib/utils';
 
@@ -33,7 +33,7 @@ function toGeistFamilies(className: string | undefined): string | undefined {
     .join(' ');
 }
 
-type TextProps = ComponentProps<typeof NativeText> & {
+type TextProps = ComponentPropsWithRef<typeof NativeText> & {
   /** Renders the single child in place of a native Text, with Text's props and classes merged onto it. */
   asChild?: boolean;
 };

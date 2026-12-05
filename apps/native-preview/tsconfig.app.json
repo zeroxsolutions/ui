@@ -7,6 +7,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "lib": ["es2023", "dom"],
+    "noUnusedLocals": false,
     // The app's typecheck reads Vega's sources, Nova's demos included; metro points each style's `@/`
     // at its own.
     "paths": {
@@ -48,6 +49,9 @@
     },
     {
       "path": "../../packages/fluent-emoji/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/editor-core/tsconfig.lib.json"
     }
   ]
 }

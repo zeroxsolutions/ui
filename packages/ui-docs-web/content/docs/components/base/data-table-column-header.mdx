@@ -3,7 +3,7 @@ title: Data Table Column Header
 description: A @tanstack/react-table column's sort-and-hide menu, taking the column directly rather than a shared table instance.
 ---
 
-<ComponentPreview name="data-table-column-header-demo" />
+<ExamplePreview name="data-table-column-header-demo" />
 
 ## Installation
 
@@ -72,7 +72,7 @@ It takes the column directly, since column defs live outside the render tree, as
 {
   accessorKey: 'name',
   header: ({ column }) => (
-    <DataTableColumnHeader column={column}>
+    <DataTableColumnHeader column={column} className="-ml-2.5">
       <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
       <DataTableColumnHeaderContent>
         <DataTableColumnHeaderSortAscending />
@@ -83,6 +83,8 @@ It takes the column directly, since column defs live outside the render tree, as
   ),
 }
 ```
+
+The trigger's button insets its title, and `-ml-2.5` lines the title up with the column's cells.
 
 A column that neither sorts nor hides takes its title as plain `children`, with no menu. The sort actions and the
 trigger's sort icon call `rowSortingFeature`'s APIs and Hide calls `columnVisibilityFeature`'s, so the column's

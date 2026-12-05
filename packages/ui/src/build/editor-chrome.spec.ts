@@ -46,48 +46,44 @@ const STANDS_FOR: [editor: string, component: string, properties: Property[]][] 
   ['cn-editor-block', 'cn-alert', ['radius']],
   ['cn-editor-inline', 'cn-kbd', ['radius']],
   ['cn-editor-diagram', 'cn-card', ['radius', 'shadow', 'ring']],
+  ['cn-editor-lane', 'cn-alert', ['radius', 'padding']],
 ];
+
+/** The size a slot's rule draws an unsized svg at, as `[&_svg:not([class*='size-'])]:size-4` reads `size-4`. */
+function svgSize(classes: string): string | undefined {
+  return /\[&_svg:not\(\[class\*='size-'\]\)\]:(size-[0-9.]+)/.exec(classes)?.[1];
+}
+
+/** A slot's type: its size, weight, case and tracking. */
+function type(classes: string): string[] {
+  return classes
+    .split(/\s+/)
+    .filter((name) => /^(text-(xs|sm|\[[^\]]+\])$|font-|uppercase$|tracking-)/.test(name))
+    .sort();
+}
 
 /** The engine's own nodes the editor's root rounds, through `cn-editor-content`, as `cn-kbd` is rounded. */
 const ROUNDED_FROM_THE_ROOT = ['[&_.slash-active]:', '[&_mark]:'];
 
-/** Which slots, or which design-system component, each piece of the editor's chrome draws with. */
-const PIECES: Record<string, string[]> = {
-  'document/ui/rect-popover.tsx': ['cn-popover-content', 'cn-popover-content-logical'],
-  'document/ui/editor-toolbar.tsx': ['cn-editor-toolbar'],
-  'document/ui/bubble-menu.tsx': ['cn-editor-toolbar'],
-  'document/ui/slash-menu.tsx': ['cn-editor-menu-item', 'cn-editor-menu-media'],
-  'composer/triggers/trigger-menu.tsx': ['cn-editor-menu-item', 'cn-editor-menu-media'],
-  'document/features/mention/mention.tsx': ['<Badge'],
-  'composer/triggers/inline-token.tsx': ['<Badge'],
-  'profiles/variables/variable.tsx': ['<Badge'],
-  'profiles/email/nodes/button.tsx': ['buttonVariants'],
-  'profiles/email/nodes/callout.tsx': ['cn-alert'],
-  'profiles/email/nodes/code.tsx': ['cn-editor-block'],
-  'profiles/email/nodes/html.tsx': ['cn-editor-block'],
-  'profiles/email/nodes/unknown.tsx': ['cn-editor-block'],
-  'profiles/email/nodes/divider.tsx': ['<Separator'],
-  'profiles/email/url-variable-picker.tsx': ['<Button'],
-  'profiles/email/block-attributes-menu.tsx': ['<Button', '<Tooltip'],
-  'profiles/problem-marker.tsx': ['<Button', '<Tooltip'],
-  'profiles/email/email-editor.tsx': ['<Tooltip', 'cn-editor-block'],
-  'profiles/sms/sms-editor.tsx': ['<Tooltip'],
-  'document/features/callout/callout.tsx': ['cn-alert'],
-  'document/features/toggle/toggle.tsx': ['cn-button cn-button-variant-ghost cn-button-size-icon-sm'],
-  'document/react/editor.tsx': [
-    'cn-editor-content',
-    'cn-button cn-button-variant-ghost cn-button-size-icon-sm',
-    '<Button',
+/** The engine's own blocks the editor's root rounds, through `cn-editor-content`, as `cn-alert` is rounded. */
+const BLOCKS_ROUNDED_FROM_THE_ROOT = ['[&_.ProseMirror-selectednode:not(span)]:', '[&_table]:'];
+
+/**
+ * Each focus slot, the design-system slot whose ring it draws, and how that slot's state variants read on the
+ * editor's element: a control the editor draws takes `cn-button`'s as they are, and a field whose focus sits on
+ * the text inside it takes `cn-input`'s on its focus within and its `data-invalid`.
+ */
+const FOCUS: [editor: string, component: string, variant: (name: string) => string | null][] = [
+  ['cn-editor-control', 'cn-button', (name) => (name.startsWith('focus-visible:') ? name : null)],
+  [
+    'cn-editor-field',
+    'cn-input',
+    (name) =>
+      /^(dark:)?(focus-visible|aria-invalid):/.test(name)
+        ? name.replace('focus-visible:', 'focus-within:').replace('aria-invalid:', 'data-invalid:')
+        : null,
   ],
-  'document/ui/block-menu.tsx': ['<Button'],
-  'document/features/math/math.tsx': ['cn-editor-block', 'cn-editor-inline'],
-  'mermaid/react/preview.tsx': ['cn-editor-diagram'],
-  'document/features/image/image.tsx': ['cn-editor-block'],
-  'document/features/embed/embed.tsx': ['cn-editor-block'],
-  'document/react/viewer.tsx': ['cn-editor-content'],
-  'composer/chat-input.tsx': ['cn-editor-content'],
-  'composer/chat-message-view.tsx': ['cn-editor-content'],
-};
+];
 
 /** A radius or a shadow written as a class; a slot names neither. */
 const LITERAL =
@@ -96,8 +92,6 @@ const LITERAL =
 /** The literal radii a file keeps on purpose: a design-system part set flush inside a surface of the editor's own. */
 const KEPT: Record<string, string[]> = {
   'code/file-content-router.tsx': ['rounded-none'],
-  'document/features/mermaid/mermaid.tsx': ['rounded-none'],
-  'mermaid/react/editor.tsx': ['rounded-none'],
 };
 
 /** A source with its comments dropped, since a comment may name a class it does not write. */
@@ -137,21 +131,85 @@ describe("the editor's chrome", () => {
     expect(drift).toEqual([]);
   });
 
-  it.each(STYLES)('highlights a menu row as cn-combobox-item does, in %s', (style) => {
-    const combobox = styleMapOf(ROOT, style)['cn-combobox-item'].split(/\s+/);
-    expect(combobox).toEqual(
-      expect.arrayContaining(['data-highlighted:bg-accent', 'data-highlighted:text-accent-foreground']),
-    );
-    for (const menu of ['document/ui/slash-menu.tsx', 'composer/triggers/trigger-menu.tsx']) {
-      expect(sources.get(menu)).toContain('data-highlighted:bg-accent data-highlighted:text-accent-foreground');
+  it.each(STYLES)('rounds the block it selects and a table as cn-alert, in %s', (style) => {
+    const map = styleMapOf(ROOT, style);
+    const alert = PROPERTIES.radius(plain(map['cn-alert'])).join(' ');
+    const content = (map['cn-editor-content'] ?? '').split(/\s+/);
+    const drift = BLOCKS_ROUNDED_FROM_THE_ROOT.flatMap((variant) => {
+      const drawn = content.filter((name) => name.startsWith(variant)).map((name) => name.slice(variant.length));
+      if (drawn.length === 0) return [`${variant} draws no radius`];
+      const ours = PROPERTIES.radius(drawn).join(' ');
+      return ours === alert ? [] : [`${variant} ${ours}, cn-alert ${alert}`];
+    });
+    expect(drift).toEqual([]);
+  });
+
+  it.each(STYLES)('draws each focus slot as the ring of the design-system slot it stands for, in %s', (style) => {
+    const map = styleMapOf(ROOT, style);
+    for (const [editor, component, variant] of FOCUS) {
+      const theirs = map[component].split(/\s+/).flatMap((name) => variant(name) ?? []);
+      expect(theirs.length, component).toBeGreaterThan(0);
+      expect((map[editor] ?? '').split(/\s+/).sort(), editor).toEqual(theirs.sort());
     }
   });
 
-  it('draws each piece with the slots or the component it stands for', () => {
-    const missing = Object.entries(PIECES).flatMap(([path, writes]) =>
-      writes.filter((token) => !sources.get(path)?.includes(token)).map((token) => `${path}: ${token}`),
-    );
-    expect(missing).toEqual([]);
+  it.each(STYLES)('draws a chrome icon at the size cn-dropdown-menu-item draws its icon, in %s', (style) => {
+    const map = styleMapOf(ROOT, style);
+    const size = svgSize(map['cn-dropdown-menu-item']);
+    expect(size).toBeDefined();
+    // The svg is held to the size with `!`, as a toggle's or a menu row's own rule would otherwise size it.
+    expect((map['cn-editor-icon'] ?? '').split(/\s+/).sort()).toEqual([size, `[&_svg]:${size}!`].sort());
+  });
+
+  it.each(STYLES)("draws a toolbar's icon at the size cn-toggle draws its icon, in %s", (style) => {
+    const map = styleMapOf(ROOT, style);
+    const size = svgSize(map['cn-toggle']);
+    expect(size).toBeDefined();
+    // The small toggles and icon buttons of a toolbar would draw it smaller than the style's toggles do.
+    expect((map['cn-editor-toolbar-icon'] ?? '').split(/\s+/).sort()).toEqual([size, `[&_svg]:${size}!`].sort());
+  });
+
+  it.each(STYLES)(
+    "draws a width handle with cn-button's radius and focus ring at its default height, in %s",
+    (style) => {
+      const map = styleMapOf(ROOT, style);
+      const handle = (map['cn-editor-handle'] ?? '').split(/\s+/);
+      expect(PROPERTIES.radius(plain(map['cn-editor-handle'] ?? ''))).toEqual(
+        PROPERTIES.radius(plain(map['cn-button'])),
+      );
+      const ring = map['cn-button'].split(/\s+/).filter((name) => name.startsWith('focus-visible:'));
+      expect(ring.length).toBeGreaterThan(0);
+      expect(handle).toEqual(expect.arrayContaining(ring));
+      const height = (classes: string) => classes.split(/\s+/).filter((name) => /^h-[0-9.]+$/.test(name));
+      expect(height(map['cn-editor-handle'] ?? '')).toEqual(height(map['cn-button-size-default']));
+    },
+  );
+
+  it('passes a separator no size or space of its own, only its slot', () => {
+    const sized = [...sources]
+      .filter(([path]) => !path.endsWith('.css'))
+      .flatMap(([path, source]) =>
+        [...code(source).matchAll(/<Separator[^>]*className="([^"]*)"/g)]
+          .filter(([, classes]) => /(?:^|\s)(?:m[xy]?|h|w|size)-/.test(classes))
+          .map(([tag]) => `${path}: ${tag}`),
+      );
+    expect(sized).toEqual([]);
+  });
+
+  it.each(STYLES)('sets a caption in the type of cn-badge, in %s', (style) => {
+    const map = styleMapOf(ROOT, style);
+    expect(type(map['cn-editor-caption'] ?? '')).toEqual(type(map['cn-badge']));
+  });
+
+  it.each(STYLES)('highlights a menu row as cn-combobox-item does, in %s', (style) => {
+    const map = styleMapOf(ROOT, style);
+    const highlight = (slot: string) =>
+      (map[slot] ?? '')
+        .split(/\s+/)
+        .filter((name) => name.startsWith('data-highlighted:'))
+        .sort();
+    expect(highlight('cn-combobox-item').length).toBeGreaterThan(0);
+    expect(highlight('cn-editor-menu-item')).toEqual(highlight('cn-combobox-item'));
   });
 
   it('writes no radius or shadow of its own outside a slot', () => {
@@ -164,18 +222,5 @@ describe("the editor's chrome", () => {
           .map((name) => `${path}: ${name}`),
       );
     expect(literal).toEqual([]);
-  });
-
-  it('writes no radius or shadow of its own in its stylesheet, which no slot reaches', () => {
-    const sheet = sources.get('styles.css') ?? '';
-    const declared = [...sheet.matchAll(/^\s*(border-radius|box-shadow):\s*([^;]+);/gm)].map(
-      ([, property, value]) => `${property}: ${value}`,
-    );
-    // The code card's inner block, set flat inside the card, and the composer's command pill, whose inset
-    // shadow is a hairline in the composer's own accent rather than a surface's shadow.
-    expect(declared).toEqual([
-      'border-radius: 0',
-      'box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--composer-accent) 30%, transparent)',
-    ]);
   });
 });

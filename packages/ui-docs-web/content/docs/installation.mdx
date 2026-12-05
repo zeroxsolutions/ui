@@ -44,7 +44,11 @@ install with 4.7.0 or later; `shadcn@latest` is.
 
 An item names each zui item it composes as `@zui/<name>`, and each shadcn primitive as `@shadcn/<name>`. The CLI
 fetches the first kind through the app's `@zui` entry, in the app's style, and the second from shadcn's registry.
-Editor Tab, for example, names `@zui/unsaved-indicator` and `@shadcn/button`.
+Closable Tab, for example, names `@zui/unsaved-indicator` and `@shadcn/button`.
+
+A second item that names a shadcn primitive the first already installed, such as `@shadcn/sidebar`, finds that file
+changed and asks to overwrite it; a script or CI run, with no one to answer, skips it and still exits 0. Run such an
+add with `-o`, which overwrites, as in `pnpm dlx shadcn@latest add -o @zui/nav-sheet`.
 
 ## Colours
 

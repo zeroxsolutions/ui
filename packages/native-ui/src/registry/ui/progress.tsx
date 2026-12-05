@@ -1,5 +1,12 @@
 import * as ProgressPrimitive from '@rn-primitives/progress';
-import { createContext, useContext, useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useState,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import { View } from 'react-native';
 import { textOf } from '../lib/text-children';
 import { cn } from '../lib/utils';
@@ -65,7 +72,7 @@ function Progress({ className, value = 0, children, 'aria-label': ariaLabel, ...
 }
 
 /** The muted bar a Progress fills, the full width of its row; a Progress with children draws one itself. */
-function ProgressTrack({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ProgressTrack({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View
       className={cn('relative w-full flex-row items-center overflow-hidden cn-progress-track', className)}
@@ -87,7 +94,7 @@ function ProgressIndicator({ className, style, ...props }: ProgressPrimitive.Ind
   );
 }
 
-type ProgressLabelProps = ComponentProps<typeof Text>;
+type ProgressLabelProps = ComponentPropsWithRef<typeof Text>;
 
 /** What the progress is of, such as `Upload`, at the start of the row; its text names the progress bar. */
 function ProgressLabel({ className, children, ...props }: ProgressLabelProps): ReactNode {
@@ -106,7 +113,7 @@ function ProgressLabel({ className, children, ...props }: ProgressLabelProps): R
   );
 }
 
-type ProgressValueProps = Omit<ComponentProps<typeof Text>, 'children'> & {
+type ProgressValueProps = Omit<ComponentPropsWithRef<typeof Text>, 'children'> & {
   /** What to draw in place of the percentage, or a function of the percentage as text and the value. */
   children?: ReactNode | ((formattedValue: string, value: number) => ReactNode);
 };

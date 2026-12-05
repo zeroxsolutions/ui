@@ -1,7 +1,7 @@
 import type { DocJSON } from '../document/core/index.js';
 
 /**
- * Shared shapes for the chat composer surface (`ChatInput` + `ChatMessageView`).
+ * Shared shapes for the chat composer surface (`ChatInput` + `ChatMessageContent`).
  * These are presentational / data contracts only - a host app's richer domain
  * types (a directory record, a command registry entry) are structurally
  * assignable to them, so the surface imports no app state.
@@ -90,7 +90,7 @@ export type ComposerTokens = {
 /**
  * The structured payload emitted on submit and consumed by the read-only view.
  * `doc` is the canonical single-block document (the positional source of truth
- * `ChatMessageView` renders); `text` is the flattened human-readable line (each
+ * `ChatMessageContent` renders); `text` is the flattened human-readable line (each
  * pill as its literal token); `tokens` groups the committed tokens by kind,
  * typed from `ComposerTokenRegistry` and only carrying the kinds registered.
  */
@@ -99,6 +99,6 @@ export interface ChatMessagePayload {
   text: string;
   /** Committed tokens grouped by kind, typed and derived from the registry. */
   tokens: Partial<ComposerTokens>;
-  /** The canonical single-block document - what `ChatMessageView` renders. */
+  /** The canonical single-block document - what `ChatMessageContent` renders. */
   doc: DocJSON;
 }

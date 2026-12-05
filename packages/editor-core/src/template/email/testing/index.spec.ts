@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { RenderedBlock } from '../block.js';
+import type { LayoutInput } from '../layout.js';
 import { FIXTURE_LAYOUT_PROPS, FIXTURE_THEME } from '../fixtures.fixture.js';
 import { createEmailRenderer } from '../renderer.js';
 import { checkEmailRenderer } from './index.js';
@@ -70,13 +70,13 @@ describe('checkEmailRenderer', () => {
     ]);
   });
 
-  it('fails a layout that prints the subject raw', () => {
+  it('fails a layout that prints part of the subject raw, which the escape of the whole value misses', () => {
     const renderer = createEmailRenderer({
       theme: FIXTURE_THEME,
-      layout: ({ body, subject }: { body: RenderedBlock; subject: string; props: typeof FIXTURE_LAYOUT_PROPS }) => ({
-        html: `<h1>${subject}</h1>${body.html}`,
-        text: body.text,
-      }),
+      layout: ({ body, subject, h }: LayoutInput<typeof FIXTURE_LAYOUT_PROPS>) => [
+        h.raw({ markup: `<h1>${subject.slice('Probe '.length)}</h1>` }),
+        h.region('body', body),
+      ],
     });
     expect(checkEmailRenderer(renderer, { layoutProps: FIXTURE_LAYOUT_PROPS })).toContainEqual(
       expect.objectContaining({ problem: 'value-unescaped' }),
@@ -130,5 +130,15 @@ describe('checkEmailRenderer', () => {
       detail: 'https://elsewhere.invalid/',
       region: 'footer',
     });
+  });
+
+  it("lists the CSS of the renderer's sheets that common clients drop", () => {
+    const renderer = createEmailRenderer({ theme: FIXTURE_THEME, css: '.zx-callout{display:flex}' });
+    expect(checkEmailRenderer(renderer, { layoutProps: FIXTURE_LAYOUT_PROPS })).toEqual([
+      {
+        problem: 'stylesheet-unsupported',
+        warning: expect.objectContaining({ sheet: 0, property: 'display', feature: 'css-display-flex' }),
+      },
+    ]);
   });
 });

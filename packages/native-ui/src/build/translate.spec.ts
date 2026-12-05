@@ -1438,6 +1438,30 @@ describe('translateClasses for the questionnaire and trace', () => {
   );
 });
 
+describe("translateClasses for zui's keyboard focus rings", () => {
+  it.each([
+    ['cn-tree-item-focus-ring', ['focus-visible:ring-ring/50', 'focus-visible:ring-1'], ['border', 'border-ring/50']],
+    [
+      'cn-file-tree-item-focus-ring',
+      ['group-focus-visible/file-tree-item:ring-ring/30', 'group-focus-visible/file-tree-item:ring-2'],
+      ['border-ring/30', 'border-2'],
+    ],
+    [
+      'cn-pressable-card-trigger-focus-ring',
+      ['focus-visible:inset-ring-ring/50', 'focus-visible:inset-ring-3'],
+      ['border-ring/50', 'border-[3px]'],
+    ],
+  ] as const)("draws %s as a border of the ring's width and colour while focused", (name, classes, drawn) => {
+    for (const engine of ['nativewind', 'uniwind'] as const) {
+      expect(translateClasses(classes, engine, 'view', 'focused', { name })).toEqual({
+        classes: expect.arrayContaining([...drawn]),
+        unknown: [],
+      });
+      expect(translateClasses(classes, engine, 'view', '', { name })).toEqual({ classes: [], unknown: [] });
+    }
+  });
+});
+
 describe('translateClasses for the rings and offsets a component draws as a border or a length', () => {
   const STYLES = {
     vega: parseSlotMap(readFileSync(SNAPSHOT_PATH, 'utf8')),
@@ -1564,5 +1588,86 @@ describe('translateClasses for the slots luma, sera and rhea write in their own 
     for (const engine of ENGINES) {
       expect(slot(style, 'cn-toast', engine)).toEqual({ classes: [rounded], unknown: [] });
     }
+  });
+});
+
+/** zui's slots whose ring a device draws as a border, with the modifier a style puts it behind and its state. */
+const RING_SLOTS = [
+  { name: 'cn-floating-toolbar', before: '', state: '', ring: 'ring' },
+  { name: 'cn-editor-toolbar', before: '', state: '', ring: 'ring' },
+  { name: 'cn-collapsible-card-surface', before: '', state: '', ring: 'ring' },
+  { name: 'cn-unsaved-changes-toolbar', before: '', state: '', ring: 'ring' },
+  { name: 'cn-unsaved-changes-toolbar', before: 'data-[state=attention]:', state: 'state=attention', ring: 'ring' },
+  { name: 'cn-status-indicator', before: 'data-[tone=offline]:', state: 'tone=offline', ring: 'ring' },
+  { name: 'cn-pressable-card-trigger', before: 'hover:', state: 'hovered', ring: 'inset-ring' },
+  { name: 'cn-pressable-card-trigger-focus-ring', before: 'focus-visible:', state: 'focused', ring: 'inset-ring' },
+  { name: 'cn-tree-item-focus-ring', before: 'focus-visible:', state: 'focused', ring: 'ring' },
+  {
+    name: 'cn-file-tree-item-focus-ring',
+    before: 'group-focus-visible/file-tree-item:',
+    state: 'focused',
+    ring: 'ring',
+  },
+  { name: 'cn-avatar-picker-color-focus-ring', before: 'focus-visible:', state: 'focused', ring: 'ring' },
+  { name: 'cn-tab-bar-item-focus-ring', before: 'focus-visible:', state: 'focused', ring: 'ring' },
+  {
+    name: 'cn-tab-bar-indicator-focus-ring',
+    before: 'group-focus-visible/tab-bar-item:',
+    state: 'focused',
+    ring: 'ring',
+  },
+].flatMap((slot) => (['nativewind', 'uniwind'] as const).map((engine) => ({ ...slot, engine })));
+
+describe('a ring a device draws as a border', () => {
+  it.each(RING_SLOTS)('is as wide and of the colour $name rings $before for $engine', (slot) => {
+    const { name, before, state, ring, engine } = slot;
+    const drawn = (...utilities: string[]) =>
+      translateClasses(
+        utilities.map((utility) => `${before}${utility}`),
+        engine,
+        'view',
+        state,
+        { name },
+      );
+
+    for (const [width, border] of [
+      [ring, 'border'],
+      [`${ring}-1`, 'border'],
+      [`${ring}-2`, 'border-2'],
+      [`${ring}-3`, 'border-[3px]'],
+      [`${ring}-[5px]`, 'border-[5px]'],
+    ])
+      for (const colour of ['primary', 'destructive/40', 'red-500', '[#123456]'])
+        expect(drawn(width, `${ring}-${colour}`)).toEqual({ classes: [border, `border-${colour}`], unknown: [] });
+    expect(drawn(`${ring}-0`, `${ring}-primary`)).toEqual({ classes: ['border-0', 'border-primary'], unknown: [] });
+  });
+
+  it.each(RING_SLOTS)('is reported where no border draws what $name rings $before for $engine', (slot) => {
+    const { name, before, state, ring, engine } = slot;
+
+    for (const utility of [`${ring}-(--edge)`, `${ring}-[calc(1px+2%)]`, `${ring}-2!`, 'ring-offset-2'])
+      expect(translateClasses([`${before}${utility}`], engine, 'view', state, { name })).toEqual({
+        classes: [],
+        unknown: [`${before}${utility}`],
+      });
+  });
+
+  it.each(['nativewind', 'uniwind'] as const)(
+    'is inside its box already, where a style insets it, for %s',
+    (engine) => {
+      expect(
+        translateClasses(['data-[tone=offline]:ring-inset'], engine, 'view', 'tone=offline', {
+          name: 'cn-status-indicator',
+        }),
+      ).toEqual({ classes: [], unknown: [] });
+    },
+  );
+
+  it.each(['nativewind', 'uniwind'] as const)('keeps its colour of the dark theme for %s', (engine) => {
+    for (const name of ['cn-floating-toolbar', 'cn-unsaved-changes-toolbar'])
+      expect(translateClasses(['ring-2', 'dark:ring-primary'], engine, 'view', '', { name })).toEqual({
+        classes: ['border-2', 'border-border', 'dark:border-primary'],
+        unknown: [],
+      });
   });
 });

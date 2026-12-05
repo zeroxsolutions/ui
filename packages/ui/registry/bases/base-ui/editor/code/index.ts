@@ -1,11 +1,14 @@
 /**
- * The `code` editor surface — CodeMirror as a standalone, multi-file code
- * editor. `CodeEditor` / `CodeEditorContent` hold the open files and active
- * selection; `FileContentRouter` picks the viewer for a `RoutedFile` (code →
- * `CodeMirrorPane`, else a generic registry preview).
+ * The multi-file code editor. `MultiFileCodeEditor` and its parts hold the open files and the active one; `FileContent`
+ * draws one file in the view it is classified for.
  */
-export { CodeEditor, CodeEditorContent, useCodeEditor } from './code-editor';
-export type { CodeEditorContentProps, CodeEditorProps } from './code-editor';
+export {
+  MultiFileCodeEditor,
+  MultiFileCodeEditorContent,
+  MultiFileCodeEditorEmpty,
+  useMultiFileCodeEditor,
+} from './multi-file-code-editor';
+export type { MultiFileCodeEditorContentProps, MultiFileCodeEditorProps } from './multi-file-code-editor';
 
-export { FileContentRouter, fileView } from './file-content-router';
-export type { FileContentRouterProps, FileView, FileViewKind, RoutedFile } from './file-content-router';
+export { FileContent, fileView } from './file-content';
+export type { FileContentProps, FileView, FileViewKind, RoutedFile } from './file-content';

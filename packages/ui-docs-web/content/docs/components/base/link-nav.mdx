@@ -1,0 +1,82 @@
+---
+title: Link Nav
+description: Sections in a row of links, with the one the page is in marked.
+---
+
+<ExamplePreview name="link-nav-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/link-nav
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/current-page @zui/family-context @zui/host-provider
+```
+
+<Step>Copy the component into `components/navigation/link-nav.tsx`.</Step>
+
+<ComponentSource name="link-nav" title="components/navigation/link-nav.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { LinkNav, LinkNavItem } from '@/components/navigation/link-nav';
+```
+
+```tsx
+<LinkNav
+  items={[
+    { name: 'Guide', url: '/guide' },
+    { name: 'API', url: '/guide/api' },
+  ]}
+/>
+```
+
+The section marked is the deepest whose URL holds the page: on `/guide/api/client` it is API. A section at `/` is
+marked on the home page alone. The links and the path are the host's, so render it under a [`HostProvider`](/docs/host-provider).
+
+## API reference
+
+### LinkNav
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Main" until `aria-label` names it.
+
+| Prop      | Type                              | Default            |
+| --------- | --------------------------------- | ------------------ |
+| `items`   | `{ name: string; url: string }[]` |                    |
+| `current` | `string \| null`                  | read from the path |
+
+`current` is the `url` of the section to mark, or `null` to mark none. With no children it draws a `LinkNavItem` per
+section. It sets `data-slot="link-nav"`.
+
+### LinkNavItem
+
+Renders the host's link and takes every prop an `a` takes. It carries `aria-current="page"` while its `href` is the
+current section's `url`. It sets `data-slot="link-nav-item"`.

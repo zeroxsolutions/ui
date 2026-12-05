@@ -2,7 +2,7 @@
 
 import { Suspense, type ReactNode } from 'react';
 
-import { HomePageCode } from '@zeroxsolutions/ui/site/components/data-display/home-page-code';
+import { SourceCodeCard } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { DEFAULT_PLATFORM_STYLE } from '@zeroxsolutions/ui/site/constants/platform-styles';
 import { useCurrentStyle } from '@zeroxsolutions/ui/site/hooks/use-current-style';
 import { registryStyle } from '@zeroxsolutions/ui/site/lib/style-choice';
@@ -44,7 +44,7 @@ function NativeRegistryEntryCode({
     `  "@zui": "${origin}/r/styles/{style}/{name}.json"`,
     '}',
   ].join('\n');
-  return <HomePageCode code={code} language="json" />;
+  return <SourceCodeCard data-slot="native-registry-entry" code={code} language="json" />;
 }
 
 export { NativeRegistryEntry };

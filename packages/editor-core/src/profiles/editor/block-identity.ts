@@ -8,6 +8,7 @@ type EngineState = Editor['state'];
 type EngineNode = EngineState['doc'];
 type EngineTransaction = EngineState['tr'];
 type EngineSchema = EngineState['schema'];
+type EngineSlice = ReturnType<EngineNode['slice']>;
 
 /** What a host decides about the blocks it owns; getters, so a host changes them without a remount. */
 export interface BlockIdentityOptions {
@@ -24,7 +25,6 @@ interface Block {
   pos: number;
 }
 
-const LANE = 'emailLane';
 /**
  * Attributes the skeleton ignores: identity's own, the stored text an import keeps beside it, and a
  * button's label, which is text a translated locale changes; its `href` names a variable and stays.
@@ -48,15 +48,22 @@ function idOf(node: EngineNode): string | undefined {
   return typeof node.attrs.id === 'string' ? node.attrs.id : undefined;
 }
 
-/** The top-level blocks and the blocks directly inside a lane, in document order; a list item is content. */
+/**
+ * The top-level blocks and the blocks directly inside a lane or a section, in document order; a list item is
+ * content. A section is a container of blocks itself, where a columns block holds containers.
+ */
 function blocksOf(doc: EngineNode): Block[] {
   const blocks: Block[] = [];
   const visit = (parent: EngineNode, contentStart: number) => {
     parent.forEach((child, offset) => {
       const pos = contentStart + offset;
       if (carriesKey(child)) blocks.push({ node: child, pos });
+      if (child.type.spec.container) {
+        visit(child, pos + 1);
+        return;
+      }
       child.forEach((lane, laneOffset) => {
-        if (lane.type.name === LANE) visit(lane, pos + 1 + laneOffset + 1);
+        if (lane.type.spec.container) visit(lane, pos + 1 + laneOffset + 1);
       });
     });
   };
@@ -104,6 +111,46 @@ function skeletonOf(doc: EngineNode): string {
   return JSON.stringify(shape(doc));
 }
 
+/**
+ * Whether `tr` takes a block out of one place and puts the same block back in another, as a move or a swap does. A
+ * block put back leaves the skeleton as it was, and a list item or a block inside one carries no key, so neither the
+ * skeleton nor the keys see it move. A block replaced by another, as a paste over it or a change of a leaf's label
+ * makes, is not a move, and neither is a block put back in the slot of the replace it was taken from, as a paste of
+ * `[x, z]` over `[x, y]` puts back `x`.
+ */
+function movesBlock(tr: EngineTransaction): boolean {
+  // The whole blocks each step takes out and the closed blocks it puts in, each in its order within the step.
+  const steps = tr.steps.map((step, index) => {
+    const before = tr.docs[index];
+    const removed: EngineNode[] = [];
+    step.getMap().forEach((from, to) => {
+      before.nodesBetween(from, to, (node, pos) => {
+        if (node.isInline) return false;
+        if (pos < from || pos + node.nodeSize > to) return true;
+        removed.push(node);
+        return false;
+      });
+    });
+    // A replace carries the slice it puts in; a step that changes a mark or an attribute carries none.
+    const { slice } = step as { slice?: EngineSlice };
+    const added: (EngineNode | null)[] = [];
+    if (slice) {
+      const last = slice.content.childCount - 1;
+      slice.content.forEach((node, _, at) => {
+        const open = (at === 0 && slice.openStart > 0) || (at === last && slice.openEnd > 0);
+        added.push(open || node.isInline ? null : node);
+      });
+    }
+    return { removed, added };
+  });
+  return steps.some(({ removed: own, added }) =>
+    added.some(
+      (node, slot) =>
+        node !== null && !own[slot]?.eq(node) && steps.some(({ removed }) => removed.some((gone) => gone.eq(node))),
+    ),
+  );
+}
+
 function freshKey(taken: Set<string>): string {
   let key: string;
   do {
@@ -136,9 +183,11 @@ function keyOpeningContent(content: unknown, schema: EngineSchema): unknown {
   const taken = new Set<string>();
   const keyed = (node: NodeJSON): NodeJSON => {
     const spec = schema.nodes[node.type]?.spec.attrs;
-    const lanes = node.content?.map((child) =>
-      child.type === LANE ? { ...child, content: child.content?.map(keyed) } : child,
-    );
+    const lanes = schema.nodes[node.type]?.spec.container
+      ? node.content?.map(keyed)
+      : node.content?.map((child) =>
+          schema.nodes[child.type]?.spec.container ? { ...child, content: child.content?.map(keyed) } : child,
+        );
     const next = lanes ? { ...node, content: lanes } : { ...node };
     if (!spec || !('key' in spec)) return next;
     const key = next.attrs?.key;
@@ -154,7 +203,7 @@ function keyOpeningContent(content: unknown, schema: EngineSchema): unknown {
  * Gives every block (top-level or directly in a lane) a `key` unique in the document and keeps the
  * host's `id` on it across edits and moves; a pasted, duplicated or split-off block gets `id: null`
  * and a fresh key. `required` blocks cannot be removed, and `structure: 'locked'` refuses any change
- * to the blocks themselves; a host's content load passes both. Adds `assignBlockIds({ ids })`
+ * to the blocks themselves or their order; a host's content load passes both. Adds `assignBlockIds({ ids })`
  * (key -> id) and `deleteBlock`.
  */
 export function blockIdentity(options: BlockIdentityOptions = {}): EditorFeature {
@@ -175,7 +224,7 @@ export function blockIdentity(options: BlockIdentityOptions = {}): EditorFeature
         const after = idsOf(tr.doc);
         if (ids.some((id) => before.has(id) && !after.has(id))) return false;
       }
-      return !locked() || skeletonOf(state.doc) === skeletonOf(tr.doc);
+      return !locked() || (skeletonOf(state.doc) === skeletonOf(tr.doc) && !movesBlock(tr));
     },
     appendTransaction(trs, oldState, newState) {
       if (!trs.some((tr) => tr.docChanged)) return null;

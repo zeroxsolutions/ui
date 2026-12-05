@@ -1,67 +1,237 @@
 'use client';
 
+import { useCallback, useRef, type ComponentProps, type ReactNode } from 'react';
+import { Combobox as ComboboxPrimitive } from '@base-ui/react';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
-import { Toggle } from '@/registry/bases/base-ui/ui/toggle';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { Toggle, toggleVariants } from '@/registry/bases/base-ui/ui/toggle';
+import { TooltipTrigger } from '@/registry/bases/base-ui/ui/tooltip';
+import { EditorTooltip, EditorTooltipContent, EditorTooltipProvider } from './editor-tooltip';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
+import { useToolbarKeys } from '@/registry/bases/base-ui/hooks/use-toolbar-keys';
 import type { IEditor, ToolbarItem } from '@zeroxsolutions/editor-core/document/core/index';
-import { CHROME_ICON_CLASS, ChromeControl } from './chrome-icon';
+import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
+import type { AnimatedIconComponent } from './chrome-icon';
+import { ChromeControl } from './chrome-control';
 import { useEditorChanges } from './use-editor-changes';
 
-/**
- * The fixed/inline formatting toolbar (task 8.4), composed from the house
- * design-system `Toggle` (native pressed state) wrapped in a `Tooltip`, with a
- * `Separator` between groups. Each button dispatches its feature's command through
- * the `IEditor` façade and reflects `isActive(activeWhen)` as its pressed state —
- * no engine reference. Re-renders on every editor change via `useEditorChanges`.
- */
-export interface EditorToolbarProps {
-  editor: IEditor;
-  items: ToolbarItem[];
-  className?: string;
+/** Every string the toolbar draws. */
+interface EditorToolbarMessages {
+  /** The toolbar's accessible name, which tells it from another toolbar on the page. */
+  label: string;
 }
 
-export function EditorToolbar({ editor, items, className }: EditorToolbarProps) {
-  // Subscribe so pressed states track the selection.
+const DEFAULT_EDITOR_TOOLBAR_MESSAGES: EditorToolbarMessages = { label: 'Formatting' };
+
+/** What the toolbar hands the parts drawn inside it. */
+interface EditorToolbarState {
+  editor: IEditor;
+  /** Every control is disabled, as while the editor is out of sight. */
+  disabled: boolean;
+}
+
+const [EditorToolbarProvider, useEditorToolbar] = createFamilyContext<EditorToolbarState>('EditorToolbar');
+
+type EditorToolbarProps = Omit<ComponentProps<'div'>, 'children'> & {
+  editor: IEditor;
+  /** The editor's contributed items, drawn when no children are given, a `sep` id opening a group after a rule. */
+  items?: readonly ToolbarItem[];
+  /**
+   * Controls a host draws after the items, past a rule, such as an `EditorToolbarTrigger` that opens a list. They
+   * join the arrow-key order.
+   */
+  end?: ReactNode;
+  /** Disables every item and trigger, as while the editor is out of sight. */
+  disabled?: boolean;
+  /** The host's words for any string the toolbar draws; the rest stay English. `aria-label` names it over these. */
+  messages?: Partial<EditorToolbarMessages>;
+  /** The parts a host composes in place of the contributed items and `end`. */
+  children?: ReactNode;
+};
+
+/**
+ * The editor's formatting toolbar: a named toolbar of one Tab stop whose items dispatch their commands through the
+ * `IEditor` facade and show `isActive(activeWhen)` as pressed, drawn again on every editor change. Given no children
+ * it draws `items`, then `end` past a rule; given children it draws those, which a host composes from
+ * `EditorToolbarItem`, `EditorToolbarGroup`, `EditorToolbarSeparator`, `EditorToolbarTrigger` and its own buttons.
+ */
+function EditorToolbar({
+  editor,
+  items = [],
+  end,
+  disabled = false,
+  messages,
+  className,
+  children,
+  ref,
+  onFocus,
+  onKeyDown,
+  ...props
+}: EditorToolbarProps): ReactNode {
   useEditorChanges(editor);
+  const text = { ...DEFAULT_EDITOR_TOOLBAR_MESSAGES, ...messages };
+  const toolbar = useRef<HTMLDivElement>(null);
+  const { handlers } = useToolbarKeys(toolbar);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      toolbar.current = element;
+      if (typeof ref === 'function') ref(element);
+      else if (ref) ref.current = element;
+    },
+    [ref],
+  );
+
   return (
     <div
       role="toolbar"
+      aria-label={text.label}
       data-slot="editor-toolbar"
-      className={cn('cn-editor-toolbar flex flex-wrap items-center gap-0.5 bg-popover', className)}
+      aria-disabled={disabled || undefined}
+      className={cn('cn-editor-toolbar cn-editor-toolbar-surface flex flex-wrap items-center', className)}
+      {...props}
+      ref={attach}
+      // The host's handlers run first; one that calls `preventDefault` keeps the key from the toolbar.
+      onFocus={(event) => {
+        onFocus?.(event);
+        handlers.onFocus(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        handlers.onKeyDown(event);
+      }}
     >
-      <TooltipProvider>
-        {items.map((item, index) => {
-          const active = item.activeWhen ? editor.isActive(item.activeWhen) : false;
-          const separator = index > 0 && item.id.startsWith('sep');
-          return (
-            <span key={item.id} className="contents">
-              {separator && <Separator orientation="vertical" className="mx-0.5 h-5" />}
-              <ChromeControl
-                icon={item.icon}
-                fallback={item.title}
-                iconClassName={CHROME_ICON_CLASS}
-                render={(control) => (
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Toggle
-                          size="sm"
-                          pressed={active}
-                          aria-label={item.title}
-                          onPressedChange={() => editor.run(item.command, item.args)}
-                          {...control}
-                        />
-                      }
-                    />
-                    <TooltipContent>{item.title}</TooltipContent>
-                  </Tooltip>
-                )}
-              />
-            </span>
-          );
-        })}
-      </TooltipProvider>
+      <EditorToolbarProvider value={{ editor, disabled }}>
+        <EditorTooltipProvider>
+          {children ?? (
+            <>
+              {items.map((item, index) => (
+                <EditorToolbarItem key={item.id} item={item} separated={index > 0 && item.id.startsWith('sep')} />
+              ))}
+              {end && items.length > 0 && <EditorToolbarSeparator />}
+              {end}
+            </>
+          )}
+        </EditorTooltipProvider>
+      </EditorToolbarProvider>
     </div>
   );
 }
+
+/**
+ * One contributed item: a small toggle named and shown in a tooltip by its title, pressed while
+ * `isActive(activeWhen)`, running its command when pressed.
+ */
+function EditorToolbarItem({
+  item,
+  separated = false,
+  className,
+  ...props
+}: ComponentProps<'span'> & {
+  item: ToolbarItem;
+  /** Draws a rule before the item, as a `sep` id asks in the contributed order. */
+  separated?: boolean;
+}): ReactNode {
+  const { editor, disabled } = useEditorToolbar('EditorToolbarItem');
+  const active = item.activeWhen ? editor.isActive(item.activeWhen) : false;
+  return (
+    <span data-slot="editor-toolbar-item" className={cn('contents', className)} {...props}>
+      {separated && <EditorToolbarSeparator />}
+      <ChromeControl
+        icon={item.icon}
+        fallback={item.title}
+        iconSized="toolbar"
+        render={(control) => (
+          <EditorTooltip>
+            <TooltipTrigger
+              render={
+                <Toggle
+                  size="sm"
+                  pressed={active}
+                  disabled={disabled}
+                  aria-label={item.title}
+                  onPressedChange={() => editor.run(item.command, item.args)}
+                  {...control}
+                />
+              }
+            />
+            <EditorTooltipContent>{item.title}</EditorTooltipContent>
+          </EditorTooltip>
+        )}
+      />
+    </span>
+  );
+}
+
+/** Controls that belong together, named by the host, as a group with no name is not told apart from another. */
+type EditorToolbarGroupProps = ComponentProps<'div'> & ({ 'aria-label': string } | { 'aria-labelledby': string });
+
+/** Controls that belong together, named by the `aria-label` or `aria-labelledby` a host gives it. */
+function EditorToolbarGroup({ className, ...props }: EditorToolbarGroupProps): ReactNode {
+  useEditorToolbar('EditorToolbarGroup');
+  return (
+    <div role="group" data-slot="editor-toolbar-group" className={cn('flex items-center', className)} {...props} />
+  );
+}
+
+/** The rule between two groups of controls. */
+function EditorToolbarSeparator({ className, ...props }: ComponentProps<typeof Separator>): ReactNode {
+  useEditorToolbar('EditorToolbarSeparator');
+  return (
+    <Separator
+      data-slot="editor-toolbar-separator"
+      orientation="vertical"
+      className={cn('cn-editor-toolbar-separator data-vertical:self-center', className)}
+      {...props}
+    />
+  );
+}
+
+type EditorToolbarTriggerProps = ComboboxPrimitive.Trigger.Props & {
+  /** An animated icon component, played while the trigger holds the pointer or the focus. */
+  icon: AnimatedIconComponent;
+  /** Its accessible name and its tooltip. */
+  label: string;
+};
+
+/**
+ * The trigger of a `Combobox` placed in the toolbar, drawn as its items are: an icon at the toggle's small size,
+ * named by `label` and showing it as a tooltip, disabled with the toolbar. Render it inside the `Combobox` it opens.
+ */
+function EditorToolbarTrigger({ icon, label, className, ...props }: EditorToolbarTriggerProps): ReactNode {
+  const { disabled } = useEditorToolbar('EditorToolbarTrigger');
+  return (
+    <ChromeControl
+      icon={icon}
+      iconSized="toolbar"
+      render={({ children, ...control }) => (
+        <EditorTooltip>
+          <TooltipTrigger
+            render={
+              <ComboboxPrimitive.Trigger
+                data-slot="editor-toolbar-trigger"
+                className={cn(toggleVariants({ size: 'sm' }), className)}
+                // A combobox takes no name from its content.
+                aria-label={label}
+                disabled={disabled}
+                {...props}
+                {...control}
+              />
+            }
+          >
+            {children}
+          </TooltipTrigger>
+          <EditorTooltipContent>{label}</EditorTooltipContent>
+        </EditorTooltip>
+      )}
+    />
+  );
+}
+
+export {
+  DEFAULT_EDITOR_TOOLBAR_MESSAGES,
+  EditorToolbar,
+  EditorToolbarGroup,
+  EditorToolbarItem,
+  EditorToolbarSeparator,
+  EditorToolbarTrigger,
+};
+export type { EditorToolbarGroupProps, EditorToolbarMessages, EditorToolbarProps, EditorToolbarTriggerProps };

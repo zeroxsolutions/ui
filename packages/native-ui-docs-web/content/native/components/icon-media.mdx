@@ -7,7 +7,7 @@ description: A small square that holds one glyph, its background and its glyph t
 
 ## Installation
 
-<InstallCommand name="icon-media" />
+<AddCommand name="icon-media" />
 
 The CLI writes `components/general/icon-media.tsx` and installs [Icon](/native/components/nativewind/icon),
 [Text](/native/components/nativewind/text) and Utils.
@@ -42,7 +42,7 @@ press opens. For a field's own text label, use [Icon label](/native/components/n
 Takes every prop of React Native's `View`. The design system ships no tint for it; the caller's `className`
 supplies the colours. Its text classes, such as `text-muted-foreground`, go to the Icon and Text inside it, since
 a View draws no text colour, and the rest style the square. An Icon inside it with no `size-*` class of its own
-is drawn at `size-3`. With an `aria-label` it is one element for a screen reader, announced as an image.
+is drawn at the style's size. With an `aria-label` it is one element for a screen reader, announced as an image.
 
 ## Differences from the web
 

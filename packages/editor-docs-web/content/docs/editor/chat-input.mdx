@@ -3,7 +3,7 @@ title: Chat Input
 description: A one-line chat composer that turns @mentions and /commands into pills and hands the message to the host as a payload.
 ---
 
-<ComponentPreview name="chat-input-demo" />
+<ExamplePreview name="chat-input-demo" />
 
 ## Installation
 
@@ -35,7 +35,7 @@ pnpm add @tiptap/extension-placeholder @tiptap/react @tiptap/starter-kit @zeroxs
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add badge empty input-group item popover scroll-area utils @zui/lucide-arrow-up-icon @zui/document-editor @zui/editor-mention
+pnpm dlx shadcn@latest add badge input-group item popover utils @zui/lucide-arrow-up-icon @zui/document-editor @zui/editor-mention @zui/family-context
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -44,8 +44,8 @@ pnpm dlx shadcn@latest add badge empty input-group item popover scroll-area util
 
 <ComponentSource
   name="chat-input"
-  file="registry/bases/base-ui/editor/composer/chat-message-view.tsx"
-  title="components/editor/composer/chat-message-view.tsx"
+  file="registry/bases/base-ui/editor/composer/chat-message-content.tsx"
+  title="components/editor/composer/chat-message-content.tsx"
 />
 
 <ComponentSource
@@ -147,11 +147,41 @@ import { ChatInput } from '@/components/editor/composer/chat-input';
 
 ```tsx
 function Composer({ send }: { send: (payload: ChatMessagePayload) => void }) {
-  return <ChatInput placeholder="Message the group..." onSubmit={send} />;
+  return <ChatInput label="Message" placeholder="Message the group..." onSubmit={send} />;
 }
 ```
 
-Enter sends and clears the input, and Shift+Enter starts a new line. The payload carries the flattened `text`, the committed `tokens` grouped by kind, and the one-block `doc` that `ChatMessageView` draws, in `chat-message-view.tsx`.
+Enter sends and clears the input, and Shift+Enter starts a new line. While a trigger's menu is open, Enter picks the highlighted option instead, and does nothing while the options load, even with earlier ones still listed. A menu with no match, or whose source failed, lets Enter send; the source's error still reaches your page's `error` or `unhandledrejection` listeners. An Enter that ends an input method's composition neither sends nor picks. The payload carries the flattened `text`, the committed `tokens` grouped by kind, and the one-block `doc` that `ChatMessageContent` draws, in `chat-message-content.tsx`.
+
+### Parts
+
+Given no children, the input draws the editable line, then the actions holding Send. Place the parts yourself to add a control beside Send or to move it:
+
+```tsx
+import { ChatInput, ChatInputActions, ChatInputContent, ChatInputSend } from '@/components/editor/composer/chat-input';
+```
+
+```tsx
+<ChatInput label="Message" onSubmit={send}>
+  <ChatInputContent />
+  <ChatInputActions>
+    <AttachButton />
+    <ChatInputSend />
+  </ChatInputActions>
+</ChatInput>
+```
+
+### A sent message
+
+```tsx
+import { ChatMessageContent } from '@/components/editor/composer/chat-message-content';
+```
+
+```tsx
+<ChatMessageContent message={payload} />
+```
+
+It draws the message's `doc` through the same codecs the input edits with, so each pill looks as it did when typed. Pass the input's `triggers` to draw pills of triggers you added.
 
 ## API reference
 
@@ -159,10 +189,24 @@ Enter sends and clears the input, and Shift+Enter starts a new line. The payload
 
 | Prop          | Type                                    | Default        |
 | ------------- | --------------------------------------- | -------------- |
+| `label`       | `string`                                | -              |
 | `triggers`    | `ComposerTrigger[]`                     | `@` and `/`    |
 | `placeholder` | `string`                                | `'Message...'` |
 | `onSubmit`    | `(payload: ChatMessagePayload) => void` | -              |
 | `onReady`     | `(editor: IEditor) => void`             | -              |
-| `className`   | `string`                                | -              |
+| `children`    | `ReactNode`                             | -              |
 
-Give `triggers` a stable array: the editor is built from it once, on mount.
+`label` names the editable line, in a label hidden from sight. Give `triggers` a stable array: the editor is built from it and `placeholder` once, on mount. Every other prop goes to the `InputGroup` the input draws.
+
+### ChatInputContent, ChatInputActions, ChatInputSend
+
+`ChatInputContent` takes a `div`'s props, `ChatInputActions` an `InputGroupAddon`'s, and `ChatInputSend` an `InputGroupButton`'s, named "Send" unless given an `aria-label`.
+
+### ChatMessageContent
+
+| Prop       | Type                 | Default     |
+| ---------- | -------------------- | ----------- |
+| `message`  | `ChatMessagePayload` | -           |
+| `triggers` | `ComposerTrigger[]`  | `@` and `/` |
+
+Every other prop goes to the `div` it draws.

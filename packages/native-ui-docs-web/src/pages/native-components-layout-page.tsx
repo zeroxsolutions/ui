@@ -1,19 +1,18 @@
-import type { Root } from 'fumadocs-core/page-tree';
 import type { ReactNode } from 'react';
 
-import { DocsColumns } from '@zeroxsolutions/ui/site/components/layout/docs-columns';
-import { DocsSidebar } from '@zeroxsolutions/ui/site/components/navigation/docs-sidebar';
+import { SiteDocs } from '@zeroxsolutions/ui/site/components/layout/site-docs';
+import type { DocsPageGroup } from '@zeroxsolutions/ui/site/lib/docs-pages';
 
 interface NativeComponentsLayoutPageProps {
-  /** The native tree under the page's engine, which the sidebar lists. */
-  tree: Root;
+  /** The native pages under the page's engine, which the sidebar lists. */
+  groups: readonly DocsPageGroup[];
   /** The component page beside the sidebar. */
   children: ReactNode;
 }
 
 /** The native sidebar beside each component page, its component links under the page's engine. */
-function NativeComponentsLayoutPage({ tree, children }: NativeComponentsLayoutPageProps): ReactNode {
-  return <DocsColumns sidebar={<DocsSidebar tree={tree} />}>{children}</DocsColumns>;
+function NativeComponentsLayoutPage({ groups, children }: NativeComponentsLayoutPageProps): ReactNode {
+  return <SiteDocs groups={groups}>{children}</SiteDocs>;
 }
 
 export { NativeComponentsLayoutPage };

@@ -97,6 +97,6 @@ describe('rehypeDocsCode', () => {
   });
 
   it('fails the page on a name the examples index lacks', async () => {
-    await expect(run(jsx('ComponentPreview', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
+    await expect(run(jsx('ExamplePreview', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
   });
 });

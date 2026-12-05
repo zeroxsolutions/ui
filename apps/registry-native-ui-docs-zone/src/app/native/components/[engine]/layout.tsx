@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { NativeComponentsLayoutPage } from '@zeroxsolutions/native-ui-docs-web/pages/native-components-layout-page';
 import { NATIVE_ENGINES } from '@zeroxsolutions/ui/site/constants/native-engines';
-import { nativePageTree } from '@/lib/native-source';
+import { nativePageGroups } from '@/lib/native-source';
 
 export default async function NativeComponentsLayout({
   params,
@@ -16,5 +16,5 @@ export default async function NativeComponentsLayout({
   const engine = NATIVE_ENGINES.find((known) => known === segment);
   if (!engine) notFound();
 
-  return <NativeComponentsLayoutPage tree={nativePageTree(engine)}>{children}</NativeComponentsLayoutPage>;
+  return <NativeComponentsLayoutPage groups={nativePageGroups(engine)}>{children}</NativeComponentsLayoutPage>;
 }

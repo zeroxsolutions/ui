@@ -20,6 +20,7 @@ export type {
   FocusPosition,
   IEditor,
   TriggerBoundary,
+  TriggerListbox,
   TriggerQuery,
 } from './editor.js';
 export type { CommandDescriptor, CommandMap } from './command.js';

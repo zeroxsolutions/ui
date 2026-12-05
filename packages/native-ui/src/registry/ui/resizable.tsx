@@ -19,11 +19,11 @@ import {
   View,
   type AccessibilityActionEvent,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useFocusVisible } from '../lib/focus-visible';
 import { cn } from '../lib/utils';
@@ -57,7 +57,10 @@ type ResizableSize = number | string;
 interface ResizableGroupImperativeHandle {
   /** Each panel's size, by its id, as a percentage of the group. */
   getLayout: () => ResizableLayout;
-  /** Sets each panel's size, by its id, held to the panels' limits; returns the layout applied. */
+  /**
+   * Sets each panel's size, by its id, held to the panels' limits; returns the layout applied. Called before the group
+   * is laid out, it is made again, after any move before it, once the group's size is known.
+   */
   setLayout: (layout: ResizableLayout) => ResizableLayout;
 }
 
@@ -450,8 +453,8 @@ function ResizablePanelGroup({
   const [handlesSize, setHandlesSize] = useState(0);
   const panels = useRef(new Map<string, PanelEntry>());
   const handles = useRef(new Set<HandleEntry>());
-  // The layout in panel order, the ids and limits it was made for, the group's size then, and the layout
-  // last settled, from which a drag is measured and which `onLayoutChanged` last reported.
+  // The layout in panel order, the ids and limits it was made for, the group's size then, and the layout last
+  // settled, from which a drag is measured and which `onLayoutChanged` last reported.
   const state = useRef({
     ids: [] as readonly string[],
     limits: [] as readonly Limits[],
@@ -460,6 +463,9 @@ function ResizablePanelGroup({
     settled: [] as readonly number[],
     drag: undefined as { pivots: readonly [number, number]; initial: readonly number[]; groupSize: number } | undefined,
   });
+  // What moved the panels while the group's size is unknown, a person or a call through a ref: a size in px reads
+  // only then, so the moves are made again, in order, on the layout it gives.
+  const early = useRef<(() => void)[]>([]);
   const callbacks = useRef({ onLayoutChange, onLayoutChanged, startLayout });
   callbacks.current = { onLayoutChange, onLayoutChanged, startLayout };
 
@@ -508,12 +514,19 @@ function ResizablePanelGroup({
     if (size !== undefined) callbacks.current.onLayoutChanged?.(named, meta);
   };
 
+  /** Makes a move, and keeps it while the group's size is unknown. */
+  const move = (change: () => void): void => {
+    if (state.current.groupSize === undefined) early.current.push(change);
+    change();
+  };
+
   useLayoutEffect(() => {
     const entries = ordered();
     const ids = entries.map((entry) => entry.id);
     const limits = entries.map((entry) => limitsOf(entry, groupSize));
     const was = state.current;
-    const fresh = !sameEntries(was.ids, ids) || (was.groupSize === undefined && groupSize !== undefined);
+    const replaced = !sameEntries(was.ids, ids);
+    const fresh = replaced || (was.groupSize === undefined && groupSize !== undefined);
     let next: readonly number[];
     if (fresh) {
       const given = callbacks.current.startLayout;
@@ -524,7 +537,19 @@ function ResizablePanelGroup({
     }
     next = validated(next, limits);
     const resized = was.groupSize !== groupSize;
-    state.current = { ...was, ids, limits, groupSize };
+    // The panels a move was made on are not the ones there now.
+    if (replaced) early.current = [];
+    state.current = { ...was, ids, limits, drag: replaced ? undefined : was.drag };
+    if (fresh && groupSize !== undefined && early.current.length > 0) {
+      // The group's size is not set yet, so none of these is reported.
+      const changes = early.current;
+      early.current = [];
+      for (const entry of entries) entry.expandTo = undefined;
+      state.current.sizes = next;
+      for (const change of changes) change();
+      next = state.current.sizes;
+    }
+    state.current.groupSize = groupSize;
     // A fresh layout is drawn and reported whole, as on mount, even where it matches the one before.
     if (fresh) Object.assign(state.current, { sizes: [], settled: [] });
     apply(next);
@@ -536,6 +561,12 @@ function ResizablePanelGroup({
 
   const pivotsAround = (order: number): readonly [number, number] | undefined => {
     const entries = ordered();
+    // A panel that came or left is in the layout only once the group has made it again.
+    const laidOut = sameEntries(
+      entries.map((entry) => entry.id),
+      state.current.ids,
+    );
+    if (!laidOut) return undefined;
     const before = entries.filter((entry) => entry.order < order).length - 1;
     if (before < 0 || before + 1 >= entries.length) return undefined;
     return [before, before + 1];
@@ -573,6 +604,18 @@ function ResizablePanelGroup({
     const { limits, sizes: current } = state.current;
     apply(validated(adjusted({ delta, initial: current, limits, pivots, previous: current, trigger }), limits));
     settle({ isUserInteraction: true });
+  };
+
+  const toggleCollapse = (order: number): void => {
+    const pivots = pivotsAround(order);
+    if (disabled || pivots === undefined) return;
+    const [before] = pivots;
+    const { ids, limits, sizes: current } = state.current;
+    const { collapsible, collapsedSize, minSize } = limits[before];
+    if (!collapsible) return;
+    const target =
+      collapsedSize === current[before] ? (panels.current.get(ids[before])?.expandTo ?? minSize) : collapsedSize;
+    resizeBy(order, target - current[before], 'keyboard');
   };
 
   const context: ResizableGroupContextValue = {
@@ -655,18 +698,8 @@ function ResizablePanelGroup({
       state.current.drag = undefined;
       settle({ isUserInteraction: true });
     },
-    resizeBy: (order, delta) => resizeBy(order, delta, 'keyboard'),
-    toggleCollapse: (order) => {
-      const pivots = pivotsAround(order);
-      if (disabled || pivots === undefined) return;
-      const [before] = pivots;
-      const { ids, limits, sizes: current } = state.current;
-      const { collapsible, collapsedSize, minSize } = limits[before];
-      if (!collapsible) return;
-      const target =
-        collapsedSize === current[before] ? (panels.current.get(ids[before])?.expandTo ?? minSize) : collapsedSize;
-      resizeBy(order, target - current[before], 'keyboard');
-    },
+    resizeBy: (order, delta) => move(() => resizeBy(order, delta, 'keyboard')),
+    toggleCollapse: (order) => move(() => toggleCollapse(order)),
     resetAround: (order) => {
       const pivots = pivotsAround(order);
       if (disabled || pivots === undefined) return;
@@ -687,19 +720,21 @@ function ResizablePanelGroup({
       const limitsAt = (): Limits | undefined => state.current.limits[indexOf()];
       const sizeAt = (): number => state.current.sizes[indexOf()] ?? 0;
       return {
-        collapse: () => {
-          const limits = limitsAt();
-          if (!limits?.collapsible || sizeAt() === limits.collapsedSize) return;
-          const entry = panels.current.get(panelId);
-          if (entry) entry.expandTo = sizeAt();
-          resizePanel(panelId, limits.collapsedSize, { isUserInteraction: false });
-        },
-        expand: () => {
-          const limits = limitsAt();
-          if (!limits?.collapsible || sizeAt() !== limits.collapsedSize) return;
-          const size = panels.current.get(panelId)?.expandTo ?? limits.minSize;
-          resizePanel(panelId, size === 0 ? 1 : size, { isUserInteraction: false });
-        },
+        collapse: () =>
+          move(() => {
+            const limits = limitsAt();
+            if (!limits?.collapsible || sizeAt() === limits.collapsedSize) return;
+            const entry = panels.current.get(panelId);
+            if (entry) entry.expandTo = sizeAt();
+            resizePanel(panelId, limits.collapsedSize, { isUserInteraction: false });
+          }),
+        expand: () =>
+          move(() => {
+            const limits = limitsAt();
+            if (!limits?.collapsible || sizeAt() !== limits.collapsedSize) return;
+            const size = panels.current.get(panelId)?.expandTo ?? limits.minSize;
+            resizePanel(panelId, size === 0 ? 1 : size, { isUserInteraction: false });
+          }),
         getSize: () => ({
           asPercentage: sizeAt(),
           inPixels: (sizeAt() / 100) * (state.current.groupSize ?? 0),
@@ -723,18 +758,20 @@ function ResizablePanelGroup({
     () => ({
       getLayout: () => keyed(state.current.ids, state.current.sizes),
       setLayout: (next) => {
-        const { ids, limits } = state.current;
-        apply(
-          validated(
-            ids.map((panelId) => next[panelId] ?? 0),
-            limits,
-          ),
-        );
-        settle({ isUserInteraction: false });
-        return keyed(ids, state.current.sizes);
+        move(() => {
+          const { ids, limits } = state.current;
+          apply(
+            validated(
+              ids.map((panelId) => next[panelId] ?? 0),
+              limits,
+            ),
+          );
+          settle({ isUserInteraction: false });
+        });
+        return keyed(state.current.ids, state.current.sizes);
       },
     }),
-    // `apply` and `settle` read the group's state from refs, so the handle stays the same object.
+    // `move`, `apply` and `settle` read the group's state from refs, so the handle stays the same object.
     [],
   );
 
@@ -869,17 +906,18 @@ function ResizablePanel({
   );
 }
 
-type ResizableHandleProps = Omit<ViewProps, 'id' | 'role'> & {
-  /** Draws a grip on the handle. */
-  withHandle?: boolean;
-  /** Blocks resizing by this handle; the panels either side may still move as another handle drags them. */
-  disabled?: boolean;
-  /** Keeps a double tap or double click from resetting the panel before the handle to its `defaultSize`. */
-  disableDoubleClick?: boolean;
-  elementRef?: Ref<ViewInstance>;
-  /** Identifies the handle; a generated one when left out. */
-  id?: string | number;
-};
+type ResizableHandleProps = Omit<ViewProps, 'id' | 'role'> &
+  Pick<KeyDownProps, 'onKeyDown'> & {
+    /** Draws a grip on the handle. */
+    withHandle?: boolean;
+    /** Blocks resizing by this handle; the panels either side may still move as another handle drags them. */
+    disabled?: boolean;
+    /** Keeps a double tap or double click from resetting the panel before the handle to its `defaultSize`. */
+    disableDoubleClick?: boolean;
+    elementRef?: Ref<ViewInstance>;
+    /** Identifies the handle; a generated one when left out. */
+    id?: string | number;
+  };
 
 /**
  * The browser's own handling a handle turns off, and the cursor it shows: a drag on the handle would
@@ -1025,7 +1063,7 @@ function ResizableHandle({
       onResponderMove={onResponderMove}
       onResponderRelease={onResponderEnd}
       onResponderTerminate={() => onResponderEnd(undefined)}
-      onKeyDown={handleKeyDown}
+      {...({ onKeyDown: handleKeyDown } satisfies KeyDownProps)}
       onFocus={(event) => {
         focusVisibleOnFocus(event);
         onFocus?.(event);
