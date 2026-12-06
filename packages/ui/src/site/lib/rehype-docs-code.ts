@@ -6,7 +6,7 @@ import { parseCodeBlockAttributes } from 'fumadocs-core/mdx-plugins/codeblock-ut
 // An app's fumadocs-mdx bundles this module into its `source.config.ts` and leaves a package's import to
 // Node, which cannot load a `.tsx` through `@zeroxsolutions/ui`'s exports; it resolves no path alias of
 // this package either. A relative path is bundled with it.
-import { DEFAULT_PLATFORM_STYLE, PLATFORM_STYLES } from '../constants/platform-styles';
+import { DEFAULT_DOCS_STYLE, DOCS_STYLES } from '../constants/docs-styles';
 import { Index } from '../../../registry/bases/base-ui/examples/__index__';
 import { highlightToLines } from '../../../registry/bases/base-ui/lib/shiki';
 import { packHighlightLines } from './packed-lines';
@@ -29,7 +29,7 @@ interface HastNode {
 }
 
 /** The components whose source this step reads and highlights for them. */
-const SOURCE_COMPONENTS = new Set(['ComponentPreview', 'BlockPreview', 'ComponentSource', 'NativePreview']);
+const SOURCE_COMPONENTS = new Set(['ExamplePreview', 'BlockPreview', 'ComponentSource', 'NativeDemoSource']);
 
 /**
  * Where the web registry's package sits, relative to the app, which is where the build runs. The paths
@@ -64,7 +64,7 @@ function stringAttribute(node: HastNode, name: string): string | undefined {
 }
 
 /**
- * The file a `ComponentPreview`, `BlockPreview` or `ComponentSource` shows: its demo's or item's first
+ * The file a `ExamplePreview`, `BlockPreview` or `ComponentSource` shows: its demo's or item's first
  * file, or the one `file` names. Throws for a name the examples index lacks or a file the item does not
  * ship, so a page naming either fails its build.
  */
@@ -77,8 +77,8 @@ function sourceFileOf(name: string, file?: string): string {
 }
 
 /**
- * The file a `NativePreview` shows: its demo in native-ui's examples. Throws for a name that is not a
- * demo's, so a page naming one fails its build.
+ * The file a `NativeDemoSource` shows: its demo in native-ui's examples. Throws for a
+ * name that is not a demo's, so a page naming one fails its build.
  */
 export async function nativeDemoSourceOf(name: string): Promise<string> {
   const path = NATIVE_DEMO_NAME.test(name) ? join(process.cwd(), NATIVE_EXAMPLES_DIR, `${name}.tsx`) : undefined;
@@ -113,7 +113,7 @@ async function highlightFence(pre: HastNode): Promise<void> {
  */
 async function styledSources(name: string, path: string): Promise<Record<string, string>> {
   const sources: Record<string, string> = {};
-  for (const style of PLATFORM_STYLES.web) {
+  for (const style of DOCS_STYLES) {
     const json = join(process.cwd(), STYLES_DIR, `base-${style}`, `${name}.json`);
     const item = JSON.parse(await readFile(json, 'utf8')) as { files?: { path: string; content?: string }[] };
     const content = item.files?.find((file) => file.path === path)?.content;
@@ -127,7 +127,7 @@ async function highlightSource(element: HastNode): Promise<void> {
   const name = stringAttribute(element, 'name') ?? '';
   let path: string;
   let code: string;
-  if (element.name === 'NativePreview') {
+  if (element.name === 'NativeDemoSource') {
     path = `${name}.tsx`;
     code = (await nativeDemoSourceOf(name)).trimEnd();
   } else {
@@ -140,10 +140,10 @@ async function highlightSource(element: HastNode): Promise<void> {
   // in place of the source, and every other style's, highlighted, for the page to show the picker's.
   if (element.name === 'ComponentSource' && SLOT.test(code)) {
     const sources = await styledSources(name, path);
-    code = sources[DEFAULT_PLATFORM_STYLE.web];
+    code = sources[DEFAULT_DOCS_STYLE];
     const others: Record<string, { code: string; lines: string }> = {};
     for (const [style, source] of Object.entries(sources)) {
-      if (style === DEFAULT_PLATFORM_STYLE.web || source === code) continue;
+      if (style === DEFAULT_DOCS_STYLE || source === code) continue;
       others[style] = { code: source, lines: await highlighted(source, language) };
     }
     styled.push({ type: 'mdxJsxAttribute', name: 'styleSources', value: JSON.stringify(others) });
@@ -160,11 +160,10 @@ async function highlightSource(element: HastNode): Promise<void> {
 /**
  * Highlights a docs page's code as the page compiles, with the registry's own highlighter, so nothing
  * the server runs to render a page imports Shiki. A fence's `pre` gets its `title` from the fence's
- * meta and its tokenized `lines`, packed by `packHighlightLines`. A `ComponentPreview`, `BlockPreview`,
- * `ComponentSource` or native page's `NativePreview` gets the source of the file it shows as `code`, its
- * `language`, and its `lines`, packed the same;
- * a `ComponentSource` of a file that writes slots gets the default style's code, and every other style's
- * that differs as `styleSources`. It runs after fumadocs has kept
+ * meta and its tokenized `lines`, packed by `packHighlightLines`. A `ExamplePreview`, `BlockPreview`,
+ * `ComponentSource` or `NativeDemoSource` gets the source of the file it shows as `code`, its `language`,
+ * and its `lines`, packed the same; a `ComponentSource` of a file that writes slots gets the default
+ * style's code, and every other style's that differs as `styleSources`. It runs after fumadocs has kept
  * the page's Markdown, so none of this reaches the page's `.md`. A demo's source is read once, as its
  * page compiles, so under `next dev` an edited demo shows its old source until the page's `.mdx` is saved.
  */

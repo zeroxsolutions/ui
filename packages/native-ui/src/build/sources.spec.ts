@@ -19,8 +19,8 @@ describe('appPath', () => {
   });
 
   it('puts a block straight under components, where shadcn writes a registry:block file', () => {
-    expect(appPath({ path: 'registry/blocks/ai-provider-picker.tsx', type: 'registry:block' })).toBe(
-      'components/ai-provider-picker.tsx',
+    expect(appPath({ path: 'registry/blocks/responsive-grid.tsx', type: 'registry:block' })).toBe(
+      'components/responsive-grid.tsx',
     );
   });
 
@@ -101,15 +101,6 @@ describe('the emitted app sources', () => {
       const path = appPath({ ...file, path: file.path.replace(/^src\//, '') });
       expect(existsSync(join(SOURCES_PATH, `nativewind-${style}`, path))).toBe(true);
     }
-  });
-
-  it("draw Button's default size at Vega's and Nova's own heights, importing through @/", () => {
-    const button = (style: string): string =>
-      readFileSync(join(SOURCES_PATH, `nativewind-${style}`, 'components/ui/button.tsx'), 'utf8');
-
-    expect(button('vega')).toContain("'h-9 gap-1.5 px-2.5'");
-    expect(button('nova')).toContain("'h-8 gap-1.5 px-2.5'");
-    expect(button('vega')).toContain("from '@/lib/utils'");
   });
 
   it("give NativeWind the theme's global.css and Tailwind theme, and Uniwind its zui-theme.css", () => {

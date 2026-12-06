@@ -3,7 +3,7 @@ title: Editor Math
 description: Inline and block formulas written in LaTeX, drawn by KaTeX, with a symbol palette while editing.
 ---
 
-<ComponentPreview name="editor-math-demo" />
+<ExamplePreview name="editor-math-demo" />
 
 ## Installation
 
@@ -41,7 +41,7 @@ pnpm add @zeroxsolutions/editor-core katex lucide-react zod
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button card input-group popover separator tabs utils @zui/lucide-check-icon @zui/collapsible-card @zui/copy-button @zui/editor-code-mirror @zui/lucide-eye-icon @zui/math-editor @zui/lucide-omega-icon @zui/lucide-pencil-line-icon @zui/lucide-radical-icon @zui/lucide-sigma-icon @zui/lucide-x-icon
+pnpm dlx shadcn@latest add button card input-group popover separator tabs @zui/lucide-check-icon @zui/collapsible-card @zui/copy-button @zui/editor-code-mirror @zui/lucide-eye-icon @zui/math-editor @zui/lucide-omega-icon @zui/lucide-pencil-line-icon @zui/lucide-radical-icon @zui/lucide-sigma-icon @zui/lucide-x-icon
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -75,20 +75,20 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { math } from '@/components/editor/document/features/math';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), math()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
 `math` adds `mathInline`, a formula inside a line of text, and `mathBlock`, a formula on its own line, both written in LaTeX in the `latex` attribute and drawn by KaTeX. Its slash items are "Inline math" and "Math block", and the commands `insertMathInline` and `insertMathBlock` take an optional `latex`.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -96,4 +96,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import {
@@ -125,7 +126,7 @@ interface WebWindow {
   removeEventListener(type: 'keydown', listener: (event: WebKeyEvent) => void): void;
 }
 
-type SidebarProviderProps = ComponentProps<typeof View> & {
+type SidebarProviderProps = ComponentPropsWithRef<typeof View> & {
   /** Whether the panel starts open, when the provider holds its own state. */
   defaultOpen?: boolean;
   /** Whether the panel is open, when its owner holds the state; follow `onOpenChange` to change it. */
@@ -197,7 +198,7 @@ function SidebarProvider({
   );
 }
 
-type SidebarProps = ComponentProps<typeof View> & {
+type SidebarProps = ComponentPropsWithRef<typeof View> & {
   /** The edge the panel is attached to, and the sheet slides in from. */
   side?: 'left' | 'right';
   /** `floating` draws the panel as a card, `inset` sets the SidebarInset beside it as a card. */
@@ -419,7 +420,7 @@ function SidebarRail({ className, style, ...props }: SidebarRailProps): ReactNod
   );
 }
 
-type SidebarInsetProps = ComponentProps<typeof View>;
+type SidebarInsetProps = ComponentPropsWithRef<typeof View>;
 
 /** The screen beside the sidebar, announced as the main content; a card with room around it by an inset Sidebar. */
 function SidebarInset({ className, ...props }: SidebarInsetProps): ReactNode {
@@ -446,7 +447,7 @@ function SidebarInput({ className, ...props }: SidebarInputProps): ReactNode {
   return <Input className={cn('cn-sidebar-input', className)} {...props} />;
 }
 
-type SidebarSectionProps = ComponentProps<typeof View>;
+type SidebarSectionProps = ComponentPropsWithRef<typeof View>;
 
 /** The top of the sidebar, above its SidebarContent. */
 function SidebarHeader({ className, ...props }: SidebarSectionProps): ReactNode {
@@ -465,7 +466,7 @@ function SidebarSeparator({ className, ...props }: SidebarSeparatorProps): React
   return <Separator className={cn('w-auto cn-sidebar-separator', className)} {...props} />;
 }
 
-type SidebarContentProps = ComponentProps<typeof ScrollView>;
+type SidebarContentProps = ComponentPropsWithRef<typeof ScrollView>;
 
 /** The sidebar's groups, scrolling between its header and footer; a rail of icons does not scroll. */
 function SidebarContent({ className, contentContainerClassName, ...props }: SidebarContentProps): ReactNode {
@@ -486,7 +487,7 @@ function SidebarGroup({ className, ...props }: SidebarSectionProps): ReactNode {
   return <View className={cn('relative w-full min-w-0 flex-col cn-sidebar-group', className)} {...props} />;
 }
 
-type SidebarGroupLabelProps = ComponentProps<typeof View> & {
+type SidebarGroupLabelProps = ComponentPropsWithRef<typeof View> & {
   /** Renders the single child with the label's props and classes merged on. */
   asChild?: boolean;
 };
@@ -813,7 +814,7 @@ function SidebarMenuBadge({ className, children, ...props }: SidebarSectionProps
   );
 }
 
-type SidebarMenuSkeletonProps = ComponentProps<typeof View> & {
+type SidebarMenuSkeletonProps = ComponentPropsWithRef<typeof View> & {
   /** Draws a square placeholder for the icon before the text's. */
   showIcon?: boolean;
 };
@@ -875,7 +876,9 @@ function SidebarMenuSubButton({
           role="link"
           accessibilityState={{ ...accessibilityState, selected: isActive }}
           className={cn(
-            'min-w-0 flex-row items-center overflow-hidden disabled:opacity-50 cn-sidebar-menu-sub-button',
+            'min-w-0 flex-row items-center overflow-hidden cn-sidebar-menu-sub-button',
+            // A link is drawn as an `a`, which a `disabled:` compiled to `:disabled` on the web never matches.
+            props.disabled === true && 'opacity-50',
             isActive && 'cn-sidebar-menu-sub-button@selected',
             className,
           )}

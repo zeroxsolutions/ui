@@ -43,7 +43,15 @@ const COMPONENTS = [
   },
 ] as const;
 
-function ListItem({ title, children, className }: { title: string; children: string; className?: string }): ReactNode {
+function NavigationMenuDemoListItem({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: string;
+  className?: string;
+}): ReactNode {
   return (
     <View className={className}>
       <NavigationMenuLink>
@@ -66,9 +74,15 @@ function NavigationMenuDemo(): ReactNode {
           <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
           <NavigationMenuContent>
             <View className="w-96 max-w-full">
-              <ListItem title="Introduction">Re-usable components built with Tailwind CSS.</ListItem>
-              <ListItem title="Installation">How to install dependencies and structure your app.</ListItem>
-              <ListItem title="Typography">Styles for headings, paragraphs, lists...etc</ListItem>
+              <NavigationMenuDemoListItem title="Introduction">
+                Re-usable components built with Tailwind CSS.
+              </NavigationMenuDemoListItem>
+              <NavigationMenuDemoListItem title="Installation">
+                How to install dependencies and structure your app.
+              </NavigationMenuDemoListItem>
+              <NavigationMenuDemoListItem title="Typography">
+                Styles for headings, paragraphs, lists...etc
+              </NavigationMenuDemoListItem>
             </View>
           </NavigationMenuContent>
         </NavigationMenuItem>
@@ -77,9 +91,9 @@ function NavigationMenuDemo(): ReactNode {
           <NavigationMenuContent>
             <View className="w-[400px] max-w-full gap-2 md:w-[500px] md:flex-row md:flex-wrap md:gap-0 lg:w-[600px]">
               {COMPONENTS.map((component) => (
-                <ListItem key={component.title} title={component.title} className="md:w-1/2">
+                <NavigationMenuDemoListItem key={component.title} title={component.title} className="md:w-1/2">
                   {component.description}
-                </ListItem>
+                </NavigationMenuDemoListItem>
               ))}
             </View>
           </NavigationMenuContent>

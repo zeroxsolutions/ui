@@ -10,7 +10,7 @@ import { Text } from '@/components/ui/text';
 const me = 'https://ui.shadcn.com/avatars/10.png';
 const rabbit = 'https://ui.shadcn.com/avatars/02.png';
 
-function MeAvatar(): ReactNode {
+function MessageDemoOwnAvatar(): ReactNode {
   return (
     <MessageAvatar>
       <Avatar alt="@me">
@@ -23,7 +23,7 @@ function MeAvatar(): ReactNode {
   );
 }
 
-function RabbitAvatar(): ReactNode {
+function MessageDemoOtherAvatar(): ReactNode {
   return (
     <MessageAvatar>
       <Avatar alt="@rabbit">
@@ -40,7 +40,7 @@ function MessageDemo(): ReactNode {
   return (
     <View className="w-full max-w-sm gap-6">
       <Message align="end">
-        <MeAvatar />
+        <MessageDemoOwnAvatar />
         <MessageContent>
           <Bubble>
             <BubbleContent>Deploying to prod real quick.</BubbleContent>
@@ -48,7 +48,7 @@ function MessageDemo(): ReactNode {
         </MessageContent>
       </Message>
       <Message>
-        <RabbitAvatar />
+        <MessageDemoOtherAvatar />
         <MessageContent>
           <Bubble variant="muted">
             <BubbleContent>It's 4:55 PM. On a Friday.</BubbleContent>
@@ -56,7 +56,7 @@ function MessageDemo(): ReactNode {
         </MessageContent>
       </Message>
       <Message align="end">
-        <MeAvatar />
+        <MessageDemoOwnAvatar />
         <MessageContent>
           <Bubble>
             <BubbleContent>It's a one-line change.</BubbleContent>
@@ -65,7 +65,7 @@ function MessageDemo(): ReactNode {
         </MessageContent>
       </Message>
       <Message>
-        <RabbitAvatar />
+        <MessageDemoOtherAvatar />
         <MessageContent>
           <BubbleGroup>
             <Bubble variant="muted">

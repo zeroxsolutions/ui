@@ -1,5 +1,5 @@
 import { ChevronRight, MoreHorizontal } from 'lucide-react-native';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { useMirrored } from './direction';
@@ -19,12 +19,12 @@ const CURRENT_PAGE = { 'aria-current': 'page' } as const;
  * The trail from the top of the app to the current screen, a navigation landmark named Breadcrumb.
  * Holds a BreadcrumbList.
  */
-function Breadcrumb({ 'aria-label': label = 'Breadcrumb', ...props }: ComponentProps<typeof View>): ReactNode {
+function Breadcrumb({ 'aria-label': label = 'Breadcrumb', ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View role="navigation" aria-label={label} {...props} />;
 }
 
 /** The list of a Breadcrumb's items and separators, laid out in a wrapping row of muted small text. */
-function BreadcrumbList({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function BreadcrumbList({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <TextClassContext.Provider value="cn-breadcrumb-list/text">
       <View role="list" className={cn('flex-row flex-wrap items-center cn-breadcrumb-list', className)} {...props} />
@@ -33,7 +33,7 @@ function BreadcrumbList({ className, ...props }: ComponentProps<typeof View>): R
 }
 
 /** One step of the trail, holding a BreadcrumbLink, a BreadcrumbPage or a BreadcrumbEllipsis. */
-function BreadcrumbItem({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function BreadcrumbItem({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View role="listitem" className={cn('flex-row items-center cn-breadcrumb-item', className)} {...props} />;
 }
 
@@ -56,7 +56,7 @@ function BreadcrumbPage({ className, ...props }: TextProps): ReactNode {
  * The mark between two steps, a chevron pointing to the next step unless given children, mirrored when text
  * reads right to left; hidden from screen readers.
  */
-function BreadcrumbSeparator({ children, className, ...props }: ComponentProps<typeof View>): ReactNode {
+function BreadcrumbSeparator({ children, className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const mirrored = useMirrored();
   return (
     // Upstream sizes the svg inside a separator with a child selector, which has no counterpart on a device.
@@ -69,7 +69,7 @@ function BreadcrumbSeparator({ children, className, ...props }: ComponentProps<t
 }
 
 /** Three dots standing for the steps left out of a long trail; hidden from screen readers. */
-function BreadcrumbEllipsis({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function BreadcrumbEllipsis({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     // Upstream sizes the svg inside an ellipsis with a child selector, which has no counterpart on a device.
     <IconClassContext.Provider value="size-4">

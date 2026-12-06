@@ -71,13 +71,13 @@ function emojiPickerStepPx(element: HTMLElement): number {
 
 interface EmojiPickerSection {
   id: string;
-  name: string;
+  name: React.ReactNode;
   emojis: EmojiDatum[];
 }
 
 /** One virtual row: a sticky section heading or a row of up to `COLUMNS` emoji. */
 type EmojiPickerRow =
-  | { type: 'header'; key: string; id: string; name: string }
+  | { type: 'header'; key: string; id: string; name: React.ReactNode }
   | { type: 'cells'; key: string; emojis: EmojiDatum[] };
 
 /** Sections (or flat search results) flattened into the window's row list, with the indices that are headings. */
@@ -118,12 +118,10 @@ interface EmojiPickerScroller {
   scrollToIndex: (index: number) => void;
 }
 
-/** The consumer's recently used emoji and the name its heading and nav item carry. */
-interface EmojiPickerFrequent {
-  /** The section heading and the nav item's accessible name, e.g. `Frequently used`. */
-  name: string;
-  /** Emoji glyphs, most recent first. An empty list keeps the nav item, disabled, and drops the section. */
-  emojis: string[];
+/** The frequent row an `EmojiPickerFrequent` hands the root. */
+interface EmojiPickerFrequentRow {
+  name: React.ReactNode;
+  emojis: readonly string[];
 }
 
 interface EmojiPickerContextValue {
@@ -133,12 +131,14 @@ interface EmojiPickerContextValue {
   select: (emoji: string) => void;
   /** Search results, or null when not searching. */
   results: EmojiDatum[] | null;
-  navCategories: { id: string; name: string; disabled: boolean }[];
+  navCategories: { id: string; name: React.ReactNode; disabled: boolean }[];
   active: string;
   scrollToCategory: (id: string) => void;
   /** Flattened rows + the indices that are sticky headers. */
   rows: EmojiPickerRow[];
   headerIndices: number[];
+  /** Set by a mounted `EmojiPickerFrequent`, and undefined without one. */
+  setFrequent: (frequent: EmojiPickerFrequentRow | undefined) => void;
   /** The scrollable grid registers its window here so the nav can jump. */
   scrollerRef: React.RefObject<EmojiPickerScroller | null>;
 }
@@ -154,17 +154,9 @@ function useEmojiPicker(): EmojiPickerContextValue {
   return ctx;
 }
 
-interface EmojiPickerProps {
+interface EmojiPickerProps extends Omit<React.ComponentProps<'div'>, 'onSelect'> {
   /** Called with the chosen emoji glyph. */
   onSelect: (emoji: string) => void;
-  /**
-   * The frequent row, shown first and given its own nav item. The consumer owns
-   * the list and its persistence - the picker keeps no storage of its own.
-   * Omitted, the picker has no frequent section and no nav item for one.
-   */
-  frequent?: EmojiPickerFrequent;
-  /** The parts: `EmojiPickerSearch`, `EmojiPickerContent` (holding `EmojiPickerEmpty`) and `EmojiPickerNav`. */
-  children: React.ReactNode;
 }
 
 /**
@@ -176,10 +168,11 @@ interface EmojiPickerProps {
  * opening the ~1900-emoji catalog renders one screenful and fetches only the
  * artwork in view.
  *
- * The root owns the query, the active category and the rows, and renders
- * nothing of its own; the consumer composes the parts:
+ * The root owns the query, the active category and the rows, and stacks the
+ * parts the consumer composes in a column:
  *
  *   <EmojiPicker onSelect={setEmoji}>
+ *     <EmojiPickerFrequent emojis={recent}>Frequently used</EmojiPickerFrequent>
  *     <EmojiPickerSearch />
  *     <EmojiPickerContent>
  *       <EmojiPickerEmpty>
@@ -189,7 +182,8 @@ interface EmojiPickerProps {
  *     <EmojiPickerNav aria-label="Categories" />
  *   </EmojiPicker>
  */
-function EmojiPicker({ onSelect, frequent, children }: EmojiPickerProps): React.ReactNode {
+function EmojiPicker({ onSelect, className, ...props }: EmojiPickerProps): React.ReactNode {
+  const [frequent, setFrequent] = React.useState<EmojiPickerFrequentRow>();
   const [query, setQuery] = React.useState('');
   const [active, setActive] = React.useState('smileys_people');
 
@@ -251,32 +245,62 @@ function EmojiPicker({ onSelect, frequent, children }: EmojiPickerProps): React.
       scrollToCategory,
       rows,
       headerIndices,
+      setFrequent,
       scrollerRef,
     }),
     [query, onSelect, results, navCategories, active, scrollToCategory, rows, headerIndices],
   );
 
-  return <EmojiPickerContext.Provider value={ctx}>{children}</EmojiPickerContext.Provider>;
+  return (
+    <EmojiPickerContext.Provider value={ctx}>
+      <div data-slot="emoji-picker" className={cn('flex flex-col gap-2', className)} {...props} />
+    </EmojiPickerContext.Provider>
+  );
+}
+
+interface EmojiPickerFrequentProps {
+  /** Emoji glyphs, most recent first. An empty list keeps the nav item, disabled, and drops the section. */
+  emojis: readonly string[];
+  /** The section's heading, which also names its nav item, such as `Frequently used`. */
+  children: React.ReactNode;
+}
+
+/**
+ * The frequent row, which the grid draws first and the nav gives an item of its own, wherever in the picker it is
+ * placed. The consumer owns the list and its persistence; the picker keeps no storage of its own. It draws no
+ * element itself, and without it the picker has no frequent section and no nav item for one.
+ */
+function EmojiPickerFrequent({ emojis, children }: EmojiPickerFrequentProps): React.ReactNode {
+  const { setFrequent } = useEmojiPicker();
+  // A layout effect, so the grid never paints without the row first.
+  React.useLayoutEffect(() => {
+    setFrequent({ name: children, emojis });
+    return (): void => setFrequent(undefined);
+  }, [children, emojis, setFrequent]);
+  return null;
 }
 
 type EmojiPickerSearchProps = Omit<React.ComponentProps<'input'>, 'value' | 'onChange'>;
 
 /**
- * Search box bound to the picker query, over upstream's `InputGroup`.
- * `placeholder` defaults to `Search` and `aria-label` to `Search emoji`;
- * `className` places the group. Its search glyph plays on the group's hover and
+ * Search box bound to the picker query, over upstream's `InputGroup`. Its
+ * children are its label, `Search emoji` when omitted, hidden from sight;
+ * `placeholder` defaults to `Search`, and `className` places the group. Its search glyph plays on the group's hover and
  * while the box takes focus.
  */
 function EmojiPickerSearch({
   className,
   placeholder = 'Search',
-  'aria-label': ariaLabel = 'Search emoji',
+  id,
+  children = 'Search emoji',
   onFocus,
   onBlur,
   ...props
 }: EmojiPickerSearchProps): React.ReactNode {
   const { query, setQuery } = useEmojiPicker();
   const iconRef = React.useRef<SearchIconHandle>(null);
+  const ownId = React.useId();
+  const inputId = id ?? ownId;
   return (
     <InputGroup
       data-slot="emoji-picker-search"
@@ -284,11 +308,15 @@ function EmojiPickerSearch({
       onMouseEnter={() => iconRef.current?.startAnimation()}
       onMouseLeave={() => iconRef.current?.stopAnimation()}
     >
+      <label data-slot="emoji-picker-search-label" htmlFor={inputId} className="sr-only">
+        {children}
+      </label>
       <InputGroupAddon>
         {/* The addon sizes only an svg that is its direct child, and this glyph wraps its svg in a div. */}
         <SearchIcon ref={iconRef} size={16} />
       </InputGroupAddon>
       <InputGroupInput
+        id={inputId}
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -301,7 +329,6 @@ function EmojiPickerSearch({
           iconRef.current?.stopAnimation();
         }}
         placeholder={placeholder}
-        aria-label={ariaLabel}
         {...props}
       />
     </InputGroup>
@@ -322,7 +349,9 @@ function EmojiPickerGroupLabel({ className, ...props }: React.ComponentProps<'di
     <div
       data-slot="emoji-picker-group-label"
       className={cn(
-        'text-muted-foreground bg-[var(--emoji-picker-surface,var(--background))] px-2 py-1.5 text-xs',
+        // The row's height is fixed by the list's scroll offsets, so the label takes the style's inset, size and
+        // case but centres itself in place of the style's vertical padding.
+        'cn-combobox-label flex items-center bg-[var(--emoji-picker-surface,var(--background))] py-0',
         '[[data-slot=card]_&]:bg-[var(--emoji-picker-surface,var(--card))]',
         '[[data-slot=popover-content]_&]:bg-[var(--emoji-picker-surface,var(--popover))]',
         className,
@@ -524,13 +553,18 @@ function EmojiPickerNav({
       {...props}
     >
       {navCategories.map((c) => (
-        <EmojiPickerNavItem key={c.id} value={c.id} disabled={c.disabled} aria-label={c.name} />
+        <EmojiPickerNavItem key={c.id} value={c.id} disabled={c.disabled}>
+          {c.name}
+        </EmojiPickerNavItem>
       ))}
     </ToggleGroup>
   );
 }
 
-/** One category item, its animated glyph from `CATEGORY_ICONS`, played on the item's hover or focus. */
+/**
+ * One category item, its animated glyph from `CATEGORY_ICONS`, played on the item's hover or focus, and its name,
+ * the children, hidden from sight.
+ */
 function EmojiPickerNavItem({
   value,
   className,
@@ -538,6 +572,7 @@ function EmojiPickerNavItem({
   onMouseLeave,
   onFocus,
   onBlur,
+  children,
   ...props
 }: React.ComponentProps<typeof ToggleGroupItem> & { value: string }): React.ReactNode {
   const iconRef = React.useRef<ClockIconHandle>(null);
@@ -566,6 +601,7 @@ function EmojiPickerNavItem({
       {...props}
     >
       <Icon ref={iconRef} />
+      <span className="sr-only">{children}</span>
     </ToggleGroupItem>
   );
 }
@@ -612,5 +648,13 @@ function EmojiPickerCell({ emoji, className, onClick, ...props }: EmojiPickerCel
   );
 }
 
-export { EmojiPicker, EmojiPickerSearch, EmojiPickerContent, EmojiPickerEmpty, EmojiPickerNav, EmojiPickerGroupLabel };
-export type { EmojiPickerProps, EmojiPickerFrequent, EmojiPickerSearchProps, EmojiPickerContentProps };
+export {
+  EmojiPicker,
+  EmojiPickerSearch,
+  EmojiPickerFrequent,
+  EmojiPickerContent,
+  EmojiPickerEmpty,
+  EmojiPickerNav,
+  EmojiPickerGroupLabel,
+};
+export type { EmojiPickerProps, EmojiPickerFrequentProps, EmojiPickerSearchProps, EmojiPickerContentProps };

@@ -1,0 +1,79 @@
+---
+title: Badge
+description: A small pill that labels a status or a count, in the style's variants.
+---
+
+<ExamplePreview name="badge-demo" />
+
+## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+```bash
+pnpm dlx shadcn@latest add badge
+```
+
+[Badge on ui.shadcn.com](https://ui.shadcn.com/docs/components/base/badge)
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="badge" />
+
+The CLI writes `components/ui/badge.tsx`, installs [Text](/docs/components/base/text?platform=react-native), [Icon](/docs/components/base/icon?platform=react-native) and
+Utils, and adds `class-variance-authority`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="badge-demo" />
+
+```tsx
+import { Badge } from '@/components/ui/badge';
+import { Text } from '@/components/ui/text';
+```
+
+```tsx
+<Badge variant="secondary">
+  <Text>New</Text>
+</Badge>
+```
+
+The label goes in as a Text child, which takes the text classes of the variant. An Icon child is drawn at 12px.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+### Badge
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop      | Type                                                                          | Default     |
+| --------- | ----------------------------------------------------------------------------- | ----------- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` |
+
+### badgeVariants
+
+The view classes of each variant, for a view that is not a Badge but should look like one.
+`badgeTextVariants` gives the matching label classes.
+
+</PlatformTab>
+
+</PlatformTabs>

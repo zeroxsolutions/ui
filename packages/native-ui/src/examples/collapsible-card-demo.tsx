@@ -7,7 +7,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/components/layout/collapsible-card';
+} from '@/components/general/collapsible-card';
 
 /** A bordered card whose body collapses behind its own trigger. */
 function CollapsibleCardDemo(): ReactNode {

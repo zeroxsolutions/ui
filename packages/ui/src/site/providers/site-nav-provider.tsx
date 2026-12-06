@@ -2,8 +2,6 @@
 
 import { createContext, type ReactNode, useContext } from 'react';
 
-import type { NativeEngine } from '../types/native-engine';
-import type { Platform } from '../types/platform';
 import type { SiteNavItem } from '../types/site-nav-item';
 
 /**
@@ -11,16 +9,10 @@ import type { SiteNavItem } from '../types/site-nav-item';
  * paths are the app's, and a server component cannot hand a client one a function as a prop.
  */
 interface SiteNav {
-  /** The platform `pathname` is on; on native, the engine its path names, absent where it names none or an unknown one. */
-  locate(pathname: string): { platform: Platform; engine?: NativeEngine };
-  /** Where `platform`'s home link points. */
-  home(platform: Platform): string;
-  /** The header's sections, each pointing into `platform`'s tree; on native, under `engine`. */
-  items(platform: Platform, engine: NativeEngine): SiteNavItem[];
-  /** The page at `pathname` on the other platform; where it has no such page, that platform's 404 lists the section. */
-  counterpart(pathname: string): string;
-  /** `href` moved onto `engine` where it is a native component or blocks page; any other link as it is. */
-  withEngine(href: string, engine: NativeEngine): string;
+  /** Where the home link points. */
+  home(): string;
+  /** The header's sections. */
+  items(): SiteNavItem[];
 }
 
 const SiteNavContext = createContext<SiteNav | null>(null);

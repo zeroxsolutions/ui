@@ -3,12 +3,16 @@ title: Icons
 description: Brand marks through one BrandMark component, and file-type icons as React components.
 ---
 
-`@zeroxsolutions/icons` is an npm package, not a registry item. The AI Provider Picker component depends on it, and an
-app can import from it directly.
+`@zeroxsolutions/icons` is an npm package, not a registry item. An app imports from it
+directly.
 
-<ComponentPreview name="icons-demo" />
+<ExamplePreview name="icons-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```bash
 pnpm add @zeroxsolutions/icons react react-dom
@@ -16,7 +20,35 @@ pnpm add @zeroxsolutions/icons react react-dom
 
 `react` and `react-dom` are peer dependencies, on React 19.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+`BrandMark` draws a brand's mark by the brand's name, and `AiProviderIcon` draws an AI provider's by the provider's key.
+
+```bash
+pnpm dlx shadcn@latest add @zui/ai-provider-icon
+```
+
+The CLI writes `lib/ai-provider-icon.tsx` and, with it, the `brand-mark` item's `lib/brand-mark.tsx`. It installs
+`expo-image`, which draws the mark, `@zeroxsolutions/icons`, which names each provider's mark and where the CDN serves
+it, and `lucide-react-native`, which draws the sparkle of a key that resolves to no mark. It also adds
+[Text](/docs/components/base/text?platform=react-native), for the letter drawn in a missing mark's place, and the `chart-theme`
+item, for the foreground colour. An app that names its brands itself needs `brand-mark` alone:
+
+```bash
+pnpm dlx shadcn@latest add @zui/brand-mark
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 Brand marks come from one component; file-type icons have one import path each.
 
@@ -32,7 +64,28 @@ import { TypescriptIcon } from '@zeroxsolutions/icons/material/typescript';
 <TypescriptIcon size="1.5rem" />
 ```
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+```tsx
+import { AiProviderIcon } from '@/lib/ai-provider-icon';
+import { BrandMark } from '@/lib/brand-mark';
+```
+
+```tsx
+<AiProviderIcon provider="openai" type="avatar" size={32} />
+<BrandMark name="anthropic" variant="mono" label="Anthropic" />
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Categories
+
+The categories are the web package's. React Native's differences from it are in the React Native tab of
+[API reference](#api-reference).
 
 ### brand-mark
 
@@ -84,3 +137,46 @@ must answer with `Access-Control-Allow-Origin`, since `mono` and `combine` are f
 The Material Icon Theme's file-type icons, in full colour. The export is the name in PascalCase plus `Icon`, so
 `material/typescript` exports `TypescriptIcon`. An icon with artwork for a light background also exports it as
 `.Light`.
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+### BrandMark
+
+| Prop      | Type                                         | Default    |
+| --------- | -------------------------------------------- | ---------- |
+| `name`    | `BrandMarkName`                              | -          |
+| `variant` | `'color' \| 'mono' \| 'avatar' \| 'combine'` | `'color'`  |
+| `size`    | `number`, the height in pixels               | `16`       |
+| `label`   | `string`                                     | -          |
+| `base`    | `string`                                     | the CDN    |
+| `shape`   | `'circle' \| 'square'`, for `avatar`         | `'circle'` |
+
+A variant the mark has no file for, or one whose file fails to load, falls to the next along `combine`/`avatar` to
+`color` to `mono`, and past `mono` to the name's first letter on a tinted circle. With a `label` the mark is an
+image named by it; without one a screen reader skips it.
+
+### AiProviderIcon
+
+Takes `provider`, the key, matched without regard to case, and `type`, `size` (default `24`), `shape` and `label`,
+which it hands to `BrandMark`. A key that resolves to no mark draws a sparkle.
+
+### Differences from the web
+
+The web's are in the React tabs above and in [Categories](#categories).
+
+- The web paints `mono` and `combine` in the text colour through a CSS mask, which React Native lacks; expo-image
+  tints them the foreground colour instead.
+- The web's ambient style provider and `setBrandMarkBase` are not ported: a mark names its own variant
+  and takes its own `base`.
+- `AiProviderIcon` takes no `extra` mappings, and neither part takes a `className` or a `style`.
+- `size` is a number of pixels; the web's also takes a CSS length, and `BrandMark`'s defaults to `1em`.
+- A key the CDN serves no mark for draws the letter, as on the web, without a request where the manifest lists no
+  file.
+
+</PlatformTab>
+
+</PlatformTabs>

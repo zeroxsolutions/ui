@@ -3,7 +3,7 @@ title: Editor Mermaid
 description: A diagram block written in Mermaid, with a source pane while editing and the drawing when read.
 ---
 
-<ComponentPreview name="editor-mermaid-demo" />
+<ExamplePreview name="editor-mermaid-demo" />
 
 ## Installation
 
@@ -41,7 +41,7 @@ pnpm add @zeroxsolutions/editor-core @zeroxsolutions/icons zod
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add card separator tabs utils @zui/code-card @zui/collapsible-card @zui/copy-button @zui/editor-code-mirror @zui/lucide-eye-icon @zui/mermaid-editor @zui/lucide-pencil-line-icon @zui/lucide-workflow-icon
+pnpm dlx shadcn@latest add card separator tabs @zui/code-card @zui/collapsible-card @zui/copy-button @zui/editor-code-mirror @zui/lucide-eye-icon @zui/mermaid-editor @zui/lucide-pencil-line-icon @zui/lucide-workflow-icon
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -81,20 +81,20 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { mermaid } from '@/components/editor/document/features/mermaid';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), mermaid()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
 `mermaid` adds the `mermaid` block, whose `source` attribute holds the diagram. While editing it shows a source pane beside a drawing, and when read only the drawing. Its slash item is "Mermaid" and its command `insertMermaid` takes an optional `source`.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -102,4 +102,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

@@ -3,9 +3,13 @@ title: Language Toggle Group
 description: Every language shown inline as a single-select toggle group for a small fixed set, which never deselects so a language is always chosen.
 ---
 
-<ComponentPreview name="language-toggle-group-demo" />
+<ExamplePreview name="language-toggle-group-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add toggle-group
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="language-toggle-group" />
+
+The CLI writes `components/data-entry/language-toggle-group.tsx` and installs
+[Toggle group](/docs/components/base/toggle-group?platform=react-native) with the items it needs.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { LanguageToggleGroup } from '@/components/data-entry/language-toggle-group';
@@ -61,7 +82,41 @@ The consumer composes one `ToggleGroupItem` per option, usually mapping
 [Language Combobox](/docs/components/base/language-combobox)'s `useLanguageOptions`. Use it for a small,
 fixed set of two to four languages; for a longer or searchable list, use Language Combobox instead.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="language-toggle-group-demo" />
+
+```tsx
+import { LanguageToggleGroup } from '@/components/data-entry/language-toggle-group';
+import { Text } from '@/components/ui/text';
+import { ToggleGroupItem } from '@/components/ui/toggle-group';
+```
+
+```tsx
+<LanguageToggleGroup value={language} onValueChange={setLanguage} aria-label="Language">
+  <ToggleGroupItem value="en">
+    <Text>English</Text>
+  </ToggleGroupItem>
+  <ToggleGroupItem value="es">
+    <Text>Spanish</Text>
+  </ToggleGroupItem>
+</LanguageToggleGroup>
+```
+
+Compose one `ToggleGroupItem` per option, as the group's direct children. Use it for a small, fixed set of two to
+four languages; for a longer or searchable list, use a [Combobox](/docs/components/base/combobox?platform=react-native) instead.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### LanguageToggleGroup
 
@@ -76,3 +131,30 @@ prop it takes except `value`, `defaultValue`, `onValueChange` and `multiple`, pl
 Binds Base UI's array value to the lone language and ignores a deselect, so a language is always chosen. It
 defaults `variant` to `outline` and keeps the toggle group's default spacing. It sets
 `data-slot="language-toggle-group"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### LanguageToggleGroup
+
+Takes every prop of [ToggleGroup](/docs/components/base/toggle-group?platform=react-native) except `type`, which it fixes to
+`single`, and `value` and `onValueChange`, which are redefined:
+
+| Prop            | Type                      | Default  |
+| --------------- | ------------------------- | -------- |
+| `value`         | `string`                  | required |
+| `onValueChange` | `(value: string) => void` | required |
+
+It is announced as a radio group, named by its `aria-label`, and each item as a radio, checked while its `value`
+equals the group's. Pressing the checked item reports nothing, so a language is always chosen. It defaults
+`variant` to `outline` and keeps the toggle group's default spacing.
+
+### Differences from the web
+
+- Its label goes in each item as a Text child, where the web's item takes the string itself.
+- The web's `data-slot` attribute is not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

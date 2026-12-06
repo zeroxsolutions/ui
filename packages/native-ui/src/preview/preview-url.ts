@@ -22,8 +22,7 @@ function demoNameFromSearch(search: string): string | undefined {
 
 /**
  * The demo a link into the app names, such as `button-demo` for
- * `exp://u.expo.dev/<project>/--/button-demo?channel-name=nova`. Expo Go hands the app the path after
- * `/--/`; what comes before it, and the query, choose the update.
+ * `exp://127.0.0.1:8081/--/button-demo`. Expo Go hands the app the path after `/--/`.
  * @param url - the link the app was opened with; `null` or `undefined` when it was opened without one
  * @returns the name, or `undefined` when the link carries no path
  */
@@ -49,8 +48,7 @@ async function initialDemoName(getInitialUrl: () => Promise<string | null | unde
 }
 
 /**
- * The style `value` names, such as the page's `?style=` or the style a native update was published
- * in.
+ * The style `value` names, such as the page's `?style=` or the style the app config names.
  * @returns one of {@link PREVIEW_STYLES}, or `undefined` for none or any other value
  */
 function styleOf(value: string | null | undefined): PreviewStyle | undefined {

@@ -1,0 +1,250 @@
+---
+title: Pressable Card
+description: A small card pressed as one button, whose footer note carries a status dot and whose covering trigger takes the press.
+---
+
+<ExamplePreview name="pressable-card-demo" />
+
+## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/pressable-card
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the components it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add card utils @zui/status-indicator
+```
+
+<Step>Copy the component into `components/data-display/pressable-card.tsx`.</Step>
+
+<ComponentSource name="pressable-card" title="components/data-display/pressable-card.tsx" />
+
+<Step>Copy the tone type into `lib/status-tone.ts`.</Step>
+
+<ComponentSource name="pressable-card" file="registry/bases/base-ui/types/status-tone.ts" title="lib/status-tone.ts" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="pressable-card" />
+
+The CLI writes `components/data-display/pressable-card.tsx`, installs
+[Card](/docs/components/base/card?platform=react-native), [Status indicator](/docs/components/base/status-indicator?platform=react-native),
+[Text](/docs/components/base/text?platform=react-native), Focus visible and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+```tsx
+import {
+  PressableCard,
+  PressableCardAction,
+  PressableCardDescription,
+  PressableCardLabel,
+  PressableCardTrigger,
+} from '@/components/data-display/pressable-card';
+```
+
+The consumer composes a `CardHeader` holding `CardTitle` and a `PressableCardDescription`, a `CardFooter` holding
+the label and the action, and a trigger that covers the card:
+
+```tsx
+<PressableCard>
+  <CardHeader>
+    <CardTitle>Team plan</CardTitle>
+    <PressableCardDescription>For a team that shares one bill.</PressableCardDescription>
+  </CardHeader>
+  <CardFooter>
+    <PressableCardLabel tone="online">5 seats</PressableCardLabel>
+    <PressableCardAction>
+      <Switch aria-label="Bill yearly" />
+    </PressableCardAction>
+  </CardFooter>
+  <PressableCardTrigger aria-label="Choose Team plan" />
+</PressableCard>
+```
+
+Use it for a choice the user makes by pressing a card, such as a plan or a provider, where a card also holds a
+control of its own. For a list of rows, use [Scrollable List](/docs/components/base/scrollable-list) instead.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="pressable-card-demo" />
+
+```tsx
+import {
+  PressableCard,
+  PressableCardAction,
+  PressableCardDescription,
+  PressableCardLabel,
+  PressableCardTrigger,
+} from '@/components/data-display/pressable-card';
+```
+
+Compose a `CardHeader` holding `CardTitle` and a `PressableCardDescription`, a `CardFooter` holding the label and
+the action, and a trigger as the card's direct child:
+
+```tsx
+<PressableCard>
+  <CardHeader>
+    <CardTitle>Team plan</CardTitle>
+    <PressableCardDescription>For a team that shares one bill.</PressableCardDescription>
+  </CardHeader>
+  <CardFooter>
+    <PressableCardLabel tone="online">5 seats</PressableCardLabel>
+    <PressableCardAction>
+      <Switch aria-label="Bill yearly" checked={enabled} onCheckedChange={setEnabled} />
+    </PressableCardAction>
+  </CardFooter>
+  <PressableCardTrigger aria-label="Choose Team plan" onPress={choose} />
+</PressableCard>
+```
+
+Use it for a choice the person makes by pressing a card, such as a plan or a provider, where a card also holds a
+control of its own.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Composition
+
+```text
+PressableCard
+|-- CardHeader
+|   |-- CardTitle
+|   `-- PressableCardDescription
+|-- CardFooter
+|   |-- PressableCardLabel
+|   `-- PressableCardAction
+`-- PressableCardTrigger
+```
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+### PressableCard
+
+Renders shadcn's [`Card`](https://ui.shadcn.com/docs/components/base/card) and takes every prop it takes. It
+defaults Card's `size` to `sm`. It sets `data-slot="pressable-card"`.
+
+### PressableCardAction
+
+Renders a `div` and takes every prop a `div` takes. It stacks above the `PressableCardTrigger`, so a control
+placed inside it (such as a `Switch`) does not press the card when activated. It sets `data-slot="pressable-card-action"`.
+
+### PressableCardDescription
+
+Renders shadcn's [`CardDescription`](https://ui.shadcn.com/docs/components/base/card) and takes every prop it
+takes. Its text clamps to two lines. It sets `data-slot="pressable-card-description"`.
+
+### PressableCardLabel
+
+Renders a `span` and takes every prop a `span` takes, plus:
+
+| Prop   | Type                                        | Default |
+| ------ | ------------------------------------------- | ------- |
+| `tone` | `'online' \| 'offline' \| 'busy' \| 'idle'` | -       |
+
+A count or an attention message in muted text. Given a `tone`, a `StatusIndicator` before the text
+reports the status; the text itself keeps one colour at every tone. It sets `data-slot="pressable-card-label"`.
+
+### PressableCardTrigger
+
+Renders a `button` and takes every prop a `button` takes. It covers the whole card below any
+`PressableCardAction`, so the card is one keyboard stop; give it an `aria-label` saying what a press does. It
+sets `data-slot="pressable-card-trigger"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### PressableCard
+
+Takes every prop of [Card](/docs/components/base/card?platform=react-native), and defaults its `size` to `sm`. Given a
+`PressableCardTrigger` as a direct child, a press anywhere on the card runs the trigger's `onPress`, but on a
+control inside a `PressableCardAction`, which takes the press itself.
+
+### PressableCardDescription
+
+Takes every prop of `CardDescription`: the card's text, on at most two lines.
+
+### PressableCardLabel
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop   | Type                                        | Default |
+| ------ | ------------------------------------------- | ------- |
+| `tone` | `'online' \| 'offline' \| 'busy' \| 'idle'` | -       |
+
+The footer note, such as a count or an attention message, in small muted text on one line. Given a `tone`,
+a [Status indicator](/docs/components/base/status-indicator?platform=react-native) before it carries the status, so the note
+reads the same at any tone.
+
+### PressableCardAction
+
+Takes every prop of React Native's `View`: a control inside the card, such as a
+[Switch](/docs/components/base/switch?platform=react-native), which takes a press itself, so pressing it does not press the card.
+
+### PressableCardTrigger
+
+Takes every prop of React Native's `Pressable`. The card's button, announced as a button and
+covering the card under its content, so a screen reader and a keyboard reach the card as one button; give it an
+`aria-label` saying what a press does. Pressing the card draws a hairline inside its edge, and keyboard focus a wider
+ring, both rounded as the card is.
+
+### Differences from the web
+
+- `onPress` stands in for the web's `onClick`, and pressing for hovering: the hairline the web draws while the card
+  is hovered shows while it is pressed.
+- The trigger lies under the card's content, and the card around it takes a press on the content; the web lays the
+  trigger over the content and lifts the action above it, which a view cannot, since it stacks above its siblings
+  only.
+- The trigger's inset rings are drawn as borders, which a view draws inside its box as the web's inset ring is.
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

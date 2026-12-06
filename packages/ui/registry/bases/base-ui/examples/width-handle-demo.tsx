@@ -1,0 +1,39 @@
+import { useState, type ReactNode } from 'react';
+
+import { WidthHandle } from '@/registry/bases/base-ui/components/data-entry/width-handle';
+import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
+
+const MIN_WIDTH = 120;
+const MAX_WIDTH = 320;
+const COLLAPSED_WIDTH = 48;
+
+/** A panel floating over a canvas, resized by dragging its edge or toggled shut by a double-click. */
+function WidthHandleDemo(): ReactNode {
+  const [width, setWidth] = useState(160);
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <Card className="h-48 w-full">
+      <CardContent className="flex flex-1 justify-between">
+        <div className="flex">
+          <Card size="sm" style={{ width: collapsed ? COLLAPSED_WIDTH : width }}>
+            <CardContent>{collapsed ? 'Panel' : `Floating panel (${width}px)`}</CardContent>
+          </Card>
+          <WidthHandle
+            aria-label="Resize panel"
+            value={collapsed ? COLLAPSED_WIDTH : width}
+            min={COLLAPSED_WIDTH}
+            max={MAX_WIDTH}
+            onDrag={(dx) => {
+              if (!collapsed) setWidth((current) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, current + dx)));
+            }}
+            onToggle={() => setCollapsed((current) => !current)}
+          />
+        </div>
+        <p className="text-muted-foreground self-end">Canvas</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+export { WidthHandleDemo };

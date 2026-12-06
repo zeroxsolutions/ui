@@ -8,7 +8,6 @@ interface IndexedPage {
   data: { title?: string; description?: string; structuredData: () => Promise<StructuredData> };
 }
 
-// The header's search finds only the pages tagged with the platform it is on, and the editor pages are web docs.
 async function pageIndex(page: IndexedPage): Promise<AdvancedIndex> {
   return {
     id: page.url,
@@ -16,7 +15,6 @@ async function pageIndex(page: IndexedPage): Promise<AdvancedIndex> {
     title: page.data.title ?? page.url,
     description: page.data.description,
     structuredData: await page.data.structuredData(),
-    tag: 'web',
   };
 }
 

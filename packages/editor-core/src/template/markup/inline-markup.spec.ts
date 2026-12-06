@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { variableTokens } from '../variables/variable-tokens.js';
 import {
   type InlineRun,
+  type InlineText,
   parseInlineMarkup,
   plainInlineText,
   printInlineMarkup,
@@ -10,7 +11,7 @@ import {
 } from './inline-markup.js';
 import { markupSamples } from './inline-markup.fixture.js';
 
-const plain = (text: string): InlineRun => ({ kind: 'text', text, bold: false, italic: false });
+const plain = (text: string): InlineText => ({ kind: 'text', text, bold: false, italic: false });
 
 function runsOf(source: string): readonly InlineRun[] {
   const parsed = parseInlineMarkup(source);
@@ -38,7 +39,7 @@ describe('parseInlineMarkup', () => {
     expect(runsOf('[Open **now**]({{trip_url}})')).toEqual([
       {
         kind: 'link',
-        variable: 'trip_url',
+        href: '{{trip_url}}',
         label: [plain('Open '), { kind: 'text', text: 'now', bold: true, italic: false }],
       },
     ]);
@@ -84,8 +85,10 @@ describe('parseInlineMarkup', () => {
     ['{{a**_**b}}', 'marker-unclosed', 5],
     ['{{**_**a}}', 'marker-unclosed', 4],
     ['[a', 'link-unclosed', 0],
-    ['[a](https://x)', 'link-target-not-one-token', 3],
-    ['[a]({{u}} {{v}})', 'link-target-not-one-token', 3],
+    ['[a]', 'link-target-missing', 3],
+    ['[a] ({{u}})', 'link-target-missing', 3],
+    ['[a](https://x', 'link-unclosed', 3],
+    ['[a](https://x\\)', 'link-unclosed', 3],
     ['[]({{u}})', 'link-label-empty', 0],
     ['[[a]({{u}})]({{v}})', 'link-nested', 1],
   ])('refuses %j as %s at %i', (source, problem, offset) => {
@@ -110,8 +113,34 @@ describe('printInlineMarkup', () => {
 
   it("merges the marks folded into a label with the label's own", () => {
     expect(runsOf('**[a **b**]({{u}})**')).toEqual([
-      { kind: 'link', variable: 'u', label: [{ kind: 'text', text: 'a b', bold: true, italic: false }] },
+      { kind: 'link', href: '{{u}}', label: [{ kind: 'text', text: 'a b', bold: true, italic: false }] },
     ]);
+  });
+
+  it.each([
+    ['a fixed href', '[a](https://x.test/a?b=1&c=2)', 'https://x.test/a?b=1&c=2'],
+    ['an href with an inner token', '[a](https://x.test/?t={{token}})', 'https://x.test/?t={{token}}'],
+    ['a single-token href', '[a]({{n}})', '{{n}}'],
+    ['an href with markers, brackets and spaces', '[a](https://x/a_b*c [d] e)', 'https://x/a_b*c [d] e'],
+    ['an escaped close paren and backslash', '[a](https://x/(a\\) \\\\ {{t}})', 'https://x/(a) \\ {{t}}'],
+    ['an empty href', '[a]()', ''],
+  ])('reads %s and prints it back as it came', (_case, source, href) => {
+    expect(runsOf(source)).toEqual([{ kind: 'link', href, label: [plain('a')] }]);
+    expect(printInlineMarkup(runsOf(source))).toBe(source);
+  });
+
+  it('reads a token in a label as text and prints it back as it came', () => {
+    const source = '[Continue {{place}}](https://x.test/{{place_id}})';
+    expect(runsOf(source)).toEqual([
+      { kind: 'link', href: 'https://x.test/{{place_id}}', label: [plain('Continue {{place}}')] },
+    ]);
+    expect(printInlineMarkup(runsOf(source))).toBe(source);
+  });
+
+  it('prints a built href holding a close paren, a backslash and a token to a source that reads it back', () => {
+    const runs: InlineRun[] = [{ kind: 'link', href: 'https://x/a) b\\c {{t}}', label: [plain('a')] }];
+    expect(printInlineMarkup(runs)).toBe('[a](https://x/a\\) b\\\\c {{t}})');
+    expect(runsOf(printInlineMarkup(runs))).toEqual(runs);
   });
 
   it.each([
@@ -207,10 +236,16 @@ describe('sameInlineMarkup', () => {
   it.each([
     ['a dropped bold span', '**a** b', 'a b'],
     ['another link variable', '[a]({{u}})', '[a]({{v}})'],
+    ['another variable inside a fixed href', '[a](https://x.test/?t={{u}})', '[a](https://x.test/?t={{v}})'],
     ['an added italic span', 'a b', 'a _b_'],
     ['a malformed translation', '**a**', '**a'],
   ])('refuses %s', (_case, source, translation) => {
     expect(sameInlineMarkup(source, translation)).toBe(false);
+  });
+
+  it('lets a translation point a fixed href at another page', () => {
+    expect(sameInlineMarkup('[a](https://x.test/en)', '[b](https://x.test/vi)')).toBe(true);
+    expect(sameInlineMarkup('[a](https://x.test/en?t={{u}})', '[b](https://x.test/vi?t={{u}})')).toBe(true);
   });
 
   it('counts a span that wraps another span or a link once', () => {
@@ -223,5 +258,99 @@ describe('sameInlineMarkup', () => {
     expect(sameInlineMarkup(['**a**', 'c'], ['d', '**b**'])).toBe(false);
     expect(sameInlineMarkup(['**a**'], ['**a**', 'b'])).toBe(false);
     expect(sameInlineMarkup(['**a**'], ['b'])).toBe(false);
+  });
+});
+
+describe('colour markers', () => {
+  const coloured = (text: string, extra: Partial<InlineText>): InlineText => ({ ...plain(text), ...extra });
+
+  it('parses a colour run', () => {
+    expect(runsOf('a {color=red}b{/color}')).toEqual([plain('a '), coloured('b', { color: 'red' })]);
+  });
+
+  it('nests a colour in a background, bold inside both', () => {
+    expect(runsOf('{bg=amber}{color=blue}**x**{/color}{/bg}')).toEqual([
+      coloured('x', { bold: true, color: 'blue', background: 'amber' }),
+    ]);
+  });
+
+  it('folds a colour opened around a link into its label', () => {
+    expect(runsOf('{color=teal}[a]({{u}}){/color}')).toEqual([
+      { kind: 'link', href: '{{u}}', label: [coloured('a', { color: 'teal' })] },
+    ]);
+  });
+
+  it.each([
+    'a {color=red}b{/color}',
+    '{bg=amber}{color=blue}**x**{/color}{/bg}',
+    '{color=red}**x**{/color}',
+    '{color=muted}a{/color} {bg=pink}b{/bg}',
+    '{color=teal}[a]({{u}}){/color}',
+    '[a {color=red}b{/color}]({{u}})',
+  ])('prints %j back as it came', (source) => {
+    expect(printInlineMarkup(runsOf(source))).toBe(source);
+  });
+
+  it.each([
+    ['an unclosed colour', '{color=red}x'],
+    ['an unclosed background', 'a {bg=red}x'],
+    ['a close with nothing open', 'x{/color}'],
+    ['a colour outside the set', '{color=magenta}x{/color}'],
+    ['default, which is no colour', '{color=default}x{/color}'],
+    ['a colour left open in a label', '[{color=red}x]({{u}}){/color}'],
+  ])('reads %s as the literal text an older string meant', (_case, source) => {
+    const parsed = parseInlineMarkup(source);
+    expect(parsed.ok).toBe(true);
+    expect(plainInlineText(source)).toBe(source.replace(/\[|\]\(\{\{u\}\}\)/g, ''));
+    expect(printInlineMarkup(runsOf(source))).toBe(source);
+  });
+
+  it('reads a colour opened inside the same colour as text, the pair around it kept', () => {
+    expect(runsOf('{color=red}{color=blue}x{/color}')).toEqual([coloured('{color=blue}x', { color: 'red' })]);
+  });
+
+  it('refuses an empty colour span that joins a token', () => {
+    expect(parseInlineMarkup('{{na{color=red}{/color}me}}')).toEqual({
+      ok: false,
+      problem: 'marker-inside-token',
+      offset: 0,
+    });
+  });
+
+  it.each(['a {b} c', '{{name}}', '{ color=red }', '{color=Red}', '{color=}', '{/colour}'])(
+    'leaves the old string %j as one plain run',
+    (source) => {
+      expect(runsOf(source)).toEqual([plain(source)]);
+      expect(printInlineMarkup(runsOf(source))).toBe(source);
+    },
+  );
+
+  it('keeps the backslash before a brace that would not open a colour', () => {
+    expect(runsOf('\\{color=red}')).toEqual([plain('\\{color=red}')]);
+    expect(runsOf('a \\{/bg} b')).toEqual([plain('a \\{/bg} b')]);
+  });
+
+  it('reads an escaped brace that would open a colour as its literal text', () => {
+    expect(runsOf('\\{color=red}x{/color}')).toEqual([plain('{color=red}x{/color}')]);
+  });
+
+  it.each([
+    [[plain('{color=red} and {/bg}')], '{color=red} and {/bg}'],
+    [[plain('{color=red}a{/color}')], '\\{color=red}a\\{/color}'],
+    [[plain('{color=red}'), coloured('x', { color: 'blue' })], '\\{color=red}{color=blue}x{/color}'],
+  ])('prints the literal braces of %j so they read back as text', (runs, printed) => {
+    expect(printInlineMarkup(runs)).toBe(printed);
+    expect(runsOf(printed)).toEqual(runs);
+  });
+
+  it('strips colour markers from the plain text', () => {
+    expect(plainInlineText('a {color=red}**b**{/color} {bg=amber}c{/bg}')).toBe('a b c');
+  });
+
+  it('holds a translation to the colour spans its source has', () => {
+    expect(sameInlineMarkup('a {color=red}b{/color}', 'x {color=red}y z{/color}')).toBe(true);
+    expect(sameInlineMarkup('a {color=red}b{/color}', 'x y')).toBe(false);
+    expect(sameInlineMarkup('a {color=red}b{/color}', 'x {color=blue}y{/color}')).toBe(false);
+    expect(sameInlineMarkup('{bg=amber}a{/bg}', '{color=amber}a{/color}')).toBe(false);
   });
 });

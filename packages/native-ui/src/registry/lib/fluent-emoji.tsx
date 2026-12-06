@@ -4,10 +4,11 @@ import {
   FLUENT_EMOJI_MANIFEST_MISSING,
 } from '@zeroxsolutions/fluent-emoji/catalog';
 import { Image } from 'expo-image';
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/text';
 import { useChartTheme } from './chart-theme';
+import { FLUENT_EMOJI_BASE } from './fluent-emoji-base';
 import { cn } from './utils';
 
 /**
@@ -15,9 +16,6 @@ import { cn } from './utils';
  * `'mono'` (black) as svg.
  */
 type FluentEmojiStyle = '3d' | 'flat' | 'modern' | 'mono' | 'anim';
-
-/** Where the house CDN serves every style's artwork, under `<style>/<codepoint>.<ext>`. */
-const FLUENT_EMOJI_BASE = 'https://fluent-emoji.zeroxsolutions.com';
 
 const STYLE_EXTENSION: Record<FluentEmojiStyle, string> = {
   '3d': 'webp',
@@ -60,7 +58,7 @@ function fluentEmojiUrl(glyph: string, { base = FLUENT_EMOJI_BASE, style = '3d' 
   return `${base.replace(/\/+$/, '')}/${style}/${code}.${STYLE_EXTENSION[style]}`;
 }
 
-type FluentEmojiProps = Omit<ComponentProps<typeof View>, 'children'> & {
+type FluentEmojiProps = Omit<ComponentPropsWithRef<typeof View>, 'children'> & {
   /** The emoji glyph to draw. */
   glyph: string;
   /** The artwork's name for a screen reader; defaults to the glyph itself. */

@@ -1,5 +1,6 @@
+import { cva } from 'class-variance-authority';
 import { Image } from 'expo-image';
-import { createContext, Fragment, memo, useContext, useState, type ComponentProps, type ReactNode } from 'react';
+import { createContext, Fragment, memo, useContext, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Linking, Platform, View, type TextStyle } from 'react-native';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
@@ -16,7 +17,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '../layout/collapsible-card';
+} from '../general/collapsible-card';
 import { CodeCard, CodeCardActions, CodeCardCode, CodeCardContent, CodeCardCopy, CodeCardLanguage } from './code-card';
 
 /** GitHub-Flavored Markdown to an mdast tree; it holds no state between documents, so one serves every view. */
@@ -26,7 +27,6 @@ type Root = ReturnType<typeof parser.parse>;
 type Node = Root['children'][number];
 type NodeOf<Type extends Node['type']> = Extract<Node, { type: Type }>;
 type Phrasing = NodeOf<'paragraph'>['children'][number];
-type Alignment = NodeOf<'table'>['align'];
 
 /** The face inline code is drawn in, as CodeBlockLine draws code, since a phone has no CSS font stack. */
 const MONOSPACE: TextStyle = {
@@ -37,26 +37,40 @@ const MONOSPACE: TextStyle = {
   }),
 };
 
-/** The text classes of the view itself, which every Text inside it takes. */
-const ROOT_TEXT = 'text-foreground text-sm leading-relaxed';
+/** The text classes each heading hands the text in it. The web styles h1 to h4; h5 and h6 take the view's own. */
+const markdownViewHeadingTextVariants = cva('', {
+  variants: {
+    depth: {
+      1: 'font-sans-semibold text-2xl',
+      2: 'font-sans-semibold text-xl',
+      3: 'font-sans-semibold text-lg',
+      4: 'font-sans-semibold',
+      5: '',
+      6: '',
+    },
+  },
+});
 
 /**
- * Each heading's text classes and its margins, the second margin taken only when the heading is not the first
- * block of its parent. The web styles h1 to h4; h5 and h6 take the view's own text.
+ * The room MarkdownViewBlocks lays a heading in, by its level; the first block of its parent takes none above. It is
+ * padding, so the heading carries no margin of its own.
  */
-const HEADINGS: Readonly<Record<number, { text: string; margin: string; notFirst: string }>> = {
-  1: { text: 'text-2xl font-sans-semibold', margin: 'mb-3', notFirst: 'mt-6' },
-  2: { text: 'text-xl font-sans-semibold', margin: 'mb-2', notFirst: 'mt-6' },
-  3: { text: 'text-lg font-sans-semibold', margin: 'mb-2', notFirst: 'mt-5' },
-  4: { text: 'font-sans-semibold', margin: 'mb-1', notFirst: 'mt-4' },
-};
+const markdownViewBlocksVariants = cva('', {
+  variants: {
+    heading: { 1: 'pb-3', 2: 'pb-2', 3: 'pb-2', 4: 'pb-1', 5: '', 6: '' },
+    first: { true: '', false: '' },
+  },
+  compoundVariants: [
+    { heading: [1, 2], first: false, class: 'pt-6' },
+    { heading: 3, first: false, class: 'pt-5' },
+    { heading: 4, first: false, class: 'pt-4' },
+  ],
+});
 
-/** Each column alignment GFM records as its Text's alignment class; an unaligned column starts at the start. */
-const ALIGNMENT_CLASSES: Readonly<Record<NonNullable<NonNullable<Alignment>[number]>, string>> = {
-  left: 'text-left',
-  center: 'text-center',
-  right: 'text-right',
-};
+/** The text of a table's cell, aligned as GFM marks its column; an unaligned column starts at the start. */
+const markdownViewCellTextVariants = cva('', {
+  variants: { align: { left: 'text-left', center: 'text-center', right: 'text-right' } },
+});
 
 /** The URL of each link and image definition, by its normalized identifier, for reference links and images. */
 type Definitions = ReadonlyMap<string, { url: string }>;
@@ -94,13 +108,13 @@ function isTight(list: NodeOf<'list'>): boolean {
   return !list.children.some((item) => (item.spread ?? item.children.length > 1) === true);
 }
 
-type InheritedTextProps = ComponentProps<typeof Text> & {
+type MarkdownViewTextProps = ComponentPropsWithRef<typeof Text> & {
   /** Text classes this Text takes and hands every Text nested in it, which would otherwise reset them. */
   inherit?: string;
 };
 
 /** A Text whose `inherit` classes its nested Texts take too; its `className`, such as a margin, stays its own. */
-function InheritedText({ inherit, className, ...props }: InheritedTextProps): ReactNode {
+function MarkdownViewText({ inherit, className, ...props }: MarkdownViewTextProps): ReactNode {
   const outer = useContext(TextClassContext);
   return (
     <TextClassContext.Provider value={cn(outer, inherit)}>
@@ -113,14 +127,14 @@ function InheritedText({ inherit, className, ...props }: InheritedTextProps): Re
 function MarkdownViewLink({ url, children }: { url: string; children: ReactNode }): ReactNode {
   const href = defaultUrlTransform(url);
   return (
-    <InheritedText
+    <MarkdownViewText
       role="link"
       inherit="text-primary underline underline-offset-4"
       // A URL no app on the device opens, such as a relative one, rejects; the press then does nothing.
       onPress={href ? () => void Linking.openURL(href).catch(() => undefined) : undefined}
     >
       {children}
-    </InheritedText>
+    </MarkdownViewText>
   );
 }
 
@@ -136,7 +150,7 @@ function MarkdownViewImage({ url, alt }: { url: string; alt: string | null | und
       accessible
       role="img"
       aria-label={alt ?? undefined}
-      className="w-full max-w-full overflow-hidden rounded-md"
+      className="cn-markdown-view-image w-full max-w-full overflow-hidden"
       style={size ? { aspectRatio: size.width / size.height, maxWidth: size.width } : { aspectRatio: 16 / 9 }}
     >
       <Image
@@ -158,25 +172,25 @@ function renderInline(nodes: readonly Phrasing[], definitions: Definitions): Rea
         return node.value;
       case 'emphasis':
         return (
-          <InheritedText key={index} inherit="italic">
+          <MarkdownViewText key={index} inherit="italic">
             {renderInline(node.children, definitions)}
-          </InheritedText>
+          </MarkdownViewText>
         );
       case 'strong':
         return (
-          <InheritedText key={index} inherit="font-sans-semibold">
+          <MarkdownViewText key={index} inherit="font-sans-semibold">
             {renderInline(node.children, definitions)}
-          </InheritedText>
+          </MarkdownViewText>
         );
       case 'delete':
         return (
-          <InheritedText key={index} inherit="line-through">
+          <MarkdownViewText key={index} inherit="line-through">
             {renderInline(node.children, definitions)}
-          </InheritedText>
+          </MarkdownViewText>
         );
       case 'inlineCode':
         return (
-          <Text key={index} className="bg-muted rounded px-1.5 py-0.5 font-mono" style={MONOSPACE}>
+          <Text key={index} className="cn-markdown-view-inline-code font-mono" style={MONOSPACE}>
             {node.value}
           </Text>
         );
@@ -251,19 +265,17 @@ function MarkdownViewParagraph({ node, tight }: { node: NodeOf<'paragraph'>; tig
   );
 }
 
-/** A heading announced at its level, with the web's size, weight and margins for h1 to h4. */
-function MarkdownViewHeading({ node, first }: { node: NodeOf<'heading'>; first: boolean }): ReactNode {
+/** A heading announced at its level, with the web's size and weight for h1 to h4. */
+function MarkdownViewHeading({ node }: { node: NodeOf<'heading'> }): ReactNode {
   const definitions = useContext(DefinitionsContext);
-  const style = HEADINGS[node.depth];
   return (
-    <InheritedText
+    <MarkdownViewText
       role="heading"
       aria-level={node.depth}
-      inherit={style?.text}
-      className={cn(style?.margin, !first && style?.notFirst)}
+      inherit={markdownViewHeadingTextVariants({ depth: node.depth })}
     >
       {renderInline(node.children, definitions)}
-    </InheritedText>
+    </MarkdownViewText>
   );
 }
 
@@ -305,7 +317,7 @@ function MarkdownViewListItem({
             onCheckedChange={() => undefined}
             aria-readonly
             aria-label={row.map(plainText).join(' ')}
-            className="mt-1"
+            className="cn-markdown-view-task-checkbox"
           />
           <View className="min-w-0 flex-1">
             <MarkdownViewBlocks nodes={row} tight={tight} />
@@ -350,13 +362,13 @@ function MarkdownViewTable({ node }: { node: NodeOf<'table'> }): ReactNode {
     Array.from({ length: columns }, (_, column) => {
       const align = node.align?.[column];
       return (
-        <Text key={column} className={align ? ALIGNMENT_CLASSES[align] : undefined}>
+        <Text key={column} className={markdownViewCellTextVariants({ align })}>
           {renderInline(row.children[column]?.children ?? [], definitions)}
         </Text>
       );
     });
   return (
-    <View className="my-3">
+    <View className="cn-markdown-view-table">
       <Table>
         {head ? (
           <TableHeader>
@@ -391,7 +403,7 @@ function MarkdownViewTable({ node }: { node: NodeOf<'table'> }): ReactNode {
 function MarkdownViewCode({ node }: { node: NodeOf<'code'> }): ReactNode {
   const language = /^\w+/.exec(node.lang ?? '')?.[0];
   return (
-    <CodeCard code={node.value} language={language ?? 'text'} className="my-3">
+    <CodeCard code={node.value} language={language ?? 'text'} className="cn-markdown-view-code">
       {isPlainLanguage(language) ? (
         <CodeCardActions>
           <CodeCardCopy variant="secondary" />
@@ -426,13 +438,13 @@ function MarkdownViewFootnote({ node }: { node: NodeOf<'footnoteDefinition'> }):
   );
 }
 
-/** One block; `first` says it opens its parent, which a heading's top margin skips. */
-function MarkdownViewBlock({ node, first, tight }: { node: Node; first: boolean; tight: boolean }): ReactNode {
+/** One block. */
+function MarkdownViewBlock({ node, tight }: { node: Node; tight: boolean }): ReactNode {
   switch (node.type) {
     case 'paragraph':
       return <MarkdownViewParagraph node={node} tight={tight} />;
     case 'heading':
-      return <MarkdownViewHeading node={node} first={first} />;
+      return <MarkdownViewHeading node={node} />;
     case 'thematicBreak':
       return <Separator decorative={false} className="my-6" />;
     case 'blockquote':
@@ -455,14 +467,20 @@ function isDrawn(node: Node): boolean {
   return node.type !== 'html' && node.type !== 'definition';
 }
 
-/** Blocks in order; `tight` draws their paragraphs as plain lines, for a tight list's items. */
+/** Blocks in order, with room around each heading; `tight` draws their paragraphs as plain lines, for a tight list's items. */
 function MarkdownViewBlocks({ nodes, tight = false }: { nodes: readonly Node[]; tight?: boolean }): ReactNode {
-  return nodes
-    .filter(isDrawn)
-    .map((node, index) => <MarkdownViewBlock key={index} node={node} first={index === 0} tight={tight} />);
+  return nodes.filter(isDrawn).map((node, index) =>
+    node.type === 'heading' ? (
+      <View key={index} className={markdownViewBlocksVariants({ heading: node.depth, first: index === 0 })}>
+        <MarkdownViewBlock node={node} tight={tight} />
+      </View>
+    ) : (
+      <MarkdownViewBlock key={index} node={node} tight={tight} />
+    ),
+  );
 }
 
-type MarkdownViewProps = Omit<ComponentProps<typeof View>, 'children'> & {
+type MarkdownViewProps = Omit<ComponentPropsWithRef<typeof View>, 'children'> & {
   /** Markdown source to render (GitHub-Flavored Markdown). */
   children: string;
 };
@@ -479,7 +497,7 @@ function MarkdownView({ children, className, ...props }: MarkdownViewProps): Rea
   const tree = parser.parse(children);
   return (
     <View className={className} {...props}>
-      <TextClassContext.Provider value={cn(outer, ROOT_TEXT)}>
+      <TextClassContext.Provider value={cn(outer, 'cn-markdown-view/text text-foreground')}>
         <DefinitionsContext.Provider value={collectDefinitions(tree.children)}>
           <MarkdownViewBlocks nodes={tree.children} />
         </DefinitionsContext.Provider>

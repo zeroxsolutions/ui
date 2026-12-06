@@ -1,0 +1,81 @@
+---
+title: Theme Toggle
+description: A button that switches the page between its light and dark theme, which the host holds.
+---
+
+<ExamplePreview name="theme-toggle-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/theme-toggle
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button @zui/host-provider @zui/lucide-sun-moon-icon @zui/use-hydrated
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="theme-toggle" title="components/general/theme-toggle.tsx" />
+
+<ComponentSource
+  name="theme-toggle"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { ThemeToggle } from '@/components/general/theme-toggle';
+```
+
+```tsx
+<ThemeToggle />
+```
+
+The theme is the host's, so render it under a [`HostProvider`](/docs/host-provider), whose page writes a host for
+a plain React app and one for next-themes.
+
+The button is disabled in the server's markup and until the page has hydrated, because the theme it switches from is
+known only in the browser.
+
+## API reference
+
+### ThemeToggle
+
+Renders shadcn's [`Button`](https://ui.shadcn.com/docs/components/base/button) and takes every prop it takes. Its
+children are its name, "Toggle theme" by default, drawn for a screen reader alone. An `onClick` that calls
+`preventDefault` keeps the theme. It sets `data-slot="theme-toggle"`.

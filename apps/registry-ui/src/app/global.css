@@ -22,7 +22,9 @@
     --sidebar: var(--background);
   }
 
-  [data-slot='sheet-content'] [data-slot='sidebar-wrapper'] {
+  /* The sheet's copy of the list sits in a provider of its own too, inside the sheet. */
+  [data-slot='nav-sheet-content'],
+  [data-slot='nav-sheet-content'] [data-slot='sidebar-wrapper'] {
     --sidebar: var(--popover);
   }
 }
@@ -55,9 +57,9 @@
 
 ::view-transition-old(docs-content),
 ::view-transition-new(docs-content),
-::view-transition-group(docs-sidebar-active),
-::view-transition-old(docs-sidebar-active),
-::view-transition-new(docs-sidebar-active) {
+::view-transition-group(site-sidebar-active),
+::view-transition-old(site-sidebar-active),
+::view-transition-new(site-sidebar-active) {
   animation-duration: 200ms;
   animation-timing-function: ease-out;
 }
@@ -79,22 +81,16 @@
   animation-fill-mode: both;
 }
 
-/* Named so its own snapshot always paints over the column's rather than under it, in case a future
-   content difference still moves the column's box into the header's screen position. */
-[data-slot='site-header'] {
-  view-transition-name: site-header;
-}
-
 /* Same reasoning as root above: the header is identical before and after any docs navigation, so its
    pair never needs to fade. */
-::view-transition-old(site-header),
-::view-transition-new(site-header) {
+::view-transition-old(site-layout-header),
+::view-transition-new(site-layout-header) {
   animation: none;
 }
 
 /* A named group with no z-index of its own stacks in document order; the header renders before the
    column, so without this it would stack beneath it instead of over it. */
-::view-transition-group(site-header) {
+::view-transition-group(site-layout-header) {
   z-index: 1;
 }
 

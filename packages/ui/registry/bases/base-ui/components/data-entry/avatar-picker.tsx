@@ -182,7 +182,7 @@ function AvatarPickerRemoveButton({
  * Emoji pane (tab value `emoji`): an `EmojiPicker` whose pick sets the emoji and
  * clears any image. `children` are the picker's parts, composed by the consumer
  * (`EmojiPickerSearch`, `EmojiPickerContent`, `EmojiPickerNav`), stacked in a
- * column with a gap. Flush against the search, the grid's pinned heading would
+ * column with the picker's gap. Flush against the search, the grid's pinned heading would
  * paint over the field's focus ring.
  */
 function AvatarPickerEmojiContent({
@@ -195,7 +195,7 @@ function AvatarPickerEmojiContent({
     <TabsContent
       data-slot="avatar-picker-emoji-content"
       value="emoji"
-      className={cn('flex flex-col gap-2 [--emoji-picker-surface:var(--popover)]', className)}
+      className={cn('[--emoji-picker-surface:var(--popover)]', className)}
       {...props}
     >
       <EmojiPicker onSelect={setEmoji}>{children}</EmojiPicker>
@@ -203,14 +203,25 @@ function AvatarPickerEmojiContent({
   );
 }
 
-interface AvatarPickerUploadContextValue {
-  /** Opens the pane's file picker. */
+interface AvatarPickerUploadState {
+  /** Opens the pane's file picker; a file picked there goes to the pane's `onUpload`, or becomes the image. */
   choose: () => void;
   /** True while `onUpload` is pending. */
   uploading: boolean;
 }
 
-const AvatarPickerUploadContext = React.createContext<AvatarPickerUploadContextValue | null>(null);
+const AvatarPickerUploadContext = React.createContext<AvatarPickerUploadState | null>(null);
+
+/**
+ * The upload pane's state, for the children of `AvatarPickerUploadContent` that change with it, such as a
+ * spinner or an "Uploading..." title while `uploading`.
+ * @throws {Error} outside an `AvatarPickerUploadContent`
+ */
+function useAvatarPickerUpload(): AvatarPickerUploadState {
+  const context = React.useContext(AvatarPickerUploadContext);
+  if (!context) throw new Error('useAvatarPickerUpload must be used within <AvatarPickerUploadContent>');
+  return context;
+}
 
 interface AvatarPickerUploadContentProps extends Omit<React.ComponentProps<typeof TabsContent>, 'value'> {
   /**
@@ -232,7 +243,8 @@ interface AvatarPickerUploadContentProps extends Omit<React.ComponentProps<typeo
  * The pane carries its state for the children's
  * `group-data-<state>/avatar-picker-upload:` classes: `data-uploading` (and
  * `aria-busy`) while `onUpload` is pending, `data-dragging` while files are held
- * over it, and `data-has-image` while the avatar is an image.
+ * over it, and `data-has-image` while the avatar is an image. Its children read `uploading` and `choose` through
+ * `useAvatarPickerUpload`.
  */
 function AvatarPickerUploadContent({
   className,
@@ -330,9 +342,7 @@ function AvatarPickerUploadContent({
             onFile(file);
           }}
         />
-        <Empty className="group-data-dragging/avatar-picker-upload:border-primary group-data-dragging/avatar-picker-upload:bg-muted/50 border border-transparent">
-          {children}
-        </Empty>
+        <Empty className="cn-avatar-picker-drop">{children}</Empty>
       </TabsContent>
     </AvatarPickerUploadContext.Provider>
   );
@@ -443,7 +453,7 @@ function AvatarPickerSwatchCheck({ animate }: { animate: boolean }): React.React
   React.useEffect(() => {
     if (playOnMount) ref.current?.startAnimation();
   }, [playOnMount]);
-  return <CheckIcon ref={ref} aria-hidden size={16} />;
+  return <CheckIcon data-slot="avatar-picker-swatch-check" ref={ref} aria-hidden size={16} />;
 }
 
 /** A grid of colour swatches; a click sets the avatar's colour. Name the group with an `aria-label`. */
@@ -473,7 +483,7 @@ function AvatarPickerColorGroup({
     <div
       data-slot="avatar-picker-color-group"
       role="group"
-      className={cn('grid grid-cols-6 gap-2', className)}
+      className={cn('cn-avatar-picker-color-group grid grid-cols-6', className)}
       {...props}
     >
       {colors.map((c) => (
@@ -484,7 +494,7 @@ function AvatarPickerColorGroup({
           aria-label={c}
           aria-pressed={value.color === c}
           style={{ backgroundColor: c, color: avatarPickerCheckColor(c) }}
-          className="focus-visible:ring-ring/50 flex size-8 items-center justify-center rounded-full outline-none focus-visible:ring-3"
+          className="cn-avatar-picker-color cn-avatar-picker-color-focus-ring flex items-center justify-center outline-none"
         >
           {value.color === c && <AvatarPickerSwatchCheck animate={drawn} />}
         </button>
@@ -526,6 +536,7 @@ export {
   AvatarPickerColorContent,
   AvatarPickerColorGroup,
   AvatarPickerColorField,
+  useAvatarPickerUpload,
 };
 export type {
   AvatarPickerValue,
@@ -533,5 +544,6 @@ export type {
   AvatarPickerProps,
   AvatarPickerUploadContentProps,
   AvatarPickerUploadPreviewProps,
+  AvatarPickerUploadState,
   AvatarPickerColorGroupProps,
 };

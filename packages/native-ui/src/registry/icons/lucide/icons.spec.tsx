@@ -1,7 +1,7 @@
 import { act, isHiddenFromAccessibility, render, screen } from '@testing-library/react-native';
 import { readdirSync } from 'node:fs';
 import { createRef, type ComponentType, type Ref } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter } from 'react-native';
 import type { AnimatedIconProps, IconHandle } from '../../lib/icon-motion';
 import { Icon } from '../../ui/icon';
 
@@ -87,7 +87,9 @@ const icons: [string, ComponentType<AnimatedIconProps>][] = readdirSync(__dirnam
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 /** Lets `ms` pass on Jest's clock, running the animation frames due in it. */

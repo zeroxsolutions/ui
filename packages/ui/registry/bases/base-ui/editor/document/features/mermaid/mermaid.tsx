@@ -1,9 +1,10 @@
 'use client';
 
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { EyeIcon } from '@/registry/bases/base-ui/icons/lucide/eye-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { WorkflowIcon } from '@/registry/bases/base-ui/icons/lucide/workflow-icon';
-import { ChromeControl } from '../../ui/chrome-icon';
+import { ChromeControl } from '../../ui/chrome-control';
 import {
   CodeCard,
   CodeCardCode,
@@ -19,12 +20,11 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/registry/bases/base-ui/components/layout/collapsible-card';
+} from '@/registry/bases/base-ui/components/general/collapsible-card';
 import { codeLanguageIcon } from '@/registry/bases/base-ui/lib/language-options';
 import { Card, CardContent } from '@/registry/bases/base-ui/ui/card';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
-import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { z } from 'zod';
 import { defineFeature, type EditorFeature, type NodeCodec } from '@zeroxsolutions/editor-core/document/core/index';
 import type { NodeViewProps } from '@zeroxsolutions/editor-core/document/core/index';
@@ -34,15 +34,15 @@ import {
   DIAGRAM_TYPE_LABEL,
   DEFAULT_DIAGRAM_SOURCE,
 } from '@zeroxsolutions/editor-core/mermaid/core/index';
-import { DiagramPreview } from '../../../mermaid/react/preview';
-import { DiagramViewer } from '../../../mermaid/react/viewer';
+import { MermaidPreview } from '../../../mermaid/react/mermaid-preview';
+import { MermaidViewer } from '../../../mermaid/react/mermaid-viewer';
 
 /**
  * The in-document Mermaid block. A custom **atom** node holding a text `source`;
  * the node view is a **code-block-style header** (diagram-type label on the left;
  * a View/Edit `Tabs` control with icon triggers, a copy control, and the collapse
  * chevron on the right) over the active tab's panel — the rendered diagram under
- * **View** (`DiagramPreview`, which reuses the `mermaid` surface's shared render +
+ * **View** (`MermaidPreview`, which reuses the `mermaid` surface's shared render +
  * pan/zoom), the in-package `CodeMirrorPane` under **Edit**. It composes the same
  * `CollapsibleCard` chrome the read-only `CodeCard` does — same header, same copy +
  * collapse affordances — so the two blocks read identically; only the body differs
@@ -62,25 +62,32 @@ type MermaidAttrs = z.infer<typeof mermaidAttrs>;
 // icon, so the two headers read identically (a brand mark, not a lucide glyph).
 const MermaidTypeIcon = codeLanguageIcon('mermaid');
 
-export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>) {
+interface MermaidBlockTabsProps extends Omit<ComponentProps<typeof Tabs>, 'defaultValue'> {
+  /** The diagram's source as the tabs open: an empty one opens on Edit, any other on View. */
+  source: string;
+}
+
+/** The editable block's View and Edit tabs. The tab they open on does not follow `source` after that. */
+function MermaidBlockTabs({ source, ...props }: MermaidBlockTabsProps): ReactNode {
+  // Base UI reports a default that changes as the source is typed.
+  const [initialTab] = useState(() => (source.trim() === '' ? 'edit' : 'view'));
+  return <Tabs data-slot="mermaid-block-tabs" defaultValue={initialTab} {...props} />;
+}
+
+function MermaidBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MermaidAttrs>): ReactNode {
   const type = detectDiagramType(attrs.source);
 
   // Read-only Viewer: the diagram framed by the design-system Card, no header, no
   // edit affordance.
   if (!editable) {
     return (
-      <Card size="sm" className="my-4" data-mermaid contentEditable={false}>
+      <Card data-slot="mermaid-block" size="sm" className="my-4" data-mermaid contentEditable={false}>
         <CardContent>
-          <DiagramViewer source={attrs.source} />
+          <MermaidViewer source={attrs.source} />
         </CardContent>
       </Card>
     );
   }
-
-  // A freshly inserted (empty) block opens on the Edit tab; an existing diagram
-  // opens as a picture. The active tab is uncontrolled view-state (Base UI Tabs
-  // owns it and mounts only the active panel) — never written to the document.
-  const initialTab = attrs.source.trim() === '' ? 'edit' : 'view';
 
   // The header + body come from the shared `CollapsibleCard` compound in its `muted`
   // variant — the same borderless muted chrome the read-only code card composes,
@@ -96,14 +103,16 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
   // (Base UI just toggles `hidden`) sidesteps that entirely.
   return (
     <CollapsibleCard
+      data-slot="mermaid-block"
       variant="muted"
       data-mermaid
       contentEditable={false}
       onMouseDown={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
-      className={cn('my-4', selected && 'ring-ring ring-2')}
+      data-selected={selected ? '' : undefined}
+      className="cn-editor-selection my-4"
     >
-      <Tabs defaultValue={initialTab} className="gap-0">
+      <MermaidBlockTabs source={attrs.source} className="contents">
         <CollapsibleCardHeader>
           <CollapsibleCardTitle>
             <MermaidTypeIcon className="shrink-0" />
@@ -127,10 +136,11 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
         <CollapsibleCardContent keepMounted>
           <Separator />
           <TabsContent value="view">
-            <DiagramPreview source={attrs.source} className="rounded-none shadow-none ring-0" />
+            <MermaidPreview source={attrs.source} variant="flush" />
           </TabsContent>
           <TabsContent value="edit">
             <CodeMirrorPane
+              label="Mermaid source"
               value={attrs.source}
               onValueChange={(source) => updateAttrs({ source })}
               language="mermaid"
@@ -139,7 +149,7 @@ export function MermaidView({ attrs, updateAttrs, editable, selected }: NodeView
             />
           </TabsContent>
         </CollapsibleCardContent>
-      </Tabs>
+      </MermaidBlockTabs>
     </CollapsibleCard>
   );
 }
@@ -149,7 +159,7 @@ function escapeHtml(source: string): string {
   return source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export const mermaidCodec: NodeCodec<MermaidAttrs> = {
+const mermaidCodec: NodeCodec<MermaidAttrs> = {
   node: 'mermaid',
   toMarkdown: (node) => '```mermaid\n' + String(node.attrs?.source ?? '') + '\n```',
   fromMarkdown: (token) =>
@@ -183,7 +193,7 @@ export const mermaidCodec: NodeCodec<MermaidAttrs> = {
   ),
 };
 
-export function mermaid(): EditorFeature {
+function mermaid(): EditorFeature {
   return defineFeature({
     id: 'mermaid',
     nodes: [
@@ -194,7 +204,7 @@ export function mermaid(): EditorFeature {
         selectable: true,
         draggable: true,
         attrs: mermaidAttrs,
-        render: MermaidView,
+        render: MermaidBlock,
       },
     ],
     codecs: [mermaidCodec as NodeCodec],
@@ -225,3 +235,5 @@ export function mermaid(): EditorFeature {
     ],
   });
 }
+
+export { MermaidBlock, mermaid, mermaidCodec };

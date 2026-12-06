@@ -1,7 +1,7 @@
 // Adapted from Magic UI (https://github.com/magicuidesign/magicui), MIT License, Copyright (c) 2023 Magic UI.
 
-import type { LucideIcon, LucideProps } from 'lucide-react-native';
-import { forwardRef, useEffect, useId, useMemo, type ComponentProps, type ReactNode } from 'react';
+import type { LucideProps } from 'lucide-react-native';
+import { useEffect, useId, useMemo, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -34,13 +34,10 @@ const FADE_FROM = 0.7;
  * icon's props so that Icon draws it, which resolves a colour class to `color` on a phone; on the web the
  * class reaches the svg itself, which draws `currentColor`. Its `size` is ignored.
  */
-const MeteorStreak: LucideIcon = forwardRef<Svg, LucideProps>(function MeteorStreak(
-  { color = 'currentColor', size: _size, ...props },
-  ref,
-) {
+function MeteorsStreak({ color = 'currentColor', size: _size, ...props }: LucideProps): ReactNode {
   const id = `meteor-tail-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <Svg ref={ref} width={HEAD + TAIL} height={HEAD} {...props}>
+    <Svg width={HEAD + TAIL} height={HEAD} {...props}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor={color} />
@@ -51,7 +48,7 @@ const MeteorStreak: LucideIcon = forwardRef<Svg, LucideProps>(function MeteorStr
       <Circle cx={HEAD / 2} cy={HEAD / 2} r={HEAD / 2} fill={color} />
     </Svg>
   );
-});
+}
 
 /** Where one meteor starts, as a share of the width, and when and how fast it falls, in ms. */
 interface MeteorTiming {
@@ -61,7 +58,7 @@ interface MeteorTiming {
 }
 
 /** One meteor, falling from `left` along `angle` after `delay`, then again every `duration`. */
-function Meteor({ left, delay, duration, angle }: MeteorTiming & { angle: number }): ReactNode {
+function MeteorsItem({ left, delay, duration, angle }: MeteorTiming & { angle: number }): ReactNode {
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -80,7 +77,7 @@ function Meteor({ left, delay, duration, angle }: MeteorTiming & { angle: number
       // Turned about the head's centre, as the web turns its head-sized span.
       style={[{ position: 'absolute', top: '-5%', left: `${left}%`, transformOrigin: [HEAD / 2, HEAD / 2, 0] }, fall]}
     >
-      <Icon as={MeteorStreak} className="text-muted-foreground" />
+      <Icon as={MeteorsStreak} className="text-muted-foreground" />
     </Animated.View>
   );
 }
@@ -90,7 +87,7 @@ function between(min: number, max: number): number {
   return Math.random() * (max - min) + min;
 }
 
-type MeteorsProps = ComponentProps<typeof View> & {
+type MeteorsProps = ComponentPropsWithRef<typeof View> & {
   /** How many meteors fall at once. */
   number?: number;
   /** The shortest wait, in seconds, before a meteor first falls. */
@@ -135,7 +132,7 @@ function Meteors({
 
   return (
     <View aria-hidden pointerEvents="none" className={cn('absolute inset-0 overflow-hidden', className)} {...props}>
-      {reduced ? null : meteors.map((meteor, index) => <Meteor key={index} angle={angle} {...meteor} />)}
+      {reduced ? null : meteors.map((meteor, index) => <MeteorsItem key={index} angle={angle} {...meteor} />)}
     </View>
   );
 }

@@ -49,6 +49,7 @@ export type {
   Snapshot,
   ToolbarItem,
   TriggerBoundary,
+  TriggerListbox,
   TriggerQuery,
 } from './types/index.js';
 

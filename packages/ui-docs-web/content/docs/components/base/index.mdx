@@ -3,7 +3,25 @@ title: Components
 description: Every component and block this registry publishes, by category.
 ---
 
-Each item below composes shadcn's own primitives; a page that names one lists it as a dependency. An item's title
-links to its page once that page is written.
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+Each item in the groups before Primitives composes shadcn's own primitives; a page that names one lists it as a
+dependency. An item's title links to its page once that page is written.
+
+</PlatformTab>
+
+</PlatformTabs>
 
 <ComponentsList />
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+Each component also installs `utils`, which gives it `cn`.
+
+</PlatformTab>
+
+</PlatformTabs>

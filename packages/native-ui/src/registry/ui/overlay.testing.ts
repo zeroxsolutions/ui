@@ -1,12 +1,13 @@
 /**
  * Helpers the overlay specs share for what Jest's renderer does not do as a device does: deliver the
- * Android back button, tell which view accessibility focus was moved to, and drag a finger across a view.
+ * Android back button, tell which view accessibility focus was moved to, drag a finger across a view, size
+ * the window, and lay out a view a primitive measures.
  */
 import { act, type screen } from '@testing-library/react-native';
 import { createElement, type ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { BackHandler, type NativeEventSubscription } from 'react-native';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, Dimensions, View } from 'react-native';
 import { useModalOverlayShown } from '../lib/overlay';
 
 /**
@@ -22,7 +23,7 @@ function catchBackPress(): () => Promise<boolean | undefined> {
   return async () => {
     let handled: boolean | undefined;
     await act(async () => {
-      handled = handlers.at(-1)?.({ type: 'hardwareBackPress', timeStamp: 0 });
+      handled = handlers.at(-1)?.() ?? undefined;
     });
     return handled;
   };
@@ -96,7 +97,32 @@ async function swipe(view: { props: Record<string, unknown> }, { dx = 0, dy = 0,
   await handle('onResponderRelease', touchHistoryOf(start, end, false));
 }
 
-export { AppScreen, outermostView, catchBackPress, followAccessibilityFocus, scrollerAround, swipe };
+/** Lays the window out `width` by `height` px, as a phone or a tablet held either way would report it. */
+function windowOf(width: number, height: number): void {
+  const metrics = { width, height, scale: 2, fontScale: 1 };
+  Dimensions.set({ window: metrics, screen: metrics });
+}
+
+/**
+ * Reports every view a primitive measures, such as a popover's trigger, where a device lays it out on the
+ * screen; Jest lays nothing out. Call before rendering.
+ */
+function measureAt(rect: { x: number; y: number; width: number; height: number }): void {
+  jest
+    .spyOn(View.prototype as unknown as { measure: (callback: (...args: number[]) => void) => void }, 'measure')
+    .mockImplementation((callback) => callback(0, 0, rect.width, rect.height, rect.x, rect.y));
+}
+
+export {
+  AppScreen,
+  outermostView,
+  catchBackPress,
+  followAccessibilityFocus,
+  measureAt,
+  scrollerAround,
+  swipe,
+  windowOf,
+};
 
 type HostView = ReturnType<typeof screen.getByTestId>;
 

@@ -43,6 +43,14 @@ export interface CaretRect {
 /** What may stand right before a trigger char: whitespace or the block's start, or anything at all. */
 export type TriggerBoundary = 'whitespace' | 'any';
 
+/** The listbox an inline trigger's menu draws while it is open over the text, named by element ids. */
+export interface TriggerListbox {
+  /** The id of the listbox element. */
+  listbox: string;
+  /** The id of its highlighted option, or `null` while no option is drawn. */
+  option: string | null;
+}
+
 /** An inline trigger match (`/` slash command, `@` mention, …): the query typed
  *  after the trigger char, plus the document range spanning the trigger char
  *  through the caret — so the chrome can delete `char…query` when an item is
@@ -90,7 +98,7 @@ export interface IEditor {
    *  caret sits in a textblock right after `char` followed by a run of non-space
    *  query chars - and `char` began the block or followed whitespace, or followed
    *  anything under `boundary: 'any'` - returns that query and the `char...caret`
-   *  document range. Null otherwise. Drives the Notion-style inline slash menu
+   *  document range. Null otherwise, as past a line break. Drives the Notion-style inline slash menu
    *  (the `/` stays typed in the document). */
   triggerQuery(char: string, options?: { boundary?: TriggerBoundary }): TriggerQuery | null;
   /** Paint (or clear) the slash menu's inline decoration — all engine-side, so
@@ -99,6 +107,10 @@ export interface IEditor {
    *  Notion `/<placeholder>` hint on an empty query, or the autocomplete
    *  completion of the highlighted item as you type. Pass `null` to clear. */
   setSlashDecoration(deco: { from: number; to: number; ghost?: string } | null): void;
+  /** Name the listbox a trigger's menu has open (or `null` once it closes). While one is named, the editable is a
+   *  combobox, expanded, controlling that listbox and pointing its active descendant at the highlighted option, so a
+   *  screen reader reads each option the keys move to while the focus stays in the text. */
+  setTriggerListbox(listbox: TriggerListbox | null): void;
   focus(position?: FocusPosition): void;
   blur(): void;
   isFocused(): boolean;

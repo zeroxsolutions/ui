@@ -119,6 +119,7 @@ type ToggleGroupItemProps = ToggleGroupPrimitive.ItemProps & {
  */
 function ToggleGroupItem({ className, value, variant, size, ...props }: ToggleGroupItemProps): ReactNode {
   const group = useContext(ToggleGroupContext);
+  const disabled = ToggleGroupPrimitive.useRootContext().disabled === true || props.disabled === true;
   const { first, last } = useContext(ToggleGroupItemPositionContext);
   const pressed = Array.isArray(group.value) ? group.value.includes(value) : group.value === value;
   const itemVariant = group.variant ?? variant ?? 'default';
@@ -130,7 +131,7 @@ function ToggleGroupItem({ className, value, variant, size, ...props }: ToggleGr
       <IconClassContext.Provider value="cn-toggle/icon">
         <ToggleGroupPrimitive.Item
           className={cn(
-            toggleVariants({ variant: itemVariant, size: group.size ?? size, pressed }),
+            toggleVariants({ variant: itemVariant, size: group.size ?? size, pressed, disabled }),
             'shrink-0 cn-toggle-group-item',
             pressed && 'cn-toggle-group-item@pressed',
             joined && 'cn-toggle-group-item@spacing=0',

@@ -24,7 +24,7 @@ function StyledSource({ fallback, byStyle }: StyledSourceProps): ReactNode {
 }
 
 function StyledSourceInStyle({ fallback, byStyle }: StyledSourceProps): ReactNode {
-  return byStyle[useCurrentStyle('web')] ?? fallback;
+  return byStyle[useCurrentStyle()] ?? fallback;
 }
 
 export { StyledSource };

@@ -1,5 +1,5 @@
 import * as TablePrimitive from '@rn-primitives/table';
-import { Children, createContext, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { ScrollView } from 'react-native';
 import { cn } from '../lib/utils';
 import { Text, TextClassContext } from './text';
@@ -109,7 +109,7 @@ function TableCell({ className, ...props }: TablePrimitive.CellProps): ReactNode
 }
 
 /** The muted line that describes a Table, drawn below it wherever it is placed. */
-function TableCaption({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function TableCaption({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('cn-table-caption cn-table-caption/text', className)} {...props} />;
 }
 

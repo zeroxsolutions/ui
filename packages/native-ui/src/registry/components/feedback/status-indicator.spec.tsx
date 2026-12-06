@@ -1,5 +1,5 @@
 import { act, isHiddenFromAccessibility, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, DeviceEventEmitter, StyleSheet } from 'react-native';
 import { StatusIndicator, type StatusTone } from './status-indicator';
 
 const HIDDEN = { includeHiddenElements: true } as const;
@@ -7,7 +7,9 @@ const HIDDEN = { includeHiddenElements: true } as const;
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 function dot() {

@@ -1,0 +1,102 @@
+{
+  "src/registry/components/data-display/code-card.tsx": [
+    "<Text> leading-relaxed",
+    "<Text> min-w-6",
+    "<Text> text-muted-foreground",
+    "<TextClassContext.Provider> text-xs",
+    "<TextClassContext.Provider> text-xs",
+    "<View> gap-0.5",
+    "<View> gap-1.5",
+    "<View> gap-4",
+    "<View> right-1",
+    "<View> top-1"
+  ],
+  "src/registry/components/data-display/data-table-column-header.tsx": ["<View> gap-2"],
+  "src/registry/components/data-display/data-table.tsx": [
+    "<View> border",
+    "<View> border-border",
+    "<View> gap-2",
+    "<View> gap-2",
+    "<View> gap-2"
+  ],
+  "src/registry/components/data-display/font-preview.tsx": [
+    "<Text> style:fontSize",
+    "<Text> style:lineHeight",
+    "<Text> text-foreground",
+    "<Text> text-muted-foreground",
+    "<Text> text-xs",
+    "<Text> w-10",
+    "<View> gap-3",
+    "<View> gap-4"
+  ],
+  "src/registry/components/data-display/image-preview.tsx": ["<Icon> text-muted", "<View> bg-background"],
+  "src/registry/components/data-display/markdown-view.tsx": [
+    "<Separator> my-6",
+    "<Text> my-3",
+    "<TextClassContext.Provider> text-foreground",
+    "<TextClassContext.Provider> text-muted-foreground",
+    "<View> -ms-6",
+    "<View> -ms-6",
+    "<View> border-border",
+    "<View> border-l-2",
+    "<View> gap-2",
+    "<View> gap-2",
+    "<View> gap-2",
+    "<View> my-1",
+    "<View> my-1",
+    "<View> my-1",
+    "<View> my-3",
+    "<View> my-3",
+    "<View> my-3",
+    "<View> pl-4",
+    "<View> pl-6",
+    "<View> w-6",
+    "<cva> pb-1",
+    "<cva> pb-2",
+    "<cva> pb-2",
+    "<cva> pb-3",
+    "<cva> pt-4",
+    "<cva> pt-5",
+    "<cva> pt-6",
+    "<cva> text-2xl",
+    "<cva> text-lg",
+    "<cva> text-xl"
+  ],
+  "src/registry/components/data-entry/avatar-picker.tsx": [
+    "<Icon> size-4",
+    "<Input> w-28",
+    "<PopoverContent> w-[21rem]",
+    "<Pressable> style:backgroundColor",
+    "<TabsContent> gap-4"
+  ],
+  "src/registry/components/data-entry/emoji-appearance-toggle-group.tsx": ["<FluentEmoji> size-6"],
+  "src/registry/components/data-entry/emoji-picker.tsx": [
+    "<FlatList> px-3",
+    "<FluentEmoji> size-6",
+    "<View> gap-2",
+    "<cva> bg-background",
+    "<cva> bg-card",
+    "<cva> bg-popover",
+    "<cva> h-40",
+    "<cva> h-60",
+    "<cva> h-80"
+  ],
+  "src/registry/components/data-entry/one-time-code-input.tsx": ["<InputOTP> gap-2"],
+  "src/registry/components/data-entry/tag-input.tsx": ["<View> gap-1.5", "<View> gap-2"],
+  "src/registry/components/feedback/copy-button.tsx": ["<View> h-px", "<View> w-px"],
+  "src/registry/components/feedback/permission-card.tsx": ["<CardFooter> gap-2", "<CardFooter> gap-2"],
+  "src/registry/components/feedback/reasoning-collapsible.tsx": [
+    "<CollapsibleContent> mt-2",
+    "<TextClassContext.Provider> text-muted-foreground",
+    "<TextClassContext.Provider> text-sm"
+  ],
+  "src/registry/components/general/animated-grid-pattern.tsx": ["<Icon> text-muted-foreground"],
+  "src/registry/components/general/meteors.tsx": [
+    "<Animated.View> style:opacity",
+    "<Animated.View> style:top",
+    "<Icon> text-muted-foreground"
+  ],
+  "src/registry/components/layout/page-container.tsx": ["<cva> max-w-3xl", "<cva> max-w-5xl", "<cva> max-w-7xl"],
+  "src/registry/components/layout/panel-field-group.tsx": ["<View> gap-x-2", "<View> gap-y-1"],
+  "src/registry/components/layout/panel-row.tsx": ["<View> gap-1", "<View> min-w-8", "<View> min-w-8"]
+}

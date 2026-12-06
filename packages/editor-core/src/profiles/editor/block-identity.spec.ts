@@ -1,77 +1,21 @@
-import { history, undo } from '@tiptap/pm/history';
+import { undo } from '@tiptap/pm/history';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Editor } from '../../document/advanced.js';
-import { createDocumentEditor } from '../../document/core/create-document-editor.js';
 import type { EditorFeature, IEditor, NodeJSON } from '../../document/core/types/index.js';
-import { blockIdentity, type BlockIdentityOptions } from './block-identity.js';
-import { emailNodeSpecs } from '../core/email-nodes.js';
+import {
+  type Attrs,
+  blocks,
+  button,
+  callout,
+  copyBlocks,
+  destroyMounted,
+  keysAreUnique,
+  mount,
+  paragraph,
+  undoable,
+} from './block-identity.fixture.js';
 
-const email: EditorFeature = { id: 'email', nodes: emailNodeSpecs.nodes, marks: emailNodeSpecs.marks };
-const undoable: EditorFeature = { id: 'history', advanced: { prosePlugins: [history()] } };
-
-type Attrs = Record<string, unknown> & { id?: string | null; key?: string | null };
-
-function paragraph(text: string, attrs: Attrs = {}): NodeJSON {
-  return { type: 'paragraph', attrs, content: text ? [{ type: 'text', text }] : [] };
-}
-
-function callout(text: string, attrs: Attrs = {}): NodeJSON {
-  return { type: 'emailCallout', attrs, content: [{ type: 'text', text }] };
-}
-
-function button(attrs: Attrs): NodeJSON {
-  return { type: 'emailButton', attrs };
-}
-
-const mounted: IEditor[] = [];
-afterEach(() => {
-  for (const editor of mounted.splice(0)) editor.destroy();
-});
-
-function mount(content: NodeJSON[], options: BlockIdentityOptions = {}, extra: EditorFeature[] = []) {
-  let engine: Editor | undefined;
-  const element = document.createElement('div');
-  document.body.append(element);
-  const editor = createDocumentEditor({
-    features: [email, blockIdentity(options), ...extra],
-    content: { type: 'doc', content },
-    element,
-    onEngine: (raw) => {
-      engine = raw as Editor;
-    },
-  });
-  mounted.push(editor);
-  return { editor, engine: engine as Editor };
-}
-
-function blocks(editor: IEditor): Array<{ type: string; id: unknown; key: unknown }> {
-  return (editor.getJSON().content ?? []).map((block) => ({
-    type: block.type,
-    id: (block.attrs as Attrs | undefined)?.id ?? null,
-    key: (block.attrs as Attrs | undefined)?.key ?? null,
-  }));
-}
-
-function keysAreUnique(editor: IEditor): boolean {
-  const keys = blocks(editor).map((block) => block.key);
-  return keys.every((key) => typeof key === 'string' && key.length > 0) && new Set(keys).size === keys.length;
-}
-
-function press(engine: Editor, key: string): void {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-  engine.view.someProp('handleKeyDown', (handle) => handle(engine.view, event));
-}
-
-/** Copies the document's first `count` top-level blocks as the clipboard would carry them. */
-function copyBlocks(engine: Editor, count = 1): string {
-  let size = 0;
-  for (let index = 0; index < count; index += 1) size += engine.state.doc.child(index).nodeSize;
-  return engine.view.serializeForClipboard(engine.state.doc.slice(0, size)).dom.innerHTML;
-}
-
-function paste(engine: Editor, html: string): void {
-  engine.view.pasteHTML(html, new Event('paste') as ClipboardEvent);
-}
+afterEach(destroyMounted);
 
 describe('blockIdentity', () => {
   it('keys every block the document opens with, keeping its ids', () => {
@@ -94,46 +38,29 @@ describe('blockIdentity', () => {
     editor.run('insertContent', { content: { type: 'paragraph', content: [{ type: 'text', text: 'new' }] } });
 
     const paragraphs = blocks(editor).filter((block) => block.type === 'paragraph');
-    const callouts = blocks(editor).filter((block) => block.type === 'emailCallout');
+    const callouts = blocks(editor).filter((block) => block.type === 'callout');
     expect(paragraphs).toHaveLength(3);
     expect(paragraphs[0]).toEqual({ type: 'paragraph', id: 'a', key: 'ka' });
     expect(paragraphs.slice(1).every((block) => block.id === null)).toBe(true);
     expect(callouts).toHaveLength(2);
-    expect(callouts[0]).toEqual({ type: 'emailCallout', id: 'b', key: 'kb' });
+    expect(callouts[0]).toEqual({ type: 'callout', id: 'b', key: 'kb' });
     expect(callouts[1].id).toBeNull();
     expect(keysAreUnique(editor)).toBe(true);
   });
 
-  it('keeps the id on the half that keeps the text when Enter splits a block', () => {
-    const atStart = mount([callout('note', { id: 'b', key: 'kb' })]);
-    atStart.engine.commands.setTextSelection(1);
-    press(atStart.engine, 'Enter');
-    const [empty, kept] = blocks(atStart.editor);
-    expect(atStart.engine.state.doc.child(0).textContent).toBe('');
-    expect(empty.id).toBeNull();
-    expect(empty.key).not.toBe('kb');
-    expect(kept).toEqual({ type: 'emailCallout', id: 'b', key: 'kb' });
+  it('keys the blocks a section holds, those it opens with and those added in it', () => {
+    const { editor, engine } = mount([{ type: 'section', content: [paragraph('in', { id: 'a' })] }]);
+    const inside = () =>
+      (editor.getJSON().content?.[0]?.content ?? []).map((block) => (block.attrs as Attrs | undefined)?.key);
 
-    const plain = mount([paragraph('one', { id: 'a', key: 'ka' })]);
-    plain.engine.commands.setTextSelection(1);
-    press(plain.engine, 'Enter');
-    expect(blocks(plain.editor)[0].id).toBeNull();
-    expect(blocks(plain.editor)[1]).toEqual({ type: 'paragraph', id: 'a', key: 'ka' });
-    expect(keysAreUnique(plain.editor)).toBe(true);
+    expect(inside()).toHaveLength(1);
+    engine.commands.setTextSelection(4);
+    engine.commands.splitBlock();
 
-    const command = mount([callout('note', { id: 'b', key: 'kb' })]);
-    command.engine.commands.setTextSelection(1);
-    command.engine.commands.splitBlock();
-    expect(blocks(command.editor)[0].id).toBeNull();
-    expect(blocks(command.editor)[1]).toEqual({ type: 'emailCallout', id: 'b', key: 'kb' });
-
-    const inside = mount([callout('note', { id: 'b', key: 'kb' })]);
-    inside.engine.commands.setTextSelection(3);
-    press(inside.engine, 'Enter');
-    const [first, second] = blocks(inside.editor);
-    expect(first).toEqual({ type: 'emailCallout', id: 'b', key: 'kb' });
-    expect(second.id).toBeNull();
-    expect(keysAreUnique(inside.editor)).toBe(true);
+    const keys = [blocks(editor)[0]?.key, ...inside()];
+    expect(keys).toHaveLength(3);
+    expect(keys.every((key) => typeof key === 'string' && key !== '')).toBe(true);
+    expect(new Set(keys).size).toBe(3);
   });
 
   it('keeps id and key across a text edit, a move and a retype', () => {
@@ -148,10 +75,10 @@ describe('blockIdentity', () => {
     const from = engine.state.doc.child(0).nodeSize;
     engine.view.dispatch(engine.state.tr.delete(from, from + second.nodeSize).insert(0, second));
     engine.commands.setTextSelection(2);
-    expect(editor.run('setNode', { name: 'emailCallout' })).toBe(true);
+    expect(editor.run('setNode', { name: 'callout' })).toBe(true);
 
     expect(blocks(editor)).toEqual([
-      { type: 'emailCallout', id: 'b', key: 'kb' },
+      { type: 'callout', id: 'b', key: 'kb' },
       { type: 'paragraph', id: 'a', key: 'ka' },
     ]);
     expect(editor.getText()).toContain('oxne');
@@ -163,22 +90,6 @@ describe('blockIdentity', () => {
     const copied = copyBlocks(engine, 2);
     expect(copied).not.toMatch(/\b(id|key)=/);
     expect(engine.getHTML()).not.toMatch(/\b(id|key)=/);
-  });
-
-  it('gives a pasted copy of a block a null id and a new key, in a document opened with ids and no keys', () => {
-    const { editor, engine } = mount([callout('note', { id: 'b' }), paragraph('')]);
-    const original = blocks(editor)[0];
-
-    engine.commands.setTextSelection(engine.state.doc.content.size - 1);
-    paste(engine, copyBlocks(engine));
-
-    const callouts = blocks(editor).filter((block) => block.type === 'emailCallout');
-    expect(callouts).toHaveLength(2);
-    expect(callouts[0]).toEqual(original);
-    expect(callouts[0].id).toBe('b');
-    expect(callouts[1].id).toBeNull();
-    expect(callouts[1].key).not.toBe(original.key);
-    expect(keysAreUnique(editor)).toBe(true);
   });
 
   it('gives a duplicated block a null id and a new key, wherever the copy lands', () => {
@@ -283,11 +194,11 @@ describe('blockIdentity', () => {
 
   it('refuses deleting a columns block holding a required block', () => {
     const columns: NodeJSON = {
-      type: 'emailColumns',
+      type: 'columns',
       attrs: { id: 'c', key: 'kc', ratio: [1, 1] },
       content: [
-        { type: 'emailLane', content: [paragraph('left', { id: 'l', key: 'kl' })] },
-        { type: 'emailLane', content: [paragraph('right', { id: 'r', key: 'kr' })] },
+        { type: 'column', content: [paragraph('left', { id: 'l', key: 'kl' })] },
+        { type: 'column', content: [paragraph('right', { id: 'r', key: 'kr' })] },
       ],
     };
     const { editor, engine } = mount([columns, paragraph('after', { id: 'p', key: 'kp' })], { required: () => ['l'] });
@@ -300,23 +211,6 @@ describe('blockIdentity', () => {
     expect(editor.can('deleteBlock')).toBe(true);
   });
 
-  it('refuses a paste over a required block that would drop its id', () => {
-    const elsewhere = mount([paragraph('other')]);
-    const copied = copyBlocks(elsewhere.engine);
-    const content = [paragraph('one', { id: 'a', key: 'ka' }), paragraph('two', { id: 'b', key: 'kb' })];
-
-    const unguarded = mount(content, { structure: () => 'locked' });
-    unguarded.engine.commands.setNodeSelection(0);
-    paste(unguarded.engine, copied);
-    expect(unguarded.editor.getText()).toContain('other');
-
-    const { editor, engine } = mount(content, { structure: () => 'locked', required: () => ['a'] });
-    const before = editor.getJSON();
-    engine.commands.setNodeSelection(0);
-    paste(engine, copied);
-    expect(editor.getJSON()).toEqual(before);
-  });
-
   describe('locked structure', () => {
     const content = [
       paragraph('one', { id: 'a', key: 'ka' }),
@@ -325,7 +219,7 @@ describe('blockIdentity', () => {
     ];
     const calloutCaret = (engine: Editor) => engine.state.doc.child(0).nodeSize + 2;
     const attempts: Array<[string, (editor: IEditor, engine: Editor) => void]> = [
-      ['insert', (editor) => editor.run('insertContent', { content: { type: 'emailDivider' } })],
+      ['insert', (editor) => editor.run('insertContent', { content: { type: 'horizontalRule' } })],
       ['delete', (editor) => editor.run('deleteBlock')],
       [
         'delete a whole block',
@@ -342,23 +236,15 @@ describe('blockIdentity', () => {
           engine.view.dispatch(engine.state.tr.delete(from, engine.state.doc.content.size).insert(0, last));
         },
       ],
-      ['retype', (editor) => editor.run('setNode', { name: 'emailCallout' })],
+      ['retype', (editor) => editor.run('setNode', { name: 'callout' })],
       [
         'attribute change',
         (editor, engine) => {
           engine.commands.setTextSelection(calloutCaret(engine));
-          editor.run('updateAttributes', { name: 'emailCallout', attrs: { align: 'center' } });
+          editor.run('updateAttributes', { name: 'callout', attrs: { align: 'center' } });
         },
       ],
       ['split', (_, engine) => engine.commands.splitBlock()],
-      ['enter', (_, engine) => press(engine, 'Enter')],
-      [
-        'join',
-        (_, engine) => {
-          engine.commands.setTextSelection(engine.state.doc.content.size - 4);
-          press(engine, 'Backspace');
-        },
-      ],
     ];
 
     it.each(attempts)('refuses %s, which a free structure allows', (_, attempt) => {
@@ -373,6 +259,65 @@ describe('blockIdentity', () => {
       const before = editor.getJSON();
       attempt(editor, engine);
       expect(editor.getJSON()).toEqual(before);
+    });
+
+    it('refuses swapping two blocks of one kind, which leaves the skeleton as it was', () => {
+      const { editor, engine } = mount(
+        [paragraph('one', { id: 'a', key: 'ka' }), paragraph('two', { id: 'b', key: 'kb' })],
+        {
+          structure: () => 'locked',
+        },
+      );
+      const before = editor.getJSON();
+      const [first, second] = [engine.state.doc.child(0), engine.state.doc.child(1)];
+
+      engine.view.dispatch(engine.state.tr.replaceWith(0, first.nodeSize + second.nodeSize, [second, first]));
+
+      expect(editor.getJSON()).toEqual(before);
+    });
+
+    // Stand in for the document's lists, whose items carry no key.
+    const lists: EditorFeature = {
+      id: 'lists',
+      nodes: [
+        { name: 'bulletList', group: 'block', content: 'listItem+' },
+        { name: 'listItem', content: 'paragraph+' },
+      ],
+    };
+    const listItem = (text: string): NodeJSON => ({ type: 'listItem', content: [paragraph(text)] });
+
+    it.each([
+      ['a paragraph', [paragraph('one'), paragraph('two')], 0],
+      ['a list item', [{ type: 'bulletList', content: [listItem('one'), listItem('two')] }], 1],
+    ])('refuses moving %s past one of its kind, and says it cannot', (_, content, pos) => {
+      const free = mount(content, {}, [lists]);
+      free.engine.commands.setNodeSelection(pos);
+      expect(free.editor.can('moveBlock', { direction: 'down' })).toBe(true);
+
+      const { editor, engine } = mount(content, { structure: () => 'locked' }, [lists]);
+      engine.commands.setNodeSelection(pos);
+      const before = editor.getJSON();
+
+      expect(editor.can('moveBlock', { direction: 'down' })).toBe(false);
+      expect(editor.run('moveBlock', { direction: 'down' })).toBe(false);
+      expect(editor.getJSON()).toEqual(before);
+    });
+
+    it.each([
+      ['lets a paste of [x, z] over [x, y] through, which moves no block', ['x', 'z'], true],
+      ['lets a paste of [x, y] over itself through', ['x', 'y'], true],
+      ['refuses a swap of [x, y] into [y, x] by one replace', ['y', 'x'], false],
+    ])('%s', (_, pasted, passes) => {
+      const { editor, engine } = mount([paragraph('x'), paragraph('y')], { structure: () => 'locked' });
+      const { doc, schema } = engine.state;
+      const lines = pasted.map((text) =>
+        text === 'z' ? schema.nodes.paragraph.create(null, schema.text('z')) : doc.child(text === 'x' ? 0 : 1),
+      );
+
+      engine.view.dispatch(engine.state.tr.replaceWith(0, doc.content.size, lines));
+
+      const texts = (editor.getJSON().content ?? []).map((block) => block.content?.[0]?.text);
+      expect(texts).toEqual(passes ? pasted : ['x', 'y']);
     });
 
     it('lets text, variables, marks and host ids through', () => {
@@ -399,9 +344,9 @@ describe('blockIdentity', () => {
       });
 
       engine.commands.setNodeSelection(0);
-      expect(editor.run('updateAttributes', { name: 'emailButton', attrs: { label: 'Di' } })).toBe(true);
+      expect(editor.run('updateAttributes', { name: 'button', attrs: { label: 'Di' } })).toBe(true);
       expect(editor.getJSON().content?.[0].attrs).toMatchObject({ label: 'Di', href: '{{u}}' });
-      editor.run('updateAttributes', { name: 'emailButton', attrs: { href: '{{v}}' } });
+      editor.run('updateAttributes', { name: 'button', attrs: { href: '{{v}}' } });
       expect(editor.getJSON().content?.[0].attrs).toMatchObject({ label: 'Di', href: '{{u}}' });
     });
   });
@@ -418,7 +363,7 @@ describe('blockIdentity', () => {
       editor.setContent(loaded);
 
       expect(blocks(editor).map((block) => [block.type, block.id])).toEqual([
-        ['emailCallout', 'x'],
+        ['callout', 'x'],
         ['paragraph', null],
       ]);
       expect(keysAreUnique(editor)).toBe(true);

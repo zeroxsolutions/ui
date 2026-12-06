@@ -8,7 +8,7 @@ import {
   useContext,
   useEffect,
   useRef,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -44,7 +44,7 @@ type MarkerVariant = NonNullable<VariantProps<typeof markerVariants>['variant']>
  */
 const MarkerContext = createContext<{ variant: MarkerVariant; status: boolean }>({ variant: 'default', status: false });
 
-type MarkerProps = ComponentProps<typeof View> &
+type MarkerProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof markerVariants> & {
     /**
      * Renders the single child in place of a View, such as a Pressable or a link, with the marker's props and
@@ -99,7 +99,7 @@ function Marker({ className, variant, asChild = false, role, children, ...props 
 }
 
 /** A 16px icon at the start of a Marker, hidden from screen readers. */
-function MarkerIcon({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function MarkerIcon({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <IconClassContext.Provider value="cn-marker-icon/icon">
       <View aria-hidden className={cn('shrink-0 items-center justify-center cn-marker-icon', className)} {...props} />
@@ -111,7 +111,7 @@ function MarkerIcon({ className, ...props }: ComponentProps<typeof View>): React
  * The text of a Marker, wrapping in the width the icon leaves; inside a separator, centred and only as wide
  * as it needs. Nest a Text in it to set part of the text apart, such as a name in a medium weight.
  */
-function MarkerContent({ className, children, ...props }: ComponentProps<typeof Text>): ReactNode {
+function MarkerContent({ className, children, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { variant, status } = useContext(MarkerContext);
   const announcement = status ? textOf(children) : '';
 

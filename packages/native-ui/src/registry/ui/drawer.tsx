@@ -1,5 +1,13 @@
 import * as DrawerPrimitive from '@rn-primitives/dialog';
-import { createContext, useContext, useEffect, useId, useMemo, type ComponentProps, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from 'react';
 import {
   PanResponder,
   Platform,
@@ -108,7 +116,7 @@ function DrawerOverlay({ className, ...props }: DrawerOverlayProps): ReactNode {
   return <DrawerPrimitive.Overlay className={cn('absolute inset-0 cn-drawer-overlay', className)} {...props} />;
 }
 
-type DrawerSwipeHandleProps = ComponentProps<typeof View>;
+type DrawerSwipeHandleProps = ComponentPropsWithRef<typeof View>;
 
 /** The bar on the drawer's inner edge that shows it can be swiped; hidden from screen readers. */
 function DrawerSwipeHandle({ className, ...props }: DrawerSwipeHandleProps): ReactNode {
@@ -259,7 +267,7 @@ function drawerLabelledBy(titleId: string | undefined): { 'aria-labelledby'?: st
   return Platform.OS === 'web' ? {} : { 'aria-labelledby': titleId };
 }
 
-type DrawerHeaderProps = ComponentProps<typeof View>;
+type DrawerHeaderProps = ComponentPropsWithRef<typeof View>;
 
 /** The top of a DrawerContent, holding its DrawerTitle and DrawerDescription, centred in a top or bottom drawer. */
 function DrawerHeader({ className, ...props }: DrawerHeaderProps): ReactNode {
@@ -272,14 +280,14 @@ function DrawerHeader({ className, ...props }: DrawerHeaderProps): ReactNode {
   );
 }
 
-type DrawerFooterProps = ComponentProps<typeof View>;
+type DrawerFooterProps = ComponentPropsWithRef<typeof View>;
 
 /** The bottom of a DrawerContent, pushed to the panel's end and stacking its actions. */
 function DrawerFooter({ className, ...props }: DrawerFooterProps): ReactNode {
   return <View className={cn('mt-auto shrink-0 flex-col cn-drawer-footer-base', className)} {...props} />;
 }
 
-type DrawerTitleProps = ComponentProps<typeof Text>;
+type DrawerTitleProps = ComponentPropsWithRef<typeof Text>;
 
 /** The Drawer's heading, which names its content. */
 function DrawerTitle({ className, ...props }: DrawerTitleProps): ReactNode {
@@ -295,7 +303,7 @@ function DrawerTitle({ className, ...props }: DrawerTitleProps): ReactNode {
   return <Text role="heading" nativeID={titleId} className={classes} {...props} />;
 }
 
-type DrawerDescriptionProps = ComponentProps<typeof Text>;
+type DrawerDescriptionProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted text under a DrawerTitle saying what the Drawer is for; on the web it describes the content. */
 function DrawerDescription({ className, ...props }: DrawerDescriptionProps): ReactNode {

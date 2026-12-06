@@ -76,27 +76,27 @@ describe('rehypeDocsCode', () => {
     ).toEqual(code.split('\n'));
   });
 
-  it("gives a NativePreview its demo's source from native-ui's examples, its language and its lines", async () => {
-    const preview = jsx('NativePreview', { name: 'button-demo' });
+  it("gives a NativeDemoSource its demo's source and lines", async () => {
+    const source = jsx('NativeDemoSource', { name: 'button-demo' });
 
-    await run(preview);
+    await run(source);
 
-    expect(attribute(preview, 'code')).toContain('function ButtonDemo');
-    expect(attribute(preview, 'language')).toBe('tsx');
-    const code = String(attribute(preview, 'code'));
+    expect(attribute(source, 'code')).toContain('function ButtonDemo');
+    expect(attribute(source, 'language')).toBe('tsx');
+    const code = String(attribute(source, 'code'));
     expect(
-      unpackHighlightLines(String(attribute(preview, 'lines')), code)?.map((line) =>
+      unpackHighlightLines(String(attribute(source, 'lines')), code)?.map((line) =>
         line.map((token) => token.content).join(''),
       ),
     ).toEqual(code.split('\n'));
   });
 
-  it('fails the page on a NativePreview naming no native demo, a path outside the examples included', async () => {
-    await expect(run(jsx('NativePreview', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
-    await expect(run(jsx('NativePreview', { name: '../index' }))).rejects.toThrow(/\.\.\/index/);
+  it('fails the page on a NativeDemoSource naming no native demo, a path outside the examples included', async () => {
+    await expect(run(jsx('NativeDemoSource', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
+    await expect(run(jsx('NativeDemoSource', { name: '../index' }))).rejects.toThrow(/\.\.\/index/);
   });
 
   it('fails the page on a name the examples index lacks', async () => {
-    await expect(run(jsx('ComponentPreview', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
+    await expect(run(jsx('ExamplePreview', { name: 'no-such-demo' }))).rejects.toThrow(/no-such-demo/);
   });
 });

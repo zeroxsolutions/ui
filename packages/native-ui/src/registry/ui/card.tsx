@@ -1,4 +1,4 @@
-import { Children, createContext, isValidElement, useContext, type ComponentProps, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../lib/utils';
 import { Text, TextClassContext } from './text';
@@ -13,7 +13,7 @@ const CardSizeContext = createContext<CardSize>('default');
 // those of a card holding a footer; the registry build replaces each with the classes translated for
 // the target engine.
 
-type CardProps = ComponentProps<typeof View> & {
+type CardProps = ComponentPropsWithRef<typeof View> & {
   /** `sm` tightens the spacing inside the card, such as from 24px to 16px in Vega. */
   size?: CardSize;
 };
@@ -45,13 +45,13 @@ function Card({ className, size = 'default', children, ...props }: CardProps): R
 }
 
 /** The top of a Card, holding a CardTitle and a CardDescription. */
-function CardHeader({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CardHeader({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const size = useContext(CardSizeContext);
   return <View className={cn('cn-card-header', size === 'sm' && 'cn-card-header@size=sm', className)} {...props} />;
 }
 
 /** The heading of a Card, announced as a heading. */
-function CardTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function CardTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const size = useContext(CardSizeContext);
   return (
     <Text
@@ -63,18 +63,18 @@ function CardTitle({ className, ...props }: ComponentProps<typeof Text>): ReactN
 }
 
 /** The muted line of text under a CardTitle. */
-function CardDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function CardDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text className={cn('cn-card-description/text', className)} {...props} />;
 }
 
 /** The body of a Card. */
-function CardContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CardContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const size = useContext(CardSizeContext);
   return <View className={cn('cn-card-content', size === 'sm' && 'cn-card-content@size=sm', className)} {...props} />;
 }
 
 /** The bottom of a Card, laying its children out in a row, such as its actions. */
-function CardFooter({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function CardFooter({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const size = useContext(CardSizeContext);
   return (
     <View

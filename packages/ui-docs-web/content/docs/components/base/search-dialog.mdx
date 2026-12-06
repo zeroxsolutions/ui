@@ -1,0 +1,163 @@
+---
+title: Search Dialog
+description: A search in a dialog, opened by a button or a key, whose answers the host gives and whose router opens them.
+---
+
+<ExamplePreview name="search-dialog-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/search-dialog
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add cmdk
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button command kbd utils @zui/family-context @zui/host-provider @zui/lucide-search-icon @zui/use-hydrated
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="search-dialog" title="components/navigation/search-dialog.tsx" />
+
+<ComponentSource
+  name="search-dialog"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<ComponentSource
+  name="search-dialog"
+  file="registry/bases/base-ui/hooks/use-command-shortcut.ts"
+  title="hooks/use-command-shortcut.ts"
+/>
+
+<ComponentSource name="search-dialog" file="registry/bases/base-ui/lib/folded-filter.ts" title="lib/folded-filter.ts" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  SearchDialog,
+  SearchDialogTrigger,
+  SearchDialogContent,
+  SearchDialogResults,
+  SearchDialogGroup,
+  SearchDialogItem,
+} from '@/components/navigation/search-dialog';
+```
+
+```tsx
+<SearchDialog
+  onSearch={async (query) => {
+    const pages = await index.search(query);
+    return pages.map(({ title, path, text }) => ({ title, url: path, excerpt: text }));
+  }}
+/>
+```
+
+The search fetches nothing. It calls `onSearch` with the trimmed query once typing pauses for 100ms and lists the last
+query's answer in the order it came. Enter opens the first row listed, or the one the reader moved the mark to,
+through the host's `push`, so render it under a [`HostProvider`](/docs/host-provider). While a query is searched, no
+earlier answer is listed or opened. An `onSearch` that throws or rejects is passed to `reportError` and shows the
+`failed` message. A search over several sources, one of which failed, answers `{ results, incomplete: true }`, and the
+`incomplete` message is shown beside the results. Ctrl+K, Cmd+K and `/` outside a field open the dialog.
+
+It fills its slot, so give it a width, such as `<div className="w-10 md:w-64">`. In a slot under 160px wide its
+trigger is an icon button.
+
+To list pages of your own above the results, compose the dialog's content. Groups, items and results stay in the order
+you compose them in, and the query hides an item it does not match:
+
+```tsx
+<SearchDialog onSearch={onSearch}>
+  <SearchDialogTrigger />
+  <SearchDialogContent>
+    <SearchDialogGroup heading="Pages">
+      <SearchDialogItem href="/guide">Guide</SearchDialogItem>
+    </SearchDialogGroup>
+    <SearchDialogResults />
+  </SearchDialogContent>
+</SearchDialog>
+```
+
+## API reference
+
+### SearchDialog
+
+Renders a `div` and takes every prop a `div` takes.
+
+| Prop       | Type                                                                    | Default |
+| ---------- | ----------------------------------------------------------------------- | ------- |
+| `onSearch` | `(query: string) => Promise<SearchDialogResult[] \| SearchDialogFound>` |         |
+| `messages` | `Partial<SearchDialogMessages>`                                         | English |
+
+A `SearchDialogResult` is `{ title: ReactNode; url: string; excerpt?: string }`, and a `SearchDialogFound` is
+`{ results: SearchDialogResult[]; incomplete?: boolean }`. `messages` holds the words it speaks:
+`title`, `description`, `placeholder`, `prompt`, `searching`, `empty`, `failed`, `incomplete`, `results`, and `found`, a function of
+how many options are listed, which a screen reader hears and the dialog does not draw. It sets `data-slot="search-dialog"`.
+
+### SearchDialogTrigger
+
+Renders the button that opens the search, in a `div`, and takes every prop a `div` takes. Its children are the
+button's words, the `title` message by default. The shortcut's hint reads Ctrl until the page has hydrated on macOS.
+It sets `data-slot="search-dialog-trigger"`.
+
+### SearchDialogContent
+
+Renders the dialog and takes every prop shadcn's `Command` takes. Its children follow the field; with none it draws
+`SearchDialogResults`. It sets `data-slot="search-dialog-content"`.
+
+### SearchDialogResults
+
+Renders shadcn's `CommandGroup` around what the search found, and nothing while it has found nothing. It takes every
+prop `CommandGroup` takes but `heading`, `forceMount` and `children`. It sets `data-slot="search-dialog-results"`.
+
+### SearchDialogGroup
+
+Renders shadcn's `CommandGroup` and takes every prop it takes. It is hidden while the query matches none of its
+`SearchDialogItem`s. It sets `data-slot="search-dialog-group"`.
+
+### SearchDialogItem
+
+Renders shadcn's `CommandItem` and takes every prop it takes.
+
+| Prop   | Type     | Default |
+| ------ | -------- | ------- |
+| `href` | `string` |         |
+
+The query is matched against its `value`, or the words among its children, and its `keywords`, by the content's
+`filter`, which sets accents aside: `huong dan` finds the Vietnamese for guide. What `onSearch` answers is never
+filtered. An item it does not match is not rendered. Give a `value` to an item whose words a component of yours draws:
+one with no text, `value` or `keywords` throws.
+Picking it runs its `onSelect`, closes the search and opens `href`. It sets `data-slot="search-dialog-item"`.

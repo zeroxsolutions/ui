@@ -2,13 +2,20 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { z } from 'zod';
 import { LinkIcon, MailIcon, TimerIcon, TypeIcon } from 'lucide-react';
 import { Badge } from '@/registry/bases/base-ui/ui/badge';
+import { cva } from 'class-variance-authority';
 import {
+  Decoration,
+  DecorationSet,
   Extension,
+  facadeFor,
   Fragment,
   InputRule,
   Plugin,
   PluginKey,
   Slice,
+  type Editor,
+  type EditorView,
+  type EngineHandle,
   type NodeType,
   type ProseMirrorNode,
 } from '@zeroxsolutions/editor-core/document/advanced';
@@ -25,6 +32,7 @@ import { referenceToken, type TriggerOption, type TriggerToken } from '@zeroxsol
 import { emailNodeSpecs, type VariableDeclaration } from '@zeroxsolutions/editor-core/profiles/index';
 import { escapeHtml, VARIABLE_TOKEN, type VariableType } from '@zeroxsolutions/editor-core/template/index';
 import { DEFAULT_PROFILE_MESSAGES } from '../messages';
+import { matchesVariable, variableLabel } from './variable-match';
 
 type VariableAttrs = { name: string };
 
@@ -36,6 +44,11 @@ export interface VariableRef {
 export interface VariableFeature {
   feature: EditorFeature;
   token: TriggerToken<'variable', VariableRef>;
+  /**
+   * Calls `listener` each time `refreshVariables` runs, for a surface outside the document that draws the
+   * variables, such as a code pane. Returns the call that stops it.
+   */
+  watchDeclarations(listener: () => void): () => void;
 }
 
 /** The glyph a variable's type shows, in a menu and on its chip. */
@@ -51,16 +64,7 @@ export function variableIcon(type: VariableType): ReactNode {
   return <Icon aria-hidden />;
 }
 
-/** The text a variable reads as: its declaration's label, or its name when it has none. */
-export function variableLabel(declaration: VariableDeclaration): string {
-  return declaration.label || declaration.name;
-}
-
-/** Whether `query` finds `declaration`: a case-insensitive match on its label or its name. */
-export function matchesVariable(declaration: VariableDeclaration, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  return variableLabel(declaration).toLowerCase().includes(needle) || declaration.name.toLowerCase().includes(needle);
-}
+export { matchesVariable, variableLabel };
 
 /** Commit the variable `name` at the caret. */
 export function insertVariable(editor: IEditor, name: string): boolean {
@@ -167,10 +171,127 @@ function declarationsVersion() {
   };
 }
 
-/** The engine half of the feature: the paste import and the typed-token rule. */
-function variableEngine(): Extension {
+type DeclarationsVersion = ReturnType<typeof declarationsVersion>;
+type Transaction = EditorView['state']['tr'];
+
+const TOKEN_TEXT_KEY = new PluginKey<DecorationSet>('variableTokenText');
+// cva rather than plain strings, so `shadcn add` writes the slot as the installing project's style draws it.
+const tokenTextVariants = cva('cn-editor-inline', {
+  variants: {
+    declared: { true: 'bg-primary/10 text-primary', false: 'bg-destructive/10 text-destructive' },
+  },
+});
+
+/** The `{{name}}` tokens of `block`, a text-only block at `pos`, each drawn as a token in place. */
+function blockTokens(block: ProseMirrorNode, pos: number, declared: ReadonlySet<string>): Decoration[] {
+  const decorations: Decoration[] = [];
+  block.forEach((child, offset) => {
+    for (const match of (child.text ?? '').matchAll(VARIABLE_TOKEN)) {
+      const from = pos + 1 + offset + match.index;
+      const name = match[1];
+      decorations.push(
+        Decoration.inline(
+          from,
+          from + match[0].length,
+          declared.has(name)
+            ? { class: tokenTextVariants({ declared: true }), 'data-variable': name }
+            : {
+                class: tokenTextVariants({ declared: false }),
+                'data-variable': name,
+                'data-problem': 'variable-undeclared',
+                'aria-invalid': 'true',
+              },
+        ),
+      );
+    }
+  });
+  return decorations;
+}
+
+/** Calls `visit` on each block between `from` and `to` that holds text only; a block that takes a chip is skipped. */
+function eachTextOnlyBlock(
+  doc: ProseMirrorNode,
+  from: number,
+  to: number,
+  visit: (block: ProseMirrorNode, pos: number) => void,
+): void {
+  const variable = doc.type.schema.nodes.variable;
+  doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isTextblock) return true;
+    if (!variable || !takesVariable(node.type, variable)) visit(node, pos);
+    return false;
+  });
+}
+
+/** Where `tr` changed its document, as ranges of the document after it. */
+function changedRanges(tr: Transaction): { from: number; to: number }[] {
+  const ranges: { from: number; to: number }[] = [];
+  tr.mapping.maps.forEach((map, index) => {
+    const after = tr.mapping.slice(index + 1);
+    map.forEach((_oldFrom, _oldTo, from, to) => ranges.push({ from: after.map(from, -1), to: after.map(to, 1) }));
+  });
+  return ranges;
+}
+
+/**
+ * Draws the tokens of the text-only blocks: all of them when the host says the declarations changed, and on an
+ * edit only the blocks the edit touched, the rest mapped across it.
+ */
+function tokenText(getDeclarations: () => readonly VariableDeclaration[], version: DeclarationsVersion): Plugin {
+  const declared = () => new Set(getDeclarations().map((declaration) => declaration.name));
+  const build = (doc: ProseMirrorNode) => {
+    const names = declared();
+    const decorations: Decoration[] = [];
+    eachTextOnlyBlock(doc, 0, doc.content.size, (block, pos) => decorations.push(...blockTokens(block, pos, names)));
+    return DecorationSet.create(doc, decorations);
+  };
+  const redrawTouched = (tr: Transaction, drawn: DecorationSet) => {
+    const names = declared();
+    let next = drawn.map(tr.mapping, tr.doc);
+    const size = tr.doc.content.size;
+    const seen = new Set<number>();
+    for (const { from, to } of changedRanges(tr)) {
+      eachTextOnlyBlock(tr.doc, Math.max(0, from - 1), Math.min(size, to + 1), (block, pos) => {
+        if (seen.has(pos)) return;
+        seen.add(pos);
+        next = next.remove(next.find(pos, pos + block.nodeSize)).add(tr.doc, blockTokens(block, pos, names));
+      });
+    }
+    return next;
+  };
+  return new Plugin<DecorationSet>({
+    key: TOKEN_TEXT_KEY,
+    state: {
+      init: (_config, state) => build(state.doc),
+      apply: (tr, drawn) => {
+        if (tr.getMeta(TOKEN_TEXT_KEY)) return build(tr.doc);
+        return tr.docChanged ? redrawTouched(tr, drawn) : drawn;
+      },
+    },
+    props: { decorations: (state) => TOKEN_TEXT_KEY.getState(state) },
+    view: (view) => ({
+      destroy: version.subscribe(() => view.dispatch(view.state.tr.setMeta(TOKEN_TEXT_KEY, true))),
+    }),
+  });
+}
+
+/**
+ * The engine half of the feature: the paste import, the typed-token rule and the tokens drawn in a text-only
+ * block. Each live engine is in `engines`, so a command reaches the block its caret is in.
+ */
+function variableEngine(
+  getDeclarations: () => readonly VariableDeclaration[],
+  version: DeclarationsVersion,
+  engines: Set<Editor>,
+): Extension {
   return Extension.create({
     name: 'variableEngine',
+    onCreate() {
+      engines.add(this.editor);
+    },
+    onDestroy() {
+      engines.delete(this.editor);
+    },
     addInputRules() {
       return [
         new InputRule({
@@ -210,6 +331,7 @@ function variableEngine(): Extension {
             },
           },
         }),
+        tokenText(getDeclarations, version),
       ];
     },
   });
@@ -222,6 +344,24 @@ function variableEngine(): Extension {
  */
 export function variableFeature(getDeclarations: () => readonly VariableDeclaration[]): VariableFeature {
   const version = declarationsVersion();
+  const engines = new Set<Editor>();
+  const engineOf = (editor: IEditor) =>
+    [...engines].find((candidate) => facadeFor(candidate as unknown as EngineHandle) === editor);
+  // A text-only block, such as html, is stored as its text, so a variable goes in as its `{{name}}` token, taking
+  // in a `}}` the author already typed after the caret.
+  const insertTokenText = (editor: IEditor, name: string): boolean | undefined => {
+    const engine = engineOf(editor);
+    const variable = engine?.state.schema.nodes.variable;
+    if (!engine || !variable) return undefined;
+    const { $from, from, to } = engine.state.selection;
+    if (!$from.parent.isTextblock || takesVariable($from.parent.type, variable)) return undefined;
+    const end = engine.state.doc.textBetween(to, Math.min(to + 2, $from.end())) === '}}' ? to + 2 : to;
+    return engine
+      .chain()
+      .focus()
+      .insertContentAt({ from, to: end }, { type: 'text', text: `{{${name}}}` })
+      .run();
+  };
 
   function VariableChip({ name, contentEditable }: { name: string; contentEditable?: boolean }) {
     useSyncExternalStore(version.subscribe, version.read, version.read);
@@ -234,16 +374,12 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
         data-problem={declaration ? undefined : 'variable-undeclared'}
         aria-invalid={declaration ? undefined : true}
         contentEditable={contentEditable}
-        className="bg-primary/10 text-primary data-problem:bg-destructive/10 data-problem:text-destructive h-auto text-[length:inherit]"
+        className="cn-editor-token"
       >
         {declaration && variableIcon(declaration.type)}
         {declaration ? variableLabel(declaration) : name}
       </Badge>
     );
-  }
-
-  function VariableView({ attrs }: NodeViewProps<VariableAttrs>) {
-    return <VariableChip name={attrs.name} contentEditable={false} />;
   }
 
   const codec: NodeCodec<VariableAttrs> = {
@@ -269,7 +405,7 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
         ...emailVariableSpec(),
         selectable: true,
         text: (attrs: VariableAttrs) => `{{${attrs.name}}}`,
-        render: VariableView,
+        render: ({ attrs }: NodeViewProps<VariableAttrs>) => <VariableChip name={attrs.name} contentEditable={false} />,
       },
     ],
     codecs: [codec as NodeCodec],
@@ -277,6 +413,7 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
       insertVariable: {
         args: z.object({ name: z.string().regex(/^\w+$/) }),
         run: (editor, args) =>
+          insertTokenText(editor, args.name) ??
           editor.run('insertContent', { content: { type: 'variable', attrs: { name: args.name } } }),
       },
       refreshVariables: {
@@ -286,7 +423,7 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
         },
       },
     },
-    advanced: { engineExtensions: [variableEngine()] },
+    advanced: { engineExtensions: [variableEngine(getDeclarations, version, engines)] },
   });
 
   const option = (declaration: VariableDeclaration): TriggerOption => ({
@@ -308,5 +445,5 @@ export function variableFeature(getDeclarations: () => readonly VariableDeclarat
     emptyText: DEFAULT_PROFILE_MESSAGES.noVariables,
   });
 
-  return { feature, token };
+  return { feature, token, watchDeclarations: version.subscribe };
 }

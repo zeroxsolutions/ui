@@ -25,8 +25,8 @@ function StatusIndicator({ tone, pulse = false, className, ...props }: StatusInd
       data-pulse={pulse ? '' : undefined}
       aria-hidden
       className={cn(
-        'inline-block size-2 shrink-0 rounded-full data-pulse:motion-safe:animate-pulse',
-        'data-[tone=busy]:bg-destructive data-[tone=idle]:bg-warning data-[tone=offline]:ring-muted-foreground data-[tone=online]:bg-success data-[tone=offline]:ring-1 data-[tone=offline]:ring-inset',
+        'cn-status-indicator inline-block shrink-0 data-pulse:motion-safe:animate-pulse',
+        'data-[tone=busy]:bg-destructive data-[tone=idle]:bg-warning data-[tone=online]:bg-success',
         className,
       )}
       {...props}

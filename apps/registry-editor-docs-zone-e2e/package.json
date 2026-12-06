@@ -10,6 +10,7 @@
     "implicitDependencies": [
       "@zeroxsolutions/registry-editor-docs-zone"
     ],
+    "tags": ["e2e-job:web"],
     "targets": {
       "e2e": {
         "dependsOn": [

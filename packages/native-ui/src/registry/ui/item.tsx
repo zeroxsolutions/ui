@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { View } from 'react-native';
@@ -56,7 +57,7 @@ const ItemContext = createContext<{
 }>({ size: 'default', holdsDescription: false, countDescription: () => undefined });
 
 /** A list of Items, spaced by the size of the Items it holds. */
-function ItemGroup({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function ItemGroup({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const sizes = Children.toArray(children).flatMap((child) =>
     isValidElement<ItemProps>(child) && child.type === Item ? [child.props.size ?? 'default'] : [],
   );
@@ -81,7 +82,7 @@ function ItemSeparator({ className, ...props }: ComponentProps<typeof Separator>
   return <Separator orientation="horizontal" className={cn('cn-item-separator', className)} {...props} />;
 }
 
-type ItemProps = ComponentProps<typeof View> &
+type ItemProps = ComponentPropsWithRef<typeof View> &
   VariantProps<typeof itemVariants> & {
     /** Renders the single child in place of a View, such as a Pressable, with the item's props and classes merged onto it. */
     asChild?: boolean;
@@ -124,7 +125,7 @@ const itemMediaVariants = cva('shrink-0 flex-row items-center justify-center cn-
   },
 });
 
-type ItemMediaProps = ComponentProps<typeof View> & VariantProps<typeof itemMediaVariants>;
+type ItemMediaProps = ComponentPropsWithRef<typeof View> & VariantProps<typeof itemMediaVariants>;
 
 /**
  * The picture at the start of an Item, centred, or aligned to the top while the Item holds a
@@ -150,7 +151,7 @@ function ItemMedia({ className, variant = 'default', ...props }: ItemMediaProps)
 }
 
 /** The text of an Item, taking the width its media and actions leave. */
-function ItemContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ItemContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { size } = useContext(ItemContext);
   return (
     <View
@@ -161,12 +162,12 @@ function ItemContent({ className, ...props }: ComponentProps<typeof View>): Reac
 }
 
 /** The name of an Item, on one line. */
-function ItemTitle({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function ItemTitle({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   return <Text numberOfLines={1} className={cn('cn-item-title/text', className)} {...props} />;
 }
 
 /** The muted line under an ItemTitle, on at most two lines. */
-function ItemDescription({ className, ...props }: ComponentProps<typeof Text>): ReactNode {
+function ItemDescription({ className, ...props }: ComponentPropsWithRef<typeof Text>): ReactNode {
   const { size, countDescription } = useContext(ItemContext);
 
   // Before paint, so an ItemMedia beside a description is never drawn centred first.
@@ -189,19 +190,19 @@ function ItemDescription({ className, ...props }: ComponentProps<typeof Text>): 
 }
 
 /** The controls at the end of an Item, in a row. */
-function ItemActions({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ItemActions({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('flex-row items-center cn-item-actions', className)} {...props} />;
 }
 
 /** A line of its own at the top of an Item, its children spread to both ends. */
-function ItemHeader({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ItemHeader({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View className={cn('basis-full flex-row items-center justify-between cn-item-header', className)} {...props} />
   );
 }
 
 /** A line of its own at the bottom of an Item, its children spread to both ends. */
-function ItemFooter({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function ItemFooter({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
     <View className={cn('basis-full flex-row items-center justify-between cn-item-footer', className)} {...props} />
   );

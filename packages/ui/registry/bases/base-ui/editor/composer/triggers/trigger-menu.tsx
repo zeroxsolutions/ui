@@ -1,13 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/registry/bases/base-ui/ui/item';
-import { Empty, EmptyDescription } from '@/registry/bases/base-ui/ui/empty';
+import { ItemDescription, ItemTitle } from '@/registry/bases/base-ui/ui/item';
 import { Popover } from '@/registry/bases/base-ui/ui/popover';
-import { ScrollArea } from '@/registry/bases/base-ui/ui/scroll-area';
-import { cn } from '@/registry/bases/base-ui/lib/utils';
 import type { CaretRect, IEditor, TriggerQuery } from '@zeroxsolutions/editor-core/document/core/index';
+import { inputMethodTook } from '../composer-kit';
+import { EditorMenu, EditorMenuEmpty, EditorMenuItem, EditorMenuList } from '../../document/ui/editor-menu';
 import { RectPopover } from '../../document/ui/rect-popover';
 import { pinHorizontal } from '../../document/ui/selection-rect';
 import {
@@ -22,9 +21,8 @@ import {
  * identical). Typing the token's char leaves the `char query` as visible text
  * highlighted on the composer accent; the popup is a `Popover` anchored to the
  * caret by `RectPopover` (non-modal by default and with `initialFocus={false}`
- * so the editor keeps focus and the typed query keeps flowing in) whose rows /
- * empty-state / scrolling are the design-system `Item` / `Empty` /
- * `ScrollArea`. Selecting an option deletes the typed query and commits the
+ * so the editor keeps focus and the typed query keeps flowing in) whose rows,
+ * empty state and scrolling are `EditorMenu`'s, a listbox named by `label`. Selecting an option deletes the typed query and commits the
  * token via `token.insert`.
  *
  * Every divergence between the old menus is read off the descriptor, not
@@ -34,9 +32,11 @@ import {
  * only if it previously painted it - so sibling token menus never wipe each
  * other's highlight.
  */
-export interface TriggerMenuProps {
+interface TriggerMenuProps {
   editor: IEditor;
   token: TriggerToken;
+  /** The list's accessible name. Defaults to the token's `kind`. */
+  label?: string;
 }
 
 /** The option text the typed query completes and commit-on-space matches - the
@@ -67,18 +67,13 @@ function leadingTokenNode(editor: IEditor, token: TriggerToken): { text: string;
   return { text: String(query), from: 1, to: 2 };
 }
 
-export function TriggerMenu({ editor, token }: TriggerMenuProps) {
+function TriggerMenu({ editor, token, label = token.kind }: TriggerMenuProps): ReactNode {
   const [active, setActive] = useState<TriggerQuery | null>(null);
   const [point, setPoint] = useState<CaretRect | null>(null);
   const [index, setIndex] = useState(0);
-  const listRef = useRef<HTMLDivElement>(null);
-  // The keys move the highlight without moving the list, so bring the highlighted
-  // option into view, and so does a query that refilters the list; `nearest` leaves
-  // the list still while the option is already shown.
-  useEffect(() => {
-    listRef.current?.querySelector('[data-highlighted]')?.scrollIntoView({ block: 'nearest' });
-  }, [index, active?.query]);
   const [results, setResults] = useState<TriggerOption[]>([]);
+  // The query `results` answers; the source is loading while it is not the active one.
+  const [answered, setAnswered] = useState<TriggerQuery | null>(null);
   // Position dismissed via Esc - suppress reopening at the same char until the
   // caret moves to a different trigger (or none).
   const dismissedFrom = useRef<number | null>(null);
@@ -96,6 +91,8 @@ export function TriggerMenu({ editor, token }: TriggerMenuProps) {
   indexRef.current = index;
   const activeRef = useRef(active);
   activeRef.current = active;
+  const loadingRef = useRef(false);
+  loadingRef.current = active !== null && answered !== active;
 
   // Recompute the trigger state on every doc/selection/focus change (plus scroll
   // and resize, so the popup follows the caret): open at the caret when the
@@ -120,7 +117,10 @@ export function TriggerMenu({ editor, token }: TriggerMenuProps) {
         setActive(null);
         return;
       }
-      setActive(query);
+      // A scroll or a resize reads the same query again; kept, it asks the source nothing and leaves Enter its row.
+      setActive((open) =>
+        open && open.query === query.query && open.from === query.from && open.to === query.to ? open : query,
+      );
       const caret = editor.caretRect();
       // Read before the update: React may run the updater after the ref below has moved on.
       const sameTrigger = openedFrom.current === query.from;
@@ -142,17 +142,32 @@ export function TriggerMenu({ editor, token }: TriggerMenuProps) {
 
   // Query the source as the typed query changes. A sync array populates
   // immediately (no microtask defer, so the list is present on first paint); a
-  // promise resolves later and ignores a stale in-flight result on cancel.
-  useEffect(() => {
+  // promise resolves later and ignores a stale in-flight result on cancel. A
+  // source that fails answers with no options, and the host still sees its
+  // error. Before paint, so no key lands between a query and a sync answer.
+  useLayoutEffect(() => {
     if (!active) return;
-    const out = token.source(active.query);
-    if (!(out instanceof Promise)) {
-      setResults(out);
+    let cancelled = false;
+    const answer = (options: TriggerOption[]): void => {
+      if (cancelled) return;
+      setResults(options);
+      setAnswered(active);
+    };
+    let out: ReturnType<TriggerToken['source']>;
+    try {
+      out = token.source(active.query);
+    } catch (error) {
+      answer([]);
+      reportError(error);
       return;
     }
-    let cancelled = false;
-    out.then((options) => {
-      if (!cancelled) setResults(options);
+    if (!(out instanceof Promise)) {
+      answer(out);
+      return;
+    }
+    void out.then(answer, (error: unknown) => {
+      answer([]);
+      throw error;
     });
     return () => {
       cancelled = true;
@@ -206,11 +221,33 @@ export function TriggerMenu({ editor, token }: TriggerMenuProps) {
     setActive(null);
   }, []);
 
+  // The editor keeps the focus, so it names the open listbox and its highlighted option for assistive tech. It is
+  // cleared only where this menu named it, so a sibling token menu keeps its own.
+  const listbox = useId();
+  const [option, setOption] = useState<string | null>(null);
+  const listed = Boolean(active && point) && ordered.length > 0;
+  const named = useRef(false);
+  useEffect(() => {
+    if (listed) {
+      editor.setTriggerListbox({ listbox, option });
+      named.current = true;
+    } else if (named.current) {
+      editor.setTriggerListbox(null);
+      named.current = false;
+    }
+  }, [editor, listed, listbox, option]);
+  useEffect(
+    () => () => {
+      if (named.current && editor.status !== 'destroyed') editor.setTriggerListbox(null);
+    },
+    [editor],
+  );
+
   // Own the keys while the menu is open (the editor keeps focus): arrows move the
-  // highlight; Enter/Tab commit; Esc dismisses; and - when the token opts in -
+  // highlight; Enter/Tab commit, Enter nothing while the options load; Esc dismisses; and - when the token opts in -
   // Space commits when the typed query is the exact query-text/label of an
   // option (Discord-style auto-detect), otherwise Space falls through literally.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const list = orderedRef.current;
@@ -233,6 +270,13 @@ export function TriggerMenu({ editor, token }: TriggerMenuProps) {
         return;
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
+        // Shift+Enter is the editor's line break, and an input method's Enter its own.
+        if (event.key === 'Enter' && (event.shiftKey || inputMethodTook(event))) return;
+        if (event.key === 'Enter' && loadingRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
         if (!list.length) return;
         event.preventDefault();
         event.stopPropagation();
@@ -291,51 +335,45 @@ export function TriggerMenu({ editor, token }: TriggerMenuProps) {
         initialFocus={false}
         data-slot="trigger-menu"
         data-token-kind={token.kind}
-        className="w-64 gap-0 p-0"
+        size="sm"
+        className="cn-editor-menu"
       >
-        <ScrollArea className="flex max-h-72 flex-col *:data-[slot=scroll-area-viewport]:max-h-72">
-          <div ref={listRef} className="p-1">
-            {ordered.length === 0 ? (
-              <Empty className="min-h-0 gap-1 border-0 p-6">
-                <EmptyDescription>{token.emptyText ?? 'No matches'}</EmptyDescription>
-              </Empty>
-            ) : (
-              ordered.map((option, position) => {
-                const highlighted = position === index;
-                return (
-                  <Item
-                    key={option.id}
-                    size="sm"
-                    data-highlighted={highlighted || undefined}
-                    // The browser fires mouseenter on a cursor that stays still while the list opens or
-                    // scrolls under it, which would take the highlight from the keys; only a move does.
-                    onMouseMove={() => setIndex(position)}
-                    // Keep the editor focused so the range survives the click.
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => select(option)}
-                    className="cn-editor-menu-item data-highlighted:bg-accent data-highlighted:text-accent-foreground cursor-pointer"
-                  >
-                    {(option.icon as ReactNode) && (
-                      <ItemMedia
-                        variant="icon"
-                        className={cn('cn-editor-menu-media', token.menuMediaClassName ?? 'text-muted-foreground')}
-                      >
-                        {option.icon as ReactNode}
-                      </ItemMedia>
-                    )}
-                    <ItemContent className="gap-0.5">
-                      <ItemTitle>{option.label}</ItemTitle>
-                      {option.description && (
-                        <ItemDescription className="line-clamp-1">{option.description}</ItemDescription>
-                      )}
-                    </ItemContent>
-                  </Item>
-                );
-              })
-            )}
-          </div>
-        </ScrollArea>
+        <EditorMenu
+          size="sm"
+          highlighted={ordered[index]?.id ?? null}
+          onHighlightedChange={(id) => setIndex(ordered.findIndex((option) => option.id === id))}
+        >
+          {ordered.length === 0 ? (
+            <EditorMenuEmpty>{token.emptyText ?? 'No matches'}</EditorMenuEmpty>
+          ) : (
+            <EditorMenuList
+              id={listbox}
+              aria-label={label}
+              onActiveOptionChange={setOption}
+              // Keep the editor focused so the range survives the click.
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              {ordered.map((option) => (
+                <EditorMenuItem
+                  key={option.id}
+                  value={option.id}
+                  icon={option.icon}
+                  media={token.menuMedia}
+                  onClick={() => select(option)}
+                >
+                  <ItemTitle>{option.label}</ItemTitle>
+                  {option.description && (
+                    <ItemDescription className="line-clamp-1">{option.description}</ItemDescription>
+                  )}
+                </EditorMenuItem>
+              ))}
+            </EditorMenuList>
+          )}
+        </EditorMenu>
       </RectPopover>
     </Popover>
   );
 }
+
+export { TriggerMenu };
+export type { TriggerMenuProps };

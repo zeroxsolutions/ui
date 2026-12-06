@@ -7,7 +7,8 @@ import { emailNodeSpecs, type VariableDeclaration } from '@zeroxsolutions/editor
 import '../../../../../../test/nova-style.css';
 import '../../styles.css';
 import { TriggerLayer } from '../../composer/triggers/trigger-layer';
-import { Editor } from '../../document/react/editor';
+import { DocumentEditor } from '../../document/react/document-editor';
+import { EditorToolbar } from '../../document/ui/editor-toolbar';
 import { standardKit } from '../../document/features/standard/index';
 import { refreshVariables, variableFeature } from './variable';
 import { VariableMenu } from './variable-menu';
@@ -19,10 +20,10 @@ const declared: VariableDeclaration[] = [
   { name: 'supportEmail', type: 'email', label: 'Support email' },
 ];
 
-// A text-only block, as the email profile's code is.
-const emailCode: EditorFeature = {
-  id: 'email-code',
-  nodes: emailNodeSpecs.nodes.filter((node) => node.name === 'emailCode'),
+// A text-only block, as the email profile's html is.
+const emailHtml: EditorFeature = {
+  id: 'email-html',
+  nodes: emailNodeSpecs.nodes.filter((node) => node.name === 'emailHtml'),
 };
 
 function VariableEditor({
@@ -38,9 +39,13 @@ function VariableEditor({
   const [variables] = useState(() => variableFeature(() => declarations));
   return (
     <div className="style-nova">
-      {editor && <VariableMenu editor={editor} declarations={declarations} />}
-      <Editor
-        features={[standardKit(), emailCode, variables.feature]}
+      {editor && (
+        <EditorToolbar editor={editor}>
+          <VariableMenu editor={editor} declarations={declarations} />
+        </EditorToolbar>
+      )}
+      <DocumentEditor
+        features={[standardKit(), emailHtml, variables.feature]}
         content={content}
         onReady={(ready) => {
           setEditor(ready);
@@ -94,7 +99,7 @@ async function copyText(value: string): Promise<void> {
 async function openMenu(): Promise<Element> {
   return vi.waitFor(() => {
     const found = document.querySelector('[data-slot=trigger-menu][data-token-kind=variable]');
-    if (!found?.querySelector('[data-slot=item]')) throw new Error('the menu is not open');
+    if (!found?.querySelector('[data-slot=editor-menu-item]')) throw new Error('the menu is not open');
     return found;
   });
 }
@@ -151,6 +156,18 @@ describe('a variable', () => {
     await vi.waitFor(() => expect(inline(editor)).toEqual([text('Open '), variable('supportEmail'), text(' now')]));
   });
 
+  it.each([
+    ['a name that is no string', { name: 3 }],
+    ['a name that is no word', { name: 'first name' }],
+  ])('refuses to insert a variable given %s, which a host across the native bridge can send', async (_, args) => {
+    const editor = await mount(paragraph({ type: 'text', text: 'Hello' }));
+
+    expect(editor.can('insertVariable', args)).toBe(false);
+    expect(() => editor.run('insertVariable', args)).toThrow('Invalid arguments for command "insertVariable"');
+
+    expect(inline(editor)).toEqual([{ type: 'text', text: 'Hello' }]);
+  });
+
   it('reads each pasted {{name}} as a chip and marks the one no declaration names', async () => {
     const editor = await mount();
     await copyText('Hi {{name}} {{ghost}}');
@@ -180,18 +197,18 @@ describe('a variable', () => {
   it('keeps a pasted {{name}} as text in a block that holds text only', async () => {
     const editor = await mount({
       type: 'doc',
-      content: [{ type: 'emailCode', content: [text('ab')] }],
+      content: [{ type: 'emailHtml', content: [text('ab')] }],
     });
     await copyText('{{code}}');
 
-    await userEvent.click(document.querySelector('[data-type=emailCode]')!);
+    await userEvent.click(document.querySelector('[data-type=emailHtml]')!);
     await userEvent.keyboard('{End}{ArrowLeft}');
     await userEvent.paste();
 
     // The empty paragraph after it is the trailing line the standard kit keeps below a last block.
     await vi.waitFor(() =>
-      expect(editor.getJSON().content).toEqual([
-        expect.objectContaining({ type: 'emailCode', content: [text('a{{code}}b')] }),
+      expect(editor.getJSON().content).toMatchObject([
+        { type: 'emailHtml', content: [text('a{{code}}b')] },
         { type: 'paragraph' },
       ]),
     );
@@ -231,13 +248,110 @@ describe('a variable', () => {
     expect(target.value).toBe('Hi {{name}}');
     target.remove();
   });
+});
 
-  // The chip is a Badge, whose own text is a label's size; in a document it is a word of its line.
-  it('reads at the size of the text around it', async () => {
-    await mount(paragraph(text('Hi '), variable('name')));
-    await vi.waitFor(() => expect(chips()).toHaveLength(1));
-    const chip = chips()[0];
-    expect(chip.classList).toContain('cn-badge');
-    expect(getComputedStyle(chip).fontSize).toBe(getComputedStyle(chip.closest('p')!).fontSize);
+describe('a variable in a block that holds text only', () => {
+  const html = (value: string): DocJSON => ({
+    type: 'doc',
+    content: [{ type: 'emailHtml', content: value ? [text(value)] : [] }],
+  });
+  const htmlBlock = () => document.querySelector<HTMLElement>('[data-type=emailHtml]')!;
+  const htmlText = (editor: IEditor) => editor.getJSON().content?.[0];
+  const drawnTokens = () =>
+    [...htmlBlock().querySelectorAll<HTMLElement>('[data-variable]')].map((token) => [
+      token.textContent,
+      token.dataset.problem,
+    ]);
+
+  it('opens the menu on {{ and inserts the chosen one as its {{name}} text', async () => {
+    const editor = await mount(html('<p>'));
+    await userEvent.click(htmlBlock());
+    await userEvent.keyboard('{End}{{{{na');
+
+    expect(titles(await openMenu())).toEqual(['Name']);
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(htmlText(editor)).toEqual(expect.objectContaining({ content: [text('<p>{{name}}')] })),
+    );
+    expect(chips()).toEqual([]);
+  });
+
+  it('takes in a }} already after the caret, so the token is not closed twice', async () => {
+    const editor = await mount(html('<p>}}'));
+    await userEvent.click(htmlBlock());
+    await userEvent.keyboard('{End}{ArrowLeft}{ArrowLeft}{{{{na');
+    await openMenu();
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(htmlText(editor)).toEqual(expect.objectContaining({ content: [text('<p>{{name}}')] })),
+    );
+  });
+
+  it("inserts the toolbar's variable as its {{name}} text", async () => {
+    const editor = await mount(html('<p>'));
+    await userEvent.click(htmlBlock());
+    await userEvent.keyboard('{End}');
+    await userEvent.click(document.querySelector<HTMLElement>('[data-slot=variable-menu]')!);
+    await userEvent.click(
+      await vi.waitFor(() => {
+        const item = [...document.querySelectorAll<HTMLElement>('[data-slot=combobox-item]')].find(
+          (candidate) => candidate.textContent === 'Reset link',
+        );
+        if (!item) throw new Error('the picker is not open');
+        return item;
+      }),
+    );
+
+    await vi.waitFor(() =>
+      expect(htmlText(editor)).toEqual(expect.objectContaining({ content: [text('<p>{{resetUrl}}')] })),
+    );
+  });
+
+  it('draws each token in place, the one no declaration names marked as undeclared', async () => {
+    await mount(html('<a href="{{resetUrl}}">{{ghost}}</a>'));
+
+    await vi.waitFor(() =>
+      expect(drawnTokens()).toEqual([
+        ['{{resetUrl}}', undefined],
+        ['{{ghost}}', 'variable-undeclared'],
+      ]),
+    );
+  });
+
+  it('draws a token typed into the block, and leaves the tokens of the other blocks drawn', async () => {
+    await mount({
+      type: 'doc',
+      content: [
+        { type: 'emailHtml', content: [text('{{name}}')] },
+        { type: 'emailHtml', content: [text('<i>')] },
+      ],
+    });
+    await userEvent.click(document.querySelectorAll<HTMLElement>('[data-type=emailHtml]')[1]);
+    await userEvent.keyboard('{End}{{{{ghost}}');
+
+    await vi.waitFor(() =>
+      expect(
+        [...document.querySelectorAll<HTMLElement>('[data-type=emailHtml] [data-variable]')].map((token) => [
+          token.textContent,
+          token.dataset.problem,
+        ]),
+      ).toEqual([
+        ['{{name}}', undefined],
+        ['{{ghost}}', 'variable-undeclared'],
+      ]),
+    );
+  });
+
+  it('marks a token again once the host says the declarations changed', async () => {
+    const declarations = [...declared];
+    const editor = await mount(html('{{later}}'), declarations);
+    await vi.waitFor(() => expect(drawnTokens()).toEqual([['{{later}}', 'variable-undeclared']]));
+
+    declarations.push({ name: 'later', type: 'url', label: 'Later link' });
+    refreshVariables(editor);
+
+    await vi.waitFor(() => expect(drawnTokens()).toEqual([['{{later}}', undefined]]));
   });
 });

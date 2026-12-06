@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { toast } from '@/components/ui/toast';
 
-function showWithAction() {
+function toastDemoShowWithAction() {
   const id = toast.add({
     title: 'Event created',
     description: 'You can undo this action.',
@@ -19,7 +19,7 @@ function showWithAction() {
   });
 }
 
-function showPromise() {
+function toastDemoShowPromise() {
   void toast.promise(
     new Promise<{ name: string }>((resolve) => {
       setTimeout(() => resolve({ name: 'Event' }), 2000);
@@ -41,10 +41,10 @@ function ToastDemo(): ReactNode {
       >
         <Text>Show Toast</Text>
       </Button>
-      <Button variant="outline" onPress={showWithAction}>
+      <Button variant="outline" onPress={toastDemoShowWithAction}>
         <Text>With Action</Text>
       </Button>
-      <Button variant="outline" onPress={showPromise}>
+      <Button variant="outline" onPress={toastDemoShowPromise}>
         <Text>Create Event</Text>
       </Button>
     </View>

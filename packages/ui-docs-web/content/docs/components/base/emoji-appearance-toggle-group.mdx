@@ -3,9 +3,13 @@ title: Emoji Appearance Toggle Group
 description: A single-select row of swatches for choosing the Fluent Emoji artwork style, each previewing the same sample emoji in its own style.
 ---
 
-<ComponentPreview name="emoji-appearance-toggle-group-demo" />
+<ExamplePreview name="emoji-appearance-toggle-group-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -50,7 +54,26 @@ pnpm dlx shadcn@latest add toggle-group utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="emoji-appearance-toggle-group" />
+
+The CLI writes `components/data-entry/emoji-appearance-toggle-group.tsx`, installs
+[Toggle group](/docs/components/base/toggle-group?platform=react-native), Utils and the Fluent emoji lib, which draws the
+artwork through `expo-image` from `https://fluent-emoji.zeroxsolutions.com`, and adds `expo-image` and
+`@zeroxsolutions/fluent-emoji`, whose `catalog` entry lists which glyphs have artwork in each style.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -71,6 +94,41 @@ a style is always chosen. This is an app-level appearance control, not the emoji
 global preference the consumer persists and applies app-wide with `setFluentEmojiStyle`. Use it to choose that
 style; for picking an emoji glyph, use [Emoji Picker](/docs/components/base/emoji-picker).
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="emoji-appearance-toggle-group-demo" />
+
+```tsx
+import {
+  EmojiAppearanceToggleGroup,
+  EmojiAppearanceToggleGroupItem,
+} from '@/components/data-entry/emoji-appearance-toggle-group';
+import { Text } from '@/components/ui/text';
+import type { FluentEmojiStyle } from '@/lib/fluent-emoji';
+```
+
+```tsx
+<EmojiAppearanceToggleGroup value={style} onValueChange={setStyle}>
+  <EmojiAppearanceToggleGroupItem value="3d">
+    <Text>3D</Text>
+  </EmojiAppearanceToggleGroupItem>
+  <EmojiAppearanceToggleGroupItem value="flat">
+    <Text>Flat</Text>
+  </EmojiAppearanceToggleGroupItem>
+</EmojiAppearanceToggleGroup>
+```
+
+Compose one `EmojiAppearanceToggleGroupItem` per style the app offers, as the group's direct children; the preview
+emoji is the selector, so a style is always chosen. This is an app-level appearance control, not an emoji picker:
+the style is a preference the app persists and applies everywhere it draws a Fluent emoji, by passing it as
+`FluentEmoji`'s `variant`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -79,6 +137,10 @@ EmojiAppearanceToggleGroup
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### EmojiAppearanceToggleGroup
 
@@ -107,3 +169,47 @@ prop it takes except `value`, plus:
 One swatch: draws the sample emoji, hidden from assistive technology, in `value`'s style (an `anim` swatch plays
 its frames) before the consumer's label (`children`), which names the swatch; the preview is drawn at `size-6`
 (24px), and the `mono` artwork inverts in the dark theme. It sets `data-slot="emoji-appearance-toggle-group-item"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### EmojiAppearanceToggleGroup
+
+Takes every prop of [ToggleGroup](/docs/components/base/toggle-group?platform=react-native) except `type`, which it fixes to
+`single`, and `value` and `onValueChange`, which are redefined:
+
+| Prop            | Type                                | Default  |
+| --------------- | ----------------------------------- | -------- |
+| `value`         | `FluentEmojiStyle`                  | required |
+| `onValueChange` | `(style: FluentEmojiStyle) => void` | required |
+
+`FluentEmojiStyle` is `'3d' | 'flat' | 'modern' | 'mono' | 'anim'`. The group is announced as a radio group,
+named "Emoji style" unless given an `aria-label`, and pressing the checked swatch reports nothing. It defaults
+`variant` to `outline`, keeps the toggle group's default spacing, and wraps its swatches onto further rows when
+narrower than they are.
+
+### EmojiAppearanceToggleGroupItem
+
+Takes every prop of `ToggleGroupItem` except `value`, which is redefined:
+
+| Prop    | Type               | Default  |
+| ------- | ------------------ | -------- |
+| `value` | `FluentEmojiStyle` | required |
+
+One swatch, announced as a radio named by its label alone: the grinning face drawn 24px in `value`'s style,
+hidden from a screen reader, before the label, a Text child. The `anim` swatch plays its frames, and the black
+`mono` artwork is tinted the foreground colour. Where the artwork cannot be loaded, the swatch draws the emoji as
+text.
+
+### Differences from the web
+
+- The artwork comes from `https://fluent-emoji.zeroxsolutions.com` through `expo-image`, which draws svg and
+  animated webp on both platforms, where the web draws the files `@zeroxsolutions/fluent-emoji` serves.
+- `mono` takes the foreground colour, where the web inverts the black artwork in the dark theme.
+- Its label goes in each item as a Text child, where the web's item takes the string itself.
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

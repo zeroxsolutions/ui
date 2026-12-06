@@ -95,18 +95,3 @@ jobs:
           FLUENT_EMOJI_BUCKET: ${{ vars.FLUENT_EMOJI_BUCKET }}
           ICONS_BUCKET: ${{ vars.ICONS_BUCKET }}
         run: pnpm nx run-many -t rclone:sync
-
-  # Publish each native preview's styles as EAS updates, one per style on a channel of its name, which
-  # is what the docs' "Open on your phone" QR opens in Expo Go. Each project declaring `eas:update` publishes to its own Expo project,
-  # so EXPO_TOKEN has to be allowed to publish to every one of them. A job of its own after
-  # the site deploy: what fails it is Expo's login or quota, so the deployed site stays as it is and
-  # re-running this job retries the updates alone. Every preview publishes on every deploy, as
-  # `deploy` ships every zone, so a skip never counts an update Expo later refused as published.
-  eas-update:
-    needs: [deploy]
-    uses: zeroxsolutions/github-actions/.github/workflows/nx-deploy.yml@v1
-    secrets: inherit
-    with:
-      runs-on: ubuntu-latest
-      targets: eas:update
-      environment: ${{ github.ref_name }}

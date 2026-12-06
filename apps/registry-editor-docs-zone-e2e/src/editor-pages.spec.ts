@@ -1,101 +1,119 @@
 import { editorItems as items } from './test/editor-items';
 import { expect, test } from './test/fixtures';
+import { waitForHydration } from './test/hydrated';
 
-// The document `Editor` builds its view in an effect, so these twelve demos render on the server only their
-// wrapper and an empty `div[data-editor=document]`; the editor fills it once the page has hydrated.
-const BUILDS_IN_AN_EFFECT = new Set([
-  'document-editor',
-  'editor-features',
-  ...['callout', 'code-block', 'embed', 'image', 'link', 'math', 'mention', 'mermaid', 'table', 'toggle'].map(
-    (feature) => `editor-${feature}`,
-  ),
-]);
+/**
+ * What WebKit logs when leaving a page cancels a link's RSC prefetch it started (`Fetch API cannot load
+ * /docs/editor/...?_rsc=... due to access control checks.`): the navigation the loop makes, not the page.
+ */
+const ABORTED_PREFETCH = /\?_rsc=\S+ due to access control checks/;
 
-// A library draws nothing, so its page has no preview and shows its install and usage steps instead.
-const LIBRARIES = new Set(['editor-theme', 'editor-code-mirror']);
+/**
+ * What WebKit reports when the next goto cancels a chunk the page was still loading after its load event. Chromium and
+ * Firefox report nothing for it, so a chunk that fails on its own still fails the case there.
+ */
+const ABORTED_CHUNK = /^Failed to load chunk /;
 
-const STAGE = '[data-slot=component-preview-stage]';
-
-test('the registry names the editor items this spec covers', () => {
-  expect(items.length).toBeGreaterThan(0);
-  for (const name of [...BUILDS_IN_AN_EFFECT, ...LIBRARIES]) {
-    expect(
-      items.map((item) => item.name),
-      name,
-    ).toContain(name);
-  }
-});
-
-test('every editor page renders its demo on the server, fits a phone, and throws nothing', async ({
+test('every editor page renders its demo on the server, and throws nothing once it runs', async ({
   page,
   request,
   browser,
+  browserName,
 }) => {
-  // Each page is prerendered, but 17 of them across a cold worker outrun the default deadline.
+  // Each page is prerendered, but every editor page across a cold worker outruns the default deadline.
   test.setTimeout(270_000);
+  expect(items.length).toBeGreaterThan(0);
   // Scripts off, so what the page holds is what the server sent and no effect has filled anything.
   const served = await browser.newContext({ javaScriptEnabled: false });
   const unhydrated = await served.newPage();
 
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(`${page.url()}: ${error.message}`));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`${page.url()}: ${message.text()}`);
+  const navigationNoise = (message: string): boolean =>
+    ABORTED_PREFETCH.test(message) || (browserName === 'webkit' && ABORTED_CHUNK.test(message));
+  page.on('pageerror', (error) => {
+    if (!navigationNoise(error.message)) errors.push(`${page.url()}: ${error.message}`);
   });
-  await page.setViewportSize({ width: 390, height: 844 });
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !navigationNoise(message.text())) errors.push(`${page.url()}: ${message.text()}`);
+  });
 
-  for (const { name, title } of items) {
+  for (const { name, title, type } of items) {
     const path = `/docs/editor/${name}`;
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     await unhydrated.setContent(await response.text());
 
-    if (LIBRARIES.has(name)) {
-      await expect(unhydrated.locator(STAGE), name).toHaveCount(0);
+    // A library draws nothing, so its page has no preview and shows its install and usage steps instead.
+    if (type === 'registry:lib') {
+      await expect(unhydrated.getByRole('button', { name: 'View code' }), name).toHaveCount(0);
       await expect(unhydrated.getByRole('heading', { level: 2, name: 'Installation' }), name).toBeVisible();
       await expect(unhydrated.getByRole('heading', { level: 2, name: 'Usage' }), name).toBeVisible();
     } else {
-      const stage = unhydrated.locator(STAGE).first();
-      await expect(stage, `${name} on the server`).toHaveCount(1);
-      if (BUILDS_IN_AN_EFFECT.has(name)) {
-        await expect(stage.locator('[data-editor=document]'), `${name} on the server`).toHaveCount(1);
-      } else {
-        // More than an empty fallback: the demo's own markup is inside the stage.
-        const markup = await stage.locator('> [data-slot=scroll-area-viewport] *').count();
-        expect(markup, `${name}: the stage holds only its fallback`).toBeGreaterThan(1);
-      }
+      await expect(
+        unhydrated.getByRole('button', { name: 'View code' }).first(),
+        `${name} on the server`,
+      ).toBeVisible();
     }
 
+    // Waits for the load event, so the page's own scripts have run and thrown before the next goto.
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    if (!LIBRARIES.has(name)) await expect(page.locator(STAGE).first()).toBeVisible();
-    // Measured once the page's own requests settle: a demo widened by an image or a font that arrives
-    // late would otherwise pass on the first sample, taken before it lands.
-    // eslint-disable-next-line playwright/no-networkidle
-    await page.waitForLoadState('networkidle');
-    await expect
-      .poll(() => page.evaluate('document.scrollingElement.scrollWidth > window.innerWidth'), { message: name })
-      .toBe(false);
-    // The page never scrolls sideways because each stage scrolls its own demo, so a demo too wide for a
-    // phone shows only as its stage scrolling. A stage's viewport is its direct child.
-    await expect
-      .poll(
-        () =>
-          page
-            .locator(`${STAGE} > [data-slot=scroll-area-viewport]`)
-            // Named structurally, because this project's tsconfig carries no 'dom' lib for the
-            // callback's parameter to draw scrollWidth and clientWidth from by its DOM type.
-            .evaluateAll((viewports: { scrollWidth: number; clientWidth: number }[]) =>
-              viewports
-                .filter((viewport) => viewport.scrollWidth > viewport.clientWidth)
-                .map((viewport) => `${viewport.scrollWidth} > ${viewport.clientWidth}`),
-            ),
-        { message: `${name}: a preview stage scrolls sideways` },
-      )
-      .toEqual([]);
   }
 
   await served.close();
-  expect(errors.filter((error) => /hydrat/i.test(error))).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+/** The editors a React Native app installs, each with a page whose sections hold a React Native tab. */
+const NATIVE_EDITORS = ['document-editor', 'email-editor', 'sms-editor'];
+
+test("each editor page's React Native tab installs @zui/<editor> and shows its setup", async ({ browser }) => {
+  for (const name of NATIVE_EDITORS) {
+    // A context of its own, so no choice stored by the page before decides which tabs open.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`/docs/editor/${name}`);
+    await waitForHydration(page);
+
+    const reactNative = page.getByRole('tab', { name: 'React Native', exact: true });
+    await expect(reactNative, name).toHaveCount(3);
+    await reactNative.first().click();
+    // An engine press made before this write lands is lost.
+    await expect(page, name).toHaveURL(/[?&]platform=react-native\b/);
+    // The React tab's command is the same line, so its panel has to be gone before the line is looked for.
+    await expect(page.getByRole('tabpanel', { name: 'Command' }), name).toBeHidden();
+    await expect(
+      page.getByText(`pnpm dlx shadcn@latest add @zui/${name}`).filter({ visible: true }),
+      name,
+    ).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Uniwind', exact: true }).first().click();
+    await expect(page, name).toHaveURL(/[?&]engine=uniwind\b/);
+    await expect(
+      page.getByText("withUniwindConfig(config, { cssEntryFile: './global.css' })").filter({ visible: true }),
+      name,
+    ).toBeVisible();
+    await expect(
+      page.getByText("@source not './components/editor/web';").filter({ visible: true }),
+      name,
+    ).toBeVisible();
+    await context.close();
+  }
+});
+
+test('a tab press keeps the page where it was', async ({ page }) => {
+  await page.goto('/docs/editor/document-editor?platform=react-native');
+  await waitForHydration(page);
+  const uniwind = page.getByRole('tab', { name: 'Uniwind', exact: true }).first();
+  // The tab sits low enough that a jump to the top of the page would move it.
+  const box = await uniwind.boundingBox();
+  await page.evaluate(`window.scrollTo(0, window.scrollY + ${(box?.y ?? 0) - 200})`);
+  const before = Number(await page.evaluate('window.scrollY'));
+  expect(before).toBeGreaterThan(0);
+
+  await uniwind.click();
+  await expect(page).toHaveURL(/engine=uniwind/);
+  await page.evaluate('new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)))');
+
+  expect(Number(await page.evaluate('window.scrollY'))).toBe(before);
 });

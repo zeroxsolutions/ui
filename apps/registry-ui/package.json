@@ -52,6 +52,20 @@
           "shadcn-build",
           "fumadocs-generate",
           "@zeroxsolutions/ui:examples-index"
+        ],
+        "inputs": [
+          "default",
+          "^default",
+          {
+            "externalDependencies": [
+              "next"
+            ]
+          },
+          {
+            "dependentTasksOutputFiles": "**/*.d.ts",
+            "transitive": true
+          },
+          "{workspaceRoot}/packages/native-ui/src/examples/**/*"
         ]
       },
       "wrangler:build": {
@@ -66,6 +80,9 @@
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/packages/native-ui/src/examples/**/*",
+          "{workspaceRoot}/tools/check-asset-sizes.sh",
+          "{workspaceRoot}/tools/check-asset-count.sh",
           {
             "runtime": "pwd"
           }
@@ -76,7 +93,7 @@
         "cache": true,
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf .open-next && next build && opennextjs-cloudflare build --skipNextBuild"
+          "command": "rm -rf .open-next && next build && opennextjs-cloudflare build --skipNextBuild && ../../tools/check-asset-sizes.sh && ../../tools/check-asset-count.sh"
         }
       },
       "wrangler:dev": {
@@ -87,7 +104,7 @@
         "continuous": true,
         "options": {
           "cwd": "{projectRoot}",
-          "command": "opennextjs-cloudflare preview --env development"
+          "command": "opennextjs-cloudflare populateCache local --env development && CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false node ../../tools/serve-worker.mjs --env development"
         }
       },
       "wrangler:deploy": {
@@ -104,6 +121,24 @@
           }
         }
       },
+      "review:serve": {
+        "executor": "nx:run-commands",
+        "continuous": true,
+        "dependsOn": [
+          "wrangler:dev",
+          {
+            "projects": "@zeroxsolutions/registry-editor-docs-zone",
+            "target": "wrangler:dev"
+          },
+          {
+            "projects": "@zeroxsolutions/native-preview",
+            "target": "serve-static"
+          }
+        ],
+        "options": {
+          "command": "node tools/review-server.mjs"
+        }
+      },
       "wrangler:typegen": {
         "executor": "nx:run-commands",
         "options": {
@@ -114,7 +149,8 @@
       "shadcn-build": {
         "executor": "nx:run-commands",
         "dependsOn": [
-          "@zeroxsolutions/ui:build-registry"
+          "@zeroxsolutions/ui:build-registry",
+          "@zeroxsolutions/native-ui:build-registry"
         ],
         "outputs": [
           "{workspaceRoot}/apps/registry-ui/public/r"
@@ -124,7 +160,8 @@
           "commands": [
             "rm -rf public/r",
             "mkdir -p public/r/styles",
-            "cp -R ../../packages/ui/dist/r/styles/. public/r/styles/"
+            "cp -R ../../packages/ui/dist/r/styles/. public/r/styles/",
+            "cp -R ../../packages/native-ui/dist/r/styles/nativewind-* ../../packages/native-ui/dist/r/styles/uniwind-* public/r/styles/"
           ],
           "parallel": false
         }

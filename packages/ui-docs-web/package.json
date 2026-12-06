@@ -23,6 +23,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@zeroxsolutions/native-ui": "workspace:*",
     "@zeroxsolutions/routing": "catalog:",
     "@zeroxsolutions/ui": "workspace:*",
     "fumadocs-core": "catalog:"
@@ -34,6 +35,43 @@
     "tags": [
       "type:context-frontend",
       "context:ui-docs"
-    ]
+    ],
+    "targets": {
+      "test": {
+        "inputs": [
+          "default",
+          "^production",
+          {
+            "fileset": "{projectRoot}/tsconfig.spec.json",
+            "dependencies": true
+          },
+          {
+            "fileset": "{projectRoot}/tsconfig.storybook.json",
+            "dependencies": true
+          },
+          {
+            "json": "{workspaceRoot}/tsconfig.json",
+            "fields": [
+              "compilerOptions"
+            ]
+          },
+          {
+            "externalDependencies": [
+              "vitest"
+            ]
+          },
+          {
+            "env": "CI"
+          },
+          {
+            "dependentTasksOutputFiles": "**/*.js",
+            "transitive": true
+          },
+          "{workspaceRoot}/packages/native-ui/registry.json",
+          "{workspaceRoot}/packages/editor-docs-web/content/**/*",
+          "{workspaceRoot}/packages/shadcn-upstream/snapshot/**/*"
+        ]
+      }
+    }
   }
 }

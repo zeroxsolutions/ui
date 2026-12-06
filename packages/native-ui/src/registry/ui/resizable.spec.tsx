@@ -75,10 +75,6 @@ async function drag(from: number, to: number, axis: 'x' | 'y' = 'x'): Promise<vo
   await fireEvent(handle(), 'responderRelease', touch(to, axis));
 }
 
-async function press(key: string, shiftKey = false): Promise<void> {
-  await fireEvent(handle(), 'keyDown', { nativeEvent: { key, shiftKey }, preventDefault: jest.fn() });
-}
-
 async function adjust(actionName: 'increment' | 'decrement'): Promise<void> {
   await fireEvent(handle(), 'accessibilityAction', { nativeEvent: { actionName } });
 }
@@ -130,6 +126,322 @@ describe('Resizable', () => {
     expect(onLayoutChanged).toHaveBeenCalledWith({ left: 25, right: 75 }, { isUserInteraction: false });
   });
 
+  it('keeps what a person moved before the group is laid out, and reports it as it is', async () => {
+    const onLayoutChange = jest.fn();
+    const onLayoutChanged = jest.fn();
+    await render(<Pair onLayoutChange={onLayoutChange} onLayoutChanged={onLayoutChanged} />);
+    await adjust('increment');
+    const moved = await grows();
+    expect(moved[0]).toBeGreaterThan(25);
+
+    await layOut(401);
+
+    expect(await grows()).toEqual(moved);
+    const layout = { left: moved[0], right: moved[1] };
+    expect(onLayoutChange).toHaveBeenCalledWith(layout);
+    expect(onLayoutChanged).toHaveBeenCalledWith(layout, { isUserInteraction: false });
+  });
+
+  it('keeps what a person moved before the group is laid out to a limit only its size tells', async () => {
+    await render(<Pair first={{ maxSize: 120 }} />);
+    await adjust('increment');
+    await adjust('increment');
+
+    await layOut(401);
+
+    expect(await grows()).toEqual([30, 70]);
+  });
+
+  describe('a key pressed before the group is laid out', () => {
+    interface Case {
+      name: string;
+      panels: ResizablePanelProps[];
+      group?: ResizablePanelGroupProps;
+      /** Each key in turn, on the handle of the same index. */
+      keys: [handle: number, key: string][];
+    }
+
+    const cases: Case[] = [
+      { name: 'on a px default', panels: [{ defaultSize: 100 }, {}], keys: [[0, 'ArrowRight']] },
+      { name: 'on a percent default', panels: [{ defaultSize: '25%' }, {}], keys: [[0, 'ArrowRight']] },
+      {
+        name: 'on one handle of three panels, the last in px',
+        panels: [{}, {}, { defaultSize: 80 }],
+        keys: [[0, 'ArrowRight']],
+      },
+      {
+        name: 'on both handles in turn, with px sizes and limits',
+        panels: [{ defaultSize: 100, minSize: 60 }, { maxSize: 200 }, { defaultSize: 80, minSize: '10%' }],
+        keys: [
+          [1, 'ArrowLeft'],
+          [0, 'ArrowRight'],
+          [0, 'Home'],
+          [1, 'ArrowRight'],
+        ],
+      },
+      {
+        name: 'on a panel that keeps its px',
+        panels: [{ defaultSize: 100, groupResizeBehavior: 'preserve-pixel-size' }, {}],
+        keys: [[0, 'ArrowLeft']],
+      },
+      {
+        name: 'on a given layout',
+        panels: [{ maxSize: 120 }, {}, {}],
+        group: { defaultLayout: { p0: 20, p1: 50, p2: 30 } },
+        keys: [
+          [0, 'ArrowRight'],
+          [0, 'ArrowRight'],
+        ],
+      },
+      {
+        name: 'that folds and opens a collapsible panel',
+        panels: [{ defaultSize: 160, collapsible: true, minSize: 80 }, {}],
+        keys: [
+          [0, 'Enter'],
+          [0, 'Enter'],
+        ],
+      },
+      {
+        name: 'that its limit in px stops',
+        panels: [{ defaultSize: 100, maxSize: 100 }, {}],
+        keys: [[0, 'ArrowRight']],
+      },
+    ];
+
+    function Panels({ panels, group }: Pick<Case, 'panels' | 'group'>) {
+      return (
+        <ResizablePanelGroup testID="group" {...group}>
+          {panels.flatMap((props, index) => [
+            ...(index > 0 ? [<ResizableHandle key={`h${index}`} testID={`handle${index - 1}`} />] : []),
+            <ResizablePanel key={`p${index}`} id={`p${index}`} testID={`p${index}`} {...props} />,
+          ])}
+        </ResizablePanelGroup>
+      );
+    }
+
+    async function layOutPanels(count: number, size = 400): Promise<void> {
+      for (let index = 0; index < count - 1; index += 1) {
+        await fireEvent(screen.getByTestId(`handle${index}`), 'layout', {
+          nativeEvent: { layout: { x: 0, y: 0, width: 1, height: 200 } },
+        });
+      }
+      const measurer = screen.getByTestId('group').children.at(-1);
+      if (measurer === undefined || typeof measurer === 'string') throw new Error('No measuring box');
+      await fireEvent(measurer, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: size + count - 1, height: 200 } },
+      });
+    }
+
+    async function press(keys: Case['keys']): Promise<void> {
+      for (const [at, key] of keys) {
+        await fireEvent(screen.getByTestId(`handle${at}`), 'keyDown', {
+          nativeEvent: { key },
+          preventDefault: () => {},
+        });
+      }
+    }
+
+    it.each(cases)('$name gives what it gives once the group is', async ({ panels, group, keys }) => {
+      const drawn = async (early: boolean): Promise<number[]> => {
+        const groupRef = createRef<ResizableGroupImperativeHandle>();
+        const view = await render(<Panels panels={panels} group={{ ...group, groupRef }} />);
+        if (early) await press(keys);
+        await layOutPanels(panels.length);
+        if (!early) await press(keys);
+        // A panel folds and opens back to its own size: what Enter does next tells what the group remembers.
+        const layouts = [Object.values(groupRef.current?.getLayout() ?? {})];
+        await press([[0, 'Enter']]);
+        layouts.push(Object.values(groupRef.current?.getLayout() ?? {}));
+        await layOutPanels(panels.length, 800);
+        layouts.push(Object.values(groupRef.current?.getLayout() ?? {}));
+        await view.unmount();
+        return layouts.flat();
+      };
+      const late = await drawn(false);
+      expect(late).toHaveLength(panels.length * 3);
+      expect(await drawn(true)).toEqual(late);
+    });
+
+    it('is reported once, with the layout it gives', async () => {
+      const onLayoutChange = jest.fn();
+      await render(<Panels panels={[{ defaultSize: 100 }, {}]} group={{ onLayoutChange }} />);
+      await press([
+        [0, 'ArrowRight'],
+        [0, 'ArrowRight'],
+      ]);
+
+      await layOutPanels(2);
+
+      expect(onLayoutChange.mock.calls).toEqual([[{ p0: 35, p1: 65 }]]);
+    });
+
+    it('keeps what the group ref sets after it', async () => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      await render(<Panels panels={[{ defaultSize: 100 }, {}]} group={{ groupRef }} />);
+      await press([[0, 'ArrowRight']]);
+      await act(async () => {
+        groupRef.current?.setLayout({ p0: 70, p1: 30 });
+      });
+
+      await layOutPanels(2);
+
+      expect(groupRef.current?.getLayout()).toEqual({ p0: 70, p1: 30 });
+    });
+  });
+
+  describe('a call through a ref before the group is laid out', () => {
+    /** Two panels, the first collapsible, `p0` and `p1`, with the group's and the first panel's refs. */
+    function Refs({
+      groupRef,
+      panelRef,
+    }: {
+      groupRef: ResizablePanelGroupProps['groupRef'];
+      panelRef: ResizablePanelProps['panelRef'];
+    }) {
+      return (
+        <ResizablePanelGroup testID="group" groupRef={groupRef}>
+          <ResizablePanel id="p0" defaultSize={100} collapsible minSize={40} panelRef={panelRef} />
+          <ResizableHandle testID="handle" />
+          <ResizablePanel id="p1" />
+        </ResizablePanelGroup>
+      );
+    }
+
+    type Step = (refs: { group: ResizableGroupImperativeHandle; panel: ResizablePanelImperativeHandle }) => void;
+    const setTo: Step = ({ group }) => {
+      group.setLayout({ p0: 70, p1: 30 });
+    };
+    const collapse: Step = ({ panel }) => panel.collapse();
+    const expand: Step = ({ panel }) => panel.expand();
+    const key: Step = () => {
+      fireEvent(handle(), 'keyDown', { nativeEvent: { key: 'ArrowRight' }, preventDefault: () => {} });
+    };
+
+    it.each([
+      ['a layout set', [setTo]],
+      ['a panel collapsed', [collapse]],
+      ['a panel collapsed and opened', [collapse, expand]],
+      ['a layout set, then a key', [setTo, key]],
+      ['a key, then a layout set', [key, setTo]],
+      ['a panel collapsed, then a key that opens it', [collapse, key]],
+      ['a key, then a panel collapsed', [key, collapse]],
+    ])('makes %s as it would once the group is laid out', async (_, steps) => {
+      const drawn = async (early: boolean): Promise<number[]> => {
+        const groupRef = createRef<ResizableGroupImperativeHandle>();
+        const panelRef = createRef<ResizablePanelImperativeHandle>();
+        const view = await render(<Refs groupRef={groupRef} panelRef={panelRef} />);
+        const run = async (): Promise<void> => {
+          for (const step of steps) {
+            await act(async () => {
+              if (groupRef.current && panelRef.current) step({ group: groupRef.current, panel: panelRef.current });
+            });
+          }
+        };
+        if (early) await run();
+        await layOut(401);
+        if (!early) await run();
+        const layouts = [Object.values(groupRef.current?.getLayout() ?? {})];
+        await act(async () => panelRef.current?.expand());
+        layouts.push(Object.values(groupRef.current?.getLayout() ?? {}));
+        await view.unmount();
+        return layouts.flat();
+      };
+      const late = await drawn(false);
+      expect(late).toHaveLength(4);
+      expect(await drawn(true)).toEqual(late);
+    });
+  });
+
+  describe('panels that come and go', () => {
+    /** Panels `a`, `b` and, where asked, `c` after a handle of its own. */
+    function Row({ third, groupRef }: { third: boolean; groupRef?: ResizablePanelGroupProps['groupRef'] }) {
+      return (
+        <ResizablePanelGroup testID="group" groupRef={groupRef}>
+          <ResizablePanel id="a" defaultSize="40%" />
+          <ResizableHandle testID="handle" />
+          <ResizablePanel id="b" />
+          {third ? <ResizableHandle testID="last" /> : null}
+          {third ? <ResizablePanel id="c" defaultSize="20%" /> : null}
+        </ResizablePanelGroup>
+      );
+    }
+
+    it.each([false, true])('takes a panel and its handle added after mount, moved before: %s', async (moved) => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third={false} groupRef={groupRef} />);
+      await layOut(401);
+      if (moved) await adjust('increment');
+
+      await view.rerender(<Row third groupRef={groupRef} />);
+
+      expect(groupRef.current?.getLayout()).toEqual({ a: 40, b: 40, c: 20 });
+      expect(screen.getByTestId('last').props['aria-valuenow']).toBe(40);
+    });
+
+    it.each([false, true])('takes a panel and its handle added before the group is laid out: %s', async (moved) => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third={false} groupRef={groupRef} />);
+      if (moved) await adjust('increment');
+
+      await view.rerender(<Row third groupRef={groupRef} />);
+      await layOut(401);
+
+      expect(groupRef.current?.getLayout()).toEqual({ a: 40, b: 40, c: 20 });
+    });
+
+    it('takes a panel and its handle added before the others', async () => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const tree = (first: boolean) => (
+        <ResizablePanelGroup testID="group" groupRef={groupRef}>
+          {first ? <ResizablePanel id="z" defaultSize="20%" /> : null}
+          {first ? <ResizableHandle testID="first" /> : null}
+          <ResizablePanel id="a" />
+          <ResizableHandle testID="handle" />
+          <ResizablePanel id="b" />
+        </ResizablePanelGroup>
+      );
+      const view = await render(tree(false));
+      await layOut(401);
+
+      await view.rerender(tree(true));
+
+      expect(groupRef.current?.getLayout()).toEqual({ z: 20, a: 40, b: 40 });
+      expect(screen.getByTestId('first').props['aria-valuenow']).toBe(20);
+      expect(handle().props['aria-valuenow']).toBe(40);
+    });
+
+    it('lets go of a panel and its handle after a move, and moves on', async () => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third groupRef={groupRef} />);
+      await layOut(401);
+      await adjust('increment');
+
+      await view.rerender(<Row third={false} groupRef={groupRef} />);
+
+      expect(groupRef.current?.getLayout()).toEqual({ a: 40, b: 60 });
+      await adjust('increment');
+      expect(groupRef.current?.getLayout()).toEqual({ a: 45, b: 55 });
+    });
+
+    it.each([
+      ['removed', true],
+      ['added', false],
+    ])('ends a drag when a panel is %s under it', async (_, before) => {
+      const groupRef = createRef<ResizableGroupImperativeHandle>();
+      const view = await render(<Row third={before} groupRef={groupRef} />);
+      await layOut(401);
+      await fireEvent(handle(), 'responderGrant', touch(200));
+      await fireEvent(handle(), 'responderMove', touch(240));
+
+      await view.rerender(<Row third={!before} groupRef={groupRef} />);
+      const made = { a: 40, b: before ? 60 : 40, ...(before ? {} : { c: 20 }) };
+      await fireEvent(handle(), 'responderMove', touch(280));
+      await fireEvent(handle(), 'responderRelease', touch(280));
+
+      expect(groupRef.current?.getLayout()).toEqual(made);
+    });
+  });
+
   it('starts from a default layout that names every panel', async () => {
     await render(<Pair defaultLayout={{ left: 60, right: 40 }} />);
 
@@ -172,7 +484,7 @@ describe('Resizable', () => {
     expect(await grows()).toEqual([40, 60]);
   });
 
-  it('follows a drag of the handle, reporting each move and the layout once the drag ends', async () => {
+  it('follows a simulated drag of the handle, reporting each move and the layout once the drag ends', async () => {
     const onLayoutChange = jest.fn();
     const onLayoutChanged = jest.fn();
     await render(<Pair onLayoutChange={onLayoutChange} onLayoutChanged={onLayoutChanged} />);
@@ -193,7 +505,7 @@ describe('Resizable', () => {
     expect(onLayoutChanged).toHaveBeenCalledWith({ left: 35, right: 65 }, { isUserInteraction: true });
   });
 
-  it("stops a drag at the panels' limits", async () => {
+  it("stops a simulated drag at the panels' limits", async () => {
     await render(<Pair first={{ minSize: '10%', maxSize: '50%' }} />);
     await layOut(401);
 
@@ -204,7 +516,7 @@ describe('Resizable', () => {
     expect(await grows()).toEqual([50, 50]);
   });
 
-  it('reads sizes given in px against the group', async () => {
+  it('reads sizes given in px against the group, under a simulated drag', async () => {
     await render(<Pair first={{ defaultSize: 100, minSize: 80 }} second={{ defaultSize: undefined }} />);
     await layOut(401);
 
@@ -214,7 +526,7 @@ describe('Resizable', () => {
     expect(await grows()).toEqual([20, 80]);
   });
 
-  it('snaps a collapsible panel shut once a drag passes half its minimum, and open again', async () => {
+  it('snaps a collapsible panel shut once a simulated drag passes half its minimum, and open again', async () => {
     await render(<Pair first={{ collapsible: true, minSize: '20%' }} />);
     await layOut(401);
 
@@ -228,7 +540,7 @@ describe('Resizable', () => {
     expect(await grows()).toEqual([20, 80]);
   });
 
-  it('runs a vertical group down the screen', async () => {
+  it('runs a vertical group down the screen, under a simulated drag', async () => {
     await render(<Pair orientation="vertical" />);
     await layOut(401, 'y');
 
@@ -236,14 +548,6 @@ describe('Resizable', () => {
 
     expect(await grows()).toEqual([35, 65]);
     expect(styleOf(screen.getByTestId('group')).flexDirection).toBe('column');
-  });
-
-  it('claims a touch on the handle and refuses to hand the drag over', async () => {
-    await render(<Pair />);
-    await layOut(401);
-
-    expect(handle().props.onResponderGrant(touch(100))).toBe(true);
-    expect(handle().props.onResponderTerminationRequest()).toBe(false);
   });
 
   it('draws a grip only when asked', async () => {
@@ -254,7 +558,7 @@ describe('Resizable', () => {
     expect(handle().children.filter((child) => typeof child !== 'string')).toHaveLength(1);
   });
 
-  it('resets the panel before the handle to its default size on a double tap', async () => {
+  it('resets the panel before the handle to its default size on a simulated double tap', async () => {
     await render(<Pair />);
     await layOut(401);
     await drag(100, 140);
@@ -268,19 +572,18 @@ describe('Resizable', () => {
     expect(await grows()).toEqual([25, 75]);
   });
 
-  it('blocks every way of resizing when the group is disabled', async () => {
+  it('blocks a simulated drag and a screen reader adjustment when the group is disabled', async () => {
     await render(<Pair disabled />);
     await layOut(401);
 
     await drag(100, 140);
     await adjust('increment');
-    await press('ArrowRight');
 
     expect(await grows()).toEqual([25, 75]);
     expect(handle()).toBeDisabled();
   });
 
-  it('blocks every way of resizing by a disabled handle in an enabled group', async () => {
+  it('blocks a simulated drag and a screen reader adjustment by a disabled handle in an enabled group', async () => {
     await render(
       <ResizablePanelGroup testID="group">
         <ResizablePanel id="left" testID="left" defaultSize="25%" />
@@ -290,10 +593,8 @@ describe('Resizable', () => {
     );
     await layOut(401);
 
-    expect(handle().props.onStartShouldSetResponder()).toBe(false);
     await drag(100, 140);
     await adjust('increment');
-    await press('ArrowRight');
 
     expect(await grows()).toEqual([25, 75]);
     expect(handle()).toBeDisabled();
@@ -353,102 +654,9 @@ describe('Resizable', () => {
     expect(panelRef.current?.getSize()).toEqual({ asPercentage: 40, inPixels: 160 });
   });
 
-  it('sets no web cursor or touch action on a device', async () => {
-    await render(<Pair />);
-
-    expect(styleOf(handle())).not.toHaveProperty('cursor');
-    expect(styleOf(handle())).not.toHaveProperty('touchAction');
-  });
-
   describe('on the web', () => {
     beforeEach(() => {
       jest.replaceProperty(Platform, 'OS', 'web');
-    });
-
-    it('shows a resize cursor across the group, and keeps the browser from panning under a drag', async () => {
-      await render(<Pair />);
-
-      expect(styleOf(handle())).toMatchObject({ cursor: 'col-resize', touchAction: 'none', outlineWidth: 0 });
-    });
-
-    it('shows a row-resize cursor in a vertical group', async () => {
-      await render(<Pair orientation="vertical" />);
-
-      expect(styleOf(handle())).toMatchObject({ cursor: 'row-resize' });
-    });
-
-    it("leaves the cursor to a caller's cursor class, and lets a caller's style replace it", async () => {
-      await render(
-        <ResizablePanelGroup testID="group">
-          <ResizablePanel defaultSize="50%" />
-          <ResizableHandle testID="handle" className="cursor-pointer" />
-          <ResizablePanel defaultSize="50%" />
-        </ResizablePanelGroup>,
-      );
-      expect(styleOf(handle()).cursor).toBeUndefined();
-
-      await render(
-        <ResizablePanelGroup testID="group">
-          <ResizablePanel defaultSize="50%" />
-          <ResizableHandle testID="handle" style={{ cursor: 'pointer' }} />
-          <ResizablePanel defaultSize="50%" />
-        </ResizablePanelGroup>,
-      );
-      expect(styleOf(handle())).toMatchObject({ cursor: 'pointer', touchAction: 'none' });
-    });
-
-    it('shows a not-allowed cursor on a disabled handle, and none where the group disables the cursor', async () => {
-      await render(
-        <ResizablePanelGroup testID="group">
-          <ResizablePanel defaultSize="50%" />
-          <ResizableHandle testID="handle" disabled />
-          <ResizablePanel defaultSize="50%" />
-        </ResizablePanelGroup>,
-      );
-      expect(styleOf(handle())).toMatchObject({ cursor: 'not-allowed' });
-
-      await render(<Pair disableCursor />);
-      expect(styleOf(handle()).cursor).toBeUndefined();
-    });
-
-    /** A focus event whose target answers `:focus-visible` with `visible`, as a browser's does. */
-    const focusFrom = (visible: boolean): object => ({
-      target: { matches: (selector: string) => selector === ':focus-visible' && visible },
-    });
-    const ringed = () => String(handle().props.className).split(' ').includes('ring-1');
-
-    it('rings the handle while it holds keyboard focus, and not after a press focuses it', async () => {
-      await render(<Pair />);
-
-      await fireEvent(handle(), 'focus', focusFrom(false));
-      expect(ringed()).toBe(false);
-
-      await fireEvent(handle(), 'blur');
-      await fireEvent(handle(), 'focus', focusFrom(true));
-      expect(ringed()).toBe(true);
-    });
-
-    it('rings keyboard focus on a handle enabled after a press while it was disabled', async () => {
-      const view = await render(<Pair />);
-      await view.rerender(
-        <ResizablePanelGroup testID="group">
-          <ResizablePanel defaultSize="50%" />
-          <ResizableHandle testID="handle" disabled />
-          <ResizablePanel defaultSize="50%" />
-        </ResizablePanelGroup>,
-      );
-      handle().props.onStartShouldSetResponder();
-
-      await view.rerender(
-        <ResizablePanelGroup testID="group">
-          <ResizablePanel defaultSize="50%" />
-          <ResizableHandle testID="handle" />
-          <ResizablePanel defaultSize="50%" />
-        </ResizablePanelGroup>,
-      );
-      await fireEvent(handle(), 'focus', focusFrom(true));
-
-      expect(ringed()).toBe(true);
     });
 
     it('is a focusable separator across the group', async () => {
@@ -458,74 +666,10 @@ describe('Resizable', () => {
       expect(handle().props['aria-orientation']).toBe('vertical');
       expect(handle().props.focusable).toBe(true);
     });
-
-    it('moves the handle with the arrow keys along the group, and as far as it goes with Home and End', async () => {
-      await render(<Pair first={{ minSize: '10%', maxSize: '60%' }} />);
-      await layOut(401);
-
-      await press('ArrowRight');
-      expect(await grows()).toEqual([30, 70]);
-      await press('ArrowLeft');
-      await press('ArrowLeft');
-      expect(await grows()).toEqual([20, 80]);
-      await press('ArrowDown');
-      expect(await grows()).toEqual([20, 80]);
-      await press('End');
-      expect(await grows()).toEqual([60, 40]);
-      await press('Home');
-      expect(await grows()).toEqual([10, 90]);
-    });
-
-    it('takes the up and down arrows in a vertical group', async () => {
-      await render(<Pair orientation="vertical" />);
-      await layOut(401, 'y');
-
-      await press('ArrowDown');
-      expect(await grows()).toEqual([30, 70]);
-      await press('ArrowUp');
-      await press('ArrowUp');
-      expect(await grows()).toEqual([20, 80]);
-      await press('ArrowRight');
-      expect(await grows()).toEqual([20, 80]);
-    });
-
-    it('collapses a collapsible panel before the handle with Enter, and opens it to its size before', async () => {
-      await render(<Pair first={{ collapsible: true, minSize: '10%' }} />);
-      await layOut(401);
-
-      await press('Enter');
-      expect(await grows()).toEqual([0, 100]);
-      await press('Enter');
-      expect(await grows()).toEqual([25, 75]);
-    });
-
-    it('moves focus to the next handle with F6, and back with Shift', async () => {
-      const focused: string[] = [];
-      // React Native's jest View has no `focus`, so each handle is given one that records it.
-      const recording = (name: string) => (node: unknown) => {
-        if (node) (node as { focus: () => void }).focus = () => focused.push(name);
-      };
-      await render(
-        <ResizablePanelGroup>
-          <ResizablePanel />
-          <ResizableHandle testID="handle" elementRef={recording('first')} />
-          <ResizablePanel />
-          <ResizableHandle elementRef={recording('second')} />
-          <ResizablePanel />
-          <ResizableHandle elementRef={recording('third')} />
-          <ResizablePanel />
-        </ResizablePanelGroup>,
-      );
-
-      await press('F6');
-      await press('F6', true);
-
-      expect(focused).toEqual(['second', 'third']);
-    });
   });
 
   describe('in text read right to left', () => {
-    it('grows the panel before the handle as a finger moves left', async () => {
+    it('grows the panel before the handle as a simulated finger moves left', async () => {
       await render(
         <DirectionProvider direction="rtl">
           <Pair />

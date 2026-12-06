@@ -1,0 +1,105 @@
+---
+title: Text Pager
+description: The links to the page before and the page after the one being read, each by its page's name.
+---
+
+<ExamplePreview name="text-pager-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/text-pager
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it uses.</Step>
+
+```bash
+pnpm add @base-ui/react
+```
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/host-provider @zui/lucide-arrow-left-icon @zui/lucide-arrow-right-icon
+```
+
+<Step>Copy the component and the files it imports.</Step>
+
+<ComponentSource name="text-pager" title="components/navigation/text-pager.tsx" />
+
+<ComponentSource
+  name="text-pager"
+  file="registry/bases/base-ui/hooks/use-animated-icon.ts"
+  title="hooks/use-animated-icon.ts"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { TextPager, TextPagerPrevious, TextPagerNext } from '@/components/navigation/text-pager';
+```
+
+```tsx
+<TextPager previous={{ name: 'Install', url: '/guide/install' }} next={{ name: 'Deploy', url: '/guide/deploy' }} />
+```
+
+Leave out `previous` on the first page and `next` on the last. The links are the host's, so render the pager under a
+[`HostProvider`](/docs/host-provider). A second pager on the page takes an `aria-label` of its
+own. A pager of arrows alone is [`IconPager`](/docs/components/base/icon-pager).
+
+## API reference
+
+### TextPager
+
+Renders a `nav` and takes every prop a `nav` takes. It is named "Pager" until `aria-label` names it.
+
+| Prop       | Type                            | Default |
+| ---------- | ------------------------------- | ------- |
+| `previous` | `{ name: string; url: string }` |         |
+| `next`     | `{ name: string; url: string }` |         |
+
+With no children it draws a link per page it was given, and nothing when it was given neither. It sets
+`data-slot="text-pager"`.
+
+### TextPagerPrevious
+
+Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
+
+| Prop    | Type     | Default       |
+| ------- | -------- | ------------- |
+| `label` | `string` | `'Previous:'` |
+
+A screen reader hears `label` before the name. It sets `rel="prev"` and `data-slot="text-pager-previous"`.
+
+### TextPagerNext
+
+Renders the host's link and takes every prop an `a` takes. Its children are the page's name.
+
+| Prop    | Type     | Default   |
+| ------- | -------- | --------- |
+| `label` | `string` | `'Next:'` |
+
+A screen reader hears `label` before the name. It sets `rel="next"` and `data-slot="text-pager-next"`.

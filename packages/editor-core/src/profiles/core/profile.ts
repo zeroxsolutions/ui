@@ -6,6 +6,7 @@ import {
   LIST_MAX_ITEMS,
   MAX_LANES,
 } from '../../template/email/index.js';
+import type { BlockEditor } from '../../template/email/define-email-block.js';
 import type { EditorProfile, EmailBlockKind, EmailBounds, VariableDeclaration } from './types.js';
 
 export const EMAIL_KINDS: readonly EmailBlockKind[] = [
@@ -17,10 +18,27 @@ export const EMAIL_KINDS: readonly EmailBlockKind[] = [
   'divider',
   'columns',
   'html',
+  'heading',
+  'quote',
+  'image',
+  'table',
+  'spacer',
+  'socialLinks',
+  'hero',
+  'card',
+  'legalFooter',
+  'section',
 ];
 
-/** What a mail-layout region (header, footer) may hold. */
-export const MAIL_LAYOUT_KINDS: readonly EmailBlockKind[] = ['paragraph', 'list', 'callout', 'divider', 'columns'];
+/** What a mail-layout region (header, footer) may hold; a product's footer region may carry the legal footer. */
+export const MAIL_LAYOUT_KINDS: readonly EmailBlockKind[] = [
+  'paragraph',
+  'list',
+  'callout',
+  'divider',
+  'columns',
+  'legalFooter',
+];
 
 const DEFAULT_BOUNDS: EmailBounds = {
   text: BLOCK_TEXT_MAX_LENGTH,
@@ -86,7 +104,13 @@ export function emailProfile(
     allow?: readonly EmailBlockKind[];
     variables?: readonly VariableDeclaration[];
     bounds?: Partial<EmailBounds>;
+    /** The kinds of blocks a host's own editor features add; a block from `defineEmailBlock` goes in `blocks`. */
     extraKinds?: readonly string[];
+    /**
+     * The product's own blocks, from `defineEmailBlock` or `defineBlock` with an email side: their kinds join the
+     * profile and `validate` checks them.
+     */
+    blocks?: readonly { readonly editor: BlockEditor; readonly email?: unknown }[];
   } = {},
 ): EditorProfile {
   const allow = options.allow ?? EMAIL_KINDS;
@@ -98,12 +122,31 @@ export function emailProfile(
   const bounds = boundsOf(options.bounds);
   const variables = options.variables ?? [];
   assertVariables(variables, bounds.variables);
+  for (const definition of options.blocks ?? []) {
+    // A block only a document holds has no render, so an email that offered it could not be sent.
+    if (definition.email === null) {
+      throw new EditorError('editor.profile.block_not_email', `Block "${definition.editor.type}" has no email side.`);
+    }
+  }
+  const blocks = (options.blocks ?? []).map((definition) => definition.editor);
+  const types = new Set<string>();
+  for (const { type } of blocks) {
+    if ((EMAIL_KINDS as readonly string[]).includes(type)) {
+      throw new EditorError('editor.profile.block_is_kind', `Block type "${type}" is already an email kind.`);
+    }
+    if (types.has(type)) {
+      throw new EditorError('editor.profile.block_duplicate', `Block type "${type}" is declared twice.`);
+    }
+    types.add(type);
+  }
+  const extraKinds = (options.extraKinds ?? []).filter((kind) => !types.has(kind));
   return {
     id: 'email',
-    kinds: [...allow, ...(options.extraKinds ?? [])],
+    kinds: [...allow, ...extraKinds, ...types],
     variables,
     bounds,
     exports: ['email-blocks', 'email-html', 'email-text'],
+    ...(blocks.length === 0 ? {} : { blocks }),
   };
 }
 

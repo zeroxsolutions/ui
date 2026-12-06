@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import {
@@ -96,7 +97,7 @@ interface NavigationMenuItemState {
 
 const NavigationMenuItemContext = createContext<NavigationMenuItemState | undefined>(undefined);
 
-type NavigationMenuProps<Value = string> = Omit<ComponentProps<typeof View>, 'children'> & {
+type NavigationMenuProps<Value = string> = Omit<ComponentPropsWithRef<typeof View>, 'children'> & {
   /** The value of the item whose content is open, when its owner holds the state; `null` for none. */
   value?: Value | null;
   /** The item whose content starts open, when the menu holds its own state. */
@@ -228,7 +229,7 @@ function NavigationMenu<Value = string>({
   );
 }
 
-type NavigationMenuListProps = ComponentProps<typeof View>;
+type NavigationMenuListProps = ComponentPropsWithRef<typeof View>;
 
 /** The row of a NavigationMenu's items, announced as a list. */
 function NavigationMenuList({ className, ...props }: NavigationMenuListProps): ReactNode {
@@ -241,7 +242,7 @@ function NavigationMenuList({ className, ...props }: NavigationMenuListProps): R
   );
 }
 
-type NavigationMenuItemProps = ComponentProps<typeof View> & {
+type NavigationMenuItemProps = ComponentPropsWithRef<typeof View> & {
   /** Names the item for the menu's `value`; one is made up when left out. */
   value?: unknown;
 };
@@ -541,7 +542,7 @@ function NavigationMenuLink({
   );
 }
 
-type NavigationMenuIndicatorProps = ComponentProps<typeof View>;
+type NavigationMenuIndicatorProps = ComponentPropsWithRef<typeof View>;
 
 /** A small arrow under its item's trigger while the item's content is open; hidden from screen readers. */
 function NavigationMenuIndicator({ className, ...props }: NavigationMenuIndicatorProps): ReactNode {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { Badge } from '@/registry/bases/base-ui/ui/badge';
 import { defineFeature, type EditorFeature, type NodeCodec } from '@zeroxsolutions/editor-core/document/core/index';
@@ -27,23 +28,12 @@ const escapeHtml = (value: string): string =>
  * reads as one unit, at the size of the line it sits in rather than a label's. Shared by the editable node view and the static `toReact`
  * codec so both surfaces render identically.
  */
-function MentionPill({ id, label, contentEditable }: { id: string; label: string; contentEditable?: boolean }) {
+function Mention({ id, label, contentEditable }: { id: string; label: string; contentEditable?: boolean }): ReactNode {
   return (
-    <Badge
-      data-slot="mention"
-      data-mention-id={id}
-      contentEditable={contentEditable}
-      className="bg-primary/10 text-primary h-auto text-[length:inherit]"
-    >
+    <Badge data-slot="mention" data-mention-id={id} contentEditable={contentEditable} className="cn-editor-token">
       @{label || id}
     </Badge>
   );
-}
-
-function MentionView({ attrs }: NodeViewProps<MentionAttrs>) {
-  // Inline atom: no editable content slot, no engine — a static pill. The label
-  // falls back to the id so an unresolved mention still renders something.
-  return <MentionPill id={attrs.id} label={attrs.label} contentEditable={false} />;
 }
 
 const mentionCodec: NodeCodec<MentionAttrs> = {
@@ -57,7 +47,7 @@ const mentionCodec: NodeCodec<MentionAttrs> = {
   },
   toReact: (node) => {
     const attrs = node.attrs ?? { id: '', label: '' };
-    return <MentionPill id={attrs.id} label={attrs.label} />;
+    return <Mention id={attrs.id} label={attrs.label} />;
   },
   fromHTML: (element) => {
     if (!element.getAttribute('data-mention-id')) return null;
@@ -73,7 +63,7 @@ const mentionCodec: NodeCodec<MentionAttrs> = {
   fromMarkdown: () => null,
 };
 
-export function mention(): EditorFeature {
+function mention(): EditorFeature {
   return defineFeature({
     id: 'mention',
     nodes: [
@@ -83,7 +73,9 @@ export function mention(): EditorFeature {
         atom: true,
         selectable: true,
         attrs: mentionAttrs,
-        render: MentionView,
+        render: ({ attrs }: NodeViewProps<MentionAttrs>) => (
+          <Mention id={attrs.id} label={attrs.label} contentEditable={false} />
+        ),
       },
     ],
     codecs: [mentionCodec as NodeCodec],
@@ -105,3 +97,5 @@ export function mention(): EditorFeature {
     // here), not the insert menu.
   });
 }
+
+export { mention };

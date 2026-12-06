@@ -3,9 +3,13 @@ title: Icon Label
 description: A label whose icon stands in for a field's text in a dense panel, tied to its control through htmlFor and sizing an unclassed child svg to a compact glyph.
 ---
 
-<ComponentPreview name="icon-label-demo" />
+<ExamplePreview name="icon-label-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="icon-label" />
+
+The CLI writes `components/general/icon-label.tsx`, installs [Icon](/docs/components/base/icon?platform=react-native),
+[Text](/docs/components/base/text?platform=react-native) and Utils, and adds `@rn-primitives/label`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { IconLabel } from '@/components/general/icon-label';
@@ -64,9 +85,71 @@ import { IconLabel } from '@/components/general/icon-label';
 Use it to stand in for a field's own text label in a dense panel. For a glyph that carries no field of
 its own, such as a model ability, use [Icon Media](/docs/components/base/icon-media) instead.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="icon-label-demo" />
+
+```tsx
+import { IconLabel } from '@/components/general/icon-label';
+```
+
+```tsx
+const input = useRef<TextInputInstance>(null);
+
+<IconLabel aria-label="Filter" nativeID="filter" onPress={() => input.current?.focus()}>
+  <Icon as={Search} />
+</IconLabel>
+<Input ref={input} aria-label="Filter" aria-labelledby="filter" placeholder="Filter..." />
+```
+
+Use it to stand in for a field's own text label in a dense panel. Compose a
+[Tooltip](/docs/components/base/tooltip?platform=react-native) around it, with `asChild` on the trigger, to show the words when
+it is pressed; it then opens the tooltip rather than focusing the input. For a glyph that carries no field of its
+own, such as a model ability, use [Icon media](/docs/components/base/icon-media?platform=react-native) instead.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### IconLabel
 
 Renders a `label` and takes every prop a `label` takes. An svg child with no `size-*` class of its own
-is drawn at `size-3`. It sets `data-slot="icon-label"`.
+is drawn at the style's size. It sets `data-slot="icon-label"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### IconLabel
+
+Takes every prop of `@rn-primitives/label`'s `Root`, a `Pressable`, plus:
+
+| Prop         | Type     | Default  |
+| ------------ | -------- | -------- |
+| `aria-label` | `string` | required |
+| `nativeID`   | `string` | -        |
+
+`aria-label` holds the words the icon stands in for, which a screen reader reads. An input that names
+`nativeID` in `aria-labelledby` takes the label's name on Android; iOS does not read `aria-labelledby`, so give
+the input the same words in its own `aria-label`. Pressing the label runs its `onPress`, which you point at the
+input's `focus()`. An Icon inside it with no `size-*` class of its own is drawn at the style's size, in the muted
+foreground.
+
+### Differences from the web
+
+- The web's `htmlFor` is dropped: React Native has no label-to-input link, so `nativeID` and `onPress` stand in
+  for it, as on [Label](/docs/components/base/label?platform=react-native).
+- The web's visually hidden `sr-only` text is dropped, since a device has no such class; the words go in the
+  required `aria-label`.
+
+</PlatformTab>
+
+</PlatformTabs>

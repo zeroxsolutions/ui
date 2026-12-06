@@ -15,6 +15,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { editorTheme, shikiHighlighting, syntaxLanguage } from './code-syntax';
+import { surfaceUnder } from './surface-under';
 
 // Contained inline, so a line that does not wrap scrolls in the pane instead of widening what holds it.
 const codeMirrorPaneVariants = cva(
@@ -30,10 +31,12 @@ const codeMirrorPaneVariants = cva(
   },
 );
 
-export interface CodeMirrorPaneProps
+interface CodeMirrorPaneProps
   extends
     Omit<React.ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'children'>,
     VariantProps<typeof codeMirrorPaneVariants> {
+  /** The field's name, in a label hidden from sight and tied to the text. */
+  label: string;
   /** Document text (controlled). Pair with `onValueChange`. */
   value?: string;
   /** Initial document text (uncontrolled). */
@@ -54,6 +57,8 @@ export interface CodeMirrorPaneProps
   useTabs?: boolean;
   /** Show the line-number gutter. Defaults to true. */
   showLineNumbers?: boolean;
+  /** More CodeMirror behaviour, such as completions. Read once, when the pane mounts. */
+  extensions?: Extension;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -70,7 +75,8 @@ function indentExtension(tabSize: number, useTabs: boolean): Extension {
  * editor without remounting (each backed by a CodeMirror `Compartment`). The
  * editor fills the height it is given — size the wrapper.
  */
-export function CodeMirrorPane({
+function CodeMirrorPane({
+  label,
   value,
   defaultValue,
   onValueChange,
@@ -81,11 +87,13 @@ export function CodeMirrorPane({
   tabSize = 2,
   useTabs = false,
   showLineNumbers = true,
+  extensions = [],
   size,
   className,
   ref,
   ...props
-}: CodeMirrorPaneProps) {
+}: CodeMirrorPaneProps): React.ReactNode {
+  const labelId = React.useId();
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const viewRef = React.useRef<EditorView | null>(null);
   const onValueChangeRef = React.useRef(onValueChange);
@@ -129,6 +137,7 @@ export function CodeMirrorPane({
         // managers inject nodes and the browser paints spellcheck underlines into
         // it — none of which belong in code and which corrupt CodeMirror's DOM.
         EditorView.contentAttributes.of({
+          'aria-labelledby': labelId,
           spellcheck: 'false',
           autocorrect: 'off',
           autocapitalize: 'off',
@@ -144,6 +153,7 @@ export function CodeMirrorPane({
         editableCompartment.current.of([EditorView.editable.of(!readOnly), EditorState.readOnly.of(readOnly)]),
         wrapCompartment.current.of(wrap ? EditorView.lineWrapping : []),
         placeholderCompartment.current.of(placeholder ? placeholderExtension(placeholder) : []),
+        extensions,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             onValueChangeRef.current?.(update.state.doc.toString());
@@ -158,6 +168,22 @@ export function CodeMirrorPane({
       viewRef.current = null;
     };
     // Mount-once: initial doc/config are seeded here, kept in sync below.
+  }, []);
+
+  // The line numbers stay put while a long line scrolls under them, so they need the surface the
+  // pane sits on behind them; the pane draws on its host's, which differs per host, style and theme.
+  React.useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const paint = () => {
+      const surface = surfaceUnder(host);
+      if (surface) host.style.setProperty('--code-pane-surface', surface);
+      else host.style.removeProperty('--code-pane-surface');
+    };
+    paint();
+    const observer = new MutationObserver(paint);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+    return () => observer.disconnect();
   }, []);
 
   // Controlled value → editor (guarded against the edit→onValueChange feedback loop).
@@ -219,6 +245,13 @@ export function CodeMirrorPane({
       data-readonly={readOnly || undefined}
       className={cn(codeMirrorPaneVariants({ size }), className)}
       {...props}
-    />
+    >
+      <label id={labelId} className="sr-only">
+        {label}
+      </label>
+    </div>
   );
 }
+
+export { CodeMirrorPane };
+export type { CodeMirrorPaneProps };

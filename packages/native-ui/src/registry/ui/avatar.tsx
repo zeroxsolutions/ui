@@ -7,7 +7,7 @@ import {
   useContext,
   useEffect,
   useState,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { View } from 'react-native';
@@ -96,7 +96,7 @@ function AvatarImage({ className, onLoadingStatusChange, source, ...props }: Ava
  * usually initials as a Text child. It is announced as an image named by the avatar's `alt`, except
  * while an image is loading, when the image carries the name.
  */
-function AvatarFallback({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function AvatarFallback({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { size, alt, status } = useContext(AvatarContext);
   if (status === 'loaded') return null;
   // The image carries the alt while it loads, so the fallback keeps quiet and the name is read once.
@@ -138,7 +138,7 @@ const avatarBadgeIconVariants = cva('', {
  * such as a presence or an unread mark. An Icon inside takes 8px, and none shows on the `sm` avatar.
  * It is not announced; say what it marks in the avatar's `alt`.
  */
-function AvatarBadge({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function AvatarBadge({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { size } = useContext(AvatarContext);
   return (
     <TextClassContext.Provider value="cn-avatar-badge/text">
@@ -161,7 +161,7 @@ const AvatarSizeContext = createContext<AvatarSize>('default');
  * A row of avatars, each overlapping the one before by 8px and edged in the background colour, with an
  * AvatarGroupCount at its end for the people it leaves out. Its Avatars and the count are its direct children.
  */
-function AvatarGroup({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function AvatarGroup({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const sizes = Children.toArray(children).map(avatarSizeOf);
   const size: AvatarSize = sizes.includes('lg') ? 'lg' : sizes.includes('sm') ? 'sm' : 'default';
   return (
@@ -187,7 +187,7 @@ const avatarGroupCountIconVariants = cva('', {
  * The circle at the end of an AvatarGroup, as large as its avatars, holding how many more there are as a
  * Text, such as `+3`, or an Icon.
  */
-function AvatarGroupCount({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function AvatarGroupCount({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const size = useContext(AvatarSizeContext);
   return (
     <TextClassContext.Provider value="cn-avatar-group-count/text">

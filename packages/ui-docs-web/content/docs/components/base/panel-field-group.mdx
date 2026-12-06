@@ -3,9 +3,13 @@ title: Panel Field Group
 description: The tight grid for paired and triplet inputs in a property panel, with any number of columns.
 ---
 
-<ComponentPreview name="panel-field-group-demo" />
+<ExamplePreview name="panel-field-group-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -44,7 +48,23 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="panel-field-group" />
+
+The CLI writes `components/layout/panel-field-group.tsx` and installs Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { PanelFieldGroup } from '@/components/layout/panel-field-group';
@@ -67,7 +87,41 @@ Omit `cols` for one column, or pass a `grid-cols-*` class directly, which replac
 paired or tripled inputs (X + Y, W + H) in a property panel; for a single row that also needs a trailing
 action, wrap it in [Panel Row](/docs/components/base/panel-row) instead.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="panel-field-group-demo" />
+
+```tsx
+import { PanelFieldGroup } from '@/components/layout/panel-field-group';
+```
+
+```tsx
+<PanelFieldGroup cols={2}>
+  <Field>
+    <FieldLabel nativeID="x">X</FieldLabel>
+    <Input aria-label="X" aria-labelledby="x" defaultValue="0" />
+  </Field>
+  <Field>
+    <FieldLabel nativeID="y">Y</FieldLabel>
+    <Input aria-label="Y" aria-labelledby="y" defaultValue="0" />
+  </Field>
+</PanelFieldGroup>
+```
+
+Omit `cols` for one column. Use it for paired or tripled inputs (X + Y, W + H) in a property panel; for a single
+row that also needs a trailing action, wrap it in [Panel row](/docs/components/base/panel-row?platform=react-native).
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### PanelFieldGroup
 
@@ -80,3 +134,27 @@ Renders a `div` and takes every prop a `div` takes, plus:
 Column count, written to the `--cols` CSS variable the grid template reads, so a count known only at
 runtime (`cols={axes.length}`) works. Omit it for one column, or pass a `grid-cols-*` class, which replaces
 the template. It sets `data-slot="panel-field-group"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### PanelFieldGroup
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop   | Type     | Default |
+| ------ | -------- | ------- |
+| `cols` | `number` | `1`     |
+
+It lays its children in rows of `cols`, each child in an equal share of its row, 8px apart, and the rows 4px apart.
+A short last row is filled with empty cells, so the columns line up. `className` styles the group.
+
+### Differences from the web
+
+- React Native has no grid, so a `grid-cols-*` class does not replace the columns; set `cols`.
+- The web writes `cols` to a `--cols` variable in `style`; here `style` goes to the group as given.
+
+</PlatformTab>
+
+</PlatformTabs>

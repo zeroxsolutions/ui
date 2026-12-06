@@ -3,9 +3,13 @@ title: Meteors
 description: A decorative background of meteors falling across their container, each a dot trailing a fading line, drawn in the text colour and hidden under reduced motion.
 ---
 
-<ComponentPreview name="meteors-demo" />
+<ExamplePreview name="meteors-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -66,7 +70,24 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="meteors" />
+
+The CLI writes `components/general/meteors.tsx`, installs [Icon](/docs/components/base/icon?platform=react-native), Motion and
+Utils, and adds `lucide-react-native`, `react-native-reanimated` and `react-native-svg`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { Meteors } from '@/components/general/meteors';
@@ -85,7 +106,37 @@ and lift the content over them with `relative`:
 They are decoration: hidden from assistive technology and from the pointer, so nothing they cover stops
 taking clicks. A `text-*` class recolours them.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="meteors-demo" />
+
+```tsx
+import { Meteors } from '@/components/general/meteors';
+```
+
+The meteors fill their parent, so give it a size and `overflow-hidden`, and put the content after them, which
+draws over them:
+
+```tsx
+<View className="h-64 items-center justify-center overflow-hidden rounded-lg border border-border">
+  <Meteors />
+  <Text>Launch week</Text>
+</View>
+```
+
+They are decoration: hidden from a screen reader, and touches pass through them to what they cover.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### Meteors
 
@@ -105,3 +156,36 @@ and `maxDelay` seconds, then falls again every `minDuration` to `maxDuration` se
 per meteor. `angle` is the path's rotation in degrees, as CSS `rotate` measures it; at 215 a meteor falls to the
 right and down. The points are picked after the component mounts, so a server render draws no meteor. Under
 `prefers-reduced-motion` no meteor is drawn. It sets `data-slot="meteors"` and `aria-hidden`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### Meteors
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop          | Type     | Default |
+| ------------- | -------- | ------- |
+| `number`      | `number` | `20`    |
+| `minDelay`    | `number` | `0.2`   |
+| `maxDelay`    | `number` | `1.2`   |
+| `minDuration` | `number` | `2`     |
+| `maxDuration` | `number` | `10`    |
+| `angle`       | `number` | `215`   |
+
+Each meteor starts at a random point along the top edge and first falls after a random wait between `minDelay`
+and `maxDelay` seconds, then falls again every `minDuration` to `maxDuration` seconds, a whole number picked once
+per meteor. `angle` is the path's rotation in degrees; at 215 a meteor falls to the right and down. When the
+system asks for reduced motion no meteor is drawn.
+
+### Differences from the web
+
+- The meteors draw in the muted foreground; a View hands no text colour to the parts inside it, so a `text-*`
+  class on Meteors does not recolour them as it does on the web.
+- The item adds no utility or keyframes to the app's CSS: Reanimated runs the fall.
+- The web's `data-slot` attribute is not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

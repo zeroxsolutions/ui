@@ -31,14 +31,14 @@ type IconLabelProps = LabelPrimitive.RootProps & {
  *   </Tooltip>
  *   <Input aria-label="Rotation" aria-labelledby="rotation" keyboardType="numeric" />
  *
- * An Icon inside it with no `size-*` class of its own is drawn at `size-3`, in the muted foreground.
+ * An Icon inside it with no `size-*` class of its own is drawn at the style's size, in the muted foreground.
  */
 function IconLabel({ className, ...props }: IconLabelProps): ReactNode {
   const textClass = useContext(TextClassContext);
 
   return (
     <TextClassContext.Provider value={cn(textClass, 'text-muted-foreground')}>
-      <IconClassContext.Provider value="size-3">
+      <IconClassContext.Provider value="cn-icon-label/icon">
         <LabelPrimitive.Root className={cn('flex-row items-center', className)} {...props} />
       </IconClassContext.Provider>
     </TextClassContext.Provider>

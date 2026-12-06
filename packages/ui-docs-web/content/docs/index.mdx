@@ -7,7 +7,7 @@ This registry publishes composed items: components, blocks and the demos that sh
 built from shadcn's own primitives, which a consuming app installs from shadcn's registry rather
 than from this one.
 
-<ComponentPreview name="status-indicator-demo" />
+<ExamplePreview name="status-indicator-demo" />
 
 ## Install an item
 
@@ -25,3 +25,34 @@ pnpm dlx shadcn@latest add @zui/status-indicator
     registry.
   </AlertDescription>
 </Callout>
+
+## React Native
+
+zui native publishes React Native items for iOS and Android apps, installed with the shadcn CLI like the web
+items. Each item draws one of shadcn's styles (Vega, Luma, Lyra, Maia, Mira, Nova, Rhea or Sera) with its
+neutral colours, and is published once per styling engine and style:
+
+| Engine       | `style` in `components.json` | Items served from                                                       |
+| ------------ | ---------------------------- | ----------------------------------------------------------------------- |
+| NativeWind 4 | `nativewind-<style>`         | `https://ui.zeroxsolutions.com/r/styles/nativewind-<style>/<name>.json` |
+| Uniwind      | `uniwind-<style>`            | `https://ui.zeroxsolutions.com/r/styles/uniwind-<style>/<name>.json`    |
+
+`<style>` is the style's name in lower case, such as `nativewind-vega` or `uniwind-rhea`.
+
+The CLI picks the path from the app's `style`, so an app names its engine and style once, in `components.json`, as
+[Installation](/docs/installation?platform=react-native) shows.
+
+[Components](/docs/components/base) lists every item.
+
+Each component page opens on a web demo of the item, drawn in the style the header's picker shows. A web build can
+differ from a device in fonts, shadows and gestures, so check an item on iOS and Android before relying on a detail
+the preview shows. Each page's React Native tab, under Usage, holds the source of the item's native demo.
+
+The demos are built on Expo SDK 56, and the Expo Go in the App Store and Google Play opens SDK 58 only, so no store
+app opens them. To see an item on a device, build it into your own app by
+[installing](/docs/installation?platform=react-native) it.
+
+### macOS and Windows
+
+zui native targets iOS and Android only. A macOS or Windows app uses the [web items](/docs/components/base) through
+Electron.

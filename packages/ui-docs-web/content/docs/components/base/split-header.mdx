@@ -1,0 +1,119 @@
+---
+title: Split Header
+description: 'A bar across the top: its brand, its nav, and its actions at the end.'
+---
+
+<ExamplePreview name="split-header-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/split-header
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add button utils @zui/host-provider
+```
+
+<Step>Copy the component into `components/layout/split-header.tsx`.</Step>
+
+<ComponentSource name="split-header" title="components/layout/split-header.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import {
+  SplitHeader,
+  SplitHeaderBrand,
+  SplitHeaderLabel,
+  SplitHeaderNav,
+  SplitHeaderActions,
+} from '@/components/layout/split-header';
+```
+
+```tsx
+<div className="sticky top-0 z-50">
+  <SplitHeader>
+    <SplitHeaderBrand href="/">
+      <AnchorIcon aria-hidden />
+      <SplitHeaderLabel>Harbor</SplitHeaderLabel>
+    </SplitHeaderBrand>
+    <SplitHeaderNav>
+      <LinkNav items={sections} />
+    </SplitHeaderNav>
+    <SplitHeaderActions>
+      <ThemeToggle />
+    </SplitHeaderActions>
+  </SplitHeader>
+</div>
+```
+
+The bar is as tall as `--header-height`, and never shorter than its tallest control. Where the page sets none, the
+style decides; set it where anything else on the page reads it. Where the bar scrolls under a scrollbar that takes room,
+the scrollbar's height is added. Something stuck under the header at `top-(--header-height)`, such as a sidebar, is then
+covered by the difference: give it a larger `top`. A child that fills the bar's height takes `self-stretch`; `h-full` is
+only as tall as the child's content. The brand is the host's link, so render the bar under a
+[`HostProvider`](/docs/host-provider).
+
+The style also decides the bar's fill, padding and gap. A style that changes the row's `gap` changes the margin of the
+`before` item that holds the height with it: the margin is that same step, negative, at each breakpoint, so the item
+takes no room in the row. A border over or under the bar adds to its height, so a style that draws one takes its width
+off the height of that same item.
+
+The bar clips what is drawn outside it. Set a `--header-height` taller than the tallest control by twice the width of
+the style's focus ring, so that the ring shows whole, and by twice what a badge stands above a control. A popup inside
+the bar needs a portal, as every menu, popover and dialog here has, or it is clipped too.
+
+A word that may give way goes in a `SplitHeaderLabel` beside an icon, in the brand or in a control of the nav. The
+nav's goes first, then the brand's. Every other word, icon and gap keeps its width, and the actions keep theirs. The
+limit is the sum of those: where a bar is narrower than it, the bar scrolls sideways by itself, its controls in their
+order and none over another, and the page does not scroll.
+
+## API reference
+
+### SplitHeader
+
+Renders a `header` and takes every prop a `header` takes. It sets `data-slot="split-header"`.
+
+### SplitHeaderBrand
+
+Renders the host's link and takes every prop an `a` takes. It sets `data-slot="split-header-brand"`.
+
+### SplitHeaderLabel
+
+Renders a `span` and takes every prop a `span` takes. Where the bar has no room for its word, the word is out of sight
+and still names the control. It sets `data-slot="split-header-label"`.
+
+### SplitHeaderNav
+
+Renders a `div` and takes every prop a `div` takes. The landmark is the `LinkNav` inside it. It sets
+`data-slot="split-header-nav"`.
+
+### SplitHeaderActions
+
+Renders a `div` at the bar's end and takes every prop a `div` takes. It sets `data-slot="split-header-actions"`.

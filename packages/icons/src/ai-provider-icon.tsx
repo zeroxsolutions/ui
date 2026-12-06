@@ -2,8 +2,8 @@
 
 import { memo, type CSSProperties, type FC } from 'react';
 
-import { BrandMark } from './brand-mark';
-import { resolveAiProviderMark, type AiProviderMapping } from './ai-provider-mappings';
+import { BrandMark } from './brand-mark.js';
+import { resolveAiProviderMark, type AiProviderMapping } from './ai-provider-mappings.js';
 
 /** Which visual form of the resolved brand mark to render. */
 export type AiProviderIconType = 'color' | 'mono' | 'avatar' | 'combine';
@@ -53,7 +53,7 @@ const DefaultMark: FC<{ size?: number; label?: string; className?: string; style
  * Render an AI provider's brand logo from a provider key. Resolves the key to a
  * brand mark name and renders it through `<BrandMark>`, which falls back along
  * its own chain; an unknown key draws a neutral placeholder. Suitable for the
- * brand mark inside an `AiProviderCard`'s `CardTitle`.
+ * brand mark inside a `PressableCard`'s `CardTitle`.
  * @example <AiProviderIcon provider="openai" type="avatar" size={32} />
  */
 function AiProviderIconBase({

@@ -6,7 +6,7 @@ import { defaultEditorTheme } from './default-theme';
 import { EditorThemeContext, type EditorThemeContextValue } from './editor-theme-context';
 import type { IEditorTheme, ThemeMode } from './types/editor-theme';
 
-export interface EditorThemeProviderProps {
+interface EditorThemeProviderProps {
   /** The theme to apply; defaults to the shipped default theme. */
   theme?: IEditorTheme;
   /**
@@ -24,7 +24,11 @@ export interface EditorThemeProviderProps {
  * mechanism the design system's `.dark` variant keys off) and provides the
  * matching theme variant, so toggling dark switches them all together.
  */
-export function EditorThemeProvider({ theme = defaultEditorTheme, forcedMode, children }: EditorThemeProviderProps) {
+function EditorThemeProvider({
+  theme = defaultEditorTheme,
+  forcedMode,
+  children,
+}: EditorThemeProviderProps): ReactNode {
   const { resolvedTheme } = useTheme();
   const mode: ThemeMode = forcedMode ?? (resolvedTheme === 'dark' ? 'dark' : 'light');
 
@@ -39,3 +43,6 @@ export function EditorThemeProvider({ theme = defaultEditorTheme, forcedMode, ch
 
   return <EditorThemeContext.Provider value={value}>{children}</EditorThemeContext.Provider>;
 }
+
+export { EditorThemeProvider };
+export type { EditorThemeProviderProps };

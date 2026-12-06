@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -252,7 +253,7 @@ function SelectTrigger({
   );
 }
 
-type SelectValueProps = ComponentProps<typeof Text> & {
+type SelectValueProps = ComponentPropsWithRef<typeof Text> & {
   /** What the trigger shows, muted, while nothing is chosen; the `null` item's label of `items` when left out. */
   placeholder?: string;
 };
@@ -391,7 +392,7 @@ function SelectGroup({ className, ...props }: SelectGroupProps): ReactNode {
   return <SelectPrimitive.Group className={cn('cn-select-group', className)} {...props} />;
 }
 
-type SelectLabelProps = ComponentProps<typeof Text>;
+type SelectLabelProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted heading over a group of options. */
 function SelectLabel({ className, ...props }: SelectLabelProps): ReactNode {

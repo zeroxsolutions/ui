@@ -1,0 +1,157 @@
+---
+title: Responsive Grid
+description: A grid of the elements composed in it, in one, two or three columns as the screen widens.
+---
+
+<ExamplePreview name="responsive-grid-demo" />
+
+## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/responsive-grid
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the components it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add utils
+```
+
+<Step>Copy the component into `components/layout/responsive-grid.tsx`.</Step>
+
+<ComponentSource name="responsive-grid" title="components/layout/responsive-grid.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="responsive-grid" />
+
+The CLI writes `components/layout/responsive-grid.tsx`, and installs none of what the grid holds.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+```tsx
+import { ResponsiveGrid } from '@/components/layout/responsive-grid';
+```
+
+Its children are whatever the page lists, such as [cards](https://ui.shadcn.com/docs/components/base/card):
+
+```tsx
+<ResponsiveGrid>
+  {plans.map((plan) => (
+    <Card key={plan.id}>
+      <CardHeader>
+        <CardTitle>{plan.name}</CardTitle>
+        <CardDescription>{plan.summary}</CardDescription>
+      </CardHeader>
+    </Card>
+  ))}
+</ResponsiveGrid>
+```
+
+The grid installs none of what it holds. The demo's cards come from:
+
+```bash
+pnpm dlx shadcn@latest add card @zui/pressable-card && pnpm add @zeroxsolutions/icons
+```
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="responsive-grid-demo" />
+
+```tsx
+import { ResponsiveGrid } from '@/components/layout/responsive-grid';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+```
+
+Its children are whatever the screen lists, such as [cards](/docs/components/base/card?platform=react-native):
+
+```tsx
+<ResponsiveGrid>
+  {plans.map((plan) => (
+    <Card key={plan.id} className="grow">
+      <CardHeader>
+        <CardTitle>{plan.name}</CardTitle>
+        <CardDescription>{plan.summary}</CardDescription>
+      </CardHeader>
+    </Card>
+  ))}
+</ResponsiveGrid>
+```
+
+The demo fills it with [Pressable cards](/docs/components/base/pressable-card?platform=react-native), each holding a
+[brand mark](/docs/packages/icons?platform=react-native).
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+### ResponsiveGrid
+
+Renders a `div` and takes every prop a `div` takes. Its grid is one column, two from the `sm` breakpoint and three
+from `lg`; a `className` merges with those classes, so `lg:grid-cols-2` replaces only the three-column step. It sets
+`data-slot="responsive-grid"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### ResponsiveGrid
+
+Takes every prop of React Native's `View`. Each child takes a cell of its own, in one column, two from the `sm` width
+and three from `lg`, as tall as the tallest in its row. A child given `className="grow"` fills its cell.
+
+### Differences from the web
+
+- One wrapping row of equal cells stands in for the web's grid: one, two or three to a line by the window's width,
+  with the style's gap between the cells and between the lines. A child keeps its state as the window crosses a
+  width. A `className` styles that row, its gap included, rather than replacing a column step.
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

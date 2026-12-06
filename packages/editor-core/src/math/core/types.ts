@@ -79,8 +79,6 @@ export interface MathEditorProps {
   readOnly?: boolean;
   /** Split >= md, tabs < md when `auto` (default). */
   layout?: MathEditorLayout;
-  /** Hide the toolbar (label + palette + export). */
-  toolbar?: boolean;
   /** External layout only. */
   className?: string;
 }

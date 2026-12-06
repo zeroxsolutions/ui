@@ -13,7 +13,7 @@ describe('inZone', () => {
     },
   );
 
-  it.each(['/', '/docs', '/docs/installation', '/docs/editor-foo', '/docs/components/base/button', '/native/docs'])(
+  it.each(['/', '/docs', '/docs/installation', '/docs/editor-foo', '/docs/components/base/button'])(
     'hands %s to another zone',
     (href) => {
       expect(inZone(href)).toBe(false);
@@ -22,16 +22,6 @@ describe('inZone', () => {
 });
 
 describe('zoneNavItems', () => {
-  it('points the sections into the web tree at the default base, then Editor', () => {
-    expect(zoneNavItems().map((item) => item.href)).toEqual([
-      '/docs',
-      '/docs/components/base',
-      '/blocks/base',
-      '/icons/base',
-      '/docs/editor',
-    ]);
-  });
-
   it.each(['/docs/editor', '/docs/editor/document-editor'])('marks Editor, not Docs, on %s', (pathname) => {
     expect(currentSiteNavItem(zoneNavItems(), pathname)?.label).toBe('Editor');
   });

@@ -25,6 +25,9 @@
       // fumadocs-mdx bundles `source.config.ts` and leaves a package's import to Node, which cannot load a
       // `.ts` through the package's exports; a path this program maps is bundled with it.
       "@zeroxsolutions/ui/site/lib/rehype-docs-code": ["../../packages/ui/src/site/lib/rehype-docs-code.ts"],
+      "@zeroxsolutions/ui/site/lib/remark-native-demo-source": [
+        "../../packages/ui/src/site/lib/remark-native-demo-source.ts"
+      ],
       // Written by the `fumadocs-generate` target, which `build` runs first; a `tsc` run by hand before it
       // fails with `Cannot find module 'collections/server'`.
       "collections/*": ["./.source/*"]

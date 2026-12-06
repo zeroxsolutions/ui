@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { Pressable, View } from 'react-native';
@@ -15,6 +16,7 @@ import { CheckIcon } from '../../icons/lucide/check-icon';
 import { TrashIcon } from '../../icons/lucide/trash-icon';
 import { iconTrigger, usePlayOnReach, type IconHandle } from '../../lib/icon-motion';
 import { avatarPickerCheckColor } from '../../lib/avatar-picker-check-color';
+import { useFocusVisible } from '../../lib/focus-visible';
 import { textOf } from '../../lib/text-children';
 import { cn } from '../../lib/utils';
 import { Avatar, AvatarImage, type AvatarProps } from '../../ui/avatar';
@@ -208,12 +210,12 @@ function AvatarPickerRemoveButton({
 /**
  * Emoji pane (tab value `emoji`): an `EmojiPicker` on the popover's colour whose pick sets the emoji and clears
  * any image. `children` are the picker's parts, composed by the consumer (`EmojiPickerSearch`,
- * `EmojiPickerContent`, `EmojiPickerNav`), stacked in a column with a gap.
+ * `EmojiPickerContent`, `EmojiPickerNav`), stacked in a column with the picker's gap.
  */
-function AvatarPickerEmojiContent({ className, children, ...props }: Omit<TabsContentProps, 'value'>): ReactNode {
+function AvatarPickerEmojiContent({ children, ...props }: Omit<TabsContentProps, 'value'>): ReactNode {
   const { setEmoji } = useAvatarPicker();
   return (
-    <TabsContent value="emoji" className={cn('gap-2', className)} {...props}>
+    <TabsContent value="emoji" {...props}>
       <EmojiPicker onSelect={setEmoji} surface="popover">
         {children}
       </EmojiPicker>
@@ -373,7 +375,7 @@ const DEFAULT_COLORS = [
 
 const SWATCHES_PER_ROW = 6;
 
-type AvatarPickerColorGroupProps = ComponentProps<typeof View> & {
+type AvatarPickerColorGroupProps = ComponentPropsWithRef<typeof View> & {
   /**
    * The swatches, each a button named by its colour and selected while it is the avatar's colour. Defaults to
    * twelve hues spread evenly round the wheel. They are the avatar's own colour, a value the picker hands back,
@@ -394,9 +396,9 @@ function AvatarPickerColorGroup({
     colors.slice(row * SWATCHES_PER_ROW, (row + 1) * SWATCHES_PER_ROW),
   );
   return (
-    <View role="group" className={cn('gap-2', className)} {...props}>
+    <View role="group" className={cn('cn-avatar-picker-color-group', className)} {...props}>
       {rows.map((row, index) => (
-        <View key={index} className="flex-row gap-2">
+        <View key={index} className="cn-avatar-picker-color-group flex-row">
           {Array.from({ length: SWATCHES_PER_ROW }, (_, column) => {
             const color = row[column];
             return (
@@ -429,6 +431,7 @@ interface AvatarPickerColorSwatchProps {
  */
 function AvatarPickerColorSwatch({ color, selected, onPress }: AvatarPickerColorSwatchProps): ReactNode {
   const check = useRef<IconHandle>(null);
+  const focus = useFocusVisible();
   usePlayOnReach(check, selected);
   return (
     <Pressable
@@ -436,8 +439,13 @@ function AvatarPickerColorSwatch({ color, selected, onPress }: AvatarPickerColor
       aria-label={color}
       aria-selected={selected}
       onPress={onPress}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
       style={{ backgroundColor: color }}
-      className="size-8 items-center justify-center rounded-full"
+      className={cn(
+        'cn-avatar-picker-color items-center justify-center',
+        focus.focusVisible && 'cn-avatar-picker-color-focus-ring@focused',
+      )}
     >
       {selected && <Icon as={CheckIcon} ref={check} color={avatarPickerCheckColor(color)} className="size-4" />}
     </Pressable>
@@ -515,5 +523,6 @@ export type {
   AvatarPickerProps,
   AvatarPickerUploadContentProps,
   AvatarPickerUploadPreviewProps,
+  AvatarPickerUploadState,
   AvatarPickerColorGroupProps,
 };

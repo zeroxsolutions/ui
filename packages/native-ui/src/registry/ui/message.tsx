@@ -5,7 +5,7 @@ import {
   useLayoutEffect,
   useMemo,
   useState,
-  type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from 'react';
 import { View } from 'react-native';
@@ -27,11 +27,11 @@ const MessagePartsContext = createContext<{
 }>({ holdsFooter: false, holdsGhost: false, countFooter: () => undefined });
 
 /** A run of consecutive messages from one sender. */
-function MessageGroup({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function MessageGroup({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return <View className={cn('min-w-0 flex-col cn-message-group', className)} {...props} />;
 }
 
-type MessageProps = ComponentProps<typeof View> & {
+type MessageProps = ComponentPropsWithRef<typeof View> & {
   /** The side of the conversation the message sits on; `end` puts the avatar on the other side. */
   align?: 'start' | 'end';
 };
@@ -73,7 +73,7 @@ function Message({ className, align = 'start', ...props }: MessageProps): ReactN
  * The round picture beside a message, at its bottom; while the message has a footer, lifted level with the
  * message's last bubble rather than the footer. Put an Avatar in it.
  */
-function MessageAvatar({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function MessageAvatar({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { holdsFooter } = useContext(MessagePartsContext);
   return (
     <View
@@ -88,7 +88,7 @@ function MessageAvatar({ className, ...props }: ComponentProps<typeof View>): Re
 }
 
 /** The header, bubbles and footer of a message, in the width its avatar leaves, at the message's side. */
-function MessageContent({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+function MessageContent({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { align } = useMessage();
   return (
     <View
@@ -99,7 +99,7 @@ function MessageContent({ className, ...props }: ComponentProps<typeof View>): R
 }
 
 /** A line above the message, such as the sender's name, small and muted. Text given straight to it is set in a Text. */
-function MessageHeader({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function MessageHeader({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { holdsGhost } = useContext(MessagePartsContext);
   return (
     <TextClassContext.Provider value="cn-message-header/text">
@@ -121,7 +121,7 @@ function MessageHeader({ className, children, ...props }: ComponentProps<typeof 
  * A line below the message, such as its status or actions, small and muted, at the message's side. Text given
  * straight to it is set in a Text.
  */
-function MessageFooter({ className, children, ...props }: ComponentProps<typeof View>): ReactNode {
+function MessageFooter({ className, children, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const { align } = useMessage();
   const { holdsGhost, countFooter } = useContext(MessagePartsContext);
 

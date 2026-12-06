@@ -1,0 +1,229 @@
+---
+title: Editor Layout
+description: 'How blocks are laid out in the Document Editor and the email editor: the layout model of tokens and fractions, what each block offers, what an email can draw, and the controls the blocks share to set it.'
+---
+
+<ExamplePreview name="editor-layout-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/editor-layout
+```
+
+The blocks that take a layout, such as [Editor Image](/docs/editor/editor-image), and the
+[Email Editor](/docs/editor/email-editor), install it with them.
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the packages it imports.</Step>
+
+```bash
+pnpm add @zeroxsolutions/editor-core
+```
+
+<Step>Add the components it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add popover toggle toggle-group tooltip @zui/document-editor @zui/lucide-maximize-2-icon @zui/lucide-text-align-center-icon @zui/lucide-text-align-end-icon @zui/lucide-text-align-start-icon @zui/family-context
+```
+
+<Step>Copy the files into your project.</Step>
+
+<ComponentSource name="editor-layout" title="components/editor/document/layout/index.ts" />
+
+<ComponentSource
+  name="editor-layout"
+  file="registry/bases/base-ui/editor/document/layout/block-toolbar.tsx"
+  title="components/editor/document/layout/block-toolbar.tsx"
+/>
+
+<ComponentSource
+  name="editor-layout"
+  file="registry/bases/base-ui/editor/document/layout/layout-props.ts"
+  title="components/editor/document/layout/layout-props.ts"
+/>
+
+<ComponentSource
+  name="editor-layout"
+  file="registry/bases/base-ui/editor/document/layout/history-keys.ts"
+  title="components/editor/document/layout/history-keys.ts"
+/>
+
+<ComponentSource
+  name="editor-layout"
+  file="registry/bases/base-ui/editor/document/layout/resize-handles.tsx"
+  title="components/editor/document/layout/resize-handles.tsx"
+/>
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## The layout model
+
+A document stores a layout as tokens and fractions, never as pixels or colours, so the Document Editor, the
+`DocumentViewer`, an exported HTML file and a sent email draw the same document the same way.
+
+| Key                              | Values                                                                | On                                               |
+| -------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
+| `align`                          | `start`, `center`, `end`                                              | image, video, audio, embed, card, bookmark, file |
+| `width`                          | a share of the line from `0.25` to `1`, in steps of `0.05`, or `full` | image, video, audio, embed, card                 |
+| `spaceBefore`, `spaceAfter`      | `none`, `small`, `medium`, `large`                                    | every block                                      |
+| `ratio`, `valign`                | a whole weight from 1 to 12 per lane; `top`, `center`, `bottom`       | columns                                          |
+| `columnWidths`                   | a share of the table per column, from `0.05`                          | table                                            |
+| `background`, `padding`, `width` | a colour token; `none` to `large`; `content`, `wide`, `full`          | section                                          |
+
+A `full` width reaches past the text to the editor's edges: the editable surface's gutter, where the grip sits. In
+a lane or a section a full width block stops at the lane's or the section's own edges. A layout also holds a
+`responsive` key, a layout per breakpoint, which `validate` checks and no surface draws yet.
+
+## Laying out a page
+
+<ExamplePreview name="editor-layout-document-demo" />
+
+- An image, a video or an audio player, an embed or a card shows a toolbar when selected: three alignments and Full width, and a
+  handle on each side that drags its width. See [Editor Image](/docs/editor/editor-image).
+- A bookmark or a file aligns only; it keeps the width of its content.
+- [Columns](/docs/editor/editor-columns) are weighed by dragging the line between two lanes, which lands on a
+  twelfth of the row, and its arrow keys step between quarters, thirds and the half; their toolbar adds and removes a lane, from two to four, and holds the lanes at
+  the top, the middle or the bottom of the tallest. Under 40rem the lanes stack.
+- A [table](/docs/editor/editor-table) takes its column widths from the borders dragged between its columns,
+  and a Full width toggle. A column is never narrower than its cell's padding and one letter.
+- A [section](/docs/editor/editor-section) sets blocks on a background, inside a padding, at the content's
+  width, wider, or the editor's full width. It holds any block but a section, and sits only at the top of the
+  document, never in a lane, a callout, a quote, a list or a table: a page is a run of sections and blocks.
+
+Each change is one undo step. A drag changes the document once, on release, and Escape during the drag puts the
+block back as it was.
+
+## In an email
+
+<ExamplePreview name="editor-layout-email-demo" />
+
+The email editor offers only what the email's renderer draws in Gmail, Apple Mail and Outlook:
+
+- No `full` width and no `full` section: an email's blocks sit inside its card, and Outlook pushes the card wider
+  rather than draw a block past it. A section is `content` or `wide`, which reaches the card's inner edges.
+- An image's width is a share of what it sits in: the card's content width, 566px, a lane, or a section inside its
+  padding (566px, or 598px for a `wide` one, less the padding at each side). It is never drawn wider than that.
+- A card takes no layout: the email draws it at the card's width, and the wire stores none for it.
+- The wire keeps its own alignment names, `left`, `center` and `right`; the editor reads `start` and `end` as
+  `left` and `right`.
+
+An export of a Document to an email turns what the email cannot draw into what it can: a `full` image into no width,
+which the email draws at the width the image sits in, and a `full` section into `wide`. `validate` reports a stored
+one as `attributes-invalid`.
+
+## Widths stored before
+
+A document stored before the layout model opens as it was drawn and writes the new values on its next edit:
+
+- A Document image's pixel `width` reads as a share of the 720px content width, so `360` opens as `0.5`.
+- An email image's whole pixel `width`, from 1 to 566, stays in pixels: the email editor draws it at its pixels,
+  never wider than where it sits, and saves it back unchanged until the author sets a width, which is written as a
+  share. A stored `1` is one pixel; the email writes the whole width as no width.
+- A table's pixel `colwidth`s read as shares of their sum, on load, on import and on a paste alike.
+- Each width read from pixels is kept from a quarter to the whole and rounded to `0.05`; a table column from
+  `0.05`. A stored share off that step, such as `0.333`, is kept as it is.
+
+## Usage
+
+The standard kit declares the layout keys of [the model](#the-layout-model) on every block, with the commands
+that set them, such as `setBlockLayout`. A block's view draws them with `layoutProps`, as its `DocumentViewer`
+codec does, so both draw the same:
+
+```tsx
+import {
+  BlockToolbar,
+  BlockToolbarAlign,
+  BlockToolbarWidth,
+  DEFAULT_LAYOUT_WORDS,
+  layoutProps,
+  ResizeHandles,
+} from '@/components/editor/document/layout';
+import { Card, CardContent } from '@/components/ui/card';
+
+function EditorLayoutDemoPanel({ attrs, editor, getPos, selected }: NodeViewProps<PanelAttrs>) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [preview, setPreview] = useState<number | null>(null);
+  const set = (layout: Partial<Layout>) => editor.run('setBlockLayout', { pos: getPos(), layout });
+  return (
+    <div ref={setAnchor} {...layoutProps({ ...attrs, width: preview ?? attrs.width })} className="relative">
+      <Card>
+        <CardContent>A block that takes a layout</CardContent>
+      </Card>
+      {selected && (
+        <ResizeHandles
+          value={typeof attrs.width === 'number' ? attrs.width : 1}
+          align={attrs.align ?? 'start'}
+          words={DEFAULT_LAYOUT_WORDS}
+          onPreview={setPreview}
+          onCommit={(width) => {
+            setPreview(null);
+            set({ width });
+          }}
+          onCancel={() => setPreview(null)}
+        />
+      )}
+      <BlockToolbar editor={editor} pos={getPos()} anchor={anchor} label={DEFAULT_LAYOUT_WORDS.toolbar}>
+        <BlockToolbarAlign value={attrs.align} onChange={(align) => set({ align })} words={DEFAULT_LAYOUT_WORDS} />
+        <BlockToolbarWidth
+          full={attrs.width === 'full'}
+          onChange={(full) => set({ width: full ? 'full' : null })}
+          words={DEFAULT_LAYOUT_WORDS}
+        />
+      </BlockToolbar>
+    </div>
+  );
+}
+```
+
+A product block takes the layout through the standard kit's `layout` option:
+`standardKit({ layout: { types: { panel: ['align', 'width'] } } })`.
+
+## The width handles
+
+A handle is dragged with a mouse, a pen or a finger. The block draws each width the drag passes, snapped to steps
+of 5%, and the document changes once, on release, as one undo step; Escape during the drag puts the width back
+with no change. A focused handle is a slider: the arrow keys step the width by 5%, Home takes it to 25% and End to
+the whole line. A centred block grows on both sides as one edge is dragged. In the email editor the whole line is
+what the image sits in, as the email draws it: the card's content width, 566px, a lane, or a section inside its
+padding.
+
+## The toolbar
+
+The toolbar shows above the end of a block that is selected or holds the caret, and opening it leaves the focus in
+the text. It covers the line above the block, at that line's end, where left-to-right text most often leaves room.
+It draws nothing while a block is dragged by its grip, so it never covers the place a block is dropped.
+Tab from a selected block, or Alt+F10 from its text, moves into it; the arrow keys move between its controls and
+Escape goes back to the text. A control that opens a menu, as the section's do, opens it with Enter; Escape closes
+the menu back to its control. Such a control hands the function `useBlockToolbarHold` returns the way to close its
+menu as it opens, and null as it closes, so the toolbar stays while the focus is in the menu.
+
+Where blocks sit inside each other, as columns in a section, only the innermost block's toolbar shows. Alt+F10 from
+the text moves into that toolbar; Alt+F10 again, from inside a toolbar, moves out to the next enclosing block's
+toolbar, which shows in its place, and from the outermost back to the innermost. So the section around a lane is
+reached from the lane's text with Alt+F10 pressed twice.
+
+## Words
+
+Every word the controls draw is in `LayoutWords`, with `DEFAULT_LAYOUT_WORDS` in English; the email editor takes
+its own in `messages.layout`.

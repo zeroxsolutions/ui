@@ -1,11 +1,15 @@
 ---
 title: Email Editor
-description: A block editor for an email's body, with {{name}} variables, whose blocks and links stay inside what the email renderer prints, and a live preview.
+description: A block editor for an email body, with {{name}} variables, a block menu per block, and a preview of the rendered email.
 ---
 
-<ComponentPreview name="email-editor-demo" />
+<ExamplePreview name="email-editor-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -29,23 +33,35 @@ pnpm dlx shadcn@latest add @zui/email-editor
 <Step>Install the packages it imports.</Step>
 
 ```bash
-pnpm add @tiptap/extensions @zeroxsolutions/editor-core lucide-react zod
+pnpm add @codemirror/autocomplete @codemirror/state @codemirror/view @tiptap/react @zeroxsolutions/editor-core@^0.2.0 class-variance-authority lucide-react zod
 ```
 
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip utils @zui/chat-input @zui/document-editor @zui/lucide-code-icon @zui/lucide-info-icon @zui/lucide-italic-icon @zui/lucide-layout-grid-icon @zui/lucide-layout-panel-top-icon @zui/lucide-letter-b-icon @zui/lucide-list-icon @zui/lucide-minus-icon @zui/lucide-mouse-pointer-click-icon @zui/lucide-text-align-start-icon
+pnpm dlx shadcn@latest add badge button combobox field input label popover tabs tooltip utils @zui/block-library @zui/block-presets @zui/chat-input @zui/document-editor @zui/editor-button @zui/editor-callout @zui/editor-card @zui/editor-code-block @zui/editor-columns @zui/editor-image @zui/editor-section @zui/editor-table @zui/editor-uploads @zui/lucide-at-sign-icon @zui/lucide-blocks-icon @zui/lucide-braces-icon @zui/lucide-chevrons-up-down-icon @zui/lucide-eye-icon @zui/lucide-heading-2-icon @zui/lucide-id-card-icon @zui/lucide-image-icon @zui/lucide-layout-grid-icon @zui/lucide-layout-panel-top-icon @zui/lucide-link-icon @zui/lucide-mailbox-icon @zui/lucide-mouse-pointer-click-icon @zui/lucide-pencil-line-icon @zui/lucide-plus-icon @zui/lucide-settings-icon @zui/lucide-table-icon @zui/lucide-text-align-start-icon @zui/lucide-text-quote-icon @zui/lucide-trash-icon @zui/family-context
 ```
 
 <Step>Copy the files into your project.</Step>
 
-<ComponentSource name="email-editor" title="components/editor/profiles/email/block-attributes-menu.tsx" />
+<ComponentSource name="email-editor" title="components/editor/profiles/email/email-editor.tsx" />
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/email-editor.tsx"
-  title="components/editor/profiles/email/email-editor.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/email-presets.ts"
+  title="components/editor/profiles/email/email-presets.ts"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-preview.tsx"
+  title="components/editor/profiles/email/email-preview.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-block.tsx"
+  title="components/editor/profiles/email/email-block.tsx"
 />
 
 <ComponentSource
@@ -74,20 +90,14 @@ pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/button.tsx"
-  title="components/editor/profiles/email/nodes/button.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/button.ts"
+  title="components/editor/profiles/email/nodes/button.ts"
 />
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/callout.tsx"
-  title="components/editor/profiles/email/nodes/callout.tsx"
-/>
-
-<ComponentSource
-  name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/code.tsx"
-  title="components/editor/profiles/email/nodes/code.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/email-button-label-field.tsx"
+  title="components/editor/profiles/email/nodes/email-button-label-field.tsx"
 />
 
 <ComponentSource
@@ -98,26 +108,20 @@ pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/divider.tsx"
-  title="components/editor/profiles/email/nodes/divider.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/section.tsx"
+  title="components/editor/profiles/email/nodes/section.tsx"
 />
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/html.tsx"
-  title="components/editor/profiles/email/nodes/html.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/email-html-view.tsx"
+  title="components/editor/profiles/email/nodes/email-html-view.tsx"
 />
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/list.tsx"
-  title="components/editor/profiles/email/nodes/list.tsx"
-/>
-
-<ComponentSource
-  name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/nodes/unknown.tsx"
-  title="components/editor/profiles/email/nodes/unknown.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/nodes/email-unknown-view.tsx"
+  title="components/editor/profiles/email/nodes/email-unknown-view.tsx"
 />
 
 <ComponentSource
@@ -128,8 +132,62 @@ pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/email/url-variable-picker.tsx"
-  title="components/editor/profiles/email/url-variable-picker.tsx"
+  file="registry/bases/base-ui/editor/profiles/email/email-link-popover.tsx"
+  title="components/editor/profiles/email/email-link-popover.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-link-problems.ts"
+  title="components/editor/profiles/email/email-link-problems.ts"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-address-popover.tsx"
+  title="components/editor/profiles/email/email-address-popover.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-block-items.tsx"
+  title="components/editor/profiles/email/email-block-items.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-card.tsx"
+  title="components/editor/profiles/email/email-card.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-inline-field.tsx"
+  title="components/editor/profiles/email/email-inline-field.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-legal-footer.tsx"
+  title="components/editor/profiles/email/email-legal-footer.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-social-links.tsx"
+  title="components/editor/profiles/email/email-social-links.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-uploads.ts"
+  title="components/editor/profiles/email/email-uploads.ts"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/email/email-spacer.tsx"
+  title="components/editor/profiles/email/email-spacer.tsx"
 />
 
 <ComponentSource
@@ -140,8 +198,8 @@ pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip
 
 <ComponentSource
   name="email-editor"
-  file="registry/bases/base-ui/editor/profiles/messages.ts"
-  title="components/editor/profiles/messages.ts"
+  file="registry/bases/base-ui/editor/profiles/held-marks.ts"
+  title="components/editor/profiles/held-marks.ts"
 />
 
 <ComponentSource
@@ -162,6 +220,69 @@ pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip
   title="components/editor/profiles/variables/variable.tsx"
 />
 
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/variables/variable-text-field.tsx"
+  title="components/editor/profiles/variables/variable-text-field.tsx"
+/>
+
+<ComponentSource
+  name="email-editor"
+  file="registry/bases/base-ui/editor/profiles/variables/code-mirror-variables.tsx"
+  title="components/editor/profiles/variables/code-mirror-variables.tsx"
+/>
+
+<Step>Add its styles to your global CSS.</Step>
+
+```css
+.document-editor .ProseMirror [data-align='left'],
+.document-editor .ProseMirror [data-align='left'] p {
+  text-align: left;
+}
+.document-editor .ProseMirror [data-align='center'],
+.document-editor .ProseMirror [data-align='center'] p {
+  text-align: center;
+}
+.document-editor .ProseMirror [data-align='right'],
+.document-editor .ProseMirror [data-align='right'] p {
+  text-align: right;
+}
+.document-editor .ProseMirror [data-tone='muted'] {
+  color: var(--muted-foreground);
+}
+.document-editor .ProseMirror [data-space-after='small'] {
+  margin-bottom: 0.5rem;
+}
+.document-editor .ProseMirror [data-space-after='medium'] {
+  margin-bottom: 1rem;
+}
+.document-editor .ProseMirror [data-space-after='large'] {
+  margin-bottom: 2rem;
+}
+.variable-text-field .ProseMirror,
+.variable-text-field .ProseMirror[contenteditable='true'] {
+  outline: none;
+  padding-inline: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.variable-text-field .ProseMirror p {
+  margin: 0;
+}
+.variable-text-field .ProseMirror .is-empty::before,
+.variable-text-field .ProseMirror .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.variable-text-field .slash-active {
+  background: color-mix(in oklab, currentColor 16%, transparent);
+  padding: 0.05rem 0.1rem;
+}
+```
+
 <Step>Update the import paths to match your project.</Step>
 
 </Steps>
@@ -170,7 +291,127 @@ pnpm dlx shadcn@latest add button combobox badge dropdown-menu separator tooltip
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="email-editor" />
+
+The CLI writes `components/editor/email-editor.tsx`, `components/editor/email-preview.tsx` and
+`components/editor/email-preview-frame.tsx`. It installs Editor content and Editor chrome, the two items the native
+editors share, with [Field](/docs/components/base/field?platform=react-native), [Item](/docs/components/base/item?platform=react-native),
+[Separator](/docs/components/base/separator?platform=react-native), [Tabs](/docs/components/base/tabs?platform=react-native),
+[Text](/docs/components/base/text?platform=react-native) and [Icon](/docs/components/base/icon?platform=react-native), and adds
+`@zeroxsolutions/editor-core`. Editor chrome adds `expo-image-picker`, `expo-document-picker`, `expo-file-system`,
+`@rn-primitives/portal`, `react-native-reanimated` and `react-native-safe-area-context`. The toolbar rides on the
+keyboard in the app's `PortalHost`; see [Add a portal host](/docs/installation?platform=react-native#add-a-portal-host). Without one
+it draws nothing.
+
+Keep Tailwind from scanning `components/editor/web/`. Its classes are Tailwind 4's, which the content's own CSS
+draws. Then change `metro.config.js` twice for the DOM component the content is drawn in. Without the first, every
+export fails with `Unable to resolve module #prehydration/tabs/indicator`; without the second, the iOS and Android
+exports fail with `Asset not found: _expo/static/js/web/__common-<hash>.js`. The second also makes the web export one
+bundle. An app whose Metro config already sets `resolveRequest` calls its own resolver where this one calls
+`context.resolveRequest`.
+
+<EngineTabs>
+
+<EngineTab engine="nativewind">
+
+Add the exclusion to `content` in `tailwind.config.js`. An app that scans the folder fails its iOS and Android
+bundles with `Unexpected token Function("--spacing")`.
+
+```js title="tailwind.config.js"
+content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', '!./components/editor/web/**'],
+```
+
+```js title="metro.config.js"
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+// Metro rejects a package's whole "imports" map when one entry names another package, as @base-ui/react's does,
+// so each "#" import is resolved against its own entry alone.
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (!moduleName.startsWith('#')) return context.resolveRequest(context, moduleName, platform);
+  const getPackageForModule = (path) => {
+    const pkg = context.getPackageForModule(path);
+    const entry = pkg?.packageJson.imports?.[moduleName];
+    if (entry === undefined) return pkg;
+    return { ...pkg, packageJson: { ...pkg.packageJson, imports: { [moduleName]: entry } } };
+  };
+  return context.resolveRequest({ ...context, getPackageForModule }, moduleName, platform);
+};
+
+// expo export renames the chunks of a DOM component's bundle, then looks for the shared one by its old name.
+process.env.EXPO_NO_BUNDLE_SPLITTING ??= '1';
+
+module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });
+```
+
+</EngineTab>
+
+<EngineTab engine="uniwind">
+
+Add the exclusion to `global.css`, after `@import 'uniwind';`. Without it, every web utility the folder names is
+generated into the app's CSS.
+
+```css title="global.css"
+@source not './components/editor/web';
+```
+
+```js title="metro.config.js"
+const { getDefaultConfig } = require('expo/metro-config');
+const { withUniwindConfig } = require('uniwind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+// Metro rejects a package's whole "imports" map when one entry names another package, as @base-ui/react's does,
+// so each "#" import is resolved against its own entry alone.
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (!moduleName.startsWith('#')) return context.resolveRequest(context, moduleName, platform);
+  const getPackageForModule = (path) => {
+    const pkg = context.getPackageForModule(path);
+    const entry = pkg?.packageJson.imports?.[moduleName];
+    if (entry === undefined) return pkg;
+    return { ...pkg, packageJson: { ...pkg.packageJson, imports: { [moduleName]: entry } } };
+  };
+  return context.resolveRequest({ ...context, getPackageForModule }, moduleName, platform);
+};
+
+// expo export renames the chunks of a DOM component's bundle, then looks for the shared one by its old name.
+process.env.EXPO_NO_BUNDLE_SPLITTING ??= '1';
+
+module.exports = withUniwindConfig(config, { cssEntryFile: './global.css' });
+```
+
+</EngineTab>
+
+</EngineTabs>
+
+Editor content also writes `components/editor/content-features.ts`, which is yours from the first install. Put the
+email blocks of your own in `contentBlocks`, from `defineEmailBlock` or `defineBlock` with an email side, and the
+content adds each to the profile. A feature holds functions, so it cannot cross into the content as a prop. A later
+`add` of any editor offers to overwrite the file. Answer no, or your blocks are replaced by the empty file.
+
+A standalone app that takes a photo for an image block needs a camera usage string. Add it to `app.json`:
+
+```json
+["expo-image-picker", { "cameraPermission": "The editor takes a photo to put in an email." }]
+```
+
+Expo Go needs none. The photo library and the document picker need no entry.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { emailProfile, type EditorEmailBlock } from '@zeroxsolutions/editor-core/profiles/index';
@@ -182,20 +423,13 @@ import { EmailEditor } from '@/components/editor/profiles/email/email-editor';
 ```tsx
 const profile = emailProfile({
   variables: [
-    { name: 'first_name', type: 'string', label: 'First name', sampleValue: 'Lan' },
-    {
-      name: 'trip_url',
-      type: 'url',
-      label: 'Trip link',
-      sampleValue: 'https://trip-vietnam.com/trips/hoi-an',
-      required: true,
-    },
+    { name: 'first_name', type: 'string', label: 'first name', sampleValue: 'Lan' },
+    { name: 'account_url', type: 'url', label: 'account link', sampleValue: 'https://example.com/account' },
   ],
 });
-// `theme` is the renderer's EmailTheme and `layoutProps` the logo and footer its layout takes; the demo defines both.
 const renderer = createEmailRenderer({ theme });
 
-function Template({ blocks, save }: { blocks: EditorEmailBlock[]; save: (blocks: EditorEmailBlock[]) => void }) {
+function WelcomeEmail({ blocks, save }: { blocks: EditorEmailBlock[]; save: (blocks: EditorEmailBlock[]) => void }) {
   return (
     <EmailEditor
       label="Email body"
@@ -203,61 +437,527 @@ function Template({ blocks, save }: { blocks: EditorEmailBlock[]; save: (blocks:
       value={blocks}
       onChange={save}
       renderer={renderer}
-      previewInput={{ subject: 'Your trip starts soon', preheader: null, locale: 'en', layoutProps }}
+      previewInput={{ subject: 'Welcome', preheader: null, locale: 'en', layoutProps }}
+      sender="Example"
     />
   );
 }
 ```
 
-The editor states an email as the blocks the renderer takes: `paragraph`, `button`, `code`, `list`, `callout`, `divider`, `columns` and `html`. It never fills a variable with a real value, and it never refuses an edit because of a problem: it marks the problem and reports it.
+The editor offers the Document Editor's paragraph, bulleted list, callout, code block, divider, button, columns,
+heading, quote, image and table, and the email's HTML block and the library's hero, card, social links, spacer
+and legal footer. Click a block's grip, or press Mod-/, to open its block menu. The menu holds Turn into,
+Duplicate and Delete, and the block's own settings, such as Align, Space after, Tone, Width, Level, Lanes, Link,
+Height or Size.
+
+The editor is drawn as the Document Editor is, with its toolbar above the blocks and nothing around them.
+With a `renderer`, an Edit and a Preview tab sit at the end of the toolbar's row, as a Mermaid block's switch
+does. The Preview tab shows the rendered email with each variable's `sampleValue`, and the toolbar's row holds
+only the tabs while it is open. `layoutProps` is the default layout's logo and footer, and the demo's source
+defines it.
+
+The preview heads the email as a mail client heads an open message: the subject, then the `sender` and the
+preheader, over a hairline. The email follows edge to edge, with its own background the only surface. It is
+drawn at the editor's own width, so under 600px the default layout goes full-bleed, with no gutter or border
+around its card, and in the theme around the editor: inside a `.dark` scope its `prefers-color-scheme: dark`
+rules apply, and a theme switched later redraws it. Pick a device and the dark theme on the bar above the demo
+to see both.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="email-editor-demo" />
+
+```tsx
+import {
+  EmailEditor,
+  EmailEditorContent,
+  EmailEditorFooter,
+  EmailEditorPreview,
+  EmailEditorTabs,
+  EmailEditorToolbar,
+} from '@/components/editor/email-editor';
+```
+
+```tsx
+const profile = emailProfile({
+  variables: [{ name: 'first_name', label: 'First name', type: 'string', sampleValue: 'Lan' }],
+});
+const renderer = createEmailRenderer();
+
+<EmailEditor
+  profile={profile}
+  value={blocks}
+  label="Email body"
+  sender="ZUI"
+  renderer={renderer}
+  previewInput={{
+    subject: 'Your order has shipped',
+    preheader: 'It arrives on Friday.',
+    locale: 'en',
+    layoutProps: { logo: { url: logoUrl, alt: 'ZUI', width: 120 }, footer: ['ZUI'] },
+  }}
+  onChange={setBlocks}
+/>;
+```
+
+The blocks are the web's `EditorEmailBlock[]`. An email saved here opens in the web Email Editor with the same blocks,
+and the reverse holds. No block, mark or layout value exists on one side only.
+
+### Keeping value in step with onChange
+
+Hand back the array `onChange` gave you. The editor matches a `value` against the blocks it reported, by identity, and
+treats a match as its echo: it changes nothing and the caret stays, even when typing outpaces the render. Pass a
+different `value` only to open another email. Blocks the editor did not report replace the content and drop the edits
+made since. `onChange` fires at most once per frame, and never for blocks the host loaded.
+
+### The preview
+
+The preview renders on the device, from the blocks the content reports, 300 ms after the typing pauses. Pass the host's
+`createEmailRenderer` instance as `renderer` and the subject, locale and layout as `previewInput`. Without a renderer
+there is no preview and no tabs. Compose the renderer once, at module level, so a
+screen that never shows the preview never compiles its stylesheet.
+
+Where the preview is drawn depends on the window:
+
+| Window                | Panels                                                                             | Preview                          |
+| --------------------- | ---------------------------------------------------------------------------------- | -------------------------------- |
+| Phone, under 640 wide | Sheets. The slash and variable menus are non-modal panels above the keyboard dock. | On the Preview tab.              |
+| Tablet in portrait    | Popovers anchored to the toolbar key or the block.                                 | On the Preview tab.              |
+| Tablet in landscape   | Popovers, the presets panel among them.                                            | Beside the editor, with no tabs. |
+
+A tablet is 640 wide or more, and landscape is wider than tall. The content stays drawn behind the Preview tab,
+hidden, so the editor keeps its document, selection and history.
+
+### Presets and uploads
+
+`presets` takes the groups of blocks from `emailPreset`. The slash menu and the presets panel offer one where the profile
+allows every kind it holds, and never in `locked` structure. A preset's `icon` does not cross to the panel, which draws
+the library's own by id and one icon for every other. `required` lists the ids of blocks the author may not remove, and
+`structure="locked"` lets the author edit text and variables only.
+
+Give `upload` and an image block can upload; without it the block takes an address only. `uploadLimits` takes the image
+types within `image/*` and the largest file in bytes.
+
+```tsx
+const upload: NativeUpload = async (file, { signal, onProgress }) => {
+  const url = await store(file.uri, file.mimeType, { signal, onProgress });
+  return { url };
+};
+```
+
+`file` is a `NativeFile`: `{ uri, name, mimeType, size }`, the file the picker chose at its `uri`. A pasted file is
+written to the app's cache first, so the host sees the same shape. `options` also carries the upload's `id`. The
+camera, the photo library and the device's files are offered in the upload panel. No `blob:` or `data:` address reaches
+the blocks, `onChange` or the render, since a mail client loads only a hosted address.
+
+### Placing the toolbar
+
+The toolbar sits under the content, and docks on the keyboard in an `EditorKeyboardDock` while the content has focus.
+Block settings is a key of the toolbar. It opens the layout panel for the block the selection is in, and never opens by
+itself.
+
+To place the parts yourself, give the root children, such as the toolbar in a screen header, where it never docks:
+
+```tsx
+<EmailEditor profile={profile} value={blocks} label="Email body" renderer={renderer} previewInput={input}>
+  <View>
+    <EmailEditorToolbar />
+  </View>
+  <EmailEditorTabs />
+  <EmailEditorContent />
+  <EmailEditorPreview />
+  <EmailEditorFooter />
+</EmailEditor>
+```
+
+Each part reads the root through context, so it works wherever it sits inside the root, and throws outside it.
+
+### Composition
+
+```text
+EmailEditor
+|-- EmailEditorToolbar
+|-- EmailEditorTabs
+|-- EmailEditorContent
+|-- EmailEditorPreview
+`-- EmailEditorFooter
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Your own header
+
+<ExamplePreview name="email-editor-sticky-toolbar-demo" />
+
+Given children, the editor draws its parts where you place them, among your own markup. A toolbar in a header
+that stays at the top while the email scrolls under it:
+
+```tsx
+import {
+  EmailEditor,
+  EmailEditorContent,
+  EmailEditorFooter,
+  EmailEditorPreview,
+  EmailEditorTabs,
+  EmailEditorToolbar,
+} from '@/components/editor/profiles/email/email-editor';
+```
+
+```tsx
+<EmailEditor
+  label="Email body"
+  profile={profile}
+  value={blocks}
+  onChange={save}
+  renderer={renderer}
+  previewInput={input}
+>
+  <header className="bg-background sticky top-0 z-10 flex items-center gap-3 border-b py-2">
+    <EmailEditorToolbar className="min-w-0" />
+    <EmailEditorTabs className="ms-auto shrink-0" />
+  </header>
+  <EmailEditorContent />
+  <EmailEditorPreview />
+  <EmailEditorFooter />
+</EmailEditor>
+```
+
+The parts read the editor from `EmailEditor`, so the toolbar's Bold, Link and `{}` act on the email wherever the
+header sits. Given children, `EmailEditor` holds them in one `Tabs` root, which the tabs and both panels share. The Edit tab shows `EmailEditorContent` and hides `EmailEditorPreview`, and the Preview tab the
+other way round, wherever each is placed.
+
+## Text styling
+
+<ExamplePreview name="email-editor-text-styling-demo" />
+
+The bubble aligns the selection's paragraphs to the start, the centre or the end, and colours its text and its
+background from the same tokens as the [Document Editor](/docs/editor/document-editor#text-styling); the block
+menu's Turn into makes a paragraph Lead or Small text. There is no justify, which mail clients draw unevenly.
+The wire stores a paragraph's `align` as `left`, `center` or `right` and its `size` as `lead` or `small`, and a
+coloured run in the text as `{color=red}...{/color}` or `{bg=amber}...{/bg}`. The renderer draws each hue from the
+theme's `colors.hues`, and `accent` from `colors.accent`, in the light palette and the dark one; a product that
+names none gets the defaults.
+
+An image is aligned and resized in the email too, columns are weighed and a section is set on a background,
+within what an email can draw: [Editor Layout](/docs/editor/editor-layout#in-an-email) shows it.
+
+## Library blocks
+
+| Block         | Holds                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `heading`     | a title at level 1, 2 or 3, level 2 when it names none                                                                                                    |
+| `quote`       | words set off by a rule at their left, in the muted colour                                                                                                |
+| `image`       | a hosted `https:` image, its required alt text, a caption and a link, never wider than where it sits                                                      |
+| `table`       | rows of short text, the first one headers where `header` is set, at most 20 rows of 6 columns                                                             |
+| `hero`        | a wide image and its alt text, a heading, text, and a button, left or centred                                                                             |
+| `card`        | the hero's fields in a frame                                                                                                                              |
+| `socialLinks` | 1 to 8 icon links, each a label, a hosted icon your product supplies and a link, left, centred or right                                                   |
+| `spacer`      | empty space, small, medium or large                                                                                                                       |
+| `legalFooter` | who sends the mail, why the reader gets it, the required postal address, and the required unsubscribe link, worded by `unsubscribeLabel`, left or centred |
+
+A hero's and a card's button is drawn only with both its label and its link, and the write check refuses one
+without the other. An image, a hero's and a card's image are drawn at most at the width they sit in (566px, the
+card's width less its border and padding, a lane's width, or a section's inside its padding), since Outlook on
+Windows reads no `max-width` and would push the card wider. A hero, a card and the social links take `https:` images only. A lane holds no hero or
+card, which are drawn at the card's whole width. The card is also a block for the Document Editor: `card` from
+`@zeroxsolutions/editor-core/blocks/index` is one definition for both editors. The email editor holds it already,
+so it goes in neither `emailProfile`'s `blocks` nor the editor's, which throw for it. In a table cell the editor keeps
+to a line of text, since the email writes each cell as one.
+
+`MAIL_LAYOUT_KINDS` is the `allow` of a mail layout's header and footer regions: paragraph, list, callout,
+divider, columns and the legal footer, so the sender's address and the unsubscribe link can live once in the
+footer every mail of a product shares. [Block Library](/docs/editor/block-library) lists these blocks beside the
+Document Editor's. The demo above opens on a hero and ends on a card, a spacer, social links and the legal footer.
+
+## Theme
+
+`createEmailRenderer` takes the `EmailTheme` every default block and the default layout paint with. Mail
+clients read no CSS variable and no `oklch()`, so each color is a six- or eight-digit hex.
+
+```tsx
+import { createEmailRenderer, type EmailTheme } from '@zeroxsolutions/editor-core/template/email/index';
+
+const theme: EmailTheme = {
+  colors: {
+    background: '#FFFFFF',
+    foreground: '#09090B',
+    primary: '#007A55',
+    primaryForeground: '#ECFDF5',
+    muted: '#F4F4F5',
+    mutedForeground: '#63636D',
+    border: '#E4E4E7',
+  },
+  dark: {
+    background: '#0A0A0A',
+    foreground: '#FAFAFA',
+    primary: '#00BC7D',
+    primaryForeground: '#022C22',
+    muted: '#262626',
+    mutedForeground: '#A1A1A1',
+    border: '#262626',
+  },
+  radius: 10,
+  font: { family: 'Inter', fallback: 'Arial, Helvetica, sans-serif' },
+};
+
+const renderer = createEmailRenderer({ theme });
+```
+
+`dark` is optional and takes the same keys as `colors`. With it, the email declares a light and a dark color
+scheme, and a client in dark mode that reads `prefers-color-scheme`, such as Apple Mail, paints it with `dark`.
+Gmail reads no such rule and shows the light palette. Without `dark`, the email declares no dark scheme and
+stays light. `radius` is in px. `createEmailRenderer` throws `EmailThemeInvalid`, naming the value's path,
+for a color that is not hex or a font list that holds anything but names, spaces, commas, hyphens and single
+quotes.
+
+Hand the blocks `onChange` gives you back as `value`, and the editor does not reload them. After a save,
+call `editor.run('assignBlockIds', { ids })` on the editor `onReady` gave you, with a map of block key to
+saved id. The blocks it reports from then on carry those ids.
+
+## Styling
+
+The renderer draws the email from tables, each part carrying a class, and inlines a base stylesheet built
+from the theme into each element's `style`, since some clients drop a `<style>` block or parts of it. `css`
+adds your own sheets after the base one. At equal specificity a rule of yours wins by coming later.
+
+```tsx
+const renderer = createEmailRenderer({
+  theme,
+  css: `
+    .zx-callout { border-color: #007A55; }
+    @media (prefers-color-scheme: dark) {
+      .zx-callout { border-color: #00BC7D; }
+    }
+  `,
+});
+```
+
+An inlined rule's selector is made of classes only: `.a`, `.a.b`, `.a .b` and `.a > .b`. A tag, an id, an
+attribute, a pseudo-class or `*` throws `EmailStylesheetInvalid`, which names the sheet's index, the line, the
+column and the reason. So do `@import`, a `var()` with no value and CSS that does not parse. `var()` reads the
+custom properties of a top-level `:root` or `.zx-root` rule and is resolved before the value is inlined.
+
+Your `@media` and `@supports` rules hold in a query, so they cannot be inlined. For each query the renderer
+computes every element's style as a browser would while the query holds: your top-level rules, the rules of
+each query around it and its own, by importance, specificity and order, with the custom properties those
+queries' `:root` redefine. The element gets one class of its own for the query, such as `zx-q0-3`, and the head
+gets, under the query, each declaration that differs from the inlined style and each one the query's rules set,
+made `!important`. The class is written once more than the classes of the base sheet's widest rule, as in
+`.zx-q0-3.zx-q0-3.zx-q0-3`, so your query's style beats the base sheet's dark and narrow-screen rules on that
+element, even where it keeps the inlined value, such as a light colour kept in dark mode:
+
+```css
+@media (prefers-color-scheme: dark) {
+  .zx-callout {
+    background: #f4f4f5;
+  }
+}
+```
+
+When two of your queries hold at once, a property both set on one element is decided by their order in your
+sheet, not by selector specificity: the later query wins. A nested query is computed with the rules of the
+queries around it, so inside it the cascade is a browser's. A selector in a query that is not class-only, such
+as `.zx-button:hover` or `p`, is kept in the head, made `!important`, as is a query inside another at-rule, such
+as `@layer`. The renderer cannot compute such a rule, so where its last part has a class, that class is repeated
+as often as a query class is, and the rule wins over the computed style on an element both select, whatever
+their specificity in your sheet; one with no class there, such as `p`, does not. A `:root` in a query holds custom properties only; a declaration there throws, as it does at the top.
+
+An inlined `!important` decides the cascade among your rules but is not written into the `style`, since there it
+would beat the head's dark and narrow-screen rules; `stylesheetWarnings` names each one as `important-dropped`.
+
+| Class                                                     | On                                                       |
+| --------------------------------------------------------- | -------------------------------------------------------- |
+| `zx-body`, `zx-canvas`, `zx-card`, `zx-inner`             | the body, the background table, the card and its padding |
+| `zx-region-header`, `zx-region-body`, `zx-region-footer`  | each region's blocks                                     |
+| `zx-block`, `zx-block-<type>`                             | each block's row, by its type                            |
+| `zx-align-<align>`, `zx-space-<spaceAfter>`               | the row, by the block's `align` and `spaceAfter`         |
+| `zx-text`, `zx-tone-muted`, `zx-link`                     | a paragraph's text, its muted tone, a link in text       |
+| `zx-callout`, `zx-code`, `zx-list`, `zx-divider`          | the callout, code, list and divider blocks               |
+| `zx-heading`, `zx-heading-<level>`, `zx-quote`            | a heading, by its level, and the quote                   |
+| `zx-image-fluid`, `zx-caption`                            | an image that shrinks to the screen, and its caption     |
+| `zx-table`, `zx-table-cell`, `zx-table-head`              | the table, each cell, and the header row's cells         |
+| `zx-hero-<part>`, `zx-card-block`, `zx-card-block-<part>` | a hero's and a card's image, heading, text and action    |
+| `zx-icons`, `zx-icon`, `zx-icon-image`                    | the social links' row, each link's cell and its icon     |
+| `zx-spacer`, `zx-legal`, `zx-legal-text`                  | the spacer, and the legal footer and each of its lines   |
+| `zx-button`, `zx-width-full`                              | the button, and a full-width one                         |
+| `zx-lane`, `zx-lane-last`                                 | each lane of a columns block, and the last               |
+| `zx-footer`, `zx-footer-line`                             | the default layout's footer and each of its lines        |
+
+Some CSS reaches only some inboxes: `display: flex` and `grid`, `position`, `float`, `transform`,
+`oklch()` and the other new color functions, and gradients. For each declaration of yours that uses one,
+`renderer.stylesheetWarnings` holds its place, the feature's name on [caniemail.com](https://www.caniemail.com),
+and the clients that drop it. `checkEmailRenderer` reports them too, so a test fails on them.
+
+## Your own blocks
+
+`defineEmailBlock` declares a block once, for the renderer and for the editor. Its fields are what the author
+writes, its attributes what the author picks, and its `render` draws it with the renderer's primitives.
+
+```tsx
+import {
+  choice,
+  createEmailRenderer,
+  defineEmailBlock,
+  plainText,
+  richText,
+} from '@zeroxsolutions/editor-core/template/email/index';
+
+const testimonial = defineEmailBlock({
+  type: 'testimonial',
+  label: 'Testimonial',
+  fields: { text: richText(), author: plainText({ max: 120 }) },
+  attributes: { tone: choice(['neutral', 'brand'], 'neutral') },
+  render: ({ fields, attributes }, h) =>
+    h.section({ class: ['zx-testimonial', `zx-testimonial-${attributes.tone}`] }, [
+      h.text({ markup: fields.text }),
+      h.text({ class: 'zx-testimonial-author', text: fields.author }),
+    ]),
+  sample: {
+    fields: { text: '{{first_name}} set us up in a day.', author: 'Lan' },
+    variableTypes: { first_name: 'string' },
+  },
+});
+
+const renderer = createEmailRenderer({
+  theme,
+  css: '.zx-testimonial { border-left: 3px solid #E4E4E7; }',
+  extraBlocks: [testimonial],
+});
+```
+
+```tsx
+const profile = emailProfile({ variables, blocks: [testimonial] });
+
+<EmailEditor profile={profile} blocks={[testimonial]} renderer={renderer} /* ... */ />;
+```
+
+`emailProfile`'s `blocks` adds the type to the profile's kinds, and `validate` checks each field as the
+renderer will: an empty body, a field over its `max`, and a link or image address it would refuse. `EmailEditor`'s
+`blocks` offers the block in the slash menu and exports it, and throws `EditorError` for a block the profile does
+not hold through its `blocks`. A lanes block holding fewer or more lanes than it takes is a `lanes-count`, and the renderer draws
+no lane past its `max`. The rich text
+field and each plain field are edited in place, with no caption. A link opens from a link icon on the block, and an
+image from the image itself, in a popover that offers the `url` variables and refuses an address the renderer would
+refuse. An items field is a row of its items, each opening its fields in a popover, with a plus that adds one. A
+`choice` is a submenu of the block menu, a `toggle` a checkbox there, and a `number` a field in the block's settings
+popover. Locked structure refuses a change to any of these fields, so the editor draws them read-only there; the
+body still edits. `customBlocks` in `messages` words a
+block's title and its fields, attributes and values by their names; the definition's labels stand in.
+
+| Field                  | Holds                                                             |
+| ---------------------- | ----------------------------------------------------------------- |
+| `richText({ max })`    | bold, italic, links and variables; the block's body, at most one  |
+| `plainText({ max })`   | one line of text and variables                                    |
+| `link()`, `imageUrl()` | an address, or a url variable                                     |
+| `lanes({ min, max })`  | lanes of other blocks side by side, as a columns block holds them |
+
+| Attribute                       | Holds                            |
+| ------------------------------- | -------------------------------- |
+| `choice(values, default)`       | one of `values`                  |
+| `toggle(default)`               | on or off                        |
+| `number({ min, max, default })` | a number between `min` and `max` |
+
+The primitives a `render` uses are on `h`: `section`, `columns`, `column`, `text`, `heading`, `button`, `image`,
+`divider`, `list`, `code`, `table`, `icons`, `spacer` and `raw`. Each but `raw` takes a `class`. The renderer fills a primitive's
+text and escapes it, so a variable's value never writes markup; `raw` takes HTML, as the HTML block does.
+``h.raw`<td title="${subject}">` `` escapes every value it interpolates and never fills one, and fills each
+`{{name}}` in its own text, escaped, in a block; `h.raw({ markup })` writes trusted markup as given, so in a
+layout a person's value, such as the subject, never goes in it. A null or undefined value prints nothing; any
+other value but text or a number throws `EmailMarkupInvalid`. Escaping keeps a value inside its attribute, but it
+does not make a link safe: a `javascript:` address escapes to itself. So a link or an image goes through
+`h.button`, `h.image` or a link in `h.text`'s markup, which check the scheme. A tagged `raw` takes a value in text,
+in a comment, or in a quoted value of a plain attribute (`title`, `alt`, `class`, `width`, `data-*`, `aria-*` and
+the like), and throws `EmailMarkupInvalid` for one anywhere else: an unquoted value, an attribute that takes a
+link, a script or a style (`href`, `src`, `on*`, `style`), or inside a `style` or `script` element. It places the result in the block's own row, and writes the
+plain-text twin from the same primitives. `defineEmailBlock` throws `BlockDefinitionInvalid` for a type
+that is a default one or not a lower-case word, a field or attribute named `id`, `key` or `source`, two rich
+text or lanes fields, or a default outside its attribute's values. Run `checkEmailRenderer(renderer,
+{ layoutProps })` in a test: it renders each type's `sample` and lists what fails.
 
 ## API reference
 
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
 ### EmailEditor
 
-| Prop                   | Type                                             | Default  |
-| ---------------------- | ------------------------------------------------ | -------- |
-| `profile`              | `EditorProfile`                                  | -        |
-| `value`                | `EditorEmailBlock[]`                             | -        |
-| `label`                | `string`                                         | -        |
-| `messages`             | `Partial<ProfileEditorMessages>`                 | -        |
-| `readOnly`             | `boolean`                                        | `false`  |
-| `renderer`             | `EmailPreviewRenderer`                           | -        |
-| `previewInput`         | `EmailPreviewInput`                              | -        |
-| `features`             | `EditorFeature[]`                                | -        |
-| `required`             | `readonly string[]`                              | -        |
-| `structure`            | `'free' \| 'locked'`                             | `'free'` |
-| `className`            | `string`                                         | -        |
-| `onChange`             | `(blocks: EditorEmailBlock[]) => void`           | -        |
-| `onBlur`               | `() => void`                                     | -        |
-| `onValidate`           | `(problems: ProfileProblem[]) => void`           | -        |
-| `renderBlockAdornment` | `(id: string \| null, key: string) => ReactNode` | -        |
-| `onReady`              | `(editor: IEditor) => void`                      | -        |
+| Prop                   | Type                                             | Default  | Description                                                                                                   |
+| ---------------------- | ------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `profile`              | `EditorProfile`                                  | -        | The blocks and variables the author may use, from `emailProfile`.                                             |
+| `value`                | `EditorEmailBlock[]`                             | -        | The blocks shown. A value that differs from the last `onChange` loads in its place.                           |
+| `label`                | `string`                                         | -        | The accessible name of the editable area.                                                                     |
+| `renderer`             | `EmailEditorRenderer`                            | -        | A `createEmailRenderer` instance. Without one, the editor draws no preview.                                   |
+| `previewInput`         | `EmailEditorPreviewInput`                        | -        | The subject, preheader, locale and the renderer's own layout props, which the preview renders with.           |
+| `sender`               | `string`                                         | -        | The sender's name the preview shows above the subject.                                                        |
+| `messages`             | `Partial<ProfileEditorMessages>`                 | -        | Your words for the strings the editor draws. A key left out stays English.                                    |
+| `readOnly`             | `boolean`                                        | `false`  | Shows the blocks and their problems with no toolbar or menus.                                                 |
+| `required`             | `readonly string[]`                              | -        | The ids of the blocks the author may not delete.                                                              |
+| `structure`            | `'free' \| 'locked'`                             | `'free'` | `locked` allows edits to text, marks (bold, italic, link) and variables only.                                 |
+| `blocks`               | `EmailBlockDefinition[]`                         | -        | Your own blocks, from `defineEmailBlock`. Read once, on mount.                                                |
+| `features`             | `EditorFeature[]`                                | -        | Your own features, each block in them with an email codec. Read once, on mount.                               |
+| `presets`              | `readonly BlockPreset[]`                         | -        | Groups of blocks offered under Presets. See [Block Presets](/docs/editor/block-presets). Read once, on mount. |
+| `upload`               | `EditorUpload`                                   | -        | Stores a file and answers its address, giving every image field an Upload tab. Read once, on mount.           |
+| `uploadLimits`         | `UploadLimits`                                   | -        | The image types an upload takes and the largest file, in bytes. Read once, on mount.                          |
+| `className`            | `string`                                         | -        | Classes for the frame.                                                                                        |
+| `onChange`             | `(blocks: EditorEmailBlock[]) => void`           | -        | Called with the blocks after each edit.                                                                       |
+| `onBlur`               | `() => void`                                     | -        | Called when the focus leaves the editor and the menus it opened.                                              |
+| `onValidate`           | `(problems: ProfileProblem[]) => void`           | -        | Called with the problems on mount and when they change.                                                       |
+| `renderBlockAdornment` | `(id: string \| null, key: string) => ReactNode` | -        | Draws your content beside each block. `id` is null until the block is saved.                                  |
+| `onReady`              | `(editor: IEditor) => void`                      | -        | Called once with the editor.                                                                                  |
+| `chrome`               | `'web' \| 'host'`                                | `'web'`  | Who draws the toolbar, the tabs, the preview and the menus: the editor, or a native host.                     |
+| `onChromeRequest`      | `(request: ChromeRequest) => void`               | -        | Called with `chrome="host"` where the editor asks the host to open or close a panel, such as the slash menu.  |
+| `children`             | `ReactNode`                                      | -        | The parts below, among your own markup. Without children, the editor draws them in its own frame.             |
 
-`renderer` and `previewInput` come together: the preview is drawn only with a renderer, and a renderer needs the subject, locale and layout it renders in. `previewInput` is a render's input without `blocks`, `variables` and `variableTypes`, which the editor fills from the document and the declarations' `sampleValue`.
+| Part                 | Takes                                | Draws                                                                   |
+| -------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| `EmailEditorToolbar` | `EditorToolbar`'s props but `editor` | the marks, the link control and the variable menu, on the Edit tab only |
+| `EmailEditorTabs`    | `TabsList`'s props                   | the Edit and Preview tabs, with a `renderer` only                       |
+| `EmailEditorContent` | a `div`'s props                      | the email's blocks, the Edit tab's `TabsContent` with a `renderer`      |
+| `EmailEditorPreview` | a `div`'s props                      | the rendered email, the Preview tab's `TabsContent`, with a `renderer`  |
+| `EmailEditorFooter`  | a `div`'s props                      | the problems no block holds and the renderer's, while there are any     |
 
-`label` is the editable surface's accessible name. `readOnly` shows the document and its problems with nothing that changes it: typing is refused and the toolbar, the slash menu and the block menu are not drawn.
+The toolbar draws nothing while `readOnly` is set. With `chrome="host"`, the toolbar, the tabs and the preview
+draw nothing wherever they are placed, and the editor asks `onChromeRequest` for the slash menu.
 
-`messages` words every string the editor draws, in the host's language; a key it leaves out stays English. `ProfileEditorMessages` and its English, `DEFAULT_PROFILE_MESSAGES`, come from `messages.ts`. A message that takes a value is a function, such as `problem(problem)`, which names the variable a problem is about. Build `messages` once per locale, outside the render or in a memo: a new object rebuilds the toolbar's and the menus' items. A problem keeps the words it was marked with until the editor reads the problems again, after the next edit.
+Build `messages` once per locale; a new object rebuilds the toolbar and the menus. Its English defaults are
+`DEFAULT_PROFILE_MESSAGES` in `messages.ts`; `messages.uploads` holds the words of the Upload tab and of an image
+uploading, and `messages.imageBlock` the image block's Edit popover and its empty placeholder. `previewFailed` is
+new, and only the native Email Editor draws it: a full translation typed as `ProfileEditorMessages` needs it on
+upgrade.
+
+### Uploads
+
+Given `upload`, the image block, a hero, a card, your blocks' `imageUrl` fields and each social icon get an Upload
+tab beside their Link tab, and an image file pasted or dropped into the email becomes an image block that uploads
+it. The email takes images only. Your answered address is checked as a typed one is: the image block, a hero, a
+card and a social icon load over `https://` only, so an `http://` answer shows the error a typed one gets and the
+block keeps the image it had.
 
 ```tsx
-import { DEFAULT_PROFILE_MESSAGES, type ProfileEditorMessages } from '@/components/editor/profiles/messages';
-
-const vi: Partial<ProfileEditorMessages> = {
-  problem: (problem) =>
-    problem.kind === 'text-empty' ? 'Khoi nay dang trong' : DEFAULT_PROFILE_MESSAGES.problem(problem),
-  emptyLine: "Go '/' de chen khoi",
-  bold: 'In dam',
-  italic: 'In nghieng',
-  blockActions: 'Thao tac khoi',
-};
-
-<EmailEditor label="Noi dung email" messages={vi} profile={profile} value={blocks} onChange={save} />;
+<EmailEditor profile={profile} value={blocks} label="Email body" onChange={setBlocks} upload={upload} />
 ```
 
-`required` lists the ids of the blocks the author may not remove. `structure="locked"` lets the author edit text and variables only: nothing is inserted, removed or restyled. `renderBlockAdornment` draws what the host wants beside a block, such as a translation's standing; `id` is null for a block not saved yet, so `key` identifies it. `features` adds the host's own blocks, each with an email codec, and is read once: a change needs a remount.
+[Editor Uploads](/docs/editor/editor-uploads) describes `upload`, the progress, the cancel and the retry.
 
-`emailProfile` takes `allow` (the block kinds the author may use, all eight by default), `variables`, `extraKinds` (the kinds of the host's own `features`) and `bounds`, a partial of the limits below:
+### emailProfile
+
+| Option       | Type                     | Default         |
+| ------------ | ------------------------ | --------------- |
+| `allow`      | `EmailBlockKind[]`       | every kind      |
+| `variables`  | `VariableDeclaration[]`  | `[]`            |
+| `bounds`     | `Partial<EmailBounds>`   | the table below |
+| `blocks`     | `EmailBlockDefinition[]` | `[]`            |
+| `extraKinds` | `string[]`               | `[]`            |
+
+`blocks` names your blocks from `defineEmailBlock`, and `validate` checks their fields. `extraKinds` names the
+kinds of blocks of your own `features` written by hand, whose fields `validate` does not know. The renderer caps `text`, `label`, `href`, `listItems`
+and `lanes` at their defaults, and a higher value throws `editor.profile.bound_above_renderer`. `blocks` and
+`variables` may be raised.
 
 | Bound       | Default | Limits                                          |
 | ----------- | ------- | ----------------------------------------------- |
@@ -265,67 +965,164 @@ const vi: Partial<ProfileEditorMessages> = {
 | `label`     | 200     | characters of a button's label                  |
 | `href`      | 2000    | characters of a button's link                   |
 | `listItems` | 20      | items of a list                                 |
-| `blocks`    | 50      | blocks in all; a lane's blocks count            |
+| `blocks`    | 50      | blocks in all, a lane's blocks included         |
 | `lanes`     | 4       | lanes of a columns block                        |
 | `variables` | 20      | declared variables                              |
 
-The defaults of `text`, `label`, `href`, `listItems` and `lanes` are what the renderer accepts, so a bound can go lower, never higher: a higher one throws `editor.profile.bound_above_renderer`. Columns hold one level only.
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### EmailEditor
+
+Takes every prop of a View but `children`, plus:
+
+| Prop                   | Type                                     | Default         |
+| ---------------------- | ---------------------------------------- | --------------- |
+| `profile`              | `EditorProfile`                          | required        |
+| `value`                | `EditorEmailBlock[]`                     | required        |
+| `label`                | `string`                                 | required        |
+| `messages`             | `Partial<ProfileEditorMessages>`         | English         |
+| `sender`               | `string`                                 | -               |
+| `readOnly`             | `boolean`                                | `false`         |
+| `required`             | `readonly string[]`                      | -               |
+| `structure`            | `'free' \| 'locked'`                     | `'free'`        |
+| `presets`              | `readonly BlockPreset[]`                 | -               |
+| `presetsPanelMessages` | `Partial<EditorPresetsPanelMessages>`    | English         |
+| `upload`               | `NativeUpload`                           | -               |
+| `uploadLimits`         | `{ accept?: string; maxBytes?: number }` | -               |
+| `renderer`             | `EmailEditorRenderer`                    | -               |
+| `previewInput`         | `EmailEditorPreviewInput`                | -               |
+| `onChange`             | `(blocks: EditorEmailBlock[]) => void`   | -               |
+| `onBlur`               | `() => void`                             | -               |
+| `onValidate`           | `(problems: ProfileProblem[]) => void`   | -               |
+| `children`             | `ReactNode`                              | the parts above |
+
+`profile`, `presets`, `upload` (whether it is given) and `uploadLimits` are read once. `messages` takes the web's
+`ProfileEditorMessages` keys, which are top level (`messages.bold`, `messages.link`), and the chrome reads them as
+given; `messages.previewFailed` is what the problems list where the `renderer` throws. `presetsPanelMessages` words
+the presets panel the root places, as the web host that places one passes its words. The content reads its own strings, its problems and its upload status once, so new words need a new editor, as
+by a `key`. `sender` is the name the preview's inbox line shows above the subject. `readOnly` shows the email and its
+problems with no typing, no toolbar and no panel. `onBlur` fires as the focus leaves the content. `onValidate` fires on
+the content's first report and whenever the list changes.
+
+### EmailEditorContent
+
+The email, drawn in a WebView and named by the root's `label`. It takes no props.
+
+### EmailEditorToolbar
+
+Renders `EditorToolbar` and takes every prop of a View but `children`. It draws the email's items the content reports
+(the marks, the link, block settings, undo and redo, the slash menu and the presets) in the root's words, then the key
+that opens the variable menu. It draws nothing until the content sends its first snapshot, while the editor is
+read-only, or on the Preview tab.
+
+### EmailEditorTabs
+
+Takes every prop of a View but `children`. The Edit and Preview tabs, drawing nothing without a renderer, or where the
+preview sits beside the editor.
+
+### EmailEditorPreview
+
+Takes every prop of a View but `children`. The rendered email: beside the editor on a tablet in landscape, else on the
+Preview tab. It draws nothing without a renderer, before the first render, or on the Edit tab. The `email-preview.tsx`
+it installs also exports `EmailPreview` and its `Frame`, `Header`, `Sender`, `Subject` and `Preheader` parts, which the
+preview is built from.
+
+### EmailEditorFooter
+
+Takes every prop of a View but `children`. The problems no block holds and the renderer's, in the host's words. It draws
+nothing while there are none.
+
+### Differences from upstream
+
+- It has no `blocks` or `features`, which are the app's own, from `content-features.ts`. It has no `onReady`, since the
+  `IEditor` does not cross to the WebView, and no `chrome`, `onChromeRequest` or `onChromeSource`, which the root answers
+  itself. The root takes the props of a View where the web takes a div's.
+- `renderBlockAdornment` is gone, since the nodes it returns would be drawn inside the content.
+- `upload` takes a `NativeUpload`, handed the file's `uri`, `name`, `mimeType` and `size`, where the web's takes a `File`
+  or, from a native app's picker, a `HostFile`. React Native has no `File`.
+- `renderer` is the host's `createEmailRenderer` instance, run on the device, and `previewInput` holds the subject,
+  locale and layout it renders in.
+- `EmailEditorToolbar` takes none of the web's `items`, `end` and children, whose commands are the web editor's and
+  cannot run here, nor its `messages`: the toolbar is named in the root's words.
+- A part carries no `data-slot`.
+
+</PlatformTab>
+
+</PlatformTabs>
 
 ## Variables
 
-Declare each variable once, in the profile, with a `name` of word characters, a `type` of `string`, `duration`, `url` or `email`, and optionally a `label`, a `sampleValue` and `required`. A token is written `{{name}}`.
+A variable has a `name` of word characters, a `type` of `string`, `duration`, `url` or `email`, and an
+optional `label`, `sampleValue` and `required`. Type `{{` or use the toolbar's variable menu to insert one,
+in text, in a button's label or in a link. The menu inserts into the label or the link field when that held
+the focus before the menu. A token naming no declaration is drawn in red. A `required` variable that no block
+uses is a problem.
 
-Typing `{{` at any position opens the variable menu, and the toolbar's variable button opens it too; picking one inserts a pill. A button's link takes one `url` variable, and a text link points to one `url` variable too. A `required` variable that no block prints is a problem.
+A code block and an HTML block keep each token as its `{{name}}` text, so the export holds the text as typed.
+The token is highlighted in place and drawn in red when nothing declares it, and typing `{{` there lists the
+declarations to insert from.
 
-When the declarations change, hand the editor a new profile: it reads the new declarations and redraws its pills and problems itself. If a host edits the declarations in place instead, call `refreshVariables(editor)` with the editor `onReady` gave it, so every pill reads its label and its problem again:
+The Link button in the toolbar or the selection bubble opens the link popover on the selected text, or on the
+link the caret is in. A button's Link, in its block menu, opens the same popover on the button's link. Type
+the link in its field, or click one of the `url` variables listed under it. A link is valid when it starts
+with `https://`, `http://` or `mailto:`, or with a `url` variable. Any variable may follow, as in
+`https://example.com/trip?token={{token}}`, and the renderer URL-encodes its value, so `mailto:{{email}}`
+writes the address's `@` as `%40`, which mail clients read as `@`. A link that starts with a `url` variable
+gets that value as it is, so the value supplies the scheme. In locked structure, or on a required button, a
+button's link field is disabled, with the reason shown under it.
 
-```tsx
-import { refreshVariables } from '@/components/editor/profiles/variables/variable';
-
-refreshVariables(editor);
-```
+To change the variables, pass a new profile. If you change the declarations in place instead, call
+`refreshVariables(editor)` from `variables/variable.tsx`.
 
 ## Validation
 
-`onValidate` receives the problems on mount and whenever the list changes. Each marks its block in the editor, and the server reads the same list with `validate(blocks, profile)` from `@zeroxsolutions/editor-core/profiles/index`, so build the same profile on both sides.
+Each problem is marked on its block, with its message on hover and focus. A problem with no block, such as
+`required-variable-not-printed` or `too-many-blocks`, and each problem the preview's render reports are listed
+under the blocks. F8 and Shift+F8 move to the next and previous problem, and Escape on a marker returns
+to its block.
 
-| Kind                            | Message                                  |
-| ------------------------------- | ---------------------------------------- |
-| `variable-undeclared`           | This variable is not declared            |
-| `href-not-url-variable`         | The link must be one link variable       |
-| `link-not-url-variable`         | A link can only point to a link variable |
-| `required-variable-not-printed` | A required variable is not used          |
-| `markup-malformed`              | The formatting is not closed             |
-| `block-not-allowed`             | This block is not allowed here           |
-| `unknown-block-type`            | This block is of an unknown type         |
-| `block-nested-too-deep`         | Columns cannot hold columns              |
-| `lanes-mismatch`                | The columns do not match their widths    |
-| `text-empty`                    | This block is empty                      |
-| `text-too-long`                 | This text is too long                    |
-| `list-too-long`                 | This list has too many items             |
-| `too-many-blocks`               | The email has too many blocks            |
+On the server, `validate(blocks, profile)` from `@zeroxsolutions/editor-core/profiles/index` returns the same
+list for the same profile, except `block-not-carried`. Only the editor reports that one, since it reads the
+document before the export.
 
-A message about a variable names it, as in `This variable is not declared: {{trip_name}}`. A host words them through `messages.problem`.
+| Kind                            | Message                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `variable-undeclared`           | This variable is not declared                                           |
+| `href-invalid`                  | The link must start with https://, http://, mailto: or a link variable  |
+| `link-invalid`                  | This link must start with https://, http://, mailto: or a link variable |
+| `required-variable-not-printed` | A required variable is not used                                         |
+| `markup-malformed`              | The formatting is not closed                                            |
+| `block-not-allowed`             | This block is not allowed here                                          |
+| `unknown-block-type`            | This block is of an unknown type                                        |
+| `block-nested-too-deep`         | A block with lanes cannot sit inside a lane                             |
+| `lanes-mismatch`                | The columns do not match their widths                                   |
+| `lanes-count`                   | This block holds more or fewer lanes than it takes                      |
+| `content-invalid`               | This block holds something its type does not read                       |
+| `attributes-invalid`            | This block has a setting its type does not take                         |
+| `text-empty`                    | This block is empty                                                     |
+| `text-too-long`                 | This text is too long                                                   |
+| `list-too-long`                 | This list has too many items                                            |
+| `table-too-large`               | This table has more than 20 rows or 6 columns                           |
+| `too-many-blocks`               | The email has too many blocks                                           |
+| `block-not-carried`             | The email keeps only the text of this block                             |
 
-F8 moves the caret to the next problem and Shift+F8 to the previous one; Escape on a problem's marker goes back to its block.
+`block-not-carried` marks a block the email cannot hold, such as a numbered list, a heading where the profile
+holds none, or a table cell holding more than a line.
+`content-invalid` marks content that is not an object, or a key its type's content does not have, which the
+renderer's write check refuses; its `field` names the key. `attributes-invalid` marks attributes that are not
+an object, or a key its type does not have or whose value it does not take, such as an `align` of `middle`; a
+columns block's ratio is reported as `lanes-mismatch` instead.
 
 ## Markup
 
-A paragraph, a callout and a list item carry text in a small markup, which the editor shows as formatting:
+A paragraph, a callout and a list item store their text in this markup:
 
-| Write                  | Reads as                            |
-| ---------------------- | ----------------------------------- |
-| `**bold**`             | bold                                |
-| `_italic_`             | italic                              |
-| `[label]({{name}})`    | a link to the `url` variable `name` |
-| `\*`, `\_`, `\[`, `\\` | the character itself, not markup    |
-
-A backslash escapes the next character. A `**`, `_` or `[` left open is a `markup-malformed` problem.
-
-## Hosting the value
-
-`value` is the document the editor shows. Hand back what `onChange` gave you; do not rebuild it or refetch it into `value` while the author is editing. After a save, run `assignBlockIds` on the blocks the server answered with, so a block the editor added keeps its identity. Pass a different `value` only to load another document, such as another locale; a value that differs from the editor's replaces it and drops the edits made since. Remounting the editor with a `key` loads one as well.
-
-## Travel
-
-Travel keeps one template per message and locale, whose body is these blocks. Its profile declares the variables the message may print, such as `first_name` and `trip_url`, and marks `trip_url` required for a message whose only job is to open the trip. The renderer that prints the preview is the one the sending service renders with, so the preview is the email a traveller receives.
+| Write                  | Reads as                                           |
+| ---------------------- | -------------------------------------------------- |
+| `**bold**`             | bold                                               |
+| `_italic_`             | italic                                             |
+| `[label](href)`        | a link to `href`, which may hold `{{name}}` tokens |
+| `\*`, `\_`, `\[`, `\\` | the character itself, outside an href              |
+| `\)`, `\\` in an href  | the character itself; any other `\` there is text  |

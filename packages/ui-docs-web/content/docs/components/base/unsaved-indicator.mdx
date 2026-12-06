@@ -1,11 +1,15 @@
 ---
 title: Unsaved Indicator
-description: The unsaved-changes dot an editor shows on a tab, announced as an image named Unsaved changes.
+description: A dot that marks unsaved changes, such as on a tab, announced as an image named Unsaved changes.
 ---
 
-<ComponentPreview name="unsaved-indicator-demo" />
+<ExamplePreview name="unsaved-indicator-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -44,7 +48,23 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="unsaved-indicator" />
+
+The CLI writes `components/feedback/unsaved-indicator.tsx` and installs Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { UnsavedIndicator } from '@/components/feedback/unsaved-indicator';
@@ -60,9 +80,50 @@ import { UnsavedIndicator } from '@/components/feedback/unsaved-indicator';
 Use it for a tab's own pending-edit dot; for a presence or connection tone, use
 [Status Indicator](/docs/components/base/status-indicator) instead.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="unsaved-indicator-demo" />
+
+```tsx
+import { UnsavedIndicator } from '@/components/feedback/unsaved-indicator';
+```
+
+```tsx
+<View className="flex-row items-center gap-2">
+  <Text>page.tsx</Text>
+  <UnsavedIndicator />
+</View>
+```
+
+Use it for a tab's own pending-edit dot; for a presence or connection tone, use
+[Status indicator](/docs/components/base/status-indicator?platform=react-native) instead.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### UnsavedIndicator
 
 Renders a `span` and takes every prop a `span` takes. It is announced as an image named "Unsaved changes";
 pass `aria-label` to name it in another language. It sets `data-slot="unsaved-indicator"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### UnsavedIndicator
+
+Takes every prop of React Native's `View`. It is one element for a screen reader, announced as an image named
+"Unsaved changes"; pass `aria-label` to name it in another language.
+
+</PlatformTab>
+
+</PlatformTabs>

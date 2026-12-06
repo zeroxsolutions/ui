@@ -1,5 +1,19 @@
-import { Extension, InputRule, Mark, Node, markInputRule, mergeAttributes, nodeInputRule } from '@tiptap/core';
+import {
+  callOrReturn,
+  Extension,
+  flattenExtensions,
+  getExtensionField,
+  InputRule,
+  Mark,
+  Node,
+  markInputRule,
+  mergeAttributes,
+  nodeInputRule,
+  type AnyExtension,
+  type Editor,
+} from '@tiptap/core';
 import type { Plugin } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import { facadeFor } from '../engine/facade-registry.js';
 import type { EngineExtensions, EngineHandle } from '../engine/engine-handle.js';
 import type { EditorFeature } from '../types/feature.js';
@@ -35,18 +49,82 @@ const Paragraph = Node.create({
 
 const Text = Node.create({ name: 'text', group: 'inline' });
 
+/**
+ * The group a content expression may name for every block node of the editor but the section: what a section and a
+ * lane hold, so neither holds a section. No feature can add a group to another feature's node, since a node's own
+ * `group` replaces what another extension adds to its schema, so the compiler spells the group out by name.
+ */
+const SECTION_BLOCK = /\bsectionBlock\b/g;
+/** The `block` group in a content expression, which an editor holding a section reads as `sectionBlock` below the top. */
+const BLOCK_GROUP = /\bblock\b/g;
+/** The section's node name, which `sectionBlock` leaves out. */
+const SECTION_NODE = 'section';
+
+function groupsOf(extension: AnyExtension, editor: Editor): string[] {
+  const context = { name: extension.name, options: extension.options, storage: extension.storage, editor };
+  const group = callOrReturn(getExtensionField<string | (() => string)>(extension, 'group', context));
+  return typeof group === 'string' ? group.split(/\s+/) : [];
+}
+
+/**
+ * `content` with `sectionBlock` spelled as the editor's block nodes but the section, read when the schema is built;
+ * a schema built with no editor reads it as `block`.
+ */
+function contentOf(content: string | undefined): string | undefined | ((this: { editor?: Editor }) => string) {
+  if (content === undefined || !content.match(SECTION_BLOCK)) return content;
+  return function sectionContent(this: { editor?: Editor }): string {
+    const editor = this.editor;
+    if (!editor) return content.replace(SECTION_BLOCK, 'block');
+    const names = new Set(
+      flattenExtensions(editor.options.extensions)
+        .filter((extension) => extension.type === 'node' && extension.name !== SECTION_NODE)
+        .filter((extension) => groupsOf(extension, editor).includes('block'))
+        .map((extension) => extension.name),
+    );
+    return content.replace(SECTION_BLOCK, `(${[...names].join(' | ')})`);
+  };
+}
+
+/**
+ * `extension`, and the extensions it adds, with every node but the top one and the section holding `sectionBlock`
+ * where its content names `block`: a section sits only at the top of the document, never in a callout, a quote, a
+ * list item, a table cell or a toggle, whatever feature declared them. The schema then refuses a nested section on
+ * load, and a paste or a drop places one at the top.
+ */
+function keepSectionsAtTop(extension: AnyExtension): AnyExtension {
+  if (extension.type === 'node') {
+    if (extension.name === SECTION_NODE || getExtensionField(extension, 'topNode') === true) return extension;
+    return (extension as Node).extend({
+      content() {
+        const own = callOrReturn(this.parent);
+        if (typeof own !== 'string' || !own.match(BLOCK_GROUP)) return own;
+        const below = contentOf(own.replace(BLOCK_GROUP, 'sectionBlock'));
+        return typeof below === 'function' ? below.call(this) : below;
+      },
+    });
+  }
+  if (getExtensionField(extension, 'addExtensions') === undefined) return extension;
+  return (extension as Extension).extend({
+    addExtensions() {
+      return (this.parent?.() ?? []).map(keepSectionsAtTop);
+    },
+  });
+}
+
 function compileNode(spec: NodeSpec, renderer?: NodeViewRenderer): Node {
   const tag = spec.htmlTag ?? 'div';
   return Node.create({
     name: spec.name,
     group: spec.group,
-    content: spec.content,
+    content: contentOf(spec.content),
     marks: spec.marks,
     inline: spec.group === 'inline',
     atom: spec.atom,
     selectable: spec.selectable,
     draggable: spec.draggable,
     defining: spec.defining,
+    // Carried onto the schema's own spec, so `node.type.spec.container` reads it without a name list.
+    extendNodeSchema: (extension) => (extension.name === spec.name && spec.container ? { container: true } : {}),
     addAttributes: () => deriveAttributes(spec.attrs),
     renderText: spec.text ? ({ node }) => spec.text?.(node.attrs) ?? '' : undefined,
     parseHTML: () => [{ tag: spec.htmlTag ?? `[data-type="${spec.name}"]` }],
@@ -116,6 +194,20 @@ function buildInputRule(rule: InputRuleSpec, editor: unknown): InputRule {
   });
 }
 
+/**
+ * Moves the caret to the start or the end of its line as drawn, or with `extend` moves the selection's head
+ * there. ProseMirror leaves Home and End to the browser, and Chrome and Safari on macOS read them as keys that
+ * scroll the nearest scroller, which on a page is the whole page, without moving the caret. The browser's own
+ * line motion keeps a wrapped line and a chip at its edge as the reader sees them; the editor reads the moved
+ * selection back as it does any other.
+ */
+function toLineBoundary(view: EditorView, direction: 'backward' | 'forward', extend: boolean): boolean {
+  const selection = (view.root as Document).getSelection?.();
+  if (!selection || selection.rangeCount === 0 || !view.hasFocus()) return false;
+  selection.modify(extend ? 'extend' : 'move', direction, 'lineboundary');
+  return true;
+}
+
 function compileBehavior(features: EditorFeature[]): Extension {
   const inputRules = features.flatMap((feature) => feature.inputRules ?? []);
   const shortcuts: Record<string, string> = {};
@@ -127,7 +219,14 @@ function compileBehavior(features: EditorFeature[]): Extension {
       return inputRules.map((rule) => buildInputRule(rule, this.editor));
     },
     addKeyboardShortcuts() {
-      const handlers: Record<string, () => boolean> = {};
+      // First, so a feature's own binding for one of these keys wins.
+      const view = () => this.editor.view;
+      const handlers: Record<string, () => boolean> = {
+        Home: () => toLineBoundary(view(), 'backward', false),
+        End: () => toLineBoundary(view(), 'forward', false),
+        'Shift-Home': () => toLineBoundary(view(), 'backward', true),
+        'Shift-End': () => toLineBoundary(view(), 'forward', true),
+      };
       for (const [combo, command] of Object.entries(shortcuts)) {
         handlers[combo] = () => {
           const facade = facadeFor(this.editor as unknown as EngineHandle);
@@ -157,7 +256,8 @@ export function compileFeatures(features: EditorFeature[], options: CompileOptio
     compileAdvanced(feature, extensions);
   }
   extensions.push(compileBehavior(features));
-  return extensions as unknown as EngineExtensions;
+  const holdsSection = features.some((feature) => feature.nodes?.some((node) => node.name === SECTION_NODE));
+  return (holdsSection ? extensions.map(keepSectionsAtTop) : extensions) as unknown as EngineExtensions;
 }
 
 /**

@@ -87,6 +87,7 @@ const DROPPED_MODIFIERS = [
  * `has-` modifier, its `/<group>` name removed, is the same state on the part's group, sibling or child,
  * which the component knows as its own. A bare `disabled:` stays the `Pressable`'s own and reaches this table
  * only on a slot {@link SLOT_STATE_MODIFIERS} names; its `group-`, `peer-` and `has-` forms always do.
+ * A bare `active:` stays the `Pressable`'s own too, and its `group-` and `peer-` forms are `pressed`.
  * `[button,a]` selects a part rendered as a button or a link, which is `pressable`: the component knows it
  * renders a pressable child in its place.
  */
@@ -102,7 +103,9 @@ const STATE_MODIFIERS: ReadonlyMap<string, StateKey> = new Map(
     'data-[state=on]': 'pressed',
     'data-active': 'selected',
     'data-selected': 'selected',
+    'data-[selected]': 'selected',
     'data-[active=true]': 'selected',
+    active: 'pressed',
     'aria-invalid': 'invalid',
     'data-invalid': 'invalid',
     'data-[invalid=true]': 'invalid',
@@ -259,7 +262,7 @@ const BORDER_WIDTH = /^border(-[xytrblse])?(-(\d+|\[[\d.]+px\]))?$/;
  */
 const BASE_BORDER_COLOUR = 'border-border';
 const BORDER_STYLE = /^border-(dashed|solid|dotted|double|none|hidden)$/;
-const BORDER_COLOUR = /^border(-[xytrblse])?-[a-z]/;
+const BORDER_COLOUR = /^border(-[xytrblse])?-([a-z]|\[#)/;
 
 function namesBorderColour(utility: string): boolean {
   return BORDER_COLOUR.test(utility) && !BORDER_WIDTH.test(utility) && !BORDER_STYLE.test(utility);
@@ -273,20 +276,20 @@ function withBaseBorderColour(classes: readonly string[]): string[] {
 }
 
 /**
- * Classes of one named slot that a device draws another way, unmodified as the styles write them. Upstream
- * centres the radio dot with an absolute 50% offset and a -50% translate; the indicator around it
- * already centres its child with flex, which both engines draw alike, where a percentage translate
- * is the engine's to resolve. The one-time code's caret blinks by an animation upstream
- * defines in its own stylesheet, which neither engine's theme carries, so the caret is drawn steady.
- * A dialog's content is as wide as the screen less 2rem, a percentage less a length neither engine
- * computes; its component holds it 1rem in from each edge instead. A bubble's reactions overlap its edge by
- * three quarters of their own height, which the component measures and offsets them by, since a percentage
- * translate is the engine's to resolve. A thumb clips its background to its padding box in the light scheme,
- * which a View has no counterpart of. A drawer's popup takes a stacked shadow while a second drawer is open
- * inside it, which the native drawer never opens. A combobox chip's remove button takes no pointer while it
- * is disabled, which a disabled pressable already takes none of. A native select's field styles its
- * placeholder and its selected text as a text input's and removes the browser's own look of a select; the
- * native field is a pressable showing the chosen option's label, with none of those.
+ * Classes of one named slot that a device draws another way, unmodified as the styles write them. Upstream centres
+ * the radio dot with an absolute 50% offset and a -50% translate; the indicator around it already centres its child
+ * with flex, which both engines draw alike, where a percentage translate is the engine's to resolve. The one-time
+ * code's caret blinks by an animation upstream defines in its own stylesheet, which neither engine's theme carries,
+ * so the caret is drawn steady. A dialog's content is as wide as the screen less 2rem, a percentage less a length
+ * neither engine computes; its component holds it 1rem in from each edge instead. A bubble's reactions overlap its
+ * edge by three quarters of their own height, which the component measures and offsets them by, since a percentage
+ * translate is the engine's to resolve. A thumb clips its background to its padding box in the light scheme, which a
+ * View has no counterpart of. A drawer's popup takes a stacked shadow while a second drawer is open inside it, which
+ * the native drawer never opens. A combobox chip's remove button takes no pointer while it is disabled, which a
+ * disabled pressable already takes none of. An unsaved changes toolbar's message has a line as tall as its type,
+ * which a Text of several lines would cut. A native select's field styles its placeholder and its selected text as a
+ * text input's and removes the browser's own look of a select; the native field is a pressable showing the chosen
+ * option's label, with none of those.
  */
 const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   [
@@ -304,6 +307,9 @@ const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'cn-drawer-popup',
     new Set(['data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow)']),
   ],
+  // A native Card, which a collapsible card stands among, has its edge in one colour in both themes.
+  ['cn-collapsible-card-surface', new Set(['dark:ring-foreground/10'])],
+  ['cn-unsaved-changes-toolbar-message', new Set(['leading-none'])],
   ['cn-combobox-chip-remove', new Set(['aria-disabled:pointer-events-none'])],
   [
     'cn-native-select',
@@ -317,19 +323,67 @@ const SLOT_DROPPED_CLASSES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 ]);
 
 /**
- * Classes of one named slot that a device draws with another class, each to the one it becomes. A tinted
- * bubble mixes the primary colour to a fixed lightness with the relative colour syntax, which neither engine
- * parses; the primary colour at a low opacity over the background comes to about the same lightness in the
- * neutral theme. A bubble's reactions are ringed in the card colour by a box-shadow, which a device has no
- * counterpart of, so the ring becomes a border as wide; the reactions are placed absolutely, so the border
- * moves nothing around them. An avatar's badge is ringed in the background colour the same way, and its
- * component draws the border, as wide as upstream's ring, around a dot that much larger. A tooltip's arrow is
- * moved up by half its own 10px and 2px more, a percentage less a length neither engine computes, so it is moved
- * by the 7px that comes to. A tab trigger's transparent border is important over the dark input border its
- * component gives a selected tab of the default variant, so the class becomes the border and the same colour
- * in that state, which the component merges after its own. zui's floating toolbar takes its ring's colour from
- * the slot and its width from the component, so the slot's colours become a border's, light and dark, and the
- * component draws the border as wide as the web's ring. A class may become several, space-separated.
+ * zui's slots whose ring a device draws as a border as wide, of the ring's colour, in each state the style rings them
+ * in: the edge of the floating toolbar, of the editor's toolbar and of the unsaved changes toolbar, which calls
+ * attention by its colour, of a collapsible card, an offline status dot, the line of a pressed pressable card and
+ * each keyboard focus ring.
+ */
+const RING_SLOTS: ReadonlySet<string> = new Set([
+  'cn-floating-toolbar',
+  'cn-editor-toolbar',
+  'cn-unsaved-changes-toolbar',
+  'cn-collapsible-card-surface',
+  'cn-status-indicator',
+  'cn-pressable-card-trigger',
+  'cn-tree-item-focus-ring',
+  'cn-file-tree-item-focus-ring',
+  'cn-pressable-card-trigger-focus-ring',
+  'cn-avatar-picker-color-focus-ring',
+  'cn-tab-bar-item-focus-ring',
+  'cn-tab-bar-indicator-focus-ring',
+]);
+
+const RING = /^(inset-)?ring(-|$|!$)/;
+const RING_INSET = 'ring-inset';
+const RING_WIDTH = /^(?:inset-)?ring(?:-(\d+)|-\[([\d.]+px)\])?$/;
+/** A theme or palette colour, or a hex one, and its opacity. One in a variable could be a width as well. */
+const RING_SLOT_COLOUR = /^(?:inset-)?ring-(?!offset-)((?:[a-z][\w-]*|\[#[\da-f]+\])(?:\/[\w.]+)?)$/i;
+/** The widths both engines' Tailwind has a border utility for, past the one of 1px. */
+const BORDER_STEPS: ReadonlySet<string> = new Set(['0', '2', '4', '8']);
+
+/**
+ * The border a class of a slot in {@link RING_SLOTS} becomes; none for `ring-inset`, as a border is inside its box
+ * already, and `undefined` for a ring no border draws, so the class is reported. Any other class is as it is.
+ */
+function ringClassAsBorder(cls: string): string[] | undefined {
+  const modifiers = splitVariants(cls);
+  const utility = modifiers.pop() ?? '';
+  if (!RING.test(utility)) return [cls];
+  if (utility === RING_INSET) return [];
+  const border = (end: string): string[] => [[...modifiers, `border${end}`].join(':')];
+  const width = RING_WIDTH.exec(utility);
+  if (width) {
+    const [, step = '1', length] = width;
+    if (length !== undefined) return border(`-[${length}]`);
+    if (step === '1') return border('');
+    return border(BORDER_STEPS.has(step) ? `-${step}` : `-[${step}px]`);
+  }
+  const colour = RING_SLOT_COLOUR.exec(utility);
+  return colour ? border(`-${colour[1]}`) : undefined;
+}
+
+/**
+ * Classes of one named slot that a device draws with another class, each to the one it becomes. A tinted bubble mixes
+ * the primary colour to a fixed lightness with the relative colour syntax, which neither engine parses; the primary
+ * colour at a low opacity over the background comes to about the same lightness in the neutral theme. A bubble's
+ * reactions are ringed in the card colour by a box-shadow, which a device has no counterpart of, so the ring becomes
+ * a border as wide; the reactions are placed absolutely, so the border moves nothing around them. An avatar's badge
+ * is ringed in the background colour the same way, and its component draws the border, as wide as upstream's ring,
+ * around a dot that much larger. A tooltip's arrow is moved up by half its own 10px and 2px more, a percentage less a
+ * length neither engine computes, so it is moved by the 7px that comes to. A tab trigger's transparent border is
+ * important over the dark input border its component gives a selected tab of the default variant, so the class
+ * becomes the border and the same colour in that state, which the component merges after its own. A class may become
+ * several, space-separated.
  */
 const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
   [
@@ -353,14 +407,6 @@ const SLOT_REPLACED_CLASSES: ReadonlyMap<string, ReadonlyMap<string, string>> = 
     ]),
   ],
   ['cn-avatar-badge', new Map([['ring-background', 'border-background']])],
-  [
-    'cn-floating-toolbar',
-    new Map([
-      ['ring-foreground/10', 'border-foreground/10'],
-      ['ring-foreground/5', 'border-foreground/5'],
-      ['dark:ring-foreground/10', 'dark:border-foreground/10'],
-    ]),
-  ],
   ['cn-tooltip-arrow', new Map([['translate-y-[calc(-50%-2px)]', 'translate-y-[-7px]']])],
   [
     'cn-tabs-trigger',
@@ -401,6 +447,8 @@ const SLOT_COMPONENT_CLASSES: ReadonlyMap<string, readonly string[]> = new Map([
  * than being dropped with every other hover. An attachment is ringed while a control inside it holds focus,
  * which its trigger reports to the card as keyboard focus, so its `focus-within` classes go behind `focused`.
  * A combobox's chips take theirs while the list they open is open, which holds the typed search on a device.
+ * A pressable card's trigger draws its line while the card is pressed, since a finger hovers over nothing, so its
+ * `hover` classes go behind `hovered`.
  */
 const SLOT_STATE_MODIFIERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['cn-input', new Set(['disabled'])],
@@ -409,6 +457,7 @@ const SLOT_STATE_MODIFIERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['cn-sidebar-menu-badge', new Set(['peer-hover/menu-button'])],
   ['cn-attachment', new Set(['focus-within'])],
   ['cn-combobox-chips', new Set(['focus-within'])],
+  ['cn-pressable-card-trigger', new Set(['hover'])],
 ]);
 
 /**
@@ -477,18 +526,19 @@ const RADIUS_LESS_LENGTH = /^rounded(-[a-z]+)?-\[calc\(var\(--radius\)-([\d.]+)p
 const REM_LENGTH = /^([\d.]+)rem$/;
 
 /**
- * Utilities with nothing to draw on a device. Neither engine draws a `fit-content` width; a view is as
- * wide as its content once its parent does not stretch it, which the component sets with `self-start`.
- * React Native has no `text-wrap` to balance a line with, no overflow per axis (a ScrollView scrolls
- * one, and hides its scrollbar by a prop), and no table layout: no caption side and no vertical align in a cell, which a Table lays out
- * itself. Nor has it a grid or a block: a View stacks its children in a flex column, and a component
- * that sets two side by side lays out the row itself.
+ * Utilities with nothing to draw on a device. Nothing behind a view is blurred or filtered through it. Neither engine
+ * draws a `fit-content` width; a view is as wide as its content once its parent does not stretch it, which the
+ * component sets with `self-start`. React Native has no `text-wrap` to balance a line with, no overflow per axis (a
+ * ScrollView scrolls one, and hides its scrollbar by a prop), and no table layout: no caption side and no vertical
+ * align in a cell, which a Table lays out itself. Nor has it a grid or a block: a View stacks its children in a flex
+ * column, and a component that sets two side by side lays out the row itself.
  */
 const DROPPED_UTILITIES = [
   /^(outline|ring|ring-offset|transition|duration|ease|whitespace|cursor|scroll)(-|$)/,
   /^select-none$/,
   /^bg-clip-padding$/,
   /^no-scrollbar$/,
+  /^backdrop-/,
   /^group\//,
   /^w-fit$/,
   /^text-(balance|pretty)$/,
@@ -961,13 +1011,20 @@ export function translateClasses(
   const importantRemoved = slot.name !== undefined && SLOT_IMPORTANT_REMOVED.has(slot.name);
   const afterPart = slot.name !== undefined && SLOT_AFTER_PARTS.has(slot.name);
   const beforePart = slot.name !== undefined && SLOT_BEFORE_PARTS.has(slot.name);
+  const drawsRing = slot.name !== undefined && RING_SLOTS.has(slot.name);
   const componentClasses = (slot.name === undefined ? undefined : SLOT_COMPONENT_CLASSES.get(slot.name)) ?? [];
   const replacedByName = (slot.name === undefined ? undefined : SLOT_REPLACED_CLASSES.get(slot.name)) ?? new Map();
   const read = [...classes, ...componentClasses]
     .filter((cls) => !droppedByName.has(cls))
     .flatMap((cls) => replacedByName.get(cls)?.split(' ') ?? [cls])
     .map((cls) => (importantRemoved ? cls.replace(IMPORTANT_SUFFIX, '') : cls))
-    .flatMap((cls) => resolveSpacingVariables(readClass(cls, stateModifiers, afterPart, beforePart), spacingVariables));
+    .flatMap((source): SlotClass[] => {
+      const drawn = drawsRing ? ringClassAsBorder(source) : [source];
+      return (drawn ?? [source])
+        .map((cls) => readClass(cls, stateModifiers, afterPart, beforePart))
+        .map((cls): SlotClass => (drawn || cls.reading !== 'read' ? cls : { reading: 'unknown', source }));
+    })
+    .flatMap((cls) => resolveSpacingVariables(cls, spacingVariables));
 
   const ringBorder = drawsRingAsBorder(read);
   const ringStateAsBorder = slot.name === undefined ? undefined : SLOT_RING_AS_BORDER_STATES.get(slot.name);

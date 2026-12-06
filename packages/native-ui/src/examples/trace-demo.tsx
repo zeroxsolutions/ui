@@ -52,7 +52,7 @@ const answer =
 const STEP_DURATIONS = [1500, 700, 900, 1200, 1000];
 const DONE = STEP_DURATIONS.length;
 
-function ThinkingRow({ running }: { running: boolean }): ReactNode {
+function TraceDemoThinkingRow({ running }: { running: boolean }): ReactNode {
   const [open, setOpen] = useState<boolean>();
 
   return (
@@ -70,7 +70,7 @@ function ThinkingRow({ running }: { running: boolean }): ReactNode {
   );
 }
 
-function ToolRow({ index, step }: { index: number; step: number }): ReactNode {
+function TraceDemoToolRow({ index, step }: { index: number; step: number }): ReactNode {
   const tool = commands[index];
   const running = step === index + 1;
 
@@ -109,7 +109,7 @@ function ToolRow({ index, step }: { index: number; step: number }): ReactNode {
   );
 }
 
-function SourcesRow({ running }: { running: boolean }): ReactNode {
+function TraceDemoSourcesRow({ running }: { running: boolean }): ReactNode {
   return (
     <TraceCollapsible>
       <TraceCollapsibleTrigger>
@@ -172,9 +172,11 @@ function TraceDemo(): ReactNode {
       <Message>
         <MessageContent className="gap-4">
           <Trace key={run}>
-            <ThinkingRow running={step === 0} />
-            {commands.map((_, index) => (step > index ? <ToolRow key={index} index={index} step={step} /> : null))}
-            {step >= 4 ? <SourcesRow running={step === 4} /> : null}
+            <TraceDemoThinkingRow running={step === 0} />
+            {commands.map((_, index) =>
+              step > index ? <TraceDemoToolRow key={index} index={index} step={step} /> : null,
+            )}
+            {step >= 4 ? <TraceDemoSourcesRow running={step === 4} /> : null}
           </Trace>
           {busy ? null : <Text className="text-sm">{answer}</Text>}
         </MessageContent>

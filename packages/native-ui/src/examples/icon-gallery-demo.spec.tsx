@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { AccessibilityInfo, DeviceEventEmitter } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import { IconGalleryDemo } from './icon-gallery-demo';
@@ -26,38 +26,12 @@ jest.mock('./lucide-icon-modules', () => {
   return { lucideIconModules };
 });
 
-const ORIGIN = 'https://ui.zeroxsolutions.com';
-
-/** The page framing the demo, as the demo's window sees it. */
-const page = { postMessage: jest.fn() };
-
-/** The demo's listener for the messages its window receives. */
-let deliver: ((event: { data: unknown; origin: string; source: unknown }) => void) | undefined;
-
-/** The demo's window, framed by {@link page} on {@link ORIGIN}, as the web export runs it. */
-const framed = {
-  parent: page,
-  location: { origin: ORIGIN },
-  addEventListener: (_type: string, listener: typeof deliver) => {
-    deliver = listener;
-  },
-  removeEventListener: () => {
-    deliver = undefined;
-  },
-};
-/** The global the demo reads as its window, which React Native's own is. */
-const window = globalThis as unknown as Record<string, unknown>;
-/** The keys of {@link framed} the window held before the spec framed it, with what each held. */
-const unframed = Object.fromEntries(Object.keys(framed).flatMap((key) => (key in window ? [[key, window[key]]] : [])));
-
-/** Posts `data` to the demo from `source` on `origin`, as the page framing it does. */
-const receive = (data: unknown, { origin = ORIGIN, source = page as unknown } = {}) =>
-  act(() => deliver?.({ data, origin, source }));
-
 /** Answers the reduce-motion setting with `enabled`. */
 function reduceMotion(enabled: boolean): void {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(enabled);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+  jest
+    .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockImplementation(() => DeviceEventEmitter.addListener('unheard', () => undefined));
 }
 
 /** Lets `ms` pass on Jest's clock, running the animation frames due in it. */
@@ -66,106 +40,48 @@ const elapse = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 const tile = (glyph: string) => screen.findByRole('button', { name: glyph });
 
 beforeEach(() => {
-  Object.assign(window, framed);
-  page.postMessage.mockClear();
   mockProgress.clear();
   reduceMotion(false);
 });
 
 afterEach(() => {
-  for (const key of Object.keys(framed)) {
-    if (key in unframed) window[key] = unframed[key];
-    else delete window[key];
-  }
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
 
 describe('IconGalleryDemo', () => {
-  it('tells the page framing it that it is ready, on the page origin', async () => {
+  it('marks the tile of the icon tapped, and no other', async () => {
     await render(<IconGalleryDemo />);
 
-    expect(page.postMessage).toHaveBeenCalledWith({ type: 'zui:icon-gallery:ready' }, ORIGIN);
-  });
+    await userEvent.press(await tile('arrow-up'));
 
-  it("narrows the grid to the page's query, and ignores a query from any other origin or window", async () => {
-    await render(<IconGalleryDemo />);
-    expect(await tile('copy')).toBeOnTheScreen();
-
-    await receive({ type: 'zui:icon-gallery:query', query: 'arrow', typed: 'arrow' });
-
-    expect(screen.getByRole('button', { name: 'arrow-up' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'arrow-down' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'copy' })).toBeNull();
-
-    await receive(
-      { type: 'zui:icon-gallery:query', query: 'copy', typed: 'copy' },
-      { origin: 'https://elsewhere.example' },
-    );
-    await receive({ type: 'zui:icon-gallery:query', query: 'copy', typed: 'copy' }, { source: {} });
-
-    expect(screen.queryByRole('button', { name: 'copy' })).toBeNull();
-  });
-
-  it('tells the page the item name of the icon tapped, and marks its tile', async () => {
-    await render(<IconGalleryDemo />);
-
-    await fireEvent.press(await tile('arrow-up'));
-
-    expect(page.postMessage).toHaveBeenCalledWith(
-      { type: 'zui:icon-gallery:pick', name: 'lucide-arrow-up-icon' },
-      ORIGIN,
-    );
     expect(screen.getByRole('button', { name: 'arrow-up' })).toBeSelected();
     expect(screen.getByRole('button', { name: 'copy' })).not.toBeSelected();
   });
 
-  it('marks the tile of the icon the page says was picked, as after the frame loads again', async () => {
-    await render(<IconGalleryDemo />);
-    await tile('copy');
-
-    await receive({ type: 'zui:icon-gallery:query', query: '', typed: '', picked: 'lucide-copy-icon' });
-
-    expect(screen.getByRole('button', { name: 'copy' })).toBeSelected();
-    expect(screen.getByRole('button', { name: 'arrow-up' })).not.toBeSelected();
-  });
-
-  it("prints the reader's own text, not the glyph name it narrows by, when no icon's name holds it", async () => {
-    await render(<IconGalleryDemo />);
-    await tile('copy');
-
-    await receive({ type: 'zui:icon-gallery:query', query: 'arrow-sideways', typed: 'Arrow Sideways' });
-
-    expect(await screen.findByText('No icon has a name holding "Arrow Sideways".')).toBeVisible();
-  });
-
-  it('starts the icon of a tile on press-in and on focus, and lets press-out leave it playing', async () => {
+  it('starts the icon of the tile pressed, and lets the release leave it playing', async () => {
     jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await render(<IconGalleryDemo />);
     const control = await tile('arrow-up');
     await elapse(0);
 
-    await act(() => fireEvent(control, 'pressIn', { nativeEvent: {} }));
-    await elapse(100);
-    await act(() => fireEvent(control, 'pressOut', { nativeEvent: {} }));
+    await user.press(control);
     await elapse(50);
+
     expect(mockProgress.get('arrow-up')?.value).toBeGreaterThan(0);
     expect(mockProgress.get('copy')?.value).toBe(0);
-
-    await elapse(500);
-    await act(() => control.props.onFocus({ nativeEvent: {} }));
-    await elapse(100);
-    expect(mockProgress.get('arrow-up')?.value).toBeGreaterThan(0);
   });
 
-  it('moves no icon on press-in under reduced motion', async () => {
+  it('moves no icon on press under reduced motion', async () => {
     reduceMotion(true);
     jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await render(<IconGalleryDemo />);
     const control = await tile('arrow-up');
     await elapse(0);
 
-    await act(() => fireEvent(control, 'pressIn', { nativeEvent: {} }));
+    await user.press(control);
     for (const ms of [50, 100, 200]) {
       await elapse(ms);
       expect(mockProgress.get('arrow-up')?.value).toBe(0);

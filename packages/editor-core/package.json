@@ -15,11 +15,12 @@
     "!**/*.tsbuildinfo"
   ],
   "dependencies": {
-    "@tiptap/core": "^3.34.0",
-    "@tiptap/pm": "^3.34.0",
+    "@tiptap/core": "catalog:tiptap",
+    "@tiptap/pm": "catalog:tiptap",
     "get-east-asian-width": "1.7.0",
-    "katex": "^0.19.1",
+    "katex": "catalog:",
     "mermaid": "^11.16.0",
+    "postcss": "catalog:",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "zod": "^4.6.7"

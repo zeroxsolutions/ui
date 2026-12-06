@@ -18,9 +18,9 @@ import {
   View,
   useWindowDimensions,
   type GestureResponderEvent,
-  type KeyDownEvent,
   type LayoutChangeEvent,
 } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../lib/key-events';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -715,9 +715,11 @@ function Toaster(props: ToasterProps): ReactNode {
       style={StyleSheet.absoluteFill}
       aria-live="polite"
       // A key reaches the container only while focus is in it, where upstream's Escape collapses the stack.
-      onKeyDown={(event: KeyDownEvent) => {
-        if (event.nativeEvent.key === 'Escape') collapse();
-      }}
+      {...({
+        onKeyDown: (event: KeyDownEvent) => {
+          if (event.nativeEvent.key === 'Escape') collapse();
+        },
+      } satisfies KeyDownProps)}
       {...(WEB
         ? {
             role: 'region' as const,

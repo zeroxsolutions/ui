@@ -11,12 +11,14 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ComponentRef,
   type ReactNode,
   type Ref,
   type RefObject,
 } from 'react';
-import { Platform, Pressable, View, type GestureResponderEvent, type KeyDownEvent } from 'react-native';
+import { Platform, Pressable, View, type GestureResponderEvent } from 'react-native';
+import type { KeyDownEvent, KeyDownProps } from '../../lib/key-events';
 import { ChevronRightIcon } from '../../icons/lucide/chevron-right-icon';
 import { useFocusVisible } from '../../lib/focus-visible';
 import { iconTrigger, type IconHandle } from '../../lib/icon-motion';
@@ -167,31 +169,32 @@ function handleTreeKey(key: string, items: readonly FileTreeEntry[], tree: FileT
   }
 }
 
-type FileTreeProps = ComponentProps<typeof View> & {
-  /** Selected item value (controlled). */
-  value?: string;
-  /** Initially-selected value (uncontrolled). */
-  defaultValue?: string;
-  /** Called with the value of every item selected, controlled or not. */
-  onValueChange?: (value: string) => void;
-  /** Expanded folder values (controlled). */
-  expanded?: string[];
-  /** Initially-expanded folder values (uncontrolled). */
-  defaultExpanded?: string[];
-  /** Called with the whole expanded set on every open or close, controlled or not. */
-  onExpandedChange?: (expanded: string[]) => void;
-};
+type FileTreeProps = ComponentPropsWithRef<typeof View> &
+  Pick<KeyDownProps, 'onKeyDown'> & {
+    /** Selected item value (controlled). */
+    value?: string;
+    /** Initially-selected value (uncontrolled). */
+    defaultValue?: string;
+    /** Called with the value of every item selected, controlled or not. */
+    onValueChange?: (value: string) => void;
+    /** Expanded folder values (controlled). */
+    expanded?: string[];
+    /** Initially-expanded folder values (uncontrolled). */
+    defaultExpanded?: string[];
+    /** Called with the whole expanded set on every open or close, controlled or not. */
+    onExpandedChange?: (expanded: string[]) => void;
+  };
 
 // `TreeItem` (data-display/tree-item) draws a similar row and is kept a separate tree until a change shows the two
 // move together.
 /**
  * An accessible file tree (WAI-ARIA APG Tree View) for navigating a file bundle. The root owns selection and
  * folder expansion, each controlled when its prop is given and uncontrolled from its default otherwise, and
- * drives the keyboard where the platform reports keys, the web and a hardware keyboard: Up, Down, Home and End
- * move, Left and Right collapse and expand, Enter and Space select. A press on a row selects it and toggles a
- * folder. The consumer composes `FileTreeItem`, `FileTreeLabel` and `FileTreeGroup` and owns every visible label
- * and icon. Ships no copy, so give the root an `aria-label`. A caller's `onKeyDown` runs first, and one that calls
- * `preventDefault` keeps the key from the tree.
+ * drives the keyboard where the platform reports keys, the web, and Android where the app turns key events on:
+ * Up, Down, Home and End move, Left and Right collapse and expand, Enter and Space select. A press on a row selects
+ * it and toggles a folder. The consumer composes `FileTreeItem`, `FileTreeLabel` and `FileTreeGroup` and owns
+ * every visible label and icon. Ships no copy, so give the root an `aria-label`. A caller's `onKeyDown` runs first,
+ * and one that calls `preventDefault` keeps the key from the tree.
  */
 function FileTree({
   value: valueProp,
@@ -285,11 +288,13 @@ function FileTree({
           <View
             role="tree"
             className={cn('cn-file-tree', className)}
-            onKeyDown={(event: KeyDownEvent) => {
-              onKeyDown?.(event);
-              if (event.isDefaultPrevented()) return;
-              if (handleTreeKey(event.nativeEvent.key, visibleItems(), tree)) event.preventDefault();
-            }}
+            {...({
+              onKeyDown: (event: KeyDownEvent) => {
+                onKeyDown?.(event);
+                if (event.isDefaultPrevented()) return;
+                if (handleTreeKey(event.nativeEvent.key, visibleItems(), tree)) event.preventDefault();
+              },
+            } satisfies KeyDownProps)}
             {...props}
           >
             {withPaths(children, [])}
@@ -300,7 +305,7 @@ function FileTree({
   );
 }
 
-type FileTreeItemProps = ComponentProps<typeof View> & {
+type FileTreeItemProps = ComponentPropsWithRef<typeof View> & {
   /** Stable identifier, typically the file path. */
   value: string;
 };
@@ -416,7 +421,6 @@ type FileTreeLabelProps = Omit<ComponentProps<typeof Pressable>, 'children'> & {
 function FileTreeLabel({
   className,
   children,
-  style,
   onPress,
   onPressIn,
   onFocus,
@@ -427,7 +431,7 @@ function FileTreeLabel({
   const tree = useFileTree();
   const item = useFileTreeItem();
   const web = Platform.OS === 'web';
-  const indent = (item.level - 1) * 12 + 6;
+  const indent = { marginStart: (item.level - 1) * 12 };
   const chevron = useRef<IconHandle>(null);
   const trigger = iconTrigger([chevron], { onPressIn, onFocus });
 
@@ -444,10 +448,7 @@ function FileTreeLabel({
 
   return (
     <TextClassContext.Provider
-      value={cn(
-        'cn-file-tree/text cn-file-tree-item/text text-foreground/80',
-        item.selected && 'text-foreground font-sans-medium',
-      )}
+      value={cn('cn-file-tree/text cn-file-tree-item/text', item.selected && 'cn-file-tree-item/text@selected')}
     >
       <Pressable
         ref={(node: ViewInstance | null) => {
@@ -457,16 +458,11 @@ function FileTreeLabel({
         nativeID={item.labelId}
         {...deviceTreeItem}
         className={cn(
-          'cn-file-tree-item flex-row items-center gap-1.5 pr-2',
-          item.selected && 'bg-muted',
-          item.focusVisible && 'border-ring/50 border-[3px]',
+          'cn-file-tree-item flex-row items-center',
+          item.selected && 'cn-file-tree-item@selected',
+          item.focusVisible && 'cn-file-tree-item-focus-ring@focused',
           className,
         )}
-        style={
-          typeof style === 'function'
-            ? (state) => [{ paddingStart: indent }, style(state)]
-            : [{ paddingStart: indent }, style]
-        }
         onPress={(event: GestureResponderEvent) => {
           onPress?.(event);
           tree.setActiveValue(item.value);
@@ -487,11 +483,11 @@ function FileTreeLabel({
       >
         {item.folder ? (
           // Not every engine turns an svg by its className, so the chevron turns in a View around it.
-          <View aria-hidden className={cn('shrink-0', item.expanded && 'rotate-90')}>
+          <View aria-hidden className={cn('shrink-0', item.expanded && 'rotate-90')} style={indent}>
             <Icon as={ChevronRightIcon} ref={chevron} size={16} className="text-primary" />
           </View>
         ) : (
-          <View aria-hidden className="w-4 shrink-0" />
+          <View aria-hidden className="w-4 shrink-0" style={indent} />
         )}
         {asText(children, { numberOfLines: 1 })}
       </Pressable>
@@ -499,7 +495,7 @@ function FileTreeLabel({
   );
 }
 
-type FileTreeGroupProps = ComponentProps<typeof View>;
+type FileTreeGroupProps = ComponentPropsWithRef<typeof View>;
 
 /**
  * The nested children of a folder `FileTreeItem`. Rendered only while its item is expanded; deepens the level of

@@ -1,3 +1,4 @@
+import { cva } from 'class-variance-authority';
 import {
   createContext,
   useContext,
@@ -5,45 +6,35 @@ import {
   useMemo,
   useState,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
 } from 'react';
 import { Platform, Pressable, View } from 'react-native';
+import { useFocusVisible } from '../../lib/focus-visible';
 import { Badge } from '../../ui/badge';
 import { IconClassContext } from '../../ui/icon';
 import { Text, TextClassContext } from '../../ui/text';
 import { cn } from '../../lib/utils';
 
-/** The screen edge the bar sits at. */
-type TabBarSide = 'top' | 'right' | 'bottom' | 'left';
+/** Which way the items run: `horizontal` in a row, `vertical` in a column. */
+type TabBarOrientation = 'horizontal' | 'vertical';
 
 /** Which labels show: every one, only the active item's, or none. A hidden label still names its item. */
 type TabBarLabels = 'always' | 'selected' | 'none';
 
-/** `translucent` is `bg-background/70`, `solid` is `bg-background`. */
-type TabBarSurface = 'translucent' | 'solid';
-
-/** `attached` runs edge to edge, `floating` is a pill inset 16px from the edges. */
-type TabBarShape = 'attached' | 'floating';
-
-const ATTACHED_EDGE: Readonly<Record<TabBarSide, string>> = {
-  top: 'inset-x-0 top-0 p-2 shadow-md',
-  bottom: 'inset-x-0 bottom-0 p-2 shadow-md',
-  left: 'inset-y-0 left-0 w-[88px] px-2 py-3 shadow-md',
-  right: 'inset-y-0 right-0 w-[88px] px-2 py-3 shadow-md',
-};
-
-/** Where a floating bar sits. Left and right are the box that centres the bar between the top and bottom edges. */
-const FLOATING_EDGE: Readonly<Record<TabBarSide, string>> = {
-  top: 'inset-x-4 top-4',
-  bottom: 'inset-x-4 bottom-4',
-  left: 'absolute inset-y-0 left-4 z-50 justify-center',
-  right: 'absolute inset-y-0 right-4 z-50 justify-center',
-};
+const tabBarVariants = cva('cn-tab-bar', {
+  variants: {
+    orientation: {
+      horizontal: 'cn-tab-bar-orientation-horizontal flex-row items-center justify-between',
+      vertical: 'cn-tab-bar-orientation-vertical flex-col',
+    },
+  },
+});
 
 interface TabBarContextValue {
-  side: TabBarSide;
+  orientation: TabBarOrientation;
   labels: TabBarLabels;
 }
 
@@ -58,7 +49,10 @@ function useTabBar(): TabBarContextValue {
 interface TabBarItemContextValue {
   active: boolean;
   pressed: boolean;
+  /** Whether the item holds keyboard focus, which its indicator rings where it has one. */
+  focusVisible: boolean;
   setDescription: Dispatch<SetStateAction<string | undefined>>;
+  setIndicated: Dispatch<SetStateAction<boolean>>;
 }
 
 const TabBarItemContext = createContext<TabBarItemContextValue | null>(null);
@@ -69,24 +63,19 @@ function useTabBarItem(): TabBarItemContextValue {
   return context;
 }
 
-type TabBarProps = ComponentProps<typeof View> & {
+type TabBarProps = ComponentPropsWithRef<typeof View> & {
   /** What the destinations are, such as `Main`. A string, because a screen reader reads it and the app translates it. */
   accessibilityLabel: string;
-  /** The edge it sits at; `bottom` when omitted. Top and bottom lay the items in a row, left and right in a column. */
-  side?: TabBarSide;
+  /** Which way the items run; `horizontal`, a row, when omitted, or `vertical`, a column. */
+  orientation?: TabBarOrientation;
   /** Which labels show; `always` when omitted. */
   labels?: TabBarLabels;
-  /** `translucent` when omitted, or `solid`. */
-  surface?: TabBarSurface;
-  /** `attached` when omitted, or `floating`, which is `rounded-full`. */
-  shape?: TabBarShape;
 };
 
 /**
- * A bar of top-level destinations absolutely positioned at one edge of its parent, so render it inside
- * a full-screen parent. The app pads for the home indicator; the bar does not. A screen reader reads
- * it as a tab bar named by `accessibilityLabel`, and each destination is a `TabBarItem`, the current
- * one `active`:
+ * A bar of top-level destinations. The host's view places it, such as `absolute inset-x-0 bottom-0` inside a
+ * parent that fills the screen, and pads for the home indicator; the bar does not. A screen reader reads it as
+ * a tab bar named by `accessibilityLabel`, and each destination is a `TabBarItem`, the current one `active`:
  *
  *   <TabBar accessibilityLabel="Main" labels="selected">
  *     <TabBarItem active onPress={() => go('home')}>
@@ -95,51 +84,19 @@ type TabBarProps = ComponentProps<typeof View> & {
  *     </TabBarItem>
  *   </TabBar>
  *
- * It draws no blur: `translucent` is a 70% background. A `testID` goes to the bar, and `<testID>-wrapper` to
- * the box that centres a floating bar on the left or right.
+ * It draws as the style draws a tab bar, with no blur.
  */
-function TabBar({
-  side = 'bottom',
-  labels = 'always',
-  surface = 'translucent',
-  shape = 'attached',
-  className,
-  testID,
-  ...props
-}: TabBarProps): ReactNode {
-  const context = useMemo(() => ({ side, labels }), [side, labels]);
-  const floating = shape === 'floating';
-  const wrapped = floating && (side === 'left' || side === 'right');
-  const bar = (
-    <View
-      // React Native maps tablist to no iOS trait; tabbar is the TabBar trait, under which VoiceOver
-      // reads each item as a tab.
-      accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
-      className={cn(
-        wrapped ? null : 'absolute z-50',
-        side === 'top' || side === 'bottom' ? 'flex-row items-center justify-between' : 'flex-col gap-1',
-        surface === 'solid' ? 'bg-background' : 'bg-background/70',
-        floating ? 'rounded-full p-1.5 shadow-lg' : null,
-        floating ? (wrapped ? null : FLOATING_EDGE[side]) : ATTACHED_EDGE[side],
-        className,
-      )}
-      testID={testID}
-      {...props}
-    />
-  );
+function TabBar({ orientation = 'horizontal', labels = 'always', className, ...props }: TabBarProps): ReactNode {
+  const context = useMemo(() => ({ orientation, labels }), [orientation, labels]);
   return (
     <TabBarContext.Provider value={context}>
-      {wrapped ? (
-        <View
-          pointerEvents="box-none"
-          className={FLOATING_EDGE[side]}
-          testID={testID === undefined ? undefined : `${testID}-wrapper`}
-        >
-          {bar}
-        </View>
-      ) : (
-        bar
-      )}
+      <View
+        // React Native maps tablist to no iOS trait; tabbar is the TabBar trait, under which VoiceOver
+        // reads each item as a tab.
+        accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
+        className={cn(tabBarVariants({ orientation }), className)}
+        {...props}
+      />
     </TabBarContext.Provider>
   );
 }
@@ -152,7 +109,8 @@ type TabBarItemProps = ComponentProps<typeof Pressable> & {
 /**
  * One destination, a `Pressable` with the tab role that calls `onPress`, so a router's navigation goes
  * there. Its name is its `TabBarLabel`, or `accessibilityLabel` where the label is hidden and you want
- * another. A `TabBarBadge` inside it becomes its `accessibilityHint` unless you pass one.
+ * another. A `TabBarBadge` inside it becomes its `accessibilityHint` unless you pass one. Ringed while it holds
+ * keyboard focus, unless a `TabBarIndicator` inside it carries the ring.
  */
 function TabBarItem({
   active = false,
@@ -160,14 +118,21 @@ function TabBarItem({
   accessibilityState,
   onPressIn,
   onPressOut,
+  onFocus,
+  onBlur,
   className,
   children,
   ...props
 }: TabBarItemProps): ReactNode {
-  const { side } = useTabBar();
+  const { orientation } = useTabBar();
   const [description, setDescription] = useState<string>();
   const [pressed, setPressed] = useState(false);
-  const context = useMemo(() => ({ active, pressed, setDescription }), [active, pressed]);
+  const [indicated, setIndicated] = useState(false);
+  const focus = useFocusVisible();
+  const context = useMemo(
+    () => ({ active, pressed, focusVisible: focus.focusVisible, setDescription, setIndicated }),
+    [active, pressed, focus.focusVisible],
+  );
   return (
     <TabBarItemContext.Provider value={context}>
       <TextClassContext.Provider value={active ? 'text-primary' : 'text-muted-foreground'}>
@@ -176,10 +141,19 @@ function TabBarItem({
           accessibilityState={{ ...accessibilityState, selected: active }}
           accessibilityHint={accessibilityHint ?? description}
           className={cn(
-            'min-h-12 min-w-16 items-center justify-center gap-1 rounded-lg p-1',
-            side === 'top' || side === 'bottom' ? 'flex-1' : null,
+            'cn-tab-bar-item items-center justify-center',
+            orientation === 'horizontal' && 'flex-1',
+            focus.focusVisible && !indicated && 'cn-tab-bar-item-focus-ring@focused',
             className,
           )}
+          onFocus={(event) => {
+            focus.onFocus(event);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            focus.onBlur();
+            onBlur?.(event);
+          }}
           onPressIn={(event) => {
             setPressed(true);
             onPressIn?.(event);
@@ -201,16 +175,22 @@ function TabBarItem({
 }
 
 /**
- * The pill behind the icon: tinted while its item is active, and muted while an inactive item is pressed. Holds
- * the `TabBarIcon` and any `TabBarBadge`.
+ * The shape behind the icon: tinted while its item is active, muted while an
+ * inactive item is pressed, and ringed in its item's place while the item holds keyboard focus. Holds the
+ * `TabBarIcon` and any `TabBarBadge`.
  */
-function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): ReactNode {
-  const { active, pressed } = useTabBarItem();
+function TabBarIndicator({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
+  const { active, pressed, focusVisible, setIndicated } = useTabBarItem();
+  useEffect(() => {
+    setIndicated(true);
+    return () => setIndicated(false);
+  }, [setIndicated]);
   return (
     <View
       className={cn(
-        'relative h-8 w-14 items-center justify-center rounded-full',
-        active ? 'bg-primary/10' : pressed && 'bg-muted',
+        'cn-tab-bar-indicator relative items-center justify-center',
+        active ? 'cn-tab-bar-indicator@selected' : pressed && 'cn-tab-bar-indicator@pressed',
+        focusVisible && 'cn-tab-bar-indicator-focus-ring@focused',
         className,
       )}
       {...props}
@@ -218,11 +198,14 @@ function TabBarIndicator({ className, ...props }: ComponentProps<typeof View>): 
   );
 }
 
-/** Holds the destination's `Icon` at 20px in the item's colour, hidden from a screen reader, which reads the label. */
-function TabBarIcon({ className, ...props }: ComponentProps<typeof View>): ReactNode {
+/**
+ * Holds the destination's `Icon` at the style's size, in the item's colour, hidden from a screen reader, which reads
+ * the label.
+ */
+function TabBarIcon({ className, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   return (
-    <IconClassContext.Provider value="size-5">
-      <View aria-hidden className={cn('size-5 items-center justify-center', className)} {...props} />
+    <IconClassContext.Provider value="cn-tab-bar-icon">
+      <View aria-hidden className={cn('cn-tab-bar-icon items-center justify-center', className)} {...props} />
     </IconClassContext.Provider>
   );
 }
@@ -258,29 +241,18 @@ function TabBarBadge({ countLabel = 'new', className, children, ...props }: TabB
   );
 }
 
-type TabBarLabelProps = ComponentProps<typeof Text>;
+type TabBarLabelProps = ComponentPropsWithRef<typeof Text>;
 
 /**
- * The destination's name, medium-weight `text-xs` in the item colour. Where the bar's `labels` hides
+ * The destination's name, in the item colour. Where the bar's `labels` hides
  * it, it stays in the item, transparent and out of the layout, so it still names the item.
  */
 function TabBarLabel({ className, ...props }: TabBarLabelProps): ReactNode {
   const { labels } = useTabBar();
   const { active } = useTabBarItem();
   const hidden = labels === 'none' || (labels === 'selected' && !active);
-  return (
-    <Text className={cn('font-sans-medium text-xs', hidden ? 'absolute opacity-0' : null, className)} {...props} />
-  );
+  return <Text className={cn('cn-tab-bar-label/text', hidden ? 'absolute opacity-0' : null, className)} {...props} />;
 }
 
 export { TabBar, TabBarBadge, TabBarIcon, TabBarIndicator, TabBarItem, TabBarLabel };
-export type {
-  TabBarBadgeProps,
-  TabBarItemProps,
-  TabBarLabels,
-  TabBarLabelProps,
-  TabBarProps,
-  TabBarShape,
-  TabBarSide,
-  TabBarSurface,
-};
+export type { TabBarBadgeProps, TabBarItemProps, TabBarLabels, TabBarLabelProps, TabBarOrientation, TabBarProps };

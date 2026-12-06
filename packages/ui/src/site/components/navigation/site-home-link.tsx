@@ -2,14 +2,12 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
-import { type Host, useHost } from '../../../host/host-provider';
+import { SplitHeaderBrand } from '../../../../registry/bases/base-ui/components/layout/split-header';
 import { useSiteNav } from '../../providers/site-nav-provider';
 
-/** A link to the home page of the platform the page is on: `/` from a web page, `/native` from a native one. */
-function SiteHomeLink(props: Omit<ComponentProps<Host['Link']>, 'href'>): ReactNode {
-  const { Link, usePathname } = useHost();
-  const nav = useSiteNav();
-  return <Link data-slot="site-home-link" href={nav.home(nav.locate(usePathname()).platform)} {...props} />;
+/** The header's link to the site's home page. */
+function SiteHomeLink(props: Omit<ComponentProps<typeof SplitHeaderBrand>, 'href'>): ReactNode {
+  return <SplitHeaderBrand data-slot="site-home-link" href={useSiteNav().home()} {...props} />;
 }
 
 export { SiteHomeLink };

@@ -1,0 +1,118 @@
+---
+title: Message
+description: One message in a conversation, with an avatar, a header and a footer, on either side of the row.
+---
+
+<ExamplePreview name="message-demo" />
+
+## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+```bash
+pnpm dlx shadcn@latest add message
+```
+
+[Message on ui.shadcn.com](https://ui.shadcn.com/docs/components/base/message)
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="message" />
+
+The CLI writes `components/ui/message.tsx`, installs [Text](/docs/components/base/text?platform=react-native), Message context
+(`lib/message-context.ts`, which tells a [Bubble](/docs/components/base/bubble?platform=react-native) or an
+[Attachment](/docs/components/base/attachment?platform=react-native) inside the message its side) and Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="message-demo" />
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/components/ui/message';
+import { Text } from '@/components/ui/text';
+```
+
+```tsx
+<Message align="end">
+  <MessageAvatar>
+    <Avatar alt="@me">
+      <AvatarImage source={{ uri: avatarUrl }} />
+      <AvatarFallback>
+        <Text>ME</Text>
+      </AvatarFallback>
+    </Avatar>
+  </MessageAvatar>
+  <MessageContent>
+    <Bubble>
+      <BubbleContent>It's a one-line change.</BubbleContent>
+    </Bubble>
+    <MessageFooter>Delivered</MessageFooter>
+  </MessageContent>
+</Message>
+```
+
+For a message still being written, put a [Marker](/docs/components/base/marker?platform=react-native) with `role="status"`
+below it.
+
+</PlatformTab>
+
+</PlatformTabs>
+
+## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react-native">
+
+### Message
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop    | Type               | Default   |
+| ------- | ------------------ | --------- |
+| `align` | `'start' \| 'end'` | `'start'` |
+
+`end` puts the avatar on the other side and moves the content's parts to the end of the row.
+
+### MessageAvatar
+
+Takes every prop of React Native's `View`. Sits at the bottom of the message; while the message has a
+MessageFooter, it is lifted level with the last bubble rather than the footer.
+
+### MessageContent
+
+Takes every prop of React Native's `View`, and takes the width the avatar leaves.
+
+### MessageHeader, MessageFooter
+
+Each takes every prop of React Native's `View`, and sets text given straight to it in a small muted Text. Both
+are inset to line up with a framed bubble, and drop the inset while the message holds a `ghost` bubble. Put
+message actions, such as copy or retry buttons, in the footer.
+
+### MessageGroup
+
+Takes every prop of React Native's `View`, and stacks consecutive messages from one sender.
+
+### Differences from upstream
+
+- Upstream's message finds its footer and a ghost bubble with `:has()` selectors. The native parts tell the
+  message they are there, and a Bubble or an Attachment reads the message's side, through `lib/message-context.ts`.
+- Upstream's demo shimmers "is typing..." with shadcn's `shimmer` class, which has no native counterpart.
+
+</PlatformTab>
+
+</PlatformTabs>

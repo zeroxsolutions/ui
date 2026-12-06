@@ -3,9 +3,13 @@ title: Command Menu
 description: "A command palette for jumping to a target: a controlled CommandDialog holding a Command that reports the chosen item's value and closes on select."
 ---
 
-<ComponentPreview name="command-menu-demo" />
+<ExamplePreview name="command-menu-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -44,7 +48,24 @@ pnpm dlx shadcn@latest add command
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="command-menu" />
+
+The CLI writes `components/navigation/command-menu.tsx` and installs
+[Command](/docs/components/base/command?platform=react-native) with the items it needs.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { CommandMenu, CommandMenuItem } from '@/components/navigation/command-menu';
@@ -63,6 +84,42 @@ import { CommandMenu, CommandMenuItem } from '@/components/navigation/command-me
 The consumer composes `CommandInput`, `CommandList`, `CommandEmpty` and the items as children and owns all copy;
 bind a keyboard shortcut to its `open` state to let a reader summon it from anywhere.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="command-menu-demo" />
+
+```tsx
+import { CommandMenu, CommandMenuItem } from '@/components/navigation/command-menu';
+import { Button } from '@/components/ui/button';
+import { CommandEmpty, CommandInput, CommandList } from '@/components/ui/command';
+import { Text } from '@/components/ui/text';
+```
+
+```tsx
+<Button variant="outline" onPress={() => setOpen(true)}>
+  <Text>Open menu</Text>
+</Button>
+<CommandMenu open={open} onOpenChange={setOpen} onValueChange={setValue}>
+  <CommandInput placeholder="Jump to file..." />
+  <CommandList>
+    <CommandEmpty>No file found.</CommandEmpty>
+    <CommandMenuItem value="page.tsx">
+      <Text>page.tsx</Text>
+    </CommandMenuItem>
+  </CommandList>
+</CommandMenu>
+```
+
+Compose `CommandInput`, `CommandList`, `CommandEmpty` and the items as children, and open the menu from a control
+of your own, such as a button. The dialog draws in a portal, so the app needs a `PortalHost`, as for
+[Dialog](/docs/components/base/dialog?platform=react-native).
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -74,6 +131,10 @@ CommandMenu
 ```
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### CommandMenu
 
@@ -100,3 +161,43 @@ takes except `value`, which is required here:
 
 Choosing it runs the item's own `onSelect` if given, then reports `value` through the menu's `onValueChange`
 and closes the dialog. It sets `data-slot="command-menu-item"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### CommandMenu
+
+Takes every prop of [CommandDialog](/docs/components/base/command?platform=react-native) except `onOpenChange`, which is
+redefined, plus:
+
+| Prop            | Type                      | Default |
+| --------------- | ------------------------- | ------- |
+| `onOpenChange`  | `(open: boolean) => void` | -       |
+| `onValueChange` | `(value: string) => void` | -       |
+
+It defaults CommandDialog's `title` to `'Command menu'` and `description` to `'Search for a target to jump to.'`,
+which a screen reader reads though they are not drawn. `onOpenChange` is called with `false` after an item is
+chosen.
+
+### CommandMenuItem
+
+Takes every prop of `CommandItem` except `value`, which is required here:
+
+| Prop    | Type     | Default  |
+| ------- | -------- | -------- |
+| `value` | `string` | required |
+
+Choosing it runs the item's own `onSelect` if given, then reports `value` through the menu's `onValueChange` and
+closes the dialog. The typed text is matched against `value`.
+
+### Differences from the web
+
+- The web's `useCommandShortcut` hook, which opens the menu on Cmd+K or Ctrl+K, is not ported, since a phone has
+  no such key; open the menu from a control.
+- Each item's label is a Text child, where the web's item takes the string itself.
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

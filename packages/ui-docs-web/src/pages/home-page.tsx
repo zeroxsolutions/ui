@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
 import {
-  ComponentPreview,
-  ComponentPreviewCaption,
-  ComponentPreviewStage,
-} from '@zeroxsolutions/ui/site/components/data-display/component-preview';
+  DevicePreview,
+  DevicePreviewCaption,
+  DevicePreviewStage,
+} from '@zeroxsolutions/ui/registry/bases/base-ui/components/layout/device-preview';
 import { RegistryExample } from '@zeroxsolutions/ui/site/components/data-display/registry-example';
-import { HomePageCode } from '@zeroxsolutions/ui/site/components/data-display/home-page-code';
+import { SourceCodeCard } from '@zeroxsolutions/ui/site/components/data-display/source-code-card';
 import { HomeGrid } from '@zeroxsolutions/ui/site/components/general/home-grid';
 import { HomeShader } from '@zeroxsolutions/ui/site/components/general/home-shader';
 import { HostLink } from '@zeroxsolutions/ui/site/components/navigation/host-link';
@@ -22,10 +22,10 @@ import { componentRoute, componentsRoute, docsPageRoute } from '../routes';
 const HOME_ITEMS = ['chat-message', 'code-card', 'file-tree', 'tag-input', 'password-input', 'status-indicator'];
 
 /** The item the home page shows live across its full width, under its own heading. */
-const HOME_FEATURED_ITEM = 'ai-provider-picker';
+const HOME_FEATURED_ITEM = 'responsive-grid';
 
 /** The shadcn CLI command that installs one registry item through the app's `@zui` registry entry. */
-function homePageInstallCommand(name: string): string {
+function homePageAddCommand(name: string): string {
   return `pnpm dlx shadcn@latest add @zui/${name}`;
 }
 
@@ -48,7 +48,7 @@ const INSTALL_STEPS = [
     language: 'json',
     code: '"registries": {\n  "@zui": "https://ui.zeroxsolutions.com/r/styles/{style}/{name}.json"\n}',
   },
-  { title: 'Add an item with the shadcn CLI', language: 'bash', code: homePageInstallCommand('status-indicator') },
+  { title: 'Add an item with the shadcn CLI', language: 'bash', code: homePageAddCommand('status-indicator') },
   {
     title: 'The CLI writes it into your app',
     language: 'text',
@@ -85,9 +85,11 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
   if (!featured) throw new Error(`HomePage: "${HOME_FEATURED_ITEM}" is not a published item`);
 
   return (
-    <div className="flex flex-col gap-24 pb-24">
+    <div data-slot="home-page" className="flex flex-col gap-24 pb-24">
       <section className="relative isolate">
-        <HomeShader />
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <HomeShader />
+        </div>
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-6 pt-24 pb-16 text-center">
           <h1 className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards text-4xl font-semibold tracking-tight text-balance delay-0 duration-200 ease-out motion-reduce:animate-none">
             Composed React components for shadcn, on Base UI.
@@ -111,7 +113,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
             </HostLink>
           </div>
           <div className="animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-backwards w-full text-left delay-200 duration-200 ease-out motion-reduce:animate-none">
-            <HomePageCode code={homePageInstallCommand('status-indicator')} language="bash" />
+            <SourceCodeCard code={homePageAddCommand('status-indicator')} language="bash" />
           </div>
         </div>
       </section>
@@ -122,11 +124,11 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
         </h2>
         <HomeGrid>
           {items.map((item) => (
-            <ComponentPreview key={item.name}>
-              <ComponentPreviewStage>
+            <DevicePreview key={item.name}>
+              <DevicePreviewStage>
                 <RegistryExample name={`${item.name}-demo`} />
-              </ComponentPreviewStage>
-              <ComponentPreviewCaption>
+              </DevicePreviewStage>
+              <DevicePreviewCaption>
                 {item.url ? (
                   <HostLink href={item.url} className="underline underline-offset-4">
                     {item.title}
@@ -134,14 +136,14 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
                 ) : (
                   <span>{item.title}</span>
                 )}
-              </ComponentPreviewCaption>
-            </ComponentPreview>
+              </DevicePreviewCaption>
+            </DevicePreview>
           ))}
         </HomeGrid>
       </section>
 
       <section aria-labelledby="home-featured" className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id="home-featured" className="text-2xl font-semibold tracking-tight">
             {featured.title}
           </h2>
@@ -152,11 +154,11 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
             See the component
           </HostLink>
         </div>
-        <ComponentPreview>
-          <ComponentPreviewStage className="h-auto">
+        <DevicePreview>
+          <DevicePreviewStage className="h-auto">
             <RegistryExample name={`${featured.name}-demo`} />
-          </ComponentPreviewStage>
-        </ComponentPreview>
+          </DevicePreviewStage>
+        </DevicePreview>
       </section>
 
       <section aria-labelledby="home-install" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6">
@@ -169,7 +171,7 @@ function HomePage({ writtenDocsPage }: HomePageProps): ReactNode {
               <h3 className="font-medium">
                 {index + 1}. {step.title}
               </h3>
-              <HomePageCode code={step.code} language={step.language} />
+              <SourceCodeCard code={step.code} language={step.language} />
             </li>
           ))}
         </ol>

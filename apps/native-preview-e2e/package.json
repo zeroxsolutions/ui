@@ -1,0 +1,29 @@
+{
+  "name": "@zeroxsolutions/native-preview-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@zeroxsolutions/native-preview",
+      "@zeroxsolutions/native-preview-uniwind"
+    ],
+    "tags": [
+      "type:e2e",
+      "e2e-job:native-preview"
+    ],
+    "targets": {
+      "e2e": {
+        "dependsOn": [
+          {
+            "projects": [
+              "@zeroxsolutions/native-preview",
+              "@zeroxsolutions/native-preview-uniwind"
+            ],
+            "target": "export"
+          }
+        ],
+        "parallelism": false
+      }
+    }
+  }
+}

@@ -1,8 +1,7 @@
 import { z } from 'zod';
+import { leadingToken } from '../../markup/href.js';
+import { SPACES, WIDTH_MIN, type LayoutAlign, type LayoutSpace } from '../../layout/index.js';
 import { parseInlineMarkup } from '../../markup/inline-markup.js';
-import { NARROW } from '../narrow-screen.js';
-import type { Region } from '../region.js';
-import { fontStack, type EmailTheme } from '../theme.js';
 
 /** The longest text one block holds, a button's label and href, and the most items a list holds. */
 export const BLOCK_TEXT_MAX_LENGTH = 5000;
@@ -21,51 +20,77 @@ export const inlineText = blockText.refine((text) => parseInlineMarkup(text).ok,
   message: 'malformed inline markup',
 });
 
+/** The wire's alignment names, kept from before the layout model; the editor maps `start` and `end` onto them. */
 export const ALIGNS = ['left', 'center', 'right'] as const;
-export const SPACES = ['small', 'medium', 'large'] as const;
 export type Align = (typeof ALIGNS)[number];
-export type Space = (typeof SPACES)[number];
-
-/** The gap under a block, in px. `medium` is the 10px gap the design's mail frame puts between blocks. */
-const SPACE_PX: Record<Space, number> = { small: 6, medium: 10, large: 20 };
+export { SPACES };
+export type Space = LayoutSpace;
 
 export const align = z.enum(ALIGNS).optional();
 export const spaceAfter = z.enum(SPACES).optional();
+export const spaceBefore = z.enum(SPACES).optional();
 
-/** The monospace list a code block sets its digits in, so each digit takes the same width. */
-const MONOSPACE = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace";
+const EMAIL_ALIGNS = { start: 'left', center: 'center', end: 'right' } as const satisfies Record<LayoutAlign, Align>;
+const LAYOUT_ALIGNS = { left: 'start', center: 'center', right: 'end' } as const satisfies Record<Align, LayoutAlign>;
 
-/**
- * Text in `region`: 12px over 17px and muted in the footer, as the default layout's footer lines are, and
- * 14px over 20px in the theme's foreground elsewhere. `color` overrides the region's default.
- */
-export function textStyle(theme: EmailTheme, region: Region | 'body', color?: string): string {
-  const footer = region === 'footer';
-  const size = footer ? 'font-size:12px;line-height:17px;' : 'font-size:14px;line-height:20px;';
-  const fill = color ?? (footer ? theme.colors.mutedForeground : theme.colors.foreground);
-  return `font-family:${fontStack(theme)};${size}color:${fill};`;
+/** A layout alignment as the wire names it. */
+export function emailAlignOf(align: LayoutAlign): Align {
+  return EMAIL_ALIGNS[align];
 }
 
-/**
- * The class attribute, with its leading space, that a phone grows text by; empty in the footer, whose text
- * stays small on a phone as the footer lines do.
- */
-export function textClassAttribute(region: Region | 'body'): string {
-  return region === 'footer' ? '' : ` class="${NARROW.text}"`;
-}
-
-export function monospaceStyle(): string {
-  return `font-family:${MONOSPACE};`;
-}
-
-/** One block's row: its own cell, aligned and spaced after by its attributes. */
-export function row(attributes: { readonly align?: Align; readonly spaceAfter?: Space }, inner: string): string {
-  const style = `padding:0 0 ${SPACE_PX[attributes.spaceAfter ?? 'medium']}px;text-align:${attributes.align ?? 'left'};`;
-  return `<tr><td style="${style}">${inner}</td></tr>`;
+/** A wire alignment as the layout model names it. */
+export function layoutAlignOf(align: Align): LayoutAlign {
+  return LAYOUT_ALIGNS[align];
 }
 
 /** `schema.parse(raw)`, or `fallback` where `raw` is not that shape. */
 export function readOr<T>(schema: z.ZodType<T>, raw: unknown, fallback: T): T {
   const parsed = schema.safeParse(raw);
   return parsed.success ? parsed.data : fallback;
+}
+
+/**
+ * An address on a write, as `validate` reads it: one line that opens with a literal scheme of `start`, or with a
+ * whole variable token, whose type `validate` checks.
+ */
+export function address(start: RegExp, max: number): z.ZodType<string> {
+  return z
+    .string()
+    .min(1)
+    .max(max)
+    .refine((value) => !/[\r\n]/.test(value) && (start.test(value.trim()) || leadingToken(value) !== undefined), {
+      message: 'an address a client opens',
+    });
+}
+
+/** A link a reader's client opens: a page or a mail. */
+export const LINK_START = /^(?:https?:\/\/|mailto:)/i;
+/** An image a client loads over a secure connection. */
+export const IMAGE_START = /^https:\/\//i;
+
+/**
+ * The width a block's content is drawn at in the default card: 600px less its 1px border and 16px padding at each
+ * side. An image drawn wider pushes Outlook on Windows, which reads no `max-width`, past the card's edge.
+ */
+export const CONTENT_WIDTH = 566;
+
+/** The card's width inside its 1px border, which a `wide` section reaches. */
+export const CARD_INNER_WIDTH = 598;
+
+/** The gap at the end of every lane but the last, which `.zx-lane` pads. */
+export const LANE_GUTTER = 8;
+
+/** Each space token's length in px, before or after a block. */
+export const SPACE_PX = { none: 0, small: 6, medium: 10, large: 20 } as const satisfies Record<Space, number>;
+
+/**
+ * An image's stored width: a fraction of the width it is drawn in, from `WIDTH_MIN` up to but not including 1, or a
+ * legacy whole pixel width from 1 to `CONTENT_WIDTH`, which an email written before fractions stored. A stored 1
+ * is one pixel, as it always was; the whole width is written as no width.
+ */
+export const imageWidth = z.union([z.number().min(WIDTH_MIN).lt(1), z.number().int().min(1).max(CONTENT_WIDTH)]);
+
+/** Whether a stored image width is a legacy whole pixel width rather than a fraction. */
+export function isLegacyPixelWidth(width: number): boolean {
+  return Number.isInteger(width) && width >= 1;
 }

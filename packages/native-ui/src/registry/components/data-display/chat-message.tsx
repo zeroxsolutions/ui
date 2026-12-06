@@ -1,4 +1,4 @@
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, type ComponentProps, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '../../lib/utils';
 import { useDirectionSides } from '../../ui/direction';
@@ -47,14 +47,14 @@ function ChatMessage({ streaming = false, ...props }: ChatMessageProps): ReactNo
  * sits outside the row, in the space before its leading edge, so the row keeps Message's own padding and the
  * list around it needs room there.
  */
-function ChatMessageAccent({ className, style, ...props }: ComponentProps<typeof View>): ReactNode {
+function ChatMessageAccent({ className, style, ...props }: ComponentPropsWithRef<typeof View>): ReactNode {
   const streaming = useContext(ChatMessageStreamingContext);
   const sides = useDirectionSides();
   if (!streaming) return null;
   return (
     <View
       aria-hidden
-      className={cn('bg-primary absolute inset-y-0 w-0.5', className)}
+      className={cn('cn-chat-message-accent bg-primary absolute inset-y-0', className)}
       style={[{ [sides.start]: ACCENT_OUTSET }, style]}
       {...props}
     />

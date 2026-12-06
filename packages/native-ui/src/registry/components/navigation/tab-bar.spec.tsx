@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { House, Search } from 'lucide-react-native';
-import { Platform } from 'react-native';
-import { emittedClasses } from '../../../build/slot-tokens.testing';
+import { useState } from 'react';
+import { Platform, View } from 'react-native';
 import {
   TabBar,
   TabBarBadge,
@@ -10,23 +10,21 @@ import {
   TabBarItem,
   TabBarLabel,
   type TabBarLabels,
-  type TabBarShape,
-  type TabBarSide,
+  type TabBarOrientation,
 } from './tab-bar';
 import { Icon } from '../../ui/icon';
 
 type ExampleProps = {
-  side?: TabBarSide;
+  orientation?: TabBarOrientation;
   labels?: TabBarLabels;
-  shape?: TabBarShape;
   badge?: string;
   countLabel?: string;
   onPressInbox?: () => void;
 };
 
-function Example({ side, labels, shape, badge, countLabel, onPressInbox }: ExampleProps) {
+function Example({ orientation, labels, badge, countLabel, onPressInbox }: ExampleProps) {
   return (
-    <TabBar accessibilityLabel="Main" testID="bar" side={side} labels={labels} shape={shape}>
+    <TabBar accessibilityLabel="Main" testID="bar" orientation={orientation} labels={labels}>
       <TabBarItem active>
         <TabBarIndicator>
           <TabBarIcon>
@@ -52,10 +50,6 @@ function Example({ side, labels, shape, badge, countLabel, onPressInbox }: Examp
   );
 }
 
-function classes(testID: string): string[] {
-  return emittedClasses(screen.getByTestId(testID).props.className);
-}
-
 const initialPlatform = Platform.OS;
 
 afterEach(() => {
@@ -63,6 +57,45 @@ afterEach(() => {
 });
 
 describe('TabBar', () => {
+  it('draws straight into the box a host places it in, in a column too', async () => {
+    await render(
+      <View testID="edge">
+        <Example orientation="vertical" />
+      </View>,
+    );
+
+    expect(screen.getByTestId('edge').children).toEqual([screen.getByTestId('bar')]);
+  });
+
+  it('is refused by type with a surface or a shape, which the style draws', () => {
+    // @ts-expect-error the style draws the bar's surface
+    expect(<TabBar accessibilityLabel="Main" surface="solid" />).toBeDefined();
+    // @ts-expect-error the style draws the bar's shape
+    expect(<TabBar accessibilityLabel="Main" shape="floating" />).toBeDefined();
+  });
+
+  it('marks the pressed item current', async () => {
+    function Routed() {
+      const [active, setActive] = useState('Home');
+      return (
+        <TabBar accessibilityLabel="Main">
+          {['Home', 'Inbox'].map((name) => (
+            <TabBarItem key={name} active={name === active} onPress={() => setActive(name)}>
+              <TabBarLabel>{name}</TabBarLabel>
+            </TabBarItem>
+          ))}
+        </TabBar>
+      );
+    }
+    const user = userEvent.setup();
+    await render(<Routed />);
+
+    await user.press(screen.getByRole('tab', { name: 'Inbox' }));
+
+    expect(screen.getByRole('tab', { name: 'Inbox' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Home' })).not.toBeSelected();
+  });
+
   // React Native gives tablist no iOS trait; tabbar is UIAccessibilityTraitTabBar, under which
   // VoiceOver reads each item as a tab. TalkBack reads tablist.
   it.each([
@@ -88,15 +121,6 @@ describe('TabBar', () => {
     expect(screen.getByRole('tab', { name: 'Inbox' }).props.accessibilityState).toMatchObject({ selected: false });
   });
 
-  it.each(['left', 'right'] as const)(
-    'leaves the screen beside a floating bar on the %s edge touchable',
-    async (side) => {
-      await render(<Example side={side} shape="floating" />);
-
-      expect(screen.getByTestId('bar-wrapper').props.pointerEvents).toBe('box-none');
-    },
-  );
-
   it('throws when a part is rendered outside a TabBar', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
@@ -106,26 +130,9 @@ describe('TabBar', () => {
 });
 
 describe('TabBarLabel', () => {
-  it('shows every label for labels "always"', async () => {
-    await render(<Example labels="always" />);
-
-    expect(classes('inbox-label')).not.toContain('opacity-0');
-    expect(emittedClasses(screen.getByText('Home').props.className)).not.toContain('opacity-0');
-  });
-
-  it('shows only the active label for labels "selected", and keeps the others as names', async () => {
-    await render(<Example labels="selected" />);
-
-    expect(emittedClasses(screen.getByText('Home').props.className)).not.toContain('opacity-0');
-    expect(classes('inbox-label')).toContain('opacity-0');
-    expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();
-  });
-
-  it('shows no label for labels "none", and keeps every item named', async () => {
+  it('keeps every item named by its label while the labels are hidden', async () => {
     await render(<Example labels="none" />);
 
-    expect(emittedClasses(screen.getByText('Home').props.className)).toContain('opacity-0');
-    expect(classes('inbox-label')).toContain('opacity-0');
     expect(screen.getByRole('tab', { name: 'Home' })).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();
   });

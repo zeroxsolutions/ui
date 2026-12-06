@@ -108,7 +108,7 @@ interface Team {
   plan: string;
 }
 
-function TeamSwitcher({ teams }: { teams: Team[] }): ReactNode {
+function SidebarDemoTeamSwitcher({ teams }: { teams: Team[] }): ReactNode {
   const { isMobile } = useSidebar();
   const [activeTeam, setActiveTeam] = useState(teams[0]);
 
@@ -170,7 +170,7 @@ interface NavItem {
   items: { title: string }[];
 }
 
-function NavMainItem({ item }: { item: NavItem }): ReactNode {
+function SidebarDemoNavMainItem({ item }: { item: NavItem }): ReactNode {
   const [open, setOpen] = useState(item.isActive === true);
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
@@ -200,20 +200,20 @@ function NavMainItem({ item }: { item: NavItem }): ReactNode {
   );
 }
 
-function NavMain({ items }: { items: NavItem[] }): ReactNode {
+function SidebarDemoNavMain({ items }: { items: NavItem[] }): ReactNode {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Platform</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
-          <NavMainItem key={item.title} item={item} />
+          <SidebarDemoNavMainItem key={item.title} item={item} />
         ))}
       </SidebarMenu>
     </SidebarGroup>
   );
 }
 
-function NavProjects({ projects }: { projects: { name: string; icon: LucideIcon }[] }): ReactNode {
+function SidebarDemoNavProjects({ projects }: { projects: { name: string; icon: LucideIcon }[] }): ReactNode {
   const { isMobile, state } = useSidebar();
 
   // Upstream hides the group in a rail of icons.
@@ -269,7 +269,7 @@ function NavProjects({ projects }: { projects: { name: string; icon: LucideIcon 
   );
 }
 
-function UserAvatar({ name, avatar }: { name: string; avatar: string }): ReactNode {
+function SidebarDemoUserAvatar({ name, avatar }: { name: string; avatar: string }): ReactNode {
   return (
     <Avatar alt={name} className="h-8 w-8 rounded-lg">
       <AvatarImage source={{ uri: avatar }} />
@@ -280,7 +280,7 @@ function UserAvatar({ name, avatar }: { name: string; avatar: string }): ReactNo
   );
 }
 
-function NavUser({ user }: { user: typeof data.user }): ReactNode {
+function SidebarDemoNavUser({ user }: { user: typeof data.user }): ReactNode {
   const { isMobile } = useSidebar();
 
   return (
@@ -289,7 +289,7 @@ function NavUser({ user }: { user: typeof data.user }): ReactNode {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg">
-              <UserAvatar name={user.name} avatar={user.avatar} />
+              <SidebarDemoUserAvatar name={user.name} avatar={user.avatar} />
               <View className="flex-1">
                 <Text numberOfLines={1} className="leading-tight font-medium">
                   {user.name}
@@ -305,7 +305,7 @@ function NavUser({ user }: { user: typeof data.user }): ReactNode {
             <DropdownMenuGroup>
               <DropdownMenuLabel className="p-0 font-normal">
                 <View className="flex-row items-center gap-2 px-1 py-1.5">
-                  <UserAvatar name={user.name} avatar={user.avatar} />
+                  <SidebarDemoUserAvatar name={user.name} avatar={user.avatar} />
                   <View className="flex-1">
                     <Text numberOfLines={1} className="text-sm leading-tight font-medium">
                       {user.name}
@@ -353,7 +353,7 @@ function NavUser({ user }: { user: typeof data.user }): ReactNode {
   );
 }
 
-function Header(): ReactNode {
+function SidebarDemoHeader(): ReactNode {
   const { state, isMobile } = useSidebar();
   return (
     <View
@@ -376,19 +376,19 @@ function SidebarDemo(): ReactNode {
     <SidebarProvider className="border-border h-[560px] flex-none rounded-lg border">
       <Sidebar collapsible="icon">
         <SidebarHeader>
-          <TeamSwitcher teams={data.teams} />
+          <SidebarDemoTeamSwitcher teams={data.teams} />
         </SidebarHeader>
         <SidebarContent>
-          <NavMain items={data.navMain} />
-          <NavProjects projects={data.projects} />
+          <SidebarDemoNavMain items={data.navMain} />
+          <SidebarDemoNavProjects projects={data.projects} />
         </SidebarContent>
         <SidebarFooter>
-          <NavUser user={data.user} />
+          <SidebarDemoNavUser user={data.user} />
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <Header />
+        <SidebarDemoHeader />
       </SidebarInset>
     </SidebarProvider>
   );

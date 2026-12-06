@@ -16,3 +16,4 @@
 @import '../../../registry/styles/style-luma.css' layer(components);
 @import '../../../registry/styles/style-sera.css' layer(components);
 @import '../../../registry/styles/style-rhea.css' layer(components);
+@import './rail.css';

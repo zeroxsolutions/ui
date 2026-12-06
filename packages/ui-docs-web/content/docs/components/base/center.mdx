@@ -3,9 +3,13 @@ title: Center
 description: A box that centers its children on both axes, in block or inline flow, with its element swappable through render.
 ---
 
-<ComponentPreview name="center-demo" />
+<ExamplePreview name="center-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -50,7 +54,23 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="center" />
+
+The CLI writes `components/layout/center.tsx`, installs Utils, and adds `class-variance-authority`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { Center } from '@/components/layout/center';
@@ -63,7 +83,35 @@ import { Center } from '@/components/layout/center';
 The centring is fixed, unlike a plain flex box: reach for `flex items-center justify-center` directly
 when the caller needs to change the alignment itself.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="center-demo" />
+
+```tsx
+import { Center } from '@/components/layout/center';
+```
+
+```tsx
+<Center className="h-32">
+  <Text>Centered content</Text>
+</Center>
+```
+
+The centring is fixed, unlike a plain View: reach for `flex-row items-center justify-center` directly when the
+caller needs to change the alignment itself. Its text goes in a [Text](/docs/components/base/text?platform=react-native), as any
+View's does.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### Center
 
@@ -81,3 +129,35 @@ over block flow, and `render` swaps the element, whose semantics are then the ca
 ### centerVariants
 
 The `inline` variant: `false` (the default) renders `flex`, `true` renders `inline-flex`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### Center
+
+Takes every prop of React Native's `View`, plus:
+
+| Prop     | Type                                               | Default |
+| -------- | -------------------------------------------------- | ------- |
+| `inline` | `boolean`                                          | `false` |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | -       |
+
+It lays its children out in a row, as the web's flex box does. Size, spacing and placement (`h-32`, `gap-2`) come
+from `className`; `inline` keeps the box to its content's width rather than stretching across its parent.
+`render` draws its element in place of the View, such as a `<Pressable />`, given Center's props under its own and
+its classes after Center's; a function is called with those props and `{ slot: 'center' }`. The element's
+semantics are then the caller's.
+
+### centerVariants
+
+The `inline` variant: `false` (the default) renders `flex`, `true` renders `flex self-start`.
+
+### Differences from the web
+
+- A device has no inline flow, so `inline` keeps the box to its content's width, which is what the web's
+  `inline-flex` changes in a block, instead of placing it in a line of text.
+
+</PlatformTab>
+
+</PlatformTabs>

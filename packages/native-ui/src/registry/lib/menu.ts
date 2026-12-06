@@ -79,7 +79,7 @@ interface PressClosing {
  */
 function pressClosing(
   closeOnClick: boolean,
-  onPress: ((event: GestureResponderEvent) => void) | undefined,
+  onPress: ((event: GestureResponderEvent) => void) | null | undefined,
   close: () => void,
 ): PressClosing {
   return {

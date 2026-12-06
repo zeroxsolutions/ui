@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@rn-primitives/dialog';
 import { X } from 'lucide-react-native';
-import { createContext, useContext, useId, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated';
 import { usePresence } from '../lib/motion';
@@ -142,14 +142,14 @@ function DialogContent({
   );
 }
 
-type DialogHeaderProps = ComponentProps<typeof View>;
+type DialogHeaderProps = ComponentPropsWithRef<typeof View>;
 
 /** The top of a DialogContent, holding its DialogTitle and DialogDescription. */
 function DialogHeader({ className, ...props }: DialogHeaderProps): ReactNode {
   return <View className={cn('flex-col cn-dialog-header', className)} {...props} />;
 }
 
-type DialogFooterProps = ComponentProps<typeof View> & {
+type DialogFooterProps = ComponentPropsWithRef<typeof View> & {
   /** Adds an outline Close button after the children. */
   showCloseButton?: boolean;
 };
@@ -170,7 +170,7 @@ function DialogFooter({ className, showCloseButton = false, children, ...props }
   );
 }
 
-type DialogTitleProps = ComponentProps<typeof Text>;
+type DialogTitleProps = ComponentPropsWithRef<typeof Text>;
 
 /** The Dialog's heading, which names its content. */
 function DialogTitle({ className, ...props }: DialogTitleProps): ReactNode {
@@ -186,7 +186,7 @@ function DialogTitle({ className, ...props }: DialogTitleProps): ReactNode {
   return <Text role="heading" nativeID={titleId} className={classes} {...props} />;
 }
 
-type DialogDescriptionProps = ComponentProps<typeof Text>;
+type DialogDescriptionProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted text under a DialogTitle saying what the Dialog is for; on the web it describes the content. */
 function DialogDescription({ className, ...props }: DialogDescriptionProps): ReactNode {

@@ -1,7 +1,7 @@
 /**
  * The styles the preview draws, and the emitted sources of each, which Metro, Tailwind and the Expo
  * config read. One bundle holds every style: the web export takes the style from the page's address,
- * and a native update from `PREVIEW_STYLE`, which the app config writes into the update's manifest.
+ * and a native run from `PREVIEW_STYLE`, which the app config writes into `extra`.
  */
 const { readFileSync } = require('node:fs');
 const { dirname, join } = require('node:path');

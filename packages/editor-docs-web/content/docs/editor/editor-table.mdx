@@ -1,9 +1,9 @@
 ---
 title: Editor Table
-description: A table with header cells, resizable columns and selectable cells.
+description: A table with header cells and selectable cells, its columns sized as shares of the table by dragging a border, and a full width toggle.
 ---
 
-<ComponentPreview name="editor-table-demo" />
+<ExamplePreview name="editor-table-demo" />
 
 ## Installation
 
@@ -35,13 +35,13 @@ pnpm dlx shadcn@latest add @zui/document-editor
 <Step>Install the packages it imports.</Step>
 
 ```bash
-pnpm add @tiptap/extension-table @zeroxsolutions/editor-core
+pnpm add @tiptap/extension-table @tiptap/react @zeroxsolutions/editor-core
 ```
 
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add @zui/lucide-table-icon
+pnpm dlx shadcn@latest add @zui/editor-layout @zui/lucide-table-icon
 ```
 
 <Step>Copy the files into your project.</Step>
@@ -52,6 +52,24 @@ pnpm dlx shadcn@latest add @zui/lucide-table-icon
   name="editor-table"
   file="registry/bases/base-ui/editor/document/features/table/table.tsx"
   title="components/editor/document/features/table/table.tsx"
+/>
+
+<ComponentSource
+  name="editor-table"
+  file="registry/bases/base-ui/editor/document/features/table/table-block.tsx"
+  title="components/editor/document/features/table/table-block.tsx"
+/>
+
+<ComponentSource
+  name="editor-table"
+  file="registry/bases/base-ui/editor/document/features/table/table-borders.tsx"
+  title="components/editor/document/features/table/table-borders.tsx"
+/>
+
+<ComponentSource
+  name="editor-table"
+  file="registry/bases/base-ui/editor/document/features/table/table-widths.ts"
+  title="components/editor/document/features/table/table-widths.ts"
 />
 
 <Step>Add its styles to your global CSS.</Step>
@@ -96,6 +114,12 @@ pnpm dlx shadcn@latest add @zui/lucide-table-icon
     pointer-events: none;
   }
 }
+.document-editor [data-slot='table'][data-sized] table {
+  table-layout: fixed;
+}
+.document-editor .ProseMirror[contenteditable='true'] > * > [data-slot='table'][data-width='full'] {
+  margin-inline: -3rem;
+}
 ```
 
 <Step>Update the import paths to match your project.</Step>
@@ -113,20 +137,22 @@ import type { DocJSON, IEditor } from '@zeroxsolutions/editor-core/document/core
 
 import { table } from '@/components/editor/document/features/table';
 import { standardKit } from '@/components/editor/document/features/standard';
-import { Editor } from '@/components/editor/document/react';
+import { DocumentEditor } from '@/components/editor/document/react';
 ```
 
 ```tsx
 const features = [standardKit(), table()];
 
 function NotesEditor({ content }: { content: DocJSON }) {
-  return <Editor features={features} content={content} />;
+  return <DocumentEditor features={features} content={content} />;
 }
 ```
 
 `table` adds tables of header and body cells, with columns that resize by dragging and cells that select as a range. Its slash item is "Table" and its command `insertTable` inserts a table of two rows and two columns.
 
-Run the command on the editor that `Editor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
+A column's width is stored as its share of the table, `columnWidths`, never in pixels. Dragging a border, or its arrow keys, moves it by a twentieth of the table, and no column gets narrower than its cell's padding and one letter where the table is drawn. A table stored, imported or pasted with pixel `colwidth`s opens with the same proportions as shares. The table's toolbar holds Full width, which reaches past the text to the editor's edges; the email editor offers none. [Editor Layout](/docs/editor/editor-layout) describes the model.
+
+Run the command on the editor that `DocumentEditor` hands to `onReady`, as [Document Editor](/docs/editor/document-editor) shows:
 
 ```tsx
 function insert(editor: IEditor) {
@@ -134,4 +160,4 @@ function insert(editor: IEditor) {
 }
 ```
 
-The `Viewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.
+The `DocumentViewer` draws the same block, with the same feature in its `features`, wherever a stored document is only read.

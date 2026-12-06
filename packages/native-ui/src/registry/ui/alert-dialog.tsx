@@ -7,6 +7,7 @@ import {
   useContext,
   useId,
   type ComponentProps,
+  type ComponentPropsWithRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -146,7 +147,7 @@ function AlertDialogContent({ className, size = 'default', portalHost, ...props 
   );
 }
 
-type AlertDialogHeaderProps = ComponentProps<typeof View>;
+type AlertDialogHeaderProps = ComponentPropsWithRef<typeof View>;
 
 /** The top of an AlertDialogContent, centring its AlertDialogMedia, AlertDialogTitle and AlertDialogDescription. */
 function AlertDialogHeader({ className, ...props }: AlertDialogHeaderProps): ReactNode {
@@ -158,7 +159,7 @@ function AlertDialogHeader({ className, ...props }: AlertDialogHeaderProps): Rea
   );
 }
 
-type AlertDialogFooterProps = ComponentProps<typeof View>;
+type AlertDialogFooterProps = ComponentPropsWithRef<typeof View>;
 
 /**
  * The bottom of an AlertDialogContent, holding its AlertDialogCancel and AlertDialogAction. It stacks them
@@ -185,7 +186,7 @@ function AlertDialogFooter({ className, children, ...props }: AlertDialogFooterP
   );
 }
 
-type AlertDialogMediaProps = ComponentProps<typeof View>;
+type AlertDialogMediaProps = ComponentPropsWithRef<typeof View>;
 
 /** A square tile above the title holding an icon, such as the action's subject. */
 function AlertDialogMedia({ className, ...props }: AlertDialogMediaProps): ReactNode {
@@ -196,7 +197,7 @@ function AlertDialogMedia({ className, ...props }: AlertDialogMediaProps): React
   );
 }
 
-type AlertDialogTitleProps = ComponentProps<typeof Text>;
+type AlertDialogTitleProps = ComponentPropsWithRef<typeof Text>;
 
 /** The AlertDialog's heading, which names its content. */
 function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps): ReactNode {
@@ -213,7 +214,7 @@ function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps): React
   );
 }
 
-type AlertDialogDescriptionProps = ComponentProps<typeof Text>;
+type AlertDialogDescriptionProps = ComponentPropsWithRef<typeof Text>;
 
 /** The muted text under an AlertDialogTitle saying what is at stake; on the web it describes the content. */
 function AlertDialogDescription({ className, ...props }: AlertDialogDescriptionProps): ReactNode {

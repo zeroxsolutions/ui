@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { MermaidEditor } from '@/registry/bases/base-ui/editor/mermaid/react/editor';
+import { MermaidEditor } from '@/registry/bases/base-ui/editor/mermaid/react/mermaid-editor';
 
 const source = `flowchart LR
   Hanoi --> Ninh_Binh --> Hue --> Hoi_An --> Saigon`;

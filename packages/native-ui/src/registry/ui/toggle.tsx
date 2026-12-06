@@ -8,7 +8,7 @@ import { TextClassContext } from './text';
 // A `cn-<slot>` token stands for that slot's view classes, `cn-<slot>/text` and `cn-<slot>/icon`
 // for its text and icon classes, and `cn-<slot>@<state>` for the classes the style puts behind that state;
 // the registry build replaces each with the classes translated for the target engine.
-const toggleVariants = cva('flex-row items-center justify-center disabled:opacity-50 cn-toggle', {
+const toggleVariants = cva('flex-row items-center justify-center cn-toggle', {
   variants: {
     variant: {
       default: 'cn-toggle-variant-default',
@@ -21,6 +21,11 @@ const toggleVariants = cva('flex-row items-center justify-center disabled:opacit
     },
     pressed: {
       true: 'cn-toggle@pressed',
+      false: '',
+    },
+    // On the web one engine compiles `disabled:` to `:disabled`, which a Pressable's div never matches.
+    disabled: {
+      true: 'opacity-50',
       false: '',
     },
   },
@@ -61,7 +66,11 @@ function Toggle({
     <TextClassContext.Provider value="cn-toggle/text">
       <IconClassContext.Provider value="cn-toggle/icon">
         <TogglePrimitive.Root
-          className={cn(toggleVariants({ variant, size, pressed }), invalid && 'cn-toggle@invalid', className)}
+          className={cn(
+            toggleVariants({ variant, size, pressed, disabled: disabled === true }),
+            invalid && 'cn-toggle@invalid',
+            className,
+          )}
           pressed={pressed}
           disabled={disabled}
           aria-invalid={invalid}

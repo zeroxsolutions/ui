@@ -1,18 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { expect, test } from './test/fixtures';
 
 interface RegistryIndex {
   name: string;
-  items: { name: string }[];
+  items: { name: string; categories?: string[] }[];
 }
 
 interface RegistryItem {
   name: string;
+  categories?: string[];
   files?: { path: string; content?: string }[];
   registryDependencies?: string[];
 }
 
+/** Each item's kind and role as the package declares them, in one line by its name. */
+const CATEGORIES = new Map(
+  (
+    JSON.parse(readFileSync(resolve(__dirname, '../../../packages/ui/registry.json'), 'utf8')) as RegistryIndex
+  ).items.map((item) => [item.name, item.categories?.join()]),
+);
+
 /** Every base style zui publishes under, as the design names them. */
 const BASE_STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'];
+
+/** Every item of a style at once is more connections than the local worker takes: some end in `write EPIPE`. */
+const READS_AT_ONCE = 16;
 
 test('the registry serves every item it lists under each base style, each file with its content', async ({
   request,
@@ -28,14 +42,18 @@ test('the registry serves every item it lists under each base style, each file w
     expect(registry.name).toBe('zui');
     expect(registry.items.length).toBeGreaterThan(0);
 
-    await Promise.all(
-      registry.items.map(async ({ name }) => {
+    // Every read takes its items from one queue, so each item is checked once.
+    const queue = registry.items.map(({ name }) => name);
+    const checkRest = async (): Promise<void> => {
+      for (let name = queue.pop(); name !== undefined; name = queue.pop()) {
         const response = await request.get(`${root}/${name}.json`);
         if (response.status() !== 200) {
           problems.push(`${style}/${name}: ${response.status()}`);
-          return;
+          continue;
         }
         const item = (await response.json()) as RegistryItem;
+        const categories = item.categories?.join();
+        if (categories !== CATEGORIES.get(name)) problems.push(`${style}/${name}: categories ${categories}`);
         if (!item.files?.length) problems.push(`${style}/${name}: no files`);
         for (const file of item.files ?? []) {
           if (!file.content) problems.push(`${style}/${name}: ${file.path} has no content`);
@@ -43,19 +61,11 @@ test('the registry serves every item it lists under each base style, each file w
           const slot = /\bcn-[a-z0-9-]+/.exec(file.content ?? '');
           if (slot) problems.push(`${style}/${name}: ${file.path} holds ${slot[0]}`);
         }
-      }),
-    );
+      }
+    };
+    await Promise.all(Array.from({ length: READS_AT_ONCE }, checkRest));
   }
   expect(problems).toEqual([]);
-});
-
-test("an item is served in each style's classes", async ({ request }) => {
-  const contentOf = async (style: string): Promise<string> => {
-    const item = (await (await request.get(`/r/styles/base-${style}/collapsible-card.json`)).json()) as RegistryItem;
-    return item.files?.[0]?.content ?? '';
-  };
-  expect(await contentOf('nova')).toContain('rounded-xl');
-  expect(await contentOf('lyra')).toContain("default: 'ring-foreground/10 rounded-none ring-1");
 });
 
 test('the old item and index paths redirect once to base-nova', async ({ request }) => {

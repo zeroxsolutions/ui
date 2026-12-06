@@ -5,8 +5,8 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 
 /**
- * The hero's background: a slow field of the logo's modules drawn with WebGL. It fills its positioned
- * parent behind the parent's content. Once the page is idle it loads the field's code as its own chunk
+ * The hero's background: a slow field of the logo's modules drawn with WebGL. It fills its parent, which
+ * the hero places behind its content. Once the page is idle it loads the field's code as its own chunk
  * and starts it; the field settles within five seconds and stops. Under reduced motion, without WebGL
  * or before it starts, it is an empty layer over the page's own background, so nothing moves and
  * nothing breaks.
@@ -47,7 +47,7 @@ function HomeShader({ className, ...props }: ComponentProps<'div'>): ReactNode {
       ref={host}
       aria-hidden
       data-slot="home-shader"
-      className={cn('text-foreground pointer-events-none absolute inset-0 -z-10', className)}
+      className={cn('text-foreground pointer-events-none size-full', className)}
       {...props}
     >
       <canvas ref={canvas} className="block size-full" />

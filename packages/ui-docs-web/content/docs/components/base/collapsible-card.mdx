@@ -3,9 +3,13 @@ title: Collapsible Card
 description: A collapsible card with a header and body, open by default, on a card, muted or plain surface.
 ---
 
-<ComponentPreview name="collapsible-card-demo" />
+<ExamplePreview name="collapsible-card-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -38,9 +42,9 @@ pnpm add class-variance-authority
 pnpm dlx shadcn@latest add button collapsible utils @zui/lucide-chevron-down-icon
 ```
 
-<Step>Copy the component into `components/layout/collapsible-card.tsx`.</Step>
+<Step>Copy the component into `components/general/collapsible-card.tsx`.</Step>
 
-<ComponentSource name="collapsible-card" title="components/layout/collapsible-card.tsx" />
+<ComponentSource name="collapsible-card" title="components/general/collapsible-card.tsx" />
 
 <Step>Copy the reduced-motion hook into `hooks/use-prefers-reduced-motion.ts`.</Step>
 
@@ -58,7 +62,26 @@ pnpm dlx shadcn@latest add button collapsible utils @zui/lucide-chevron-down-ico
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="collapsible-card" />
+
+The CLI writes `components/general/collapsible-card.tsx`, installs [Button](/docs/components/base/button?platform=react-native),
+[Collapsible](/docs/components/base/collapsible?platform=react-native), [Icon](/docs/components/base/icon?platform=react-native),
+[Text](/docs/components/base/text?platform=react-native), Text children and Utils, and adds `class-variance-authority` and
+`lucide-react-native`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -68,7 +91,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/components/layout/collapsible-card';
+} from '@/components/general/collapsible-card';
 ```
 
 ```tsx
@@ -85,6 +108,42 @@ import {
 
 Use it for a card whose body the reader can hide, such as a code block's wrapper or a preview pane.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="collapsible-card-demo" />
+
+```tsx
+import {
+  CollapsibleCard,
+  CollapsibleCardActions,
+  CollapsibleCardContent,
+  CollapsibleCardHeader,
+  CollapsibleCardTitle,
+  CollapsibleCardTrigger,
+} from '@/components/general/collapsible-card';
+```
+
+```tsx
+<CollapsibleCard>
+  <CollapsibleCardHeader>
+    <CollapsibleCardTitle>Layers</CollapsibleCardTitle>
+    <CollapsibleCardActions>
+      <CollapsibleCardTrigger />
+    </CollapsibleCardActions>
+  </CollapsibleCardHeader>
+  <CollapsibleCardContent className="p-3">Background, shadow, text</CollapsibleCardContent>
+</CollapsibleCard>
+```
+
+Use it for a card whose body the reader can hide, such as a code block's wrapper or a preview pane. A string
+title or body is set in a Text for you.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
 
 ```text
@@ -98,9 +157,33 @@ CollapsibleCard
 
 ## Variants
 
-<ComponentPreview name="collapsible-card-variants" />
+<PlatformTabs>
+
+<PlatformTab platform="react">
+
+<ExamplePreview name="collapsible-card-variants" />
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+```tsx
+<CollapsibleCard variant="muted">...</CollapsibleCard>
+```
+
+`default` draws the card surface, its hairline as a border; `muted` a borderless fill for a block nested in
+another card; `plain` no surface and a rule underneath, for a titled group of rows in a panel, with a narrower
+header; `flush` no surface at all, for a block filling a surface its container draws.
+
+</PlatformTab>
+
+</PlatformTabs>
 
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### CollapsibleCard
 
@@ -153,3 +236,64 @@ a text body takes `p-3`, the small card's spacing, and a `CodeCardContent` pads 
 
 The `variant` variant: `default` (the default) adds the card ring and surface, `muted` a borderless muted
 fill, `plain` a bottom border only, `flush` no surface classes at all.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### CollapsibleCard
+
+Takes every prop of [Collapsible](/docs/components/base/collapsible?platform=react-native), plus:
+
+| Prop      | Type                                         | Default     |
+| --------- | -------------------------------------------- | ----------- |
+| `variant` | `'default' \| 'muted' \| 'plain' \| 'flush'` | `'default'` |
+
+`default` and `muted` rule the body off from the header, on the body, so the header keeps its height as the card
+opens and closes. It opens by default (`defaultOpen` defaults to `true`, rather than Collapsible's own `false`),
+and follows `open` when given it; each press is reported through `onOpenChange`.
+
+### CollapsibleCardHeader
+
+Takes every prop of React Native's `View`. The row above the body: a title, and the actions pushed to the far end
+when it holds a `CollapsibleCardActions`.
+
+### CollapsibleCardTitle
+
+Takes every prop of React Native's `View`. The header's muted title, as tall as the style's icon button, so the
+header is one height whether or not it holds actions. An [Icon](/docs/components/base/icon?platform=react-native) in it with no
+size of its own is drawn at the style's size as its leading icon.
+
+### CollapsibleCardActions
+
+Takes every prop of React Native's `View`. The header's trailing controls, such as a
+[Copy button](/docs/components/base/copy-button?platform=react-native) and the `CollapsibleCardTrigger`.
+
+### CollapsibleCardTrigger
+
+Takes every prop of [Button](/docs/components/base/button?platform=react-native), drawn as a ghost icon-sized Button, and is
+announced as a button with its expanded state. Its default content is a chevron, pointing up while the body is
+open. `children` replace the chevron, and text in them names the button; without text, as with the chevron or an
+icon alone, it is named "Toggle content" unless an `aria-label` is given.
+
+### CollapsibleCardContent
+
+Takes every prop of [CollapsibleContent](/docs/components/base/collapsible?platform=react-native). The body that the trigger
+opens and closes; unmounted while closed unless `keepMounted`. It pads nothing: a text body takes `p-3`, the
+small card's spacing.
+
+### collapsibleCardVariants
+
+The `variant` variant: `default` (the default) adds the card surface, `muted` a borderless muted fill, `plain` a
+bottom border only, `flush` no surface classes at all.
+
+### Differences from the web
+
+- The chevron is a static icon that points down or up; the web's turns over and plays while the trigger is
+  hovered or focused, which a phone has not.
+- The web's `data-slot` and `data-variant` attributes are not set; a View takes no data attributes, so the
+  parts read the variant from the card instead.
+
+</PlatformTab>
+
+</PlatformTabs>

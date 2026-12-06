@@ -17,7 +17,7 @@ import type { NodeSpec, NodeViewRenderer, NodeViewProps } from '@zeroxsolutions/
  * from editor-core so core imports no `@tiptap/react`.
  */
 export function buildNodeViewComponent(spec: NodeSpec): unknown {
-  function EditorNodeView(engineProps: EngineNodeViewProps): ReactNode {
+  function NodeViewAdapter(engineProps: EngineNodeViewProps): ReactNode {
     const engine = engineProps.editor;
     const facade = facadeFor(engine as unknown as EngineHandle);
     // The engine draws a node view again only when its node changes; `setEditable` emits `update` instead.
@@ -42,15 +42,20 @@ export function buildNodeViewComponent(spec: NodeSpec): unknown {
       editable,
       editor: facade as NodeViewProps['editor'],
       deleteNode: () => engineProps.deleteNode(),
+      getPos: () => engineProps.getPos(),
       children: spec.content ? <NodeViewContent /> : undefined,
     };
     return (
-      <NodeViewWrapper as={spec.group === 'inline' ? 'span' : 'div'} data-type={spec.name}>
+      <NodeViewWrapper
+        data-slot="node-view-adapter"
+        as={spec.group === 'inline' ? 'span' : 'div'}
+        data-type={spec.name}
+      >
         {spec.render?.(props) as ReactNode}
       </NodeViewWrapper>
     );
   }
-  return EditorNodeView;
+  return NodeViewAdapter;
 }
 
 /**
@@ -63,6 +68,22 @@ export function createNodeViewRenderer(): NodeViewRenderer {
   return (spec, opts) =>
     ReactNodeViewRenderer(
       buildNodeViewComponent(spec) as Parameters<typeof ReactNodeViewRenderer>[0],
-      opts.as === 'span' ? ({ as: 'span' } as Parameters<typeof ReactNodeViewRenderer>[1]) : undefined,
+      {
+        ...(opts.as === 'span' ? { as: 'span' } : {}),
+        attrs: dataAttributes,
+      } as Parameters<typeof ReactNodeViewRenderer>[1],
     );
+}
+
+/**
+ * The node's `data-*` HTML attributes, which a React node view's host otherwise never carries, so one a feature
+ * adds to another's node (a profile's `data-align`) reaches the styles. The node's own attributes are left off
+ * the host: one can hold a whole block's text, such as a code block's.
+ */
+function dataAttributes({ HTMLAttributes }: { HTMLAttributes: Record<string, unknown> }): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(HTMLAttributes)
+      .filter(([name, value]) => name.startsWith('data-') && value != null)
+      .map(([name, value]) => [name, String(value)]),
+  );
 }

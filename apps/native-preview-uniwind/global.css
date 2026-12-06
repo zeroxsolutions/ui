@@ -11,3 +11,12 @@
 @source '../../packages/native-ui/dist/src/uniwind-rhea';
 @source '../../packages/native-ui/dist/src/uniwind-sera';
 @source '../../packages/native-ui/src/preview';
+/* The web editor a DOM component draws, whose classes the web's sheets draw. */
+@source not '../../packages/native-ui/dist/src/uniwind-vega/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-luma/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-lyra/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-maia/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-mira/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-nova/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-rhea/components/editor/web';
+@source not '../../packages/native-ui/dist/src/uniwind-sera/components/editor/web';

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Sigma } from 'lucide-react';
 import { SigmaIcon } from '@/registry/bases/base-ui/icons/lucide/sigma-icon';
 import { CheckIcon } from '@/registry/bases/base-ui/icons/lucide/check-icon';
@@ -9,7 +9,8 @@ import { OmegaIcon } from '@/registry/bases/base-ui/icons/lucide/omega-icon';
 import { PencilLineIcon } from '@/registry/bases/base-ui/icons/lucide/pencil-line-icon';
 import { RadicalIcon } from '@/registry/bases/base-ui/icons/lucide/radical-icon';
 import { XIcon } from '@/registry/bases/base-ui/icons/lucide/x-icon';
-import { ChromeControl, ChromeIcon, useChromeActive } from '../../ui/chrome-icon';
+import { ChromeControl } from '../../ui/chrome-control';
+import { ChromeIcon, useChromeActive } from '../../ui/chrome-icon';
 import katex from 'katex';
 import { z } from 'zod';
 import { Button } from '@/registry/bases/base-ui/ui/button';
@@ -22,7 +23,7 @@ import {
   CollapsibleCardHeader,
   CollapsibleCardTitle,
   CollapsibleCardTrigger,
-} from '@/registry/bases/base-ui/components/layout/collapsible-card';
+} from '@/registry/bases/base-ui/components/general/collapsible-card';
 import {
   InputGroup,
   InputGroupAddon,
@@ -32,13 +33,12 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/registry/bases/base-ui/ui/popover';
 import { Separator } from '@/registry/bases/base-ui/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/registry/bases/base-ui/ui/tabs';
-import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { defineFeature, type EditorFeature, type NodeCodec } from '@zeroxsolutions/editor-core/document/core/index';
 import type { NodeViewProps } from '@zeroxsolutions/editor-core/document/core/index';
 import { CodeMirrorPane } from '../../../shared/code-mirror/index';
-import { FormulaPreview } from '../../../math/react/preview';
-import { FormulaViewer } from '../../../math/react/viewer';
-import { MathPalette } from '../../../math/react/palette';
+import { MathPalette } from '../../../math/react/math-palette';
+import { MathPreview } from '../../../math/react/math-preview';
+import { MathViewer } from '../../../math/react/math-viewer';
 
 /**
  * Inline + block **math**, rendered with **KaTeX**. The node contract is
@@ -68,17 +68,13 @@ const mathAttrs = z.object({
 });
 type MathAttrs = z.infer<typeof mathAttrs>;
 
-/** Wrapper classes shared by the `toReact` codecs so the static export matches the view. */
-const MATH_BLOCK_WRAPPER = 'my-4 overflow-x-auto bg-muted/40 p-3 text-center';
-const MATH_INLINE_WRAPPER = 'inline-block align-middle';
-
 /**
  * The inline popover body: a compact LaTeX input with palette/commit/cancel
  * controls in an `InputGroup` addon and a one-line live preview. Enter commits,
  * Escape cancels. The palette inserts at the input caret (a template lands the
  * caret in its first hole via `caretOffset`).
  */
-function MathInlineForm({
+function MathForm({
   initialLatex,
   onCommit,
   onCancel,
@@ -86,7 +82,8 @@ function MathInlineForm({
   initialLatex: string;
   onCommit: (latex: string) => void;
   onCancel: () => void;
-}) {
+}): ReactNode {
+  const inputId = useId();
   const [draft, setDraft] = useState(initialLatex);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaret = useRef<number | null>(null);
@@ -124,16 +121,19 @@ function MathInlineForm({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div data-slot="math-form" className="flex flex-col gap-2">
       <InputGroup>
+        <label htmlFor={inputId} className="sr-only">
+          Inline LaTeX
+        </label>
         <InputGroupInput
+          id={inputId}
           ref={inputRef}
           autoFocus
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder="LaTeX formula"
-          aria-label="Inline LaTeX"
         />
         <InputGroupAddon align="inline-end">
           <MathPalette
@@ -159,7 +159,7 @@ function MathInlineForm({
           />
         </InputGroupAddon>
       </InputGroup>
-      <FormulaPreview source={draft} displayMode={false} compact />
+      <MathPreview source={draft} displayMode={false} compact />
     </div>
   );
 }
@@ -168,13 +168,13 @@ function MathInlineForm({
  * The inline math node view. Read-only renders the real formula (no edit
  * affordance); editable is click-to-edit into a `Popover` anchored to the formula.
  */
-export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>) {
+function MathInline({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>): ReactNode {
   const [editing, setEditing] = useState(false);
 
   if (!editable) {
     return (
-      <span data-math="inline" className={MATH_INLINE_WRAPPER} contentEditable={false}>
-        <FormulaViewer source={attrs.latex} displayMode={false} />
+      <span data-slot="math-inline" data-math="inline" className="inline-block align-middle" contentEditable={false}>
+        <MathViewer source={attrs.latex} displayMode={false} />
       </span>
     );
   }
@@ -184,22 +184,21 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
       <PopoverTrigger
         render={<span />}
         nativeButton={false}
+        data-slot="math-inline"
         data-math="inline"
         contentEditable={false}
-        className={cn(
-          'cn-editor-inline hover:bg-muted inline-block cursor-pointer align-middle',
-          selected && 'ring-ring ring-2',
-        )}
+        data-selected={selected ? '' : undefined}
+        className="cn-editor-inline cn-editor-selection hover:bg-muted inline-block cursor-pointer align-middle"
         onMouseDown={(event) => event.stopPropagation()}
       >
         {attrs.latex ? (
-          <FormulaViewer source={attrs.latex} displayMode={false} />
+          <MathViewer source={attrs.latex} displayMode={false} />
         ) : (
           <span className="text-muted-foreground text-sm italic">empty formula</span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 p-2">
-        <MathInlineForm
+      <PopoverContent align="start" className="w-80">
+        <MathForm
           initialLatex={attrs.latex}
           onCommit={(latex) => {
             if (latex !== attrs.latex) updateAttrs({ latex });
@@ -216,13 +215,13 @@ export function MathInlineView({ attrs, updateAttrs, editable, selected }: NodeV
  * The block math node view. Read-only is a design-system `Card` holding the real
  * formula; editable composes the shared `CollapsibleCard`/`Tabs` chrome.
  */
-export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>) {
+function MathBlock({ attrs, updateAttrs, editable, selected }: NodeViewProps<MathAttrs>): ReactNode {
   const insert = useChromeActive();
   if (!editable) {
     return (
-      <Card size="sm" className="my-4" data-math="block" contentEditable={false}>
+      <Card data-slot="math-block" size="sm" className="my-4" data-math="block" contentEditable={false}>
         <CardContent>
-          <FormulaViewer source={attrs.latex} />
+          <MathViewer source={attrs.latex} />
         </CardContent>
       </Card>
     );
@@ -234,14 +233,16 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
 
   return (
     <CollapsibleCard
+      data-slot="math-block"
       variant="muted"
       data-math="block"
       contentEditable={false}
       onMouseDown={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
-      className={cn('my-4', selected && 'ring-ring ring-2')}
+      data-selected={selected ? '' : undefined}
+      className="cn-editor-selection my-4"
     >
-      <Tabs defaultValue={initialTab} className="gap-0">
+      <Tabs defaultValue={initialTab} className="contents">
         <CollapsibleCardHeader>
           <CollapsibleCardTitle>
             <Sigma className="shrink-0" />
@@ -266,8 +267,10 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
             down an in-flight render. */}
         <CollapsibleCardContent keepMounted>
           <Separator />
-          <TabsContent value="view" className="p-2">
-            <FormulaPreview source={attrs.latex} />
+          <TabsContent value="view">
+            <div className="p-2">
+              <MathPreview source={attrs.latex} />
+            </div>
           </TabsContent>
           <TabsContent value="edit" className="flex flex-col">
             <div className="flex items-center justify-end px-2 pt-2">
@@ -282,6 +285,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
               />
             </div>
             <CodeMirrorPane
+              label="LaTeX source"
               value={attrs.latex}
               onValueChange={(latex) => updateAttrs({ latex })}
               language="latex"
@@ -290,7 +294,7 @@ export function MathBlockView({ attrs, updateAttrs, editable, selected }: NodeVi
             />
             <Separator />
             <div className="p-2">
-              <FormulaPreview source={attrs.latex} />
+              <MathPreview source={attrs.latex} />
             </div>
           </TabsContent>
         </CollapsibleCardContent>
@@ -331,7 +335,7 @@ const mathInlineCodec: NodeCodec<MathAttrs> = {
     return (
       <span
         data-math-inline
-        className={MATH_INLINE_WRAPPER}
+        className="inline-block align-middle"
         dangerouslySetInnerHTML={{
           __html: katex.renderToString(latex, { throwOnError: false }),
         }}
@@ -366,7 +370,7 @@ const mathBlockCodec: NodeCodec<MathAttrs> = {
     return (
       <div
         data-math-block
-        className={cn('cn-editor-block', MATH_BLOCK_WRAPPER)}
+        className="cn-editor-block cn-editor-formula my-4 overflow-x-auto text-center"
         dangerouslySetInnerHTML={{
           __html: katex.renderToString(latex, {
             throwOnError: false,
@@ -382,7 +386,7 @@ const mathBlockCodec: NodeCodec<MathAttrs> = {
   fromMarkdown: () => null,
 };
 
-export function math(): EditorFeature {
+function math(): EditorFeature {
   return defineFeature({
     id: 'math',
     nodes: [
@@ -392,7 +396,7 @@ export function math(): EditorFeature {
         atom: true,
         selectable: true,
         attrs: mathAttrs,
-        render: MathInlineView,
+        render: MathInline,
       },
       {
         name: 'mathBlock',
@@ -401,7 +405,7 @@ export function math(): EditorFeature {
         selectable: true,
         draggable: true,
         attrs: mathAttrs,
-        render: MathBlockView,
+        render: MathBlock,
       },
     ],
     codecs: [mathInlineCodec as NodeCodec, mathBlockCodec as NodeCodec],
@@ -449,3 +453,5 @@ export function math(): EditorFeature {
     ],
   });
 }
+
+export { MathBlock, MathInline, math };

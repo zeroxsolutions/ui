@@ -3,9 +3,13 @@ title: Data Table Column Header
 description: A @tanstack/react-table column's sort-and-hide menu, taking the column directly rather than a shared table instance.
 ---
 
-<ComponentPreview name="data-table-column-header-demo" />
+<ExamplePreview name="data-table-column-header-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -52,7 +56,26 @@ pnpm dlx shadcn@latest add button dropdown-menu utils @zui/lucide-arrow-down-ico
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="data-table-column-header" />
+
+The CLI writes `components/data-display/data-table-column-header.tsx`, installs
+[Button](/docs/components/base/button?platform=react-native), [Dropdown menu](/docs/components/base/dropdown-menu?platform=react-native),
+[Icon](/docs/components/base/icon?platform=react-native), Text children and Utils, and adds `@tanstack/react-table` and
+`lucide-react-native`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import {
@@ -72,7 +95,7 @@ It takes the column directly, since column defs live outside the render tree, as
 {
   accessorKey: 'name',
   header: ({ column }) => (
-    <DataTableColumnHeader column={column}>
+    <DataTableColumnHeader column={column} className="-ml-2.5">
       <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
       <DataTableColumnHeaderContent>
         <DataTableColumnHeaderSortAscending />
@@ -84,11 +107,71 @@ It takes the column directly, since column defs live outside the render tree, as
 }
 ```
 
+The trigger's button insets its title, and `-ml-2.5` lines the title up with the column's cells.
+
 A column that neither sorts nor hides takes its title as plain `children`, with no menu. The sort actions and the
 trigger's sort icon call `rowSortingFeature`'s APIs and Hide calls `columnVisibilityFeature`'s, so the column's
 table registers the features its menu uses.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="data-table-column-header-demo" />
+
+```tsx
+import {
+  DataTableColumnHeader,
+  DataTableColumnHeaderContent,
+  DataTableColumnHeaderHide,
+  DataTableColumnHeaderSortAscending,
+  DataTableColumnHeaderSortDescending,
+  DataTableColumnHeaderTrigger,
+} from '@/components/data-display/data-table-column-header';
+import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+```
+
+```tsx
+const helper = createColumnHelper<typeof features, FileRow>();
+
+const columns = helper.columns([
+  helper.accessor('name', {
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} className="-ml-2.5">
+        <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
+        <DataTableColumnHeaderContent>
+          <DataTableColumnHeaderSortAscending />
+          <DataTableColumnHeaderSortDescending />
+          <DropdownMenuSeparator />
+          <DataTableColumnHeaderHide />
+        </DataTableColumnHeaderContent>
+      </DataTableColumnHeader>
+    ),
+  }),
+]);
+```
+
+The trigger's button insets its title, and `-ml-2.5` lines the title up with the column's cells. Render it from a
+column's `header`. It takes the `column` directly, since column definitions live outside the
+render tree. The sort actions and the trigger's sort icon call `rowSortingFeature`'s APIs and Hide calls
+`columnVisibilityFeature`'s, so the column's table registers the features its menu uses. A column that neither
+sorts nor hides takes its title as plain `children`, with no menu:
+
+```tsx
+<DataTableColumnHeader column={column}>Size</DataTableColumnHeader>
+```
+
+The menu draws in the app's `PortalHost`, as [Dropdown menu](/docs/components/base/dropdown-menu?platform=react-native) does.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Composition
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```text
 DataTableColumnHeader
@@ -100,7 +183,28 @@ DataTableColumnHeader
     `-- DataTableColumnHeaderHide
 ```
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+```text
+DataTableColumnHeader
+|-- DataTableColumnHeaderTrigger
+`-- DataTableColumnHeaderContent
+    |-- DataTableColumnHeaderSortAscending
+    |-- DataTableColumnHeaderSortDescending
+    `-- DataTableColumnHeaderHide
+```
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### DataTableColumnHeader
 
@@ -145,3 +249,43 @@ Renders shadcn's [`DropdownMenuItem`](https://ui.shadcn.com/docs/components/base
 prop it takes. Hides the header's column; `children` default to "Hide" and override the copy. A caller's
 `onClick` runs first, and calling `event.preventDefault()` in it skips the hide. It sets
 `data-slot="data-table-column-header-hide"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### DataTableColumnHeader
+
+Takes every prop of a `View`, plus:
+
+| Prop     | Type                    | Default  |
+| -------- | ----------------------- | -------- |
+| `column` | `Column<TData, TValue>` | required |
+
+Holds the column menu's state, and hands `column` to its parts.
+
+### DataTableColumnHeaderTrigger
+
+Takes every prop of `DropdownMenuTrigger` except `asChild`. A ghost button named by its `children`, the column's
+title, followed by an icon for the column's sort direction: up while ascending, down while descending, both ways
+while unsorted. A press opens the menu.
+
+### DataTableColumnHeaderContent
+
+Takes every prop of `DropdownMenuContent`; `align` defaults to `start`. Its children are the actions.
+
+### DataTableColumnHeaderSortAscending, DataTableColumnHeaderSortDescending, DataTableColumnHeaderHide
+
+Each takes every prop of `DropdownMenuItem`. They sort the column ascending, sort it descending, and hide it, with
+the default copy "Asc", "Desc" and "Hide", which `children` replace. Your own `onPress` runs first, and one that calls
+`event.preventDefault()` skips the action. Each throws outside a `DataTableColumnHeader`.
+
+### Differences from the web
+
+- `onPress` stands in for the web's `onClick`.
+- The icons are static; the web's play while the trigger or an item is hovered or focused.
+- The web's `data-slot` attributes are not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

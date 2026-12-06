@@ -11,6 +11,8 @@ export interface PublishedItem {
   description: string;
   /** The kind folder the item's family file sits in, or `blocks`. */
   category: string;
+  /** What the component is for, the same word on every form of it; empty for an editor feature, which has none. */
+  role: string;
 }
 
 /** Every component and block the registry publishes, in `registry.json`'s order; the demos are left out. */
@@ -23,6 +25,7 @@ export const publishedItems: PublishedItem[] = registry.items.flatMap((item) =>
           title: item.title,
           description: item.description,
           category: item.categories?.[0] ?? '',
+          role: item.categories?.[1] ?? '',
         },
       ]
     : [],
@@ -30,6 +33,9 @@ export const publishedItems: PublishedItem[] = registry.items.flatMap((item) =>
 
 /** The blocks the registry publishes, each of which `/view/<name>` renders alone. */
 export const publishedBlocks = publishedItems.filter((item) => item.type === 'registry:block');
+
+/** The origin the registry is served from, the web items' and the React Native items' alike. */
+export const registryHomepage = registry.homepage;
 
 /** The animated icons the registry publishes, by set, which the icons page shows. */
 export const publishedIconSets = iconSets(registry.items);

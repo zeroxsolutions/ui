@@ -1,11 +1,15 @@
 ---
 title: Floating Toolbar
-description: A floating, blurred card-color toolbar shell, a toolbar landmark around the tools the caller composes.
+description: A floating toolbar shell, drawn as the style draws one, a toolbar landmark around the tools the caller composes.
 ---
 
-<ComponentPreview name="floating-toolbar-demo" />
+<ExamplePreview name="floating-toolbar-demo" />
 
 ## Installation
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 <CodeTabs>
 
@@ -29,7 +33,7 @@ pnpm dlx shadcn@latest add @zui/floating-toolbar
 <Step>Add the components it is built from.</Step>
 
 ```bash
-pnpm dlx shadcn@latest add utils
+pnpm dlx shadcn@latest add utils @zui/use-toolbar-keys
 ```
 
 <Step>Copy the component into `components/layout/floating-toolbar.tsx`.</Step>
@@ -44,7 +48,23 @@ pnpm dlx shadcn@latest add utils
 
 </CodeTabs>
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeAddCommand name="floating-toolbar" />
+
+The CLI writes `components/layout/floating-toolbar.tsx` and installs Utils.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## Usage
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ```tsx
 import { FloatingToolbar } from '@/components/layout/floating-toolbar';
@@ -61,11 +81,68 @@ import { FloatingToolbar } from '@/components/layout/floating-toolbar';
 Use it for the floating tool palette of an editor canvas; place it with the caller's `className`, for
 example `absolute bottom-3 left-1/2 -translate-x-1/2 z-20`.
 
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+<NativeDemoSource name="floating-toolbar-demo" />
+
+```tsx
+import { FloatingToolbar } from '@/components/layout/floating-toolbar';
+```
+
+```tsx
+<FloatingToolbar aria-label="Text formatting" className="absolute bottom-3 self-center z-20">
+  <Button variant="ghost" size="icon-sm" aria-label="Bold">
+    <Icon as={Bold} />
+  </Button>
+</FloatingToolbar>
+```
+
+Use it for the tool palette that floats over an editor canvas. Its placement is your `className`.
+
+</PlatformTab>
+
+</PlatformTabs>
+
 ## API reference
+
+<PlatformTabs>
+
+<PlatformTab platform="react">
 
 ### FloatingToolbar
 
-Renders a `div` and takes every prop a `div` takes. A rounded, blurred card-colour bar with a hairline
-ring and a shadow, around the tools the caller composes. It is a `toolbar` landmark, so give it an
-`aria-label`. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
+Renders a `div` and takes every prop a `div` takes. A bar drawn as the style draws one that
+floats, around the tools the caller composes. It is a `toolbar`, and its
+type requires a name, an `aria-label` or an `aria-labelledby`. It is one Tab stop, the tool focused last; the Left and Right arrows, Home and End move between its
+enabled buttons, links and fields; a text field keeps those keys for its caret. Your own `onKeyDown` runs first, and one that calls `preventDefault` keeps the key from the toolbar. `pointer-events-auto` keeps it clickable inside a `pointer-events-none` canvas overlay.
 It sets `data-slot="floating-toolbar"` and `role="toolbar"`.
+
+</PlatformTab>
+
+<PlatformTab platform="react-native">
+
+### FloatingToolbar
+
+Takes every prop of React Native's `View`. A row of tools, drawn as the style draws a bar that floats, a
+`group`. Its type requires a name: an `aria-label`, an `aria-labelledby` or an
+`accessibilityLabel`.
+
+Each tool inside it is a Tab stop of its own, and the bar handles no key.
+
+### Differences from the web
+
+- The web blurs what lies under the bar where the style does; neither engine blurs a view's backdrop, so the bar is
+  drawn on the style's fill alone.
+- The web's `toolbar` is one Tab stop whose arrow keys, Home and End move between its tools. A View cannot find the
+  tools inside it, so here it is a `group` and each tool is a Tab stop.
+- The web's ring, a box-shadow a device has no counterpart of, is drawn as a border as wide, in the style's ring
+  colour.
+- The web's `pointer-events-auto` is not set: on a device, a parent laid over a canvas lets presses through to its
+  children with `pointerEvents="box-none"` instead.
+- The web's `data-slot` attribute is not set; a View takes no data attributes.
+
+</PlatformTab>
+
+</PlatformTabs>

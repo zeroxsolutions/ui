@@ -55,7 +55,7 @@ function DataTableColumnHeaderDemo(): ReactNode {
         <TableRow>
           <TableHead>
             {column && (
-              <DataTableColumnHeader column={column}>
+              <DataTableColumnHeader column={column} className="-ml-2.5">
                 <DataTableColumnHeaderTrigger>Name</DataTableColumnHeaderTrigger>
                 <DataTableColumnHeaderContent>
                   <DataTableColumnHeaderSortAscending />

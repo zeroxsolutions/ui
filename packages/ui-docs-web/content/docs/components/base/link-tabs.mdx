@@ -1,0 +1,90 @@
+---
+title: Link Tabs
+description: Links to one page in each of its variants, drawn as the style's tabs, with the variant being read marked.
+---
+
+<ExamplePreview name="link-tabs-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+pnpm dlx shadcn@latest add @zui/link-tabs
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add the items it is built from.</Step>
+
+```bash
+pnpm dlx shadcn@latest add tabs utils @zui/current-page @zui/host-provider @zui/use-hydrated
+```
+
+<Step>Copy the component into `components/navigation/link-tabs.tsx`.</Step>
+
+<ComponentSource name="link-tabs" title="components/navigation/link-tabs.tsx" />
+
+<Step>Update the import paths to match your project.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { LinkTabs, LinkTabsItem } from '@/components/navigation/link-tabs';
+```
+
+```tsx
+<LinkTabs aria-label="Version" variant="line">
+  <LinkTabsItem href="/guide/v1">v1</LinkTabsItem>
+  <LinkTabsItem href="/guide/v2">v2</LinkTabsItem>
+</LinkTabs>
+```
+
+Use it for pages that are variants of each other, each with an address. Use shadcn's
+[`Tabs`](https://ui.shadcn.com/docs/components/base/tabs) for panels of one page. The links and the path are the
+host's, so render it under a [`HostProvider`](/docs/host-provider).
+
+## API reference
+
+### LinkTabs
+
+Renders a `nav` and takes every prop a `nav` takes.
+
+| Prop         | Type                  | Default     |
+| ------------ | --------------------- | ----------- |
+| `aria-label` | `string`              |             |
+| `variant`    | `'default' \| 'line'` | `'default'` |
+
+`aria-label` names what the links choose between. `default` is a filled track, and `line` underlines the current
+link. It sets `data-slot="link-tabs"`.
+
+### LinkTabsItem
+
+Renders the host's link and takes every prop an `a` takes.
+
+| Prop             | Type      | Default                           |
+| ---------------- | --------- | --------------------------------- |
+| `current`        | `boolean` | whether `href` is the page's path |
+| `keepSearch`     | `boolean` | `false`                           |
+| `reloadDocument` | `boolean` | `false`                           |
+
+`keepSearch` adds the page's query to the link once the page has hydrated. `reloadDocument` renders a plain `a`, for
+a page another app serves, which loads as a new document. The current link carries `aria-current="page"` and
+`data-active`. It sets `data-slot="link-tabs-item"`.
