@@ -141,7 +141,7 @@
     }
   },
   "release": {
-    "projects": ["packages/*"],
+    "projects": ["packages/editor-core", "packages/fluent-emoji", "packages/icons"],
     "projectsRelationship": "independent",
     "version": {
       "fallbackCurrentVersionResolver": "disk",
