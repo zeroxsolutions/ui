@@ -24,7 +24,7 @@ describe('StylePicker before it hydrates', () => {
     document.documentElement.classList.add('style-sera');
     container.innerHTML = renderToString(
       <TestHost pathname="/docs/installation">
-        <StylePicker platform="web" />
+        <StylePicker />
       </TestHost>,
     );
     document.body.append(container);
@@ -39,7 +39,7 @@ const BUTTON = '/docs/components/base/button';
 function picker(pathname = BUTTON, search = '') {
   return render(
     <TestHost pathname={pathname} search={search}>
-      <StylePicker platform="web" />
+      <StylePicker />
     </TestHost>,
   );
 }

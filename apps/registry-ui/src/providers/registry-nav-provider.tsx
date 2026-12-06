@@ -5,16 +5,16 @@ import type { ReactNode } from 'react';
 
 import { homeRoute } from '@zeroxsolutions/ui-docs-web/routes';
 
-import { webNavItems } from '@/lib/platform-nav';
+import { registryNavItems } from '@/lib/registry-nav';
 
-const PLATFORM_NAV: SiteNav = {
+const REGISTRY_NAV: SiteNav = {
   home: () => homeRoute.build(),
-  items: webNavItems,
+  items: registryNavItems,
 };
 
 /** Hands the site's header and footer this app's paths. */
-function PlatformNavProvider({ children }: { children: ReactNode }): ReactNode {
-  return <SiteNavProvider nav={PLATFORM_NAV}>{children}</SiteNavProvider>;
+function RegistryNavProvider({ children }: { children: ReactNode }): ReactNode {
+  return <SiteNavProvider nav={REGISTRY_NAV}>{children}</SiteNavProvider>;
 }
 
-export { PlatformNavProvider };
+export { RegistryNavProvider };

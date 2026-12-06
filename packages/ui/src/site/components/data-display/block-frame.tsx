@@ -36,7 +36,7 @@ function BlockFrameInStyle({ src, ...props }: BlockFrameProps): ReactNode {
   const query = src.indexOf('?');
   const pathname = query < 0 ? src : src.slice(0, query);
   const search = query < 0 ? '' : src.slice(query);
-  return <BlockFrameAt src={styleHref(pathname, search, 'web', useCurrentStyle('web'))} {...props} />;
+  return <BlockFrameAt src={styleHref(pathname, search, useCurrentStyle())} {...props} />;
 }
 
 function BlockFrameAt({ src, fit = false, className, style, onLoad, ...props }: BlockFrameProps): ReactNode {

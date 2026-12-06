@@ -1,6 +1,6 @@
 import { registryStyle } from './style-choice';
 import type { NativeEngine } from '../types/native-engine';
-import type { PlatformStyle } from '../types/platform';
+import type { DocsStyle } from '../types/docs-style';
 
 /**
  * The engine and the style a page shows its React Native install snippets in, and the origin the registry is served
@@ -8,7 +8,7 @@ import type { PlatformStyle } from '../types/platform';
  */
 export interface NativeInstallOf {
   engine: NativeEngine;
-  style: PlatformStyle<'web'>;
+  style: DocsStyle;
   origin: string;
 }
 

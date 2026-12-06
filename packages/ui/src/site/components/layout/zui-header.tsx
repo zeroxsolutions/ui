@@ -45,7 +45,7 @@ function ZuiHeader({ docs, children, ...props }: ZuiHeaderProps): ReactNode {
       </div>
       <SplitHeaderActions className="min-w-0 shrink">
         <div className="hidden md:block">
-          <StylePicker platform="web" />
+          <StylePicker />
         </div>
         {/* It gives up its width, down to what it holds, before the header overflows, as a style's wider type leaves
             less of it. */}

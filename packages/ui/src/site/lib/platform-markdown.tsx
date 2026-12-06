@@ -3,7 +3,7 @@ import { Children, isValidElement, type ReactNode } from 'react';
 
 import { DOCS_PLATFORM_LABELS } from '../constants/docs-platforms';
 import { NATIVE_ENGINE_LABELS, NATIVE_ENGINES } from '../constants/native-engines';
-import { DEFAULT_PLATFORM_STYLE } from '../constants/platform-styles';
+import { DEFAULT_DOCS_STYLE } from '../constants/docs-styles';
 import type { DocsPlatform } from '../types/docs-platform';
 import type { NativeEngine } from '../types/native-engine';
 import { nativeAddCommands, nativeComponentsJson } from './native-install';
@@ -32,7 +32,7 @@ function tabsOf<Props extends object>(children: ReactNode, key: keyof Props): Pr
  * without which `renderToMarkdown` prints the component back as its JSX.
  */
 export function platformMarkdownComponents({ origin }: { origin: string }) {
-  const style = DEFAULT_PLATFORM_STYLE.web;
+  const style = DEFAULT_DOCS_STYLE;
 
   return {
     PlatformTabs: ({ children }: { children?: ReactNode }): ReactNode => {

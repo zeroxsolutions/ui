@@ -43,7 +43,7 @@ function SiteNavSheet({ docs, ...props }: SiteNavSheetProps): ReactNode {
         <NavSheetHeader>
           <NavSheetTitle>Menu</NavSheetTitle>
           <div className="flex flex-wrap items-center gap-2">
-            <StylePicker platform="web" />
+            <StylePicker />
           </div>
         </NavSheetHeader>
         {/* The docs layout's own sidebar keeps the morph's name; this copy can be mounted at the same time,

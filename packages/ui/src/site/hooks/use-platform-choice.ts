@@ -4,7 +4,7 @@ import { useHost } from '../../../registry/bases/base-ui/lib/host-provider';
 import { useHydrated } from '../../../registry/bases/base-ui/hooks/use-hydrated';
 import { DEFAULT_DOCS_PLATFORM, DOCS_PLATFORMS } from '../constants/docs-platforms';
 import { DEFAULT_NATIVE_ENGINE, NATIVE_ENGINES } from '../constants/native-engines';
-import { DEFAULT_PLATFORM_STYLE } from '../constants/platform-styles';
+import { DEFAULT_DOCS_STYLE } from '../constants/docs-styles';
 import { useCurrentStyle } from './use-current-style';
 import {
   rememberDocsPlatform,
@@ -13,11 +13,11 @@ import {
   useRememberedEngine,
 } from './use-remembered-choice';
 import { currentPlatformChoice, type PlatformChoice, platformChoiceHref } from '../lib/platform-choice';
-import type { PlatformStyle } from '../types/platform';
+import type { DocsStyle } from '../types/docs-style';
 
-/** What the page's tabs and native install draw: the platform, the engine, and the web style the page shows. */
+/** What the page's tabs and native install draw: the platform, the engine, and the style the page shows. */
 export interface PageChoice extends PlatformChoice {
-  style: PlatformStyle<'web'>;
+  style: DocsStyle;
 }
 
 /** The page's choice, and how a tab press changes it. */
@@ -35,7 +35,7 @@ export interface PlatformChoiceControl extends PageChoice {
 const DEFAULT_CHOICE: PageChoice = {
   platform: DEFAULT_DOCS_PLATFORM,
   engine: DEFAULT_NATIVE_ENGINE,
-  style: DEFAULT_PLATFORM_STYLE.web,
+  style: DEFAULT_DOCS_STYLE,
 };
 
 // One choice per page: every tab set, and every native install, on it reads the same one. It is written
@@ -95,7 +95,7 @@ export function usePublishPlatformChoice(): void {
   const fromUrl = hydrated ? searchParams : new URLSearchParams();
   const remembered: PlatformChoice = { platform: useRememberedDocsPlatform(), engine: useRememberedEngine() };
   const choice = currentPlatformChoice(fromUrl, remembered);
-  const style = useCurrentStyle('web');
+  const style = useCurrentStyle();
 
   useLayoutEffect(() => {
     const query = fromUrl.toString();

@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="overscroll-none antialiased [--footer-height:calc(var(--spacing)*14)] xl:[--footer-height:calc(var(--spacing)*24)]">
         <AppProviders>
-          <PageStyle platform="web" />
+          <PageStyle />
           {children}
         </AppProviders>
       </body>

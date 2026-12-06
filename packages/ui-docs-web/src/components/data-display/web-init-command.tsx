@@ -4,9 +4,9 @@ import { Suspense, type ComponentProps, type ReactNode } from 'react';
 
 import { ShadcnCliTabs } from '@zeroxsolutions/ui/registry/bases/base-ui/components/data-display/shadcn-cli-tabs';
 import { DEFAULT_COMPONENT_BASE } from '@zeroxsolutions/ui/site/constants/component-bases';
-import { DEFAULT_PLATFORM_STYLE } from '@zeroxsolutions/ui/site/constants/platform-styles';
+import { DEFAULT_DOCS_STYLE } from '@zeroxsolutions/ui/site/constants/docs-styles';
 import { useCurrentStyle } from '@zeroxsolutions/ui/site/hooks/use-current-style';
-import type { PlatformStyle } from '@zeroxsolutions/ui/site/types/platform';
+import type { DocsStyle } from '@zeroxsolutions/ui/site/types/docs-style';
 
 type WebInitCommandProps = Omit<ComponentProps<typeof ShadcnCliTabs>, 'packages' | 'command' | 'args'>;
 
@@ -14,20 +14,20 @@ type WebInitCommandProps = Omit<ComponentProps<typeof ShadcnCliTabs>, 'packages'
 function WebInitCommand(props: WebInitCommandProps): ReactNode {
   return (
     // Until the search params are read on the client, a statically rendered page shows the default style.
-    <Suspense fallback={<WebInitCommandInStyle {...props} style={DEFAULT_PLATFORM_STYLE.web} />}>
+    <Suspense fallback={<WebInitCommandInStyle {...props} style={DEFAULT_DOCS_STYLE} />}>
       <WebInitCommandFromUrl {...props} />
     </Suspense>
   );
 }
 
 function WebInitCommandFromUrl(props: WebInitCommandProps): ReactNode {
-  return <WebInitCommandInStyle {...props} style={useCurrentStyle('web')} />;
+  return <WebInitCommandInStyle {...props} style={useCurrentStyle()} />;
 }
 
 function WebInitCommandInStyle({
   style,
   ...props
-}: Omit<WebInitCommandProps, 'style'> & { style: PlatformStyle<'web'> }): ReactNode {
+}: Omit<WebInitCommandProps, 'style'> & { style: DocsStyle }): ReactNode {
   return (
     <ShadcnCliTabs
       data-slot="web-init-command"

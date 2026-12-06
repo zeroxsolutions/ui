@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react';
 
 import { drawnControls, layOutAt, outOfReach } from '../../../../../test/reach';
 import '../../../../../test/docs-zone.css';
-import { PLATFORM_STYLES } from '../../../../../src/site/constants/platform-styles';
+import { DOCS_STYLES } from '../../../../../src/site/constants/docs-styles';
 import { TestHost } from '../../../../../src/test/test-host';
 
 import { SearchIcon } from '../../icons/lucide/search-icon';
@@ -266,7 +266,7 @@ beforeAll(async () => {
   await document.fonts.load('16px "Geist Variable"');
 });
 
-describe.each(PLATFORM_STYLES.web)('SplitHeader in any host, in %s', (style) => {
+describe.each(DOCS_STYLES)('SplitHeader in any host, in %s', (style) => {
   const { innerWidth, innerHeight } = window;
 
   afterEach(async () => {

@@ -1,6 +1,6 @@
-import { DEFAULT_PLATFORM_STYLE, PLATFORM_STYLES } from '../constants/platform-styles';
-import { styleKey } from '../hooks/use-remembered-choice';
-import type { Platform, PlatformStyle } from '../types/platform';
+import { DEFAULT_DOCS_STYLE, DOCS_STYLES } from '../constants/docs-styles';
+import { STYLE_KEY } from '../hooks/use-remembered-choice';
+import type { DocsStyle } from '../types/docs-style';
 import { STYLE_PARAM } from './style-choice';
 
 /** The class on `<html>` the style sheets draw `style` under, as upstream's sheets scope each style. */
@@ -8,12 +8,9 @@ export function styleClass(style: string): string {
   return `style-${style}`;
 }
 
-/**
- * Puts `style`'s class on `root` in place of any other style of `platform`, leaving its other classes,
- * the theme's among them.
- */
-export function applyStyleClass<P extends Platform>(root: Element, platform: P, style: PlatformStyle<P>): void {
-  root.classList.remove(...PLATFORM_STYLES[platform].map(styleClass));
+/** Puts `style`'s class on `root` in place of any other style's, leaving its other classes, the theme's among them. */
+export function applyStyleClass(root: Element, style: DocsStyle): void {
+  root.classList.remove(...DOCS_STYLES.map(styleClass));
   root.classList.add(styleClass(style));
 }
 
@@ -24,7 +21,7 @@ export function applyStyleClass<P extends Platform>(root: Element, platform: P, 
  * script a page in another style would first paint in the default. It repeats `applyStyleClass`, because
  * it runs before any module loads.
  */
-export function styleClassScript(platform: Platform): string {
-  const styles = JSON.stringify(PLATFORM_STYLES[platform]);
-  return `(function(){var s=${styles},d=${JSON.stringify(DEFAULT_PLATFORM_STYLE[platform])},r=null;try{r=localStorage.getItem(${JSON.stringify(styleKey(platform))})}catch(e){}var u=new URLSearchParams(location.search).get(${JSON.stringify(STYLE_PARAM)});var c=s.indexOf(u)>=0?u:s.indexOf(r)>=0?r:d;var e=document.documentElement;s.forEach(function(x){e.classList.remove(${JSON.stringify(styleClass(''))}+x)});e.classList.add(${JSON.stringify(styleClass(''))}+c)})();`;
+export function styleClassScript(): string {
+  const styles = JSON.stringify(DOCS_STYLES);
+  return `(function(){var s=${styles},d=${JSON.stringify(DEFAULT_DOCS_STYLE)},r=null;try{r=localStorage.getItem(${JSON.stringify(STYLE_KEY)})}catch(e){}var u=new URLSearchParams(location.search).get(${JSON.stringify(STYLE_PARAM)});var c=s.indexOf(u)>=0?u:s.indexOf(r)>=0?r:d;var e=document.documentElement;s.forEach(function(x){e.classList.remove(${JSON.stringify(styleClass(''))}+x)});e.classList.add(${JSON.stringify(styleClass(''))}+c)})();`;
 }

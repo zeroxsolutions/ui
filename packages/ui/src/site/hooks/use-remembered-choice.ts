@@ -6,7 +6,7 @@ import { DEFAULT_NATIVE_INSTALL_FORM, NATIVE_INSTALL_FORMS } from '../constants/
 import type { DocsPlatform } from '../types/docs-platform';
 import type { NativeEngine } from '../types/native-engine';
 import type { NativeInstallForm } from '../types/native-install-form';
-import type { Platform, PlatformStyle } from '../types/platform';
+import type { DocsStyle } from '../types/docs-style';
 
 // `storage` fires only in the other tabs, so a write here announces itself to this tab's readers too.
 const CHANGED = 'zui:remembered-choice';
@@ -17,10 +17,11 @@ const ENGINE_KEY = 'zui:native-engine';
 
 const INSTALL_FORM_KEY = 'zui:native-install-form';
 
-/** Where the style the reader last picked on `platform` is stored. */
-export function styleKey(platform: Platform): string {
-  return `zui:style:${platform}`;
-}
+/**
+ * Where the style the reader last picked is stored. The `:web` is left from when the site kept a style per
+ * platform; every reader's stored choice is under this key, so it stays.
+ */
+export const STYLE_KEY = 'zui:style:web';
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('storage', onChange);
@@ -65,14 +66,14 @@ function useStored(key: string): string | null {
   );
 }
 
-/** The style the reader last picked on `platform`, as stored, unchecked; `null` where none is. `currentStyle` checks it. */
-export function useRememberedStyle(platform: Platform): string | null {
-  return useStored(styleKey(platform));
+/** The style the reader last picked, as stored, unchecked; `null` where none is. `currentStyle` checks it. */
+export function useRememberedStyle(): string | null {
+  return useStored(STYLE_KEY);
 }
 
-/** Remembers `style` as the reader's choice on `platform`, for every page that names none in its URL. */
-export function rememberStyle<P extends Platform>(platform: P, style: PlatformStyle<P>): void {
-  write(styleKey(platform), style);
+/** Remembers `style` as the reader's choice, for every page that names none in its URL. */
+export function rememberStyle(style: DocsStyle): void {
+  write(STYLE_KEY, style);
 }
 
 /** The platform the reader last chose on a docs page's tabs, or the default; the default too while the page hydrates. */

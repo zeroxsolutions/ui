@@ -6,7 +6,7 @@ import { parseCodeBlockAttributes } from 'fumadocs-core/mdx-plugins/codeblock-ut
 // An app's fumadocs-mdx bundles this module into its `source.config.ts` and leaves a package's import to
 // Node, which cannot load a `.tsx` through `@zeroxsolutions/ui`'s exports; it resolves no path alias of
 // this package either. A relative path is bundled with it.
-import { DEFAULT_PLATFORM_STYLE, PLATFORM_STYLES } from '../constants/platform-styles';
+import { DEFAULT_DOCS_STYLE, DOCS_STYLES } from '../constants/docs-styles';
 import { Index } from '../../../registry/bases/base-ui/examples/__index__';
 import { highlightToLines } from '../../../registry/bases/base-ui/lib/shiki';
 import { packHighlightLines } from './packed-lines';
@@ -113,7 +113,7 @@ async function highlightFence(pre: HastNode): Promise<void> {
  */
 async function styledSources(name: string, path: string): Promise<Record<string, string>> {
   const sources: Record<string, string> = {};
-  for (const style of PLATFORM_STYLES.web) {
+  for (const style of DOCS_STYLES) {
     const json = join(process.cwd(), STYLES_DIR, `base-${style}`, `${name}.json`);
     const item = JSON.parse(await readFile(json, 'utf8')) as { files?: { path: string; content?: string }[] };
     const content = item.files?.find((file) => file.path === path)?.content;
@@ -140,10 +140,10 @@ async function highlightSource(element: HastNode): Promise<void> {
   // in place of the source, and every other style's, highlighted, for the page to show the picker's.
   if (element.name === 'ComponentSource' && SLOT.test(code)) {
     const sources = await styledSources(name, path);
-    code = sources[DEFAULT_PLATFORM_STYLE.web];
+    code = sources[DEFAULT_DOCS_STYLE];
     const others: Record<string, { code: string; lines: string }> = {};
     for (const [style, source] of Object.entries(sources)) {
-      if (style === DEFAULT_PLATFORM_STYLE.web || source === code) continue;
+      if (style === DEFAULT_DOCS_STYLE || source === code) continue;
       others[style] = { code: source, lines: await highlighted(source, language) };
     }
     styled.push({ type: 'mdxJsxAttribute', name: 'styleSources', value: JSON.stringify(others) });

@@ -8,7 +8,7 @@ import '../../../../test/docs-zone.css';
 import { TestHost } from '../../../test/test-host';
 import { SidebarProvider } from '../../../../registry/bases/base-ui/ui/sidebar';
 import { Button } from '../../../../registry/bases/base-ui/ui/button';
-import { PLATFORM_STYLES } from '../../constants/platform-styles';
+import { DOCS_STYLES } from '../../constants/docs-styles';
 import { type SiteNav, SiteNavProvider } from '../../providers/site-nav-provider';
 import { SiteSearch } from '../navigation/site-search';
 
@@ -41,7 +41,7 @@ beforeAll(async () => {
   await document.fonts.load('16px "Geist Variable"');
 });
 
-describe.each(PLATFORM_STYLES.web.flatMap((style) => (['light', 'dark'] as const).map((theme) => ({ style, theme }))))(
+describe.each(DOCS_STYLES.flatMap((style) => (['light', 'dark'] as const).map((theme) => ({ style, theme }))))(
   'ZuiHeader in $style, $theme',
   ({ style, theme }) => {
     const { innerWidth, innerHeight } = window;

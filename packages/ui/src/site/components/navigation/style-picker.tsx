@@ -6,7 +6,7 @@ import { Suspense, useRef, type ReactNode } from 'react';
 
 import { useHydrated } from '../../../../registry/bases/base-ui/hooks/use-hydrated';
 import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
-import { DEFAULT_PLATFORM_STYLE, PLATFORM_STYLE_LABELS, PLATFORM_STYLES } from '../../constants/platform-styles';
+import { DEFAULT_DOCS_STYLE, DOCS_STYLE_LABELS, DOCS_STYLES } from '../../constants/docs-styles';
 import { useCurrentStyle } from '../../hooks/use-current-style';
 import { rememberStyle } from '../../hooks/use-remembered-choice';
 import { styleHref } from '../../lib/style-choice';
@@ -26,62 +26,56 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '../../../../registry/bases/base-ui/ui/dropdown-menu';
-import type { Platform, PlatformStyle } from '../../types/platform';
-
-interface StylePickerProps {
-  /** Whose styles it lists, and whose remembered choice it reads and writes. */
-  platform: Platform;
-}
+import type { DocsStyle } from '../../types/docs-style';
 
 /**
- * The registry style the page's snippets are written in, as a menu of links to this page in each of
- * `platform`'s styles. A link writes `?style=` only for a style other than the default, and following
- * one remembers it as the reader's choice on this platform. The URL's style wins over the remembered one.
+ * The registry style the page's snippets are written in, as a menu of links to this page in each style.
+ * A link writes `?style=` only for a style other than the default, and following one remembers it as the
+ * reader's choice. The URL's style wins over the remembered one.
  */
-function StylePicker({ platform }: StylePickerProps): ReactNode {
+function StylePicker(): ReactNode {
   return (
     // Until the search params are read on the client, a statically rendered page shows the default.
-    <Suspense fallback={<StylePickerMenu platform={platform} style={DEFAULT_PLATFORM_STYLE[platform]} search="" />}>
-      <StylePickerFromUrl platform={platform} />
+    <Suspense fallback={<StylePickerMenu style={DEFAULT_DOCS_STYLE} search="" />}>
+      <StylePickerFromUrl />
     </Suspense>
   );
 }
 
-function StylePickerFromUrl({ platform }: StylePickerProps): ReactNode {
+function StylePickerFromUrl(): ReactNode {
   const search = useHost().useSearchParams().toString();
   // A page rendered once at build holds no query, and hydration keeps the server's href over the client's.
-  return <StylePickerMenu platform={platform} style={useCurrentStyle(platform)} search={useHydrated() ? search : ''} />;
+  return <StylePickerMenu style={useCurrentStyle()} search={useHydrated() ? search : ''} />;
 }
 
-interface StylePickerMenuProps extends StylePickerProps {
-  style: PlatformStyle;
+interface StylePickerMenuProps {
+  style: DocsStyle;
   /** The page's query, which every link keeps beside the style it writes. */
   search: string;
 }
 
-function StylePickerMenu({ platform, style, search }: StylePickerMenuProps): ReactNode {
+function StylePickerMenu({ style, search }: StylePickerMenuProps): ReactNode {
   const { usePathname } = useHost();
   const pathname = usePathname();
-  const styles: readonly PlatformStyle[] = PLATFORM_STYLES[platform];
   const chevron = useAnimatedIcon();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger data-slot="style-picker" render={<Button variant="ghost" size="sm" {...chevron.handlers} />}>
-        <span className="text-muted-foreground">Style</span> <StylePickerLabel platform={platform} style={style} />
+        <span className="text-muted-foreground">Style</span> <StylePickerLabel style={style} />
         <ChevronDownIcon ref={chevron.ref} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Style</DropdownMenuLabel>
-          {styles.map((option) => (
+          {DOCS_STYLES.map((option) => (
             <StylePickerItem
               key={option}
-              href={styleHref(pathname, search, platform, option)}
+              href={styleHref(pathname, search, option)}
               selected={option === style}
-              onChoose={() => rememberStyle(platform, option)}
+              onChoose={() => rememberStyle(option)}
             >
-              {PLATFORM_STYLE_LABELS[option]}
+              {DOCS_STYLE_LABELS[option]}
             </StylePickerItem>
           ))}
         </DropdownMenuGroup>
@@ -102,7 +96,7 @@ const stylePickerLabelVariants = cva('hidden', {
       rhea: 'in-[.style-rhea]:inline',
       sera: 'in-[.style-sera]:inline',
       vega: 'in-[.style-vega]:inline',
-    } satisfies Record<PlatformStyle, string>,
+    } satisfies Record<DocsStyle, string>,
   },
 });
 
@@ -111,12 +105,12 @@ const stylePickerLabelVariants = cva('hidden', {
  * rendered, while the page's inline script has already put the URL's or the remembered style's class on
  * `<html>`; so every name is drawn and that class shows the one in use.
  */
-function StylePickerLabel({ platform, style }: { platform: Platform; style: PlatformStyle }): ReactNode {
+function StylePickerLabel({ style }: { style: DocsStyle }): ReactNode {
   const hydrated = useHydrated();
-  if (hydrated) return PLATFORM_STYLE_LABELS[style];
-  return PLATFORM_STYLES[platform].map((option) => (
+  if (hydrated) return DOCS_STYLE_LABELS[style];
+  return DOCS_STYLES.map((option) => (
     <span key={option} data-slot="style-picker-label" className={stylePickerLabelVariants({ style: option })}>
-      {PLATFORM_STYLE_LABELS[option]}
+      {DOCS_STYLE_LABELS[option]}
     </span>
   ));
 }

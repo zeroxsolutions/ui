@@ -5,10 +5,9 @@ import type { SiteNavItem } from '@zeroxsolutions/ui/site/types/site-nav-item';
 import { editorDocsRoute } from '@/routes/editor-paths';
 
 /**
- * The header's Docs, Components, Blocks, Icons and Editor, each pointing into the web tree. Editor is listed
- * last: its pages sit under Docs too, and the last item whose pattern matches is the one marked.
+ * The header's Docs, Components, Blocks, Icons and Editor. Editor is listed last: its pages sit under Docs too, and the last item whose pattern matches is the one marked.
  */
-export function webNavItems(): SiteNavItem[] {
+export function registryNavItems(): SiteNavItem[] {
   const base = DEFAULT_COMPONENT_BASE;
   return [
     { href: docsRoute.build(), label: 'Docs', pattern: `${docsRoute.pathname}{/*rest}` },

@@ -11,11 +11,11 @@ import { ZuiHeader } from '@zeroxsolutions/ui/site/components/layout/zui-header'
 
 import { RegistrySearch } from '@/components/navigation/registry-search';
 import { docsGroups } from '@/lib/docs-tree';
-import { PlatformNavProvider } from '@/providers/platform-nav-provider';
+import { RegistryNavProvider } from '@/providers/registry-nav-provider';
 
 export default function AppLayout({ children }: { children: ReactNode }): ReactNode {
   return (
-    <PlatformNavProvider>
+    <RegistryNavProvider>
       <SiteLayout>
         <SiteLayoutHeader>
           <ZuiHeader docs={docsGroups}>
@@ -29,6 +29,6 @@ export default function AppLayout({ children }: { children: ReactNode }): ReactN
           </ZuiFooter>
         </SiteLayoutFooter>
       </SiteLayout>
-    </PlatformNavProvider>
+    </RegistryNavProvider>
   );
 }

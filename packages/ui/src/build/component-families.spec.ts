@@ -67,7 +67,7 @@ const KEPT: Record<string, string> = {
     'draws no element of its own, only the context its children read',
   'no-data-slot ../../apps/registry-ui/src/providers/icon-examples-provider.tsx IconExamplesProvider':
     'draws no element of its own, only the context its children read',
-  'no-data-slot ../../apps/registry-ui/src/providers/platform-nav-provider.tsx PlatformNavProvider':
+  'no-data-slot ../../apps/registry-ui/src/providers/registry-nav-provider.tsx RegistryNavProvider':
     'draws no element of its own, only the context its children read',
   'no-data-slot ../../apps/registry-editor-docs-zone/src/providers/app-providers.tsx AppProviders':
     'draws no element of its own, only the context its children read',
