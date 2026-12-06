@@ -28,12 +28,6 @@
           "cameraPermission": "The editor takes a photo to put in a document."
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "afb21ed5-e305-4bf1-ad02-1bc6d06853b1"
-      }
-    },
-    "owner": "zeroxsolutions"
+    ]
   }
 }
