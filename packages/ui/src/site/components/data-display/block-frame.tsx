@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode, type SyntheticEvent } from 'react';
 
 import { useCurrentStyle } from '../../hooks/use-current-style';
-import { styleHref } from '../../lib/style-choice';
+import { docsPageHref } from '../../lib/docs-page-search';
 import { cn } from '../../../../registry/bases/base-ui/lib/utils';
 
 interface BlockFrameProps extends ComponentProps<'iframe'> {
@@ -36,7 +36,7 @@ function BlockFrameInStyle({ src, ...props }: BlockFrameProps): ReactNode {
   const query = src.indexOf('?');
   const pathname = query < 0 ? src : src.slice(0, query);
   const search = query < 0 ? '' : src.slice(query);
-  return <BlockFrameAt src={styleHref(pathname, search, useCurrentStyle())} {...props} />;
+  return <BlockFrameAt src={docsPageHref(pathname, search, { style: useCurrentStyle() })} {...props} />;
 }
 
 function BlockFrameAt({ src, fit = false, className, style, onLoad, ...props }: BlockFrameProps): ReactNode {

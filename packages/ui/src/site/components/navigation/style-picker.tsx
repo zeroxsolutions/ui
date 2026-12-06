@@ -9,7 +9,7 @@ import { useHost } from '../../../../registry/bases/base-ui/lib/host-provider';
 import { DEFAULT_DOCS_STYLE, DOCS_STYLE_LABELS, DOCS_STYLES } from '../../constants/docs-styles';
 import { useCurrentStyle } from '../../hooks/use-current-style';
 import { rememberStyle } from '../../hooks/use-remembered-choice';
-import { styleHref } from '../../lib/style-choice';
+import { docsPageHref } from '../../lib/docs-page-search';
 import {
   type AnimatedIconHandle,
   useAnimatedActive,
@@ -71,7 +71,7 @@ function StylePickerMenu({ style, search }: StylePickerMenuProps): ReactNode {
           {DOCS_STYLES.map((option) => (
             <StylePickerItem
               key={option}
-              href={styleHref(pathname, search, option)}
+              href={docsPageHref(pathname, search, { style: option })}
               selected={option === style}
               onChoose={() => rememberStyle(option)}
             >

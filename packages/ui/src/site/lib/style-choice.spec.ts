@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { currentStyle, parseStyle, registryStyle, styleHref } from './style-choice';
+import { currentStyle, parseStyle, registryStyle } from './style-choice';
 
 describe('parseStyle', () => {
   it("takes a style the site publishes, and nothing else, as a URL's or a store's value", () => {
@@ -26,18 +26,6 @@ describe('currentStyle', () => {
     expect(currentStyle('base-vega', 'rhea')).toBe('rhea');
     expect(currentStyle('base-vega', 'nativewind-luma')).toBe('nova');
     expect(currentStyle(null, null)).toBe('nova');
-  });
-});
-
-describe('styleHref', () => {
-  it('writes a style other than the default as ?style=, keeping the rest of the query', () => {
-    expect(styleHref('/docs/components/base/button', '', 'rhea')).toBe('/docs/components/base/button?style=rhea');
-    expect(styleHref('/docs/installation', '?q=x', 'vega')).toBe('/docs/installation?q=x&style=vega');
-  });
-
-  it('writes no ?style= for the default, and drops one the URL had', () => {
-    expect(styleHref('/docs', '', 'nova')).toBe('/docs');
-    expect(styleHref('/docs', '?style=vega&q=x', 'nova')).toBe('/docs?q=x');
   });
 });
 

@@ -19,18 +19,6 @@ export function currentStyle(fromUrl: string | null | undefined, remembered: str
   return parseStyle(fromUrl) ?? parseStyle(remembered) ?? DEFAULT_DOCS_STYLE;
 }
 
-/**
- * `pathname` with `search` and `style` written into it as `?style=`, or with `?style=` dropped where
- * `style` is the default, so a link in the default style carries no query for it.
- */
-export function styleHref(pathname: string, search: string, style: DocsStyle): string {
-  const params = new URLSearchParams(search);
-  if (style === DEFAULT_DOCS_STYLE) params.delete(STYLE_PARAM);
-  else params.set(STYLE_PARAM, style);
-  const query = params.toString();
-  return query ? `${pathname}?${query}` : pathname;
-}
-
 /** Where a style is read: a native one under its engine, a web one under its base. */
 export type RegistryStyleOf =
   | { platform: 'native'; engine: NativeEngine; style: DocsStyle }

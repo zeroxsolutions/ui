@@ -93,7 +93,7 @@ describe('PlatformTabs', () => {
 
     await userEvent.click(tab('React Native'));
 
-    await expect.element(page.getByRole('status')).toHaveTextContent('/docs/x?style=lyra&platform=react-native');
+    await expect.element(page.getByRole('status')).toHaveTextContent('/docs/x?platform=react-native&style=lyra');
     await expect.element(page.getByText('Native install')).toBeVisible();
     expect(localStorage.getItem('zui:platform')).toBe('react-native');
   });

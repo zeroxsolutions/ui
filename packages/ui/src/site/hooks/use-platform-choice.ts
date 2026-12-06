@@ -12,7 +12,8 @@ import {
   useRememberedDocsPlatform,
   useRememberedEngine,
 } from './use-remembered-choice';
-import { currentPlatformChoice, type PlatformChoice, platformChoiceHref } from '../lib/platform-choice';
+import { docsPageHref } from '../lib/docs-page-search';
+import { currentPlatformChoice, type PlatformChoice } from '../lib/platform-choice';
 import type { DocsStyle } from '../types/docs-style';
 
 /** What the page's tabs and native install draw: the platform, the engine, and the style the page shows. */
@@ -107,7 +108,7 @@ export function usePublishPlatformChoice(): void {
     publishedChoose = (next) => {
       const search = unread.at(-1) ?? fromUrl.toString();
       const chosen = { ...currentPlatformChoice(new URLSearchParams(search), remembered), ...next };
-      const href = platformChoiceHref(pathname, search, chosen);
+      const href = docsPageHref(pathname, search, chosen);
       unread.push(new URL(href, window.location.origin).searchParams.toString());
       host.replace(`${href}${hashShownUnder(chosen) ? window.location.hash : ''}`);
       if (next.platform) rememberDocsPlatform(next.platform);
