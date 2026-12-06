@@ -9,6 +9,9 @@
   // defines, so it throws and the theme is set only after hydration.
   "keep_names": false,
   "observability": { "enabled": true },
+  // Wrangler 4.165 uploads the bundle's source maps unless this is false, and this worker's maps are over
+  // the 60 MiB Cloudflare accepts, which fails the upload.
+  "upload_source_maps": false,
   // Both addresses `wrangler dev` binds, beside registry-ui's 8787 and 9229. Unset, the server port
   // silently becomes the next free one.
   "dev": { "port": 8789, "inspector_port": 9231 },
