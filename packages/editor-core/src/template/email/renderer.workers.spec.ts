@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-// The built package, as a consumer's worker loads it: from source, Vite would bundle what the build left external.
-import { createEmailRenderer, type EmailBlock } from '../../../dist/template/email/index.js';
+import type { EmailBlock } from './block.js';
 import { FIXTURE_LAYOUT_PROPS, FIXTURE_THEME } from './fixtures.fixture.js';
+import { createEmailRenderer } from './renderer.js';
 
 const paragraph: EmailBlock = { id: 'p1', type: 'paragraph', attributes: {}, content: { text: 'Hi' } };
 

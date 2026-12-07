@@ -1,4 +1,5 @@
 /// <reference types='vitest' />
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { glob } from 'glob';
@@ -98,7 +99,7 @@ export default defineConfig(() => ({
       reportsDirectory: './test-output/vitest/coverage',
       provider: 'v8' as const,
     },
-    // A spec named `*.workers.spec.ts` runs in workerd, under `vitest.workers.config.mts`.
+    // A spec named `*.workers.spec.ts` runs in workerd, as a product's worker does.
     // A spec named `*.browser.spec.ts(x)` runs in Chromium, where a key press or a paste is the browser's own.
     projects: [
       {
@@ -108,6 +109,14 @@ export default defineConfig(() => ({
           environment: 'jsdom',
           include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
           exclude: ['**/*.browser.spec.{ts,tsx}', '**/*.workers.spec.ts', '**/node_modules/**'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [cloudflareTest({ miniflare: { compatibilityDate: '2026-08-20' } })],
+        test: {
+          name: '@zeroxsolutions/editor-core:workers',
+          include: ['src/**/*.workers.spec.ts'],
         },
       },
       {

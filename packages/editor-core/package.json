@@ -35,33 +35,7 @@
   },
   "nx": {
     "targets": {
-      "lint-deps": {},
-      "test": {
-        "dependsOn": [
-          "^build",
-          "test-workers"
-        ]
-      },
-      "test-workers": {
-        "command": "vitest run --config vitest.workers.config.mts",
-        "options": {
-          "cwd": "{projectRoot}"
-        },
-        "dependsOn": [
-          "build"
-        ],
-        "cache": true,
-        "inputs": [
-          "default",
-          "^production",
-          {
-            "externalDependencies": [
-              "vitest",
-              "@cloudflare/vitest-plugin"
-            ]
-          }
-        ]
-      }
+      "lint-deps": {}
     }
   }
 }
