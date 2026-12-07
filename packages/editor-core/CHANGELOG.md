@@ -1,3 +1,13 @@
+## 0.2.1 (2026-12-07)
+
+### 🩹 Fixes
+
+- **editor-core:** inline postcss so the email renderer loads in workerd ([#157](https://github.com/zeroxsolutions/ui/pull/157))
+
+### ❤️ Thank You
+
+- Lương Văn Tú @luongvantuit
+
 ## 0.2.0 (2026-12-06)
 
 ### 🚀 Features
