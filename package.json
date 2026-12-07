@@ -42,7 +42,7 @@
     "eslint-plugin-playwright": "^2.12.2",
     "husky": "^9.1.7",
     "jiti": "2.7.0",
-    "jsdom": "~22.1.0",
+    "jsdom": "catalog:",
     "knip": "^6.46.1",
     "nx": "24.0.6",
     "oxfmt": "^0.79.0",

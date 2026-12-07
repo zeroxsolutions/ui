@@ -20,6 +20,7 @@
     "get-east-asian-width": "1.7.0",
     "katex": "catalog:",
     "mermaid": "^11.16.0",
+    "postcss": "catalog:",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "zod": "^4.6.7"
@@ -28,7 +29,7 @@
     "@cloudflare/vitest-plugin": "1.8.5",
     "@types/katex": "^0.16.7",
     "glob": "^13.0.6",
-    "postcss": "catalog:",
+    "jsdom": "catalog:",
     "vite-plugin-lib-inject-css": "^2.2.2",
     "vitest": "catalog:"
   },

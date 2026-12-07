@@ -11,14 +11,15 @@ const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json')
 
 // Externalize React and every declared dependency — most importantly the engine
 // (`@tiptap/core`, `@tiptap/pm/*`). Nothing engine-related is inlined.
-// postcss is a devDependency, so it is inlined as ESM: the Cloudflare Workers vitest pool loads an external
-// CommonJS package through its own `require`, and postcss's (`nanoid/non-secure`, `source-map-js`) fail there.
+// postcss is inlined as ESM: the Cloudflare Workers vitest pool loads an external CommonJS package through its
+// own `require`, and postcss's (`nanoid/non-secure`, `source-map-js`) fail there.
+const INLINED = new Set(['postcss']);
 const external = [
   'react',
   'react-dom',
   'react/jsx-runtime',
   ...Object.keys(pkg.peerDependencies ?? {}),
-  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.dependencies ?? {}).filter((name) => !INLINED.has(name)),
 ].map((name) => new RegExp(`^${name}(/.*)?$`));
 
 // One entry per source file, keyed by its path relative to `src/`, so the dist
