@@ -11,6 +11,8 @@ const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json')
 
 // Externalize React and every declared dependency — most importantly the engine
 // (`@tiptap/core`, `@tiptap/pm/*`). Nothing engine-related is inlined.
+// postcss is a devDependency, so it is inlined as ESM: the Cloudflare Workers vitest pool loads an external
+// CommonJS package through its own `require`, and postcss's (`nanoid/non-secure`, `source-map-js`) fail there.
 const external = [
   'react',
   'react-dom',
@@ -95,6 +97,7 @@ export default defineConfig(() => ({
       reportsDirectory: './test-output/vitest/coverage',
       provider: 'v8' as const,
     },
+    // A spec named `*.workers.spec.ts` runs in workerd, under `vitest.workers.config.mts`.
     // A spec named `*.browser.spec.ts(x)` runs in Chromium, where a key press or a paste is the browser's own.
     projects: [
       {
@@ -103,7 +106,7 @@ export default defineConfig(() => ({
           name: '@zeroxsolutions/editor-core',
           environment: 'jsdom',
           include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-          exclude: ['**/*.browser.spec.{ts,tsx}', '**/node_modules/**'],
+          exclude: ['**/*.browser.spec.{ts,tsx}', '**/*.workers.spec.ts', '**/node_modules/**'],
         },
       },
       {
