@@ -1,4 +1,5 @@
 /// <reference types='vitest' />
+import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { glob } from 'glob';
@@ -11,12 +12,15 @@ const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json')
 
 // Externalize React and every declared dependency — most importantly the engine
 // (`@tiptap/core`, `@tiptap/pm/*`). Nothing engine-related is inlined.
+// postcss is inlined as ESM: the Cloudflare Workers vitest pool loads an external CommonJS package through its
+// own `require`, and postcss's (`nanoid/non-secure`, `source-map-js`) fail there.
+const INLINED = new Set(['postcss']);
 const external = [
   'react',
   'react-dom',
   'react/jsx-runtime',
   ...Object.keys(pkg.peerDependencies ?? {}),
-  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.dependencies ?? {}).filter((name) => !INLINED.has(name)),
 ].map((name) => new RegExp(`^${name}(/.*)?$`));
 
 // One entry per source file, keyed by its path relative to `src/`, so the dist
@@ -95,6 +99,7 @@ export default defineConfig(() => ({
       reportsDirectory: './test-output/vitest/coverage',
       provider: 'v8' as const,
     },
+    // A spec named `*.workers.spec.ts` runs in workerd, as a product's worker does.
     // A spec named `*.browser.spec.ts(x)` runs in Chromium, where a key press or a paste is the browser's own.
     projects: [
       {
@@ -103,7 +108,15 @@ export default defineConfig(() => ({
           name: '@zeroxsolutions/editor-core',
           environment: 'jsdom',
           include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-          exclude: ['**/*.browser.spec.{ts,tsx}', '**/node_modules/**'],
+          exclude: ['**/*.browser.spec.{ts,tsx}', '**/*.workers.spec.ts', '**/node_modules/**'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [cloudflareTest({ miniflare: { compatibilityDate: '2026-08-20' } })],
+        test: {
+          name: '@zeroxsolutions/editor-core:workers',
+          include: ['src/**/*.workers.spec.ts'],
         },
       },
       {

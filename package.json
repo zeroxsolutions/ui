@@ -42,7 +42,7 @@
     "eslint-plugin-playwright": "^2.12.2",
     "husky": "^9.1.7",
     "jiti": "2.7.0",
-    "jsdom": "~22.1.0",
+    "jsdom": "catalog:",
     "knip": "^6.46.1",
     "nx": "24.0.6",
     "oxfmt": "^0.79.0",
@@ -54,7 +54,7 @@
     "verdaccio": "^6.11.3",
     "vite": "^8.3.8",
     "vite-plugin-dts": "~5.1.2",
-    "vitest": "~4.1.12",
+    "vitest": "catalog:",
     "vitest-browser-react": "2.3.0"
   },
   "dependencies": {
