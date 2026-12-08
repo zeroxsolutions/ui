@@ -207,7 +207,7 @@ describe('TriggerMenu with more options than it holds', () => {
     await expect.element(menu.getByText('Person 0', { exact: true })).toBeVisible();
     await vi.waitFor(() => expect(menu.element().getBoundingClientRect().left).toBeGreaterThan(0));
     const opened = menu.element().getBoundingClientRect().left;
-    const viewport = menu.getByTestId('scroll-area-viewport').element();
+    const viewport = menu.getByTestId('editor-menu').element();
     const ended = new Promise((done) => viewport.addEventListener('scrollend', done, { once: true }));
 
     await userEvent.keyboard('{ArrowUp}');
@@ -237,7 +237,7 @@ describe('TriggerMenu with more options than it holds', () => {
     await userEvent.click(page.getByRole('textbox', { name: 'Message' }));
     await userEvent.keyboard('hi @');
     await expect.element(menu.getByText('Person 0', { exact: true })).toBeVisible();
-    const viewport = menu.getByTestId('scroll-area-viewport').element();
+    const viewport = menu.getByTestId('editor-menu').element();
     const ended = new Promise((done) => viewport.addEventListener('scrollend', done, { once: true }));
 
     await userEvent.keyboard('{ArrowUp}');

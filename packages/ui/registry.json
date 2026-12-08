@@ -1535,7 +1535,6 @@
         "@shadcn/field",
         "@shadcn/item",
         "@shadcn/popover",
-        "@shadcn/scroll-area",
         "@shadcn/separator",
         "@shadcn/toggle",
         "@shadcn/toggle-group",
