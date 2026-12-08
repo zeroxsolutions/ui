@@ -441,9 +441,19 @@
     @apply bg-primary/10 text-primary data-problem:border-destructive data-problem:text-destructive h-auto py-0 text-[length:inherit] data-problem:bg-transparent;
   }
 
-  /* cn-combobox-content's padding, which a menu's list draws inside it */
+  /* cn-combobox-content's padding and clipping, which a menu's list draws inside it */
   .cn-editor-menu {
-    @apply gap-0 p-0;
+    @apply gap-0 overflow-hidden p-0;
+  }
+
+  /* cn-combobox-list's scroll padding, on the box a menu's rows scroll in */
+  .cn-editor-menu-viewport {
+    @apply scroll-py-1;
+  }
+
+  /* cn-combobox-list's padding, around a menu's rows */
+  .cn-editor-menu-list {
+    @apply p-1;
   }
 
   /* cn-empty's spacing, a menu's empty state, framed by the menu */

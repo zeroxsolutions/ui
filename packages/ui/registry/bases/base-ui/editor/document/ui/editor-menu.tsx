@@ -15,7 +15,6 @@ import {
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Empty, EmptyDescription } from '@/registry/bases/base-ui/ui/empty';
 import { Item, ItemContent, ItemMedia } from '@/registry/bases/base-ui/ui/item';
-import { ScrollArea } from '@/registry/bases/base-ui/ui/scroll-area';
 import { cn } from '@/registry/bases/base-ui/lib/utils';
 import { createFamilyContext } from '@/registry/bases/base-ui/lib/family-context';
 import { ChromeIcon } from './chrome-icon';
@@ -38,11 +37,12 @@ function editorMenuOptionId(menu: string, value: string): string {
   return `${menu}-${encodeURIComponent(value)}`;
 }
 
-const editorMenuVariants = cva('flex flex-col', {
+// A combobox's list scrolls the same way: on its own, with no bar drawn over the popup's rounded corners.
+const editorMenuVariants = cva('cn-editor-menu-viewport no-scrollbar flex flex-col overflow-y-auto', {
   variants: {
     size: {
-      default: 'max-h-80 *:data-[slot=scroll-area-viewport]:max-h-80',
-      sm: 'max-h-72 *:data-[slot=scroll-area-viewport]:max-h-72',
+      default: 'max-h-80',
+      sm: 'max-h-72',
       /** As tall as its container leaves it, as a panel the host sizes. */
       fill: 'min-h-0',
     },
@@ -50,7 +50,7 @@ const editorMenuVariants = cva('flex flex-col', {
   defaultVariants: { size: 'default' },
 });
 
-type EditorMenuProps = ComponentProps<typeof ScrollArea> &
+type EditorMenuProps = ComponentProps<'div'> &
   VariantProps<typeof editorMenuVariants> & {
     /**
      * The value of the highlighted option, for a menu whose keys the editor holds; unset, the menu keeps its own,
@@ -62,8 +62,8 @@ type EditorMenuProps = ComponentProps<typeof ScrollArea> &
   };
 
 /**
- * A menu of rows to pick from, as the slash menu, a trigger's suggestions and the presets panel draw them: a scroll
- * area holding an `EditorMenuList` of `EditorMenuItem`s, or an `EditorMenuEmpty` while nothing is offered. The
+ * A menu of rows to pick from, as the slash menu, a trigger's suggestions and the presets panel draw them: a scrolling
+ * box holding an `EditorMenuList` of `EditorMenuItem`s, or an `EditorMenuEmpty` while nothing is offered. The
  * highlighted option is the active descendant of whatever holds the focus, the list or the editor, so the focus stays
  * where it is.
  */
@@ -88,9 +88,9 @@ function EditorMenu({
     values: values.current,
   };
   return (
-    <ScrollArea data-slot="editor-menu" className={cn(editorMenuVariants({ size }), className)} {...props}>
+    <div data-slot="editor-menu" className={cn(editorMenuVariants({ size }), className)} {...props}>
       <EditorMenuProvider value={state}>{children}</EditorMenuProvider>
-    </ScrollArea>
+    </div>
   );
 }
 
@@ -178,7 +178,7 @@ function EditorMenuList({
       role="listbox"
       data-slot="editor-menu-list"
       aria-activedescendant={props.tabIndex === undefined ? undefined : (drawn ?? undefined)}
-      className={cn('p-1', className)}
+      className={cn('cn-editor-menu-list', className)}
       {...props}
       ref={attach}
       onFocus={focus}

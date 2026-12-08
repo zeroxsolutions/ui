@@ -220,14 +220,7 @@
     "<DropdownMenuContent> w-52",
     "<DropdownMenuSubContent> w-44"
   ],
-  "registry/bases/base-ui/editor/document/ui/editor-menu.tsx": [
-    "<cva> *:data-[slot=scroll-area-viewport]:max-h-72",
-    "<cva> *:data-[slot=scroll-area-viewport]:max-h-80",
-    "<cva> max-h-72",
-    "<cva> max-h-80",
-    "<div> p-1",
-    "<div> p-1"
-  ],
+  "registry/bases/base-ui/editor/document/ui/editor-menu.tsx": ["<cva> max-h-72", "<cva> max-h-80", "<div> p-1"],
   "registry/bases/base-ui/editor/document/ui/rect-popover.tsx": [
     "<cva> max-w-(--available-width)",
     "<cva> w-64",

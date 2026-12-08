@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import type { IEditor, SlashItem } from '@zeroxsolutions/editor-core/document/core/index';
@@ -52,7 +52,7 @@ const items: SlashItem[] = Array.from({ length: 16 }, (_, at) => ({
 const popup = page.getByTestId('slash-menu');
 /** The slash menu the Document Editor draws as its part. */
 const editorPopup = page.getByTestId('document-editor-slash-menu');
-const viewport = popup.getByTestId('scroll-area-viewport');
+const viewport = popup.getByTestId('editor-menu');
 /** The option titled `title`; given `selected`, only while the list marks it selected, or not. */
 const row = (title: string, selected?: boolean) =>
   popup.getByRole('option', { name: new RegExp(`^${title}(?!\\d)`), ...(selected === undefined ? {} : { selected }) });
@@ -72,6 +72,21 @@ describe('SlashMenu with more items than it holds', () => {
 
     await expect.element(row('Item 15', true)).toBeInTheDocument();
     await expect.element(row('Item 15')).toBeInViewport({ ratio: 1 });
+  });
+
+  it("scrolls its rows with no bar drawn over the popup's rounded corners", async () => {
+    // The popup portals to the body, which carries the style as an app's root does.
+    document.body.classList.add('style-nova');
+    onTestFinished(() => document.body.classList.remove('style-nova'));
+    render(<SlashMenu editor={slashEditor()} items={items} />);
+    await expect.element(popup).toBeVisible();
+    const box = viewport.element();
+    assert(box instanceof HTMLElement);
+
+    expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
+    expect(getComputedStyle(box).scrollbarWidth).toBe('none');
+    expect(box.offsetWidth - box.clientWidth).toBe(0);
+    expect(getComputedStyle(popup.element()).overflow).toBe('hidden');
   });
 
   it('keeps the option the keys move to under a cursor that has not moved', async () => {
