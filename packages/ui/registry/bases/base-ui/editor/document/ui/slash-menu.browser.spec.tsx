@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { page, userEvent } from 'vitest/browser';
 import type { IEditor, SlashItem } from '@zeroxsolutions/editor-core/document/core/index';
@@ -81,6 +81,7 @@ describe('SlashMenu with more items than it holds', () => {
     render(<SlashMenu editor={slashEditor()} items={items} />);
     await expect.element(popup).toBeVisible();
     const box = viewport.element();
+    assert(box instanceof HTMLElement);
 
     expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
     expect(getComputedStyle(box).scrollbarWidth).toBe('none');
