@@ -140,7 +140,7 @@
     "test-renderer": "catalog:expo",
     "tiptap-extension-global-drag-handle": "catalog:",
     "ts-jest": "^29.4.7",
-    "uniwind": "1.14.0",
+    "uniwind": "1.14.1",
     "zod": "catalog:"
   },
   "nx": {
