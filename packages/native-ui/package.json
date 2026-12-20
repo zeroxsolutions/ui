@@ -87,7 +87,7 @@
     "@expo/dom-webview": "56.0.6",
     "@expo/metro-runtime": "catalog:expo",
     "@expo/vector-icons": "15.1.1",
-    "@react-native/jest-preset": "0.85.3",
+    "@react-native/jest-preset": "0.89.1",
     "@shikijs/langs": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@testing-library/react-native": "catalog:",
